@@ -29,6 +29,8 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin === location.origin) {
+    if (url.pathname.includes('/tiles/'))
+      return e.respondWith(cacheFirst(TILES, req).catch(() => new Response('', { status: 504 })));
     if (url.pathname.endsWith('/missing.js'))  // local save summary from tools/check-save.mjs; optional
       return e.respondWith(fetch(req).catch(() => new Response('', { headers: { 'Content-Type': 'text/javascript' } })));
     if (req.mode === 'navigate')
@@ -36,6 +38,4 @@ self.addEventListener('fetch', e => {
     return e.respondWith(caches.match(req, { ignoreSearch: true }).then(r => r || fetch(req)));
   }
   if (url.hostname === 'static.wikia.nocookie.net') return e.respondWith(cacheFirst(ART, req));
-  if (url.hostname === 'cdn.jsdelivr.net' && url.pathname.startsWith('/gh/witcher3map/'))
-    return e.respondWith(cacheFirst(TILES, req).catch(() => new Response('', { status: 504 })));
 });

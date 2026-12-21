@@ -5,6 +5,8 @@
     "build": "node build.mjs",
     "serve": "node serve.mjs",
     "check": "node tools/check-save.mjs",
-    "catalog": "node tools/build-card-catalog.mjs"
+    "catalog": "node tools/build-card-catalog.mjs",
+    "fetch-tiles": "node tools/fetch-tiles.mjs",
+    "sync-tiles": "node tools/sync-tiles.mjs"
   }
 }

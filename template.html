@@ -84,9 +84,17 @@
   .gc.need .nm, .gc.missable .nm { color:var(--text); }
   .gc .badge { position:absolute; top:4px; left:4px; }
   .gc.sel img { outline:2px solid var(--gold); }
-  #detail { display:flex; gap:10px; padding:10px 12px; border-bottom:1px solid var(--line); background:#2a231b; position:sticky; top:0; z-index:2; }
-  #detail img { width:110px; height:auto; align-self:flex-start; border-radius:6px; flex:none; }
-  #detail .src a { display:block; color:var(--blue); cursor:pointer; font-size:12px; margin-top:3px; }
+  #detail { display:flex; gap:14px; padding:14px; border-bottom:1px solid var(--line); background:linear-gradient(#2a231b,#221c16); }
+  #detail img { width:230px; max-width:48%; height:auto; align-self:flex-start; border-radius:10px; flex:none; box-shadow:0 6px 18px rgba(0,0,0,.7); }
+  #detail .t { font-size:16px; font-weight:700; margin-bottom:6px; }
+  #detail .own { display:inline-block; font-size:12px; font-weight:700; padding:2px 8px; border-radius:999px; margin-bottom:8px; }
+  #detail .own.y { background:var(--green); color:#0c1a0c; }
+  #detail .own.n { background:#3a3127; color:var(--text); }
+  #detail .src { font-size:12px; color:var(--dim); }
+  .hl { pointer-events:none; }
+  .hl div { width:100%; height:100%; border-radius:50%; border:3px solid var(--gold); box-shadow:0 0 14px 5px rgba(224,177,58,.85); animation:pulse 1.4s ease-out infinite; }
+  @keyframes pulse { 0% { transform:scale(.6); opacity:1; } 100% { transform:scale(1.6); opacity:0; } }
+  #detail .src a { display:block; color:var(--blue); cursor:pointer; font-size:13px; margin-top:6px; }
   .pcards { display:flex; gap:4px; flex-wrap:wrap; margin:6px 0; }
   .pcards figure { margin:0; width:62px; text-align:center; font-size:10px; line-height:1.15; }
   .pcards img { width:62px; height:auto; border-radius:4px; display:block; }
@@ -136,8 +144,9 @@
 const SPOTS = /*SPOTS*/[];
 const GENERIC = /*GENERIC*/{};
 const CARDS = /*CARDS*/[];
-// witcher3map's tile repo via jsDelivr (their own server refuses other sites); CC BY-NC-SA, untamed0 and contributors
-const TILE = 'https://cdn.jsdelivr.net/gh/witcher3map/witcher3map-maps@master/';
+// map tiles (zoom 0-4) from witcher3map's tile repo (CC BY-NC-SA, untamed0 and contributors): R2 via worker.mjs, or tiles/ locally
+const TILE = 'tiles/';
+const NATIVE = 4;  // highest bundled zoom; the map can zoom one step further, upscaled
 const MAPS = {
   w: { name:'White Orchard', path:'white_orchard', simple:false, sw:[-85,-180], ne:[0,45], center:[-65,-65], zoom:3, maxZoom:5 },
   v: { name:'Velen / Novigrad', path:'hos_velen', simple:true, sw:[0,0], ne:[256,224], center:[128,112], zoom:2, maxZoom:6 },
@@ -257,7 +266,7 @@ function allTiles(maxZoom) {
   const urls = [];
   for (const M of Object.values(MAPS)) {
     const crs = M.simple ? L.CRS.Simple : L.CRS.EPSG3857;
-    for (let z = 2; z <= Math.min(maxZoom, M.maxZoom); z++) {
+    for (let z = 2; z <= Math.min(maxZoom, NATIVE); z++) {
       const a = crs.latLngToPoint(L.latLng(M.sw), z), b = crs.latLngToPoint(L.latLng(M.ne), z);
       const x0 = Math.floor(Math.min(a.x, b.x) / 256), x1 = Math.ceil(Math.max(a.x, b.x) / 256) - 1;
       const y0 = Math.floor(Math.min(a.y, b.y) / 256), y1 = Math.ceil(Math.max(a.y, b.y) / 256) - 1;
@@ -296,13 +305,10 @@ async function offlineStatus() {
   const el = $('offline');
   if (!canOffline) { el.innerHTML = ''; return; }
   const art = await (await caches.open('gwent-art')).keys(), tiles = await (await caches.open('gwent-tiles')).keys();
-  const z = +(store('gwentTileZoom') || 4);
-  el.innerHTML = `Offline: card art ${art.length}/${CARDS.filter(c => c.a).length}, ${tiles.length} map tiles saved.`
-    + ` <select id="tz">${[3,4,5].map(n => `<option value="${n}" ${n===z?'selected':''}>zoom ${n} (${allTiles(n).length} tiles)</option>`).join('')}</select>`
-    + ` <button id="dlTiles">Save maps</button> <span>${esc(offlineMsg)}</span>`;
-  $('tz').onchange = e => store('gwentTileZoom', +e.target.value);
+  el.innerHTML = `Offline: card art ${art.length}/${CARDS.filter(c => c.a).length}, map tiles ${tiles.length}/${allTiles(NATIVE).length}.`
+    + ` <button id="dlTiles">Save all maps (about 60 MB)</button> <span>${esc(offlineMsg)}</span>`;
   $('dlTiles').onclick = async () => {
-    const n = +$('tz').value, urls = allTiles(n);
+    const urls = allTiles(NATIVE);
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
     $('dlTiles').disabled = true;
     const failed = await cacheUrls('gwent-tiles', urls, true, (d, f) => { offlineMsg = `${d}/${urls.length}${f ? `, ${f} failed` : ''}`; $('offline').lastElementChild.textContent = offlineMsg; });
@@ -325,9 +331,9 @@ function ensureMap(k) {
   if (map) map.remove();
   curMap = k;
   const M = MAPS[k], bounds = L.latLngBounds(M.sw, M.ne);
-  map = L.map('map', { crs: M.simple ? L.CRS.Simple : L.CRS.EPSG3857, minZoom:2, maxZoom:M.maxZoom, maxBounds:bounds.pad(0.2), zoomSnap:0.5 });
+  map = L.map('map', { crs: M.simple ? L.CRS.Simple : L.CRS.EPSG3857, minZoom:2, maxZoom:NATIVE + 1, maxBounds:bounds.pad(0.2), zoomSnap:0.5 });
   const T = L.TileLayer.extend({ getTileUrl: c => tileUrl(M, c.x, c.y, c.z) });
-  new T('', { bounds, crossOrigin:true, noWrap:true, maxNativeZoom:M.maxZoom, errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACw=' }).addTo(map);
+  new T('', { bounds, crossOrigin:true, noWrap:true, maxNativeZoom:NATIVE, attribution:'Map tiles: <a href="https://github.com/witcher3map/witcher3map" target="_blank">witcher3map</a> (CC BY-NC-SA)', errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACw=' }).addTo(map);
   map.setView(M.center, M.zoom);
   map.on('popupopen', e => {
     const cb = e.popup.getElement().querySelector('input[data-id]');
@@ -337,8 +343,28 @@ function ensureMap(k) {
 
 function goTo(s) {
   view = s.m; store('gwentView', view); render();
-  map.setView(s.c, MAPS[s.m].maxZoom - 1);
+  map.setView(s.c, NATIVE);
   layer.eachLayer(l => { if (l.spotId === s.id) l.openPopup(); });
+}
+
+// select a card: show it large and move the map to where you get it
+function selectCard(c) {
+  selCard = c.n;
+  const src = (sources[key(c.n)] || []).filter(s => MAPS[s.m]);
+  const onMap = src.filter(s => s.m === curMap);
+  const target = onMap.length ? curMap : src.length ? src[0].m : curMap;
+  if (target) ensureMap(target);
+  render(); $('list').scrollTop = 0;
+  focusSpots(src.filter(s => s.m === target), false);
+}
+function focusSpots(spots, popup) {
+  if (!spots.length) return;
+  const m = spots[0].m;
+  if (curMap !== m) { ensureMap(m); drawMarkers(); }
+  const z = 3.5;  // close enough to see the town, far enough to see the region around it
+  if (spots.length === 1) map.flyTo(spots[0].c, z, { duration: .6 });
+  else map.flyToBounds(L.latLngBounds(spots.map(s => s.c)), { padding: [80, 80], maxZoom: z, duration: .6 });
+  if (popup) map.once('moveend', () => layer.eachLayer(l => { if (l.spotId === spots[0].id) l.openPopup(); }));
 }
 
 function drawMarkers() {
@@ -348,8 +374,9 @@ function drawMarkers() {
   if ($('optGeneric').checked) for (const g of (GENERIC[curMap] || []))
     marker(g.c, 'player', null, false).bindPopup(`<h3>Gwent player (${esc(g.who)})</h3>One random card the first time you win.`).addTo(layer);
   for (const s of SPOTS.filter(s => s.m === curMap && (showDlc || !s.dlc))) {
-    const isDone = spotDone(s);
-    if (hideDone && isDone) continue;
+    const isDone = spotDone(s), hl = selCard && s.cards.some(x => key(cardName(x)) === key(selCard));
+    if (hl) L.marker(s.c, { icon: L.divIcon({ className: 'hl', html: '<div></div>', iconSize: [64, 64] }), interactive: false, zIndexOffset: -1000 }).addTo(layer);
+    if (hideDone && isDone && !hl) continue;
     const m = marker(s.c, s.kind === 'shop' ? 'shop' : 'quest', s, isDone).bindTooltip(esc(s.t)).bindPopup(popupHtml(s)).addTo(layer);
     m.spotId = s.id;
   }
@@ -381,12 +408,12 @@ function renderDetail(list) {
   if (!c) return;
   const { src, missable, text } = cardSources(c), own = hasCard(c.n);
   const d = document.createElement('div'); d.id = 'detail';
-  d.innerHTML = `<img src="${esc(c.a)}" alt=""><div><div class="t" style="font-weight:600">${esc(c.n)}${missable && !own ? '<span class="tag miss">MISSABLE</span>' : ''}${c.d ? `<span class="tag dlc">${esc(c.d)}</span>` : ''}</div>`
+  d.innerHTML = `<img src="${esc(c.a)}" alt=""><div><div class="t">${esc(c.n)}</div><span class="own ${own ? 'y' : 'n'}">${own ? '✔ Owned' : 'Missing'}</span>${missable && !own ? '<span class="tag miss">MISSABLE</span>' : ''}${c.d ? `<span class="tag dlc">${esc(c.d)}</span>` : ''}`
     + `<div class="src">${src.length ? src.map((s, i) => `<a data-i="${i}">${s.kind === 'shop' ? 'Buy' : 'Win'}: ${esc(s.t.replace(' (buy)', ''))}, ${esc(s.place)}</a>`).join('') : esc(text)}</div>`
     + `<label style="display:block;margin-top:8px;font-size:12px"><input type="checkbox" ${own ? 'checked' : ''}> I have this card</label>`
     + `<a style="font-size:11px;color:var(--dim);cursor:pointer" id="closeDetail">close</a></div>`;
   d.querySelector('input').onchange = e => { ticks[c.n] = e.target.checked; store('gwentCardTicks', ticks); render(); };
-  d.querySelectorAll('a[data-i]').forEach(a => a.onclick = () => goTo(src[+a.dataset.i]));
+  d.querySelectorAll('a[data-i]').forEach(a => a.onclick = () => focusSpots([src[+a.dataset.i]], true));
   d.querySelector('#closeDetail').onclick = () => { selCard = null; render(); };
   list.appendChild(d);
 }
@@ -413,13 +440,13 @@ function renderCards() {
         el.className = 'card' + (own ? ' have' : '');
         el.innerHTML = `<span class="${own ? 'ok' : 'no'}">${own ? '✔' : '○'}</span><div><div>${esc(c.n)}${missable && !own ? '<span class="tag miss">MISSABLE</span>' : ''}${c.d ? `<span class="tag dlc">${esc(c.d)}</span>` : ''}</div><div class="src">${src.length ? src.map(s => `${s.kind === 'shop' ? 'Buy' : 'Win'}: ${esc(s.t.replace(' (buy)', ''))}, ${esc(s.place)}`).join(' · ') : esc(text)}</div></div>`;
         el.style.cursor = 'pointer';
-        el.onclick = () => { selCard = c.n; render(); $('list').scrollTop = 0; };
+        el.onclick = () => selectCard(c);
         grid.appendChild(el); continue;
       }
       el.className = 'gc' + (own ? ' have' : missable ? ' missable' : ' need') + (selCard === c.n ? ' sel' : '');
       el.title = c.n + (own ? ' (owned)' : missable ? ' (missing, missable)' : ' (missing)');
       el.innerHTML = `<img src="${esc(c.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="${esc(c.n)}">${missable && !own ? '<span class="badge tag miss">MISSABLE</span>' : ''}<div class="nm">${esc(c.n)}</div>`;
-      el.onclick = () => { selCard = c.n; render(); $('list').scrollTop = 0; };
+      el.onclick = () => selectCard(c);
       grid.appendChild(el);
     }
   }
