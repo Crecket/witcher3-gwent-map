@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const rd = f => JSON.parse(readFileSync(join(root, f), 'utf8'));
 const spots = rd('spots.json'), cards = rd('cards.json');
-const QUESTS = ['Gwent: Velen Players', 'Family Matters', 'Gwent: Playing Innkeeps', 'Now or Never', 'Gwent: Big City Players',
+const QUESTS = ['Gwent: Velen Players', 'Family Matters', 'Return to Crookback Bog', 'Gwent: Playing Innkeeps', 'Now or Never', 'Gwent: Big City Players',
   'Gwent: Old Pals', 'A Dangerous Game', 'Following the Thread', 'Contract: Monster in the Bits', 'Ugly Baby', 'No Place Like Home',
   'A Deadly Plot', 'Reason of State', 'A Matter of Life and Death', 'A Matter of Life or Death', 'Gwent: Skellige Style', 'Echoes of the Past',
   'Shock Therapy', 'Practicum in Advanced Alchemy', 'On Thin Ice', 'Battle Preparations', 'Gwent: To Everything - Turn, Turn, Tournament!',

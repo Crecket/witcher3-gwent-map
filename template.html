@@ -426,11 +426,11 @@ function drawMarkers() {
 }
 
 // one card picture tile: grey with a green tick when owned, red frame when missing and missable
-function cardTile(c) {
+function cardTile(c, inSpot) {
   const st = cardStatus(c), el = document.createElement('div');
   el.className = 'gc ' + st + (selCard === c.n ? ' sel' : '');
   el.title = c.n + { have: ' (owned)', missed: ' (missed: can no longer be won)', missable: ' (missing, missable)', need: ' (missing)' }[st];
-  el.innerHTML = `<img src="${esc(c.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="${esc(c.n)}">${st === 'missed' || st === 'missable' ? statusTag(st).replace('class="tag', 'class="badge tag') : ''}<div class="nm">${esc(c.n)}</div>`;
+  el.innerHTML = `<img src="${esc(c.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="${esc(c.n)}">${!inSpot && (st === 'missed' || st === 'missable') ? statusTag(st).replace('class="tag', 'class="badge tag') : ''}<div class="nm">${esc(c.n)}</div>`;
   el.onclick = e => { e.stopPropagation(); selectCard(c); };
   return el;
 }
@@ -459,7 +459,7 @@ function renderSpots() {
       const g = row.querySelector('.grid');
       for (const name of s.cards) {
         const c = byName[key(cardName(name))];
-        if (c && c.a) g.appendChild(cardTile(c));
+        if (c && c.a) g.appendChild(cardTile(c, true));
         else { const x = document.createElement('div'); x.className = 'gc txt'; x.textContent = name; g.appendChild(x); }
       }
     } else row.innerHTML = `<input type="checkbox" ${isDone ? 'checked' : ''}><div>${head}<div class="c">${s.cards.map(cardHtml).join(' · ')}</div></div>`;
