@@ -26,9 +26,13 @@ After changing the template, data, `gwent-save.js` or `icons.js`, run `npm run b
 - `tools/w3lib.mjs`: xml.bundle and w3strings readers. The save reader is `gwent-save.js`, shared by the page and the tools.
 - `witcher3map-markers.json`: marker data from witcher3map.com (CC BY-NC-SA). Map tiles are zoom 0-4 of the witcher3map tile set (CC BY-NC-SA), stored only in the R2 bucket `witcher3-gwent-tiles`; `worker.mjs` serves `/tiles/*` from it and nothing depends on GitHub at runtime. They are not in git: `npm run fetch-tiles` downloads them from R2 into `tiles/` for `npm run serve`, and `npm run sync-tiles` uploads that folder to R2.
 
+## Missed cards
+
+`missables.json` maps each missable spot id to save facts: `lost` (any set = that opponent can no longer be played) or `moved` (gone, but the card is elsewhere; `note` says where). The facts come from the game's own gwent quest graphs (`cg100_no_mans_land`, `cg200_skellige`, `cg300_novigrad`, `cg_card_minigame_meta`, `sq306_maverick` .w2phase in `content0/bundles/startup.bundle`; run `strings` on them for the `fact >= 1` conditions). `gwent-save.js` `readFacts` reads them; a card is Missed when every source spot is lost. Vegelbud and Claywich have no rule yet.
+
 ## How the save is read
 
-`.sav` = `SNFHFZLC` header + LZ4 block chunks. The decompressed body ends with a `MANU` name table; variables are `BS`/`VL` records that refer to names by u16 index. The card collection is `CR4GwintManager` → `SBCollectionCard` / `SBLeaderCollectionCard` entries of `cardIndex` + `numCopies`. Indices match `def_gwint_cards_final.xml` and `def_gwint_battle_king_cards.xml` in `content0/bundles/xml.bundle`. Names come from `en.w3strings` (v164, per-byte XOR, key hash = `h*31+c`).
+`.sav` = `SNFHFZLC` header + LZ4 block chunks. The decompressed body ends with a `MANU` name table; variables are `BS`/`VL` records that refer to names by u16 index. The card collection is `CR4GwintManager` → `SBCollectionCard` / `SBLeaderCollectionCard` entries of `cardIndex` + `numCopies`. Indices match `def_gwint_cards_final.xml` and `def_gwint_battle_king_cards.xml` in `content0/bundles/xml.bundle`. Quest facts are records of `[0x80|len][name][u16 0][u16 count]` then per entry `[i16 value][f32 time][f32 expiry]`. Names come from `en.w3strings` (v164, per-byte XOR, key hash = `h*31+c`).
 
 Collect 'Em All counts the base game only. The catalog has 143 base card types against the wiki's 120; the difference is cards added in later patches (Emiel, Villentretenmerth, Cockatrice and others), which are still worth collecting.
 

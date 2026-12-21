@@ -1,0 +1,14 @@
+{
+  "_about": "When a missable opponent stops being available, from the game's own quest graphs (cg100/cg200/cg300/cg_card_minigame_meta/sq306 .w2phase in content0 bundles). lost: any of these save facts set means the spot's cards can no longer be won there. moved: the opponent is gone but the game puts the card somewhere else (note says where).",
+  "wo-aldert": { "lost": ["q002_prologue_point_of_no_return"] },
+  "wo-elsa": { "lost": ["q002_prologue_point_of_no_return"] },
+  "v-baron": { "moved": ["q107_baron_hanged", "q107_failed", "q105_will_help_children"], "note": "The Baron is gone. The game then leaves his card in a locker with his notes (look around Crow's Perch)." },
+  "v-olivier": { "moved": ["q309_saw_olivier_dead"], "note": "Olivier is dead. His card is in the room next to the bar at the Kingfisher." },
+  "v-thaler": { "lost": ["mq3035_fdb_roche_talar_dead", "cg300_talar_omitted"] },
+  "v-roche": { "lost": ["mq3035_fdb_roche_talar_dead"] },
+  "v-dijkstra": { "lost": ["mq3035_fdb_dijkstra_dead", "q310_dijkstras_other_leg", "mq3035_fdb_roche_talar_dead"] },
+  "v-lambert": { "lost": ["q403_lambert_dead"] },
+  "v-highstakes": { "lost": ["sq306_having_lost"] },
+  "s-crach": { "lost": ["q502_fdb_patrol_1_start"] },
+  "s-lugos": { "lost": ["q210_lugos_dead"] }
+}

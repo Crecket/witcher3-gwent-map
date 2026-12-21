@@ -633,5 +633,345 @@
    "Vampire: Ekimmara",
    "Ice Giant"
   ]
+ },
+ {
+  "id": "t-pheasantry",
+  "m": "t",
+  "c": [
+   51.297,
+   60.781
+  ],
+  "kind": "quest",
+  "t": "Innkeep, The Pheasantry",
+  "place": "The Pheasantry, near the Nilfgaardian Embassy, Beauclair",
+  "cards": [
+   "Draig Bon-Dhu"
+  ],
+  "note": "Blood and Wine. Not needed for Collect 'Em All.",
+  "missable": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "id": "t-tournament",
+  "m": "t",
+  "c": [
+   51.438,
+   61.234
+  ],
+  "kind": "quest",
+  "t": "Pheasantry gwent tournament",
+  "place": "The Pheasantry, Beauclair",
+  "cards": [
+   "King Bran"
+  ],
+  "note": "Blood and Wine. Gwent: To Everything - Turn, Turn, Tournament! King Bran is also won from the Ducal Camerlengo. Not needed for Collect 'Em All.",
+  "missable": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "id": "t-perfumery",
+  "m": "t",
+  "c": [
+   52.919,
+   62.609
+  ],
+  "kind": "quest",
+  "t": "Merchant, the Perfumery",
+  "place": "Perfumery, Hauteville, near the Nilfgaardian Embassy, Beauclair",
+  "cards": [
+   "Light Longship"
+  ],
+  "note": "Blood and Wine. Not needed for Collect 'Em All.",
+  "missable": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "id": "t-hauteville-armorer",
+  "m": "t",
+  "c": [
+   50.481,
+   64.297
+  ],
+  "kind": "quest",
+  "t": "Armorer, Beauclair Armory",
+  "place": "Hauteville, near the Nilfgaardian Embassy, Beauclair",
+  "cards": [
+   "Kambi"
+  ],
+  "note": "Blood and Wine. Not needed for Collect 'Em All.",
+  "missable": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "id": "t-dupont",
+  "m": "t",
+  "c": [
+   50.75,
+   65.109
+  ],
+  "kind": "quest",
+  "t": "Merchant, Dupont & Sons",
+  "place": "Dupont & Sons Emporium of Diverse Merchandise, near Metinna Gate, Beauclair",
+  "cards": [
+   "Clan Dimun Pirate"
+  ],
+  "note": "Blood and Wine. Not needed for Collect 'Em All.",
+  "missable": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "id": "t-herbstore",
+  "m": "t",
+  "c": [
+   51.047,
+   66.25
+  ],
+  "kind": "quest",
+  "t": "Herbalist, Herb Store",
+  "place": "Herb Store, near Metinna Gate, Beauclair",
+  "cards": [
+   "Mardroeme"
+  ],
+  "note": "Blood and Wine. Not needed for Collect 'Em All.",
+  "missable": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "id": "t-adder",
+  "m": "t",
+  "c": [
+   52.328,
+   65
+  ],
+  "kind": "quest",
+  "t": "Sommelier, The Adder and Jewels",
+  "place": "The Adder and Jewels Winery, Lolivier Square, Beauclair (position approximate)",
+  "cards": [
+   "Olaf"
+  ],
+  "note": "Blood and Wine. Not needed for Collect 'Em All.",
+  "missable": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "id": "t-camerlengo",
+  "m": "t",
+  "c": [
+   53.672,
+   61.313
+  ],
+  "kind": "quest",
+  "t": "Ducal Camerlengo",
+  "place": "The Ducal Camerlengo, near the Gran'place, Beauclair (position approximate)",
+  "cards": [
+   "King Bran"
+  ],
+  "note": "Blood and Wine. Rafael de Surmann. King Bran is also the tournament prize. Not needed for Collect 'Em All.",
+  "missable": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "id": "t-tailor",
+  "m": "t",
+  "c": [
+   55.328,
+   61.891
+  ],
+  "kind": "quest",
+  "t": "Pierre the Tailor",
+  "place": "Tailor's Workshop, near the Gran'place, Beauclair (position approximate)",
+  "cards": [
+   "Young Berserker"
+  ],
+  "note": "Blood and Wine. Not needed for Collect 'Em All.",
+  "missable": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "id": "t-belles",
+  "m": "t",
+  "c": [
+   58.328,
+   72
+  ],
+  "kind": "quest",
+  "t": "Madame, The Belles of Beauclair",
+  "place": "House of Pleasure, Beauclair Port (position approximate)",
+  "cards": [
+   "Mardroeme"
+  ],
+  "note": "Blood and Wine. Not needed for Collect 'Em All.",
+  "missable": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "id": "t-butcher",
+  "m": "t",
+  "c": [
+   58.359,
+   72.672
+  ],
+  "kind": "quest",
+  "t": "Butcher",
+  "place": "Butcher's Shop, Beauclair Port, next to the Belles of Beauclair (position approximate)",
+  "cards": [
+   "Skellige Storm"
+  ],
+  "note": "Blood and Wine. Not needed for Collect 'Em All.",
+  "missable": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "id": "t-tourney-inn",
+  "m": "t",
+  "c": [
+   64.856,
+   62.734
+  ],
+  "kind": "quest",
+  "t": "Innkeep, Tourney Tavern",
+  "place": "Tourney Grounds, Beauclair",
+  "cards": [
+   "War Longship"
+  ],
+  "note": "Blood and Wine. Not needed for Collect 'Em All.",
+  "missable": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "id": "t-tourney-barber",
+  "m": "t",
+  "c": [
+   64.831,
+   63.641
+  ],
+  "kind": "quest",
+  "t": "Barber, Barber's Tent",
+  "place": "Tourney Grounds, Beauclair",
+  "cards": [
+   "Skellige Storm"
+  ],
+  "note": "Blood and Wine. Not needed for Collect 'Em All.",
+  "missable": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "id": "t-tourney-blacksmith",
+  "m": "t",
+  "c": [
+   65.313,
+   64.688
+  ],
+  "kind": "quest",
+  "t": "Blacksmith, Blacksmith's Forge",
+  "place": "Tourney Grounds, Beauclair",
+  "cards": [
+   "Young Berserker"
+  ],
+  "note": "Blood and Wine. Not needed for Collect 'Em All.",
+  "missable": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "id": "t-tourney-armorer",
+  "m": "t",
+  "c": [
+   65.156,
+   65.109
+  ],
+  "kind": "quest",
+  "t": "Armorer, Armorer's Tent",
+  "place": "Tourney Grounds, Beauclair",
+  "cards": [
+   "Skellige Storm"
+  ],
+  "note": "Blood and Wine. Not needed for Collect 'Em All.",
+  "missable": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "id": "t-francollarts-armorer",
+  "m": "t",
+  "c": [
+   40.169,
+   81
+  ],
+  "kind": "quest",
+  "t": "Armorer, Armorer's Workshop",
+  "place": "Francollarts",
+  "cards": [
+   "Clan Drummond Shield Maiden"
+  ],
+  "note": "Blood and Wine. Not needed for Collect 'Em All.",
+  "missable": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "id": "t-scarlet-cardinal",
+  "m": "t",
+  "c": [
+   41.528,
+   81.109
+  ],
+  "kind": "quest",
+  "t": "Innkeep, The Scarlet Cardinal",
+  "place": "The Scarlet Cardinal, Francollarts",
+  "cards": [
+   "Ermion"
+  ],
+  "note": "Blood and Wine. Not needed for Collect 'Em All.",
+  "missable": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "id": "t-barrel-bung",
+  "m": "t",
+  "c": [
+   63.653,
+   90.625
+  ],
+  "kind": "quest",
+  "t": "Innkeep, The Barrel and Bung",
+  "place": "The Barrel and Bung Inn, Flovive",
+  "cards": [
+   "Cerys"
+  ],
+  "note": "Blood and Wine. Not needed for Collect 'Em All.",
+  "missable": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "id": "t-cockatrice",
+  "m": "t",
+  "c": [
+   75.606,
+   75.188
+  ],
+  "kind": "quest",
+  "t": "Innkeep, The Cockatrice Inn",
+  "place": "The Cockatrice Inn",
+  "cards": [
+   "Clan Drummond Shield Maiden"
+  ],
+  "note": "Blood and Wine. Not needed for Collect 'Em All.",
+  "missable": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "id": "t-ravello",
+  "m": "t",
+  "c": [
+   85.628,
+   53.734
+  ],
+  "kind": "quest",
+  "t": "Herbalist, Castel Ravello",
+  "place": "Herb Store, Castel Ravello Vineyard",
+  "cards": [
+   "Clan Brokvar Archer"
+  ],
+  "note": "Blood and Wine. Also a random reward from ordinary players. Not needed for Collect 'Em All.",
+  "missable": false,
+  "dlc": "Blood and Wine"
  }
 ]

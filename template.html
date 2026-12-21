@@ -81,12 +81,21 @@
   .gc img { width:100%; height:auto; min-height:60px; border-radius:6px; display:block; background:#2b241c; box-shadow:0 2px 6px rgba(0,0,0,.6); border:2px solid transparent; }
   .gc.need img { border-color:#6b5a3a; }
   .gc.missable img { border-color:var(--red); }
+  .gc.missed img { filter:grayscale(1) brightness(.35); border-color:#5a2a22; }
+  .gc.missed .nm { color:#8a6a62; text-decoration:line-through; }
+  .tag.gone { background:#5a2a22; color:#f0c4b8; font-weight:700; }
+  .tag.moved { background:#2f4a63; color:#cfe6fa; font-weight:700; }
+  .item .note.lost { color:#d9a090; }
+  .item .note.moved { color:#9cc8ef; }
+  .card.missed { opacity:.6; }
+  .card.missed .no { color:var(--red); }
   .gc img.broken, .pcards img.broken { visibility:hidden; }
   .gc .nm { font-size:11px; line-height:1.2; margin-top:3px; color:var(--dim); }
   .gc.have img { filter:grayscale(.85) brightness(.45); }
   .gc.have::after { content:'✔'; position:absolute; top:6px; right:6px; width:22px; height:22px; border-radius:50%; background:var(--green); color:#0c1a0c; font-size:14px; font-weight:800; line-height:22px; box-shadow:0 0 0 2px #16130f; }
   .gc.have .nm { color:#6f6656; }
   .gc.need .nm, .gc.missable .nm { color:var(--text); }
+  .gc.missed .badge { background:#5a2a22; }
   .gc .badge { position:absolute; top:4px; left:4px; }
   .gc.sel img { outline:2px solid var(--gold); }
   #detail { display:flex; gap:14px; padding:14px; border-bottom:1px solid var(--line); background:linear-gradient(#2a231b,#221c16); }
@@ -128,8 +137,8 @@
       <div id="saveInfo"></div>
       <nav class="tabs" id="views"></nav>
       <div class="chips">
-        <label class="chip"><input type="checkbox" id="optGeneric" checked><span>Random players</span></label>
-        <label class="chip"><input type="checkbox" id="optDlc"><span>Expansions</span></label>
+        <label class="chip"><input type="checkbox" id="optGeneric"><span>Random players</span></label>
+        <label class="chip"><input type="checkbox" id="optDlc" checked><span>Expansions</span></label>
         <label class="chip"><input type="checkbox" id="optHideDone"><span>Hide owned</span></label>
         <span class="seg" id="mode"><button data-m="grid" title="Card pictures">▦ Cards</button><button data-m="list" title="Compact list">☰ List</button></span>
       </div>
@@ -149,6 +158,8 @@
 const SPOTS = /*SPOTS*/[];
 const GENERIC = /*GENERIC*/{};
 const CARDS = /*CARDS*/[];
+const RULES = /*RULES*/{};  // missables.json: save facts that end (lost) or relocate (moved) a missable opponent
+const RULE_FACTS = [...new Set(Object.values(RULES).flatMap(r => [...(r.lost || []), ...(r.moved || [])]))];
 // map tiles (zoom 0-4) from witcher3map's tile repo (CC BY-NC-SA, untamed0 and contributors): R2 via worker.mjs, or tiles/ locally
 const TILE = 'tiles/';
 const NATIVE = 4;  // highest zoom stored in R2; deeper zooms upscale these tiles
@@ -159,11 +170,11 @@ const MAPS = {
   t: { name:'Toussaint', path:'toussaint', simple:true, sw:[0,0], ne:[144,144], center:[64,58], zoom:3, maxZoom:6 },
 };
 const OFFMAP = {
-  w: '<b>Not on this map:</b> Vizima, Royal Palace garden: the Nilfgaardian nobleman gives <b>Foltest: The Siegemaster</b>. Play him during the prologue, you can\'t go back.',
+  w: '',
   v: '<b>Random cards:</b> every grey marker gives one random card the first time you beat that player. Beat most of them (about 80%) to get all non-unique cards.',
   s: '<b>Random cards:</b> grey markers give one random card on first win.',
   t: 'Toussaint (Blood and Wine): grey markers give Skellige deck cards on first win. Not needed for Collect \'Em All.',
-  cards: 'Green tick: owned. Red frame: missing and missable. Click a card for where to get it, or to change its tick. Cards with no listed source are random rewards from players or merchant stock.',
+  cards: 'Green tick: owned. Red frame: missing and missable. Dark and crossed out: missed, can no longer be won in your game. Click a card for where to get it, or to change its tick. Cards with no listed source are random rewards from players or merchant stock.',
 };
 const FACTION_ORDER = ['Leader','Neutral','Northern Realms','Nilfgaard',"Scoia'tael",'Monsters','Skellige'];
 const $ = id => document.getElementById(id);
@@ -174,7 +185,7 @@ const store = (k, v) => v === undefined ? JSON.parse(localStorage.getItem(k) || 
 const done = store('gwentDone') || {};          // spot id -> manually ticked
 const ticks = store('gwentCardTicks') || {};    // card name -> manual override (true/false)
 // Save result: uploaded in the page, else written by tools/check-save.mjs (missing.js).
-let SAVE = store('gwentSave') || (window.GWENT_SAVE ? { save: GWENT_SAVE.save, date: GWENT_SAVE.date, have: GWENT_SAVE.have } : null);
+let SAVE = store('gwentSave') || (window.GWENT_SAVE ? { save: GWENT_SAVE.save, date: GWENT_SAVE.date, have: GWENT_SAVE.have, facts: GWENT_SAVE.facts || {} } : null);
 let view = new URLSearchParams(location.search).get('m') || store('gwentView') || 'v';
 let map, layer, curMap = null;
 
@@ -206,9 +217,9 @@ addEventListener('drop', e => { e.preventDefault(); dragDepth = 0; document.body
 async function loadSave(file) {
   $('saveInfo').innerHTML = 'Reading ' + esc(file.name) + '…';
   try {
-    const owned = GwentSave.readCollection(await file.arrayBuffer());
+    const buf = await file.arrayBuffer(), owned = GwentSave.readCollection(buf);
     const have = [...new Set(CARDS.filter(c => c.i.some(i => owned[i])).map(c => c.n))];
-    SAVE = { save: file.name, date: new Date(file.lastModified).toLocaleString(), have };
+    SAVE = { save: file.name, date: new Date(file.lastModified).toLocaleString(), have, facts: GwentSave.readFacts(buf, RULE_FACTS) };
     store('gwentSave', SAVE);
     for (const k of Object.keys(ticks)) delete ticks[k];  // a fresh save replaces manual overrides
     store('gwentCardTicks', ticks);
@@ -258,7 +269,7 @@ const cardHtml = c => hasCard(c) ? `<s style="opacity:.5">${esc(c)}</s>` : esc(c
 function popupHtml(s) {
   const imgs = s.cards.map(c => { const k = byName[key(cardName(c))]; return k && k.a ? `<figure class="${hasCard(c) ? 'have' : ''}"><img src="${esc(k.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="">${esc(c)}</figure>` : `<figure>${cardHtml(c)}</figure>`; }).join('');
   return `<h3>${esc(s.t)}</h3><div>${esc(s.place)}</div><div class="pcards">${imgs}</div>`
-    + (s.missable ? '<div class="miss">MISSABLE</div>' : '') + (s.note ? `<div>${esc(s.note)}</div>` : '')
+    + (spotTag(s) ? `<div>${spotTag(s)}</div>` : '') + (spotNote(s) ? `<div>${esc(spotNote(s))}</div>` : '')
     + `<label style="display:block;margin-top:6px"><input type="checkbox" data-id="${s.id}" ${spotDone(s) ? 'checked' : ''}> Done</label>`;
 }
 
@@ -382,17 +393,17 @@ function drawMarkers() {
     const isDone = spotDone(s), hl = selCard && s.cards.some(x => key(cardName(x)) === key(selCard));
     if (hl) L.marker(s.c, { icon: L.divIcon({ className: 'hl', html: '<div></div>', iconSize: [64, 64] }), interactive: false, zIndexOffset: -1000 }).addTo(layer);
     if (hideDone && isDone && !hl) continue;
-    const m = marker(s.c, s.kind === 'shop' ? 'shop' : 'quest', s, isDone).bindTooltip(esc(s.t)).bindPopup(popupHtml(s)).addTo(layer);
+    const m = marker(s.c, s.kind === 'shop' ? 'shop' : 'quest', s, isDone || spotState(s) === 'lost').bindTooltip(esc(s.t)).bindPopup(popupHtml(s)).addTo(layer);
     m.spotId = s.id;
   }
 }
 
 // one card picture tile: grey with a green tick when owned, red frame when missing and missable
-function cardTile(c, missable) {
-  const own = hasCard(c.n), el = document.createElement('div');
-  el.className = 'gc' + (own ? ' have' : missable ? ' missable' : ' need') + (selCard === c.n ? ' sel' : '');
-  el.title = c.n + (own ? ' (owned)' : missable ? ' (missing, missable)' : ' (missing)');
-  el.innerHTML = `<img src="${esc(c.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="${esc(c.n)}">${missable && !own ? '<span class="badge tag miss">MISSABLE</span>' : ''}<div class="nm">${esc(c.n)}</div>`;
+function cardTile(c) {
+  const st = cardStatus(c), el = document.createElement('div');
+  el.className = 'gc ' + st + (selCard === c.n ? ' sel' : '');
+  el.title = c.n + { have: ' (owned)', missed: ' (missed: can no longer be won)', missable: ' (missing, missable)', need: ' (missing)' }[st];
+  el.innerHTML = `<img src="${esc(c.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="${esc(c.n)}">${st === 'missed' || st === 'missable' ? statusTag(st).replace('class="tag', 'class="badge tag') : ''}<div class="nm">${esc(c.n)}</div>`;
   el.onclick = e => { e.stopPropagation(); selectCard(c); };
   return el;
 }
@@ -407,14 +418,14 @@ function renderSpots() {
     if (hideDone && isDone) continue;
     const row = document.createElement('div');
     row.className = 'item' + (isDone ? ' done' : '');
-    const head = `<div class="t">${esc(s.t)}${s.missable ? '<span class="tag miss">MISSABLE</span>' : ''}${s.kind === 'shop' ? '<span class="tag dlc">shop</span>' : ''}</div><div class="p">${esc(s.place)}</div>`;
+    const head = `<div class="t">${esc(s.t)}${spotTag(s)}${s.kind === 'shop' ? '<span class="tag dlc">shop</span>' : ''}</div><div class="p">${esc(s.place)}</div>`;
     if (mode === 'grid') {
       row.className += ' spotcards';
-      row.innerHTML = `<input type="checkbox" ${isDone ? 'checked' : ''}><div style="flex:1">${head}${s.note ? `<div class="note">${esc(s.note)}</div>` : ''}<div class="grid mini"></div></div>`;
+      row.innerHTML = `<input type="checkbox" ${isDone ? 'checked' : ''}><div style="flex:1">${head}${spotNote(s) ? `<div class="note${spotState(s) ? ' ' + spotState(s) : ''}">${esc(spotNote(s))}</div>` : ''}<div class="grid mini"></div></div>`;
       const g = row.querySelector('.grid');
       for (const name of s.cards) {
         const c = byName[key(cardName(name))];
-        if (c && c.a) g.appendChild(cardTile(c, s.missable || cardSources(c).missable));
+        if (c && c.a) g.appendChild(cardTile(c));
         else { const x = document.createElement('div'); x.className = 'gc txt'; x.textContent = name; g.appendChild(x); }
       }
     } else row.innerHTML = `<input type="checkbox" ${isDone ? 'checked' : ''}><div>${head}<div class="c">${s.cards.map(cardHtml).join(' · ')}</div></div>`;
@@ -424,6 +435,25 @@ function renderSpots() {
   }
   list.scrollTop = selCard ? 0 : top;
 }
+
+// 'lost': the opponent can't be played any more; 'moved': gone, but the card is somewhere else (RULES note)
+function spotState(s) {
+  const r = RULES[s.id], f = (SAVE && SAVE.facts) || {};
+  if (!r) return null;
+  if ((r.lost || []).some(x => f[x])) return 'lost';
+  if ((r.moved || []).some(x => f[x])) return 'moved';
+  return null;
+}
+// have / missed (every source lost) / missable / need
+function cardStatus(c) {
+  if (hasCard(c.n)) return 'have';
+  const src = sources[key(c.n)] || [];
+  if (src.length && src.every(s => spotState(s) === 'lost')) return 'missed';
+  return src.some(s => s.missable && spotState(s) !== 'lost') ? 'missable' : 'need';
+}
+const statusTag = st => st === 'missed' ? '<span class="tag gone">MISSED</span>' : st === 'missable' ? '<span class="tag miss">MISSABLE</span>' : '';
+const spotTag = s => { const st = spotState(s); return st === 'lost' ? '<span class="tag gone">MISSED</span>' : st === 'moved' ? '<span class="tag moved">MOVED</span>' : s.missable ? '<span class="tag miss">MISSABLE</span>' : ''; };
+const spotNote = s => spotState(s) === 'moved' ? RULES[s.id].note : spotState(s) === 'lost' ? 'No longer available in your game. ' + (s.note || '') : (s.note || '');
 
 function cardSources(c) {
   const src = sources[key(c.n)] || [];
@@ -436,7 +466,7 @@ function renderDetail(list) {
   if (!c) return;
   const { src, missable, text } = cardSources(c), own = hasCard(c.n);
   const d = document.createElement('div'); d.id = 'detail';
-  d.innerHTML = `<img src="${esc(c.a)}" alt=""><div><div class="t">${esc(c.n)}</div><span class="own ${own ? 'y' : 'n'}">${own ? '✔ Owned' : 'Missing'}</span>${missable && !own ? '<span class="tag miss">MISSABLE</span>' : ''}${c.d ? `<span class="tag dlc">${esc(c.d)}</span>` : ''}`
+  d.innerHTML = `<img src="${esc(c.a)}" alt=""><div><div class="t">${esc(c.n)}</div><span class="own ${own ? 'y' : 'n'}">${own ? '✔ Owned' : cardStatus(c) === 'missed' ? 'Missed: can no longer be won' : 'Missing'}</span>${own ? '' : statusTag(cardStatus(c) === 'missed' ? '' : cardStatus(c))}${c.d ? `<span class="tag dlc">${esc(c.d)}</span>` : ''}`
     + `<div class="src">${src.length ? src.map((s, i) => `<a data-i="${i}">${s.kind === 'shop' ? 'Buy' : 'Win'}: ${esc(s.t.replace(' (buy)', ''))}, ${esc(s.place)}</a>`).join('') : esc(text)}</div>`
     + `<label style="display:block;margin-top:8px;font-size:12px"><input type="checkbox" ${own ? 'checked' : ''}> I have this card</label>`
     + `<a style="font-size:11px;color:var(--dim);cursor:pointer" id="closeDetail">close</a></div>`;
@@ -461,21 +491,17 @@ function renderCards() {
     for (const c of group) {
       const own = hasCard(c.n);
       if (hideDone && own) continue;
-      const { missable } = cardSources(c);
+      const st = cardStatus(c);
       const el = document.createElement('div');
       if (mode === 'list') {
         const { src, text } = cardSources(c);
-        el.className = 'card' + (own ? ' have' : '');
-        el.innerHTML = `<span class="${own ? 'ok' : 'no'}">${own ? '✔' : '○'}</span><div><div>${esc(c.n)}${missable && !own ? '<span class="tag miss">MISSABLE</span>' : ''}${c.d ? `<span class="tag dlc">${esc(c.d)}</span>` : ''}</div><div class="src">${src.length ? src.map(s => `${s.kind === 'shop' ? 'Buy' : 'Win'}: ${esc(s.t.replace(' (buy)', ''))}, ${esc(s.place)}`).join(' · ') : esc(text)}</div></div>`;
+        el.className = 'card' + (own ? ' have' : st === 'missed' ? ' missed' : '');
+        el.innerHTML = `<span class="${own ? 'ok' : 'no'}">${own ? '✔' : st === 'missed' ? '✕' : '○'}</span><div><div>${esc(c.n)}${statusTag(st)}${c.d ? `<span class="tag dlc">${esc(c.d)}</span>` : ''}</div><div class="src">${src.length ? src.map(s => `${s.kind === 'shop' ? 'Buy' : 'Win'}: ${esc(s.t.replace(' (buy)', ''))}, ${esc(s.place)}`).join(' · ') : esc(text)}</div></div>`;
         el.style.cursor = 'pointer';
         el.onclick = () => selectCard(c);
         grid.appendChild(el); continue;
       }
-      el.className = 'gc' + (own ? ' have' : missable ? ' missable' : ' need') + (selCard === c.n ? ' sel' : '');
-      el.title = c.n + (own ? ' (owned)' : missable ? ' (missing, missable)' : ' (missing)');
-      el.innerHTML = `<img src="${esc(c.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="${esc(c.n)}">${missable && !own ? '<span class="badge tag miss">MISSABLE</span>' : ''}<div class="nm">${esc(c.n)}</div>`;
-      el.onclick = () => selectCard(c);
-      grid.appendChild(el);
+      grid.appendChild(cardTile(c));
     }
   }
   list.scrollTop = selCard ? 0 : top;

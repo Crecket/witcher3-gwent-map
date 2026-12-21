@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { newestSave } from './w3lib.mjs';
 
 const require = createRequire(import.meta.url);
-const { readCollection } = require('../gwent-save.js');
+const { readCollection, readFacts } = require('../gwent-save.js');
 const HERE = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
 const norm = s => (s.toLowerCase().startsWith('(buy) ') ? s.toLowerCase().slice(6) : s.toLowerCase()).trim();
@@ -26,9 +26,13 @@ const argv = process.argv.slice(2);
 const args = argv.filter(a => !a.startsWith('--'));
 const showDlc = argv.includes('--dlc');
 const file = args[0] ?? newestSave();
-let owned;
+const rules = JSON.parse(fs.readFileSync(path.join(HERE, 'missables.json'), 'utf8'));
+const ruleFacts = [...new Set(Object.values(rules).flatMap(r => [...(r.lost || []), ...(r.moved || [])]))];
+let owned, facts;
 try {
-  owned = readCollection(fs.readFileSync(file));
+  const buf = fs.readFileSync(file);
+  owned = readCollection(buf);
+  facts = readFacts(buf, ruleFacts);
 } catch (e) {
   console.error(e.message);
   process.exit(1);
@@ -36,12 +40,18 @@ try {
 
 const cards = JSON.parse(fs.readFileSync(path.join(HERE, 'cards.json'), 'utf8'));
 const spots = JSON.parse(fs.readFileSync(path.join(HERE, 'spots.json'), 'utf8'));
+// lost: that opponent can no longer be played in this save; moved: gone, but the card is elsewhere
+const spotState = s => { const r = rules[s.id]; if (!r) return null; if ((r.lost || []).some(x => facts[x])) return 'lost'; if ((r.moved || []).some(x => facts[x])) return 'moved'; return null; };
+const srcStates = new Map();
 const where = new Map();
 const addWhere = (k, v) => { if (!where.has(k)) where.set(k, []); where.get(k).push(v); };
 for (const s of spots) {
   for (const c of s.cards) {
     const how = c.startsWith('(buy)') || s.kind === 'shop' ? 'buy' : 'win';
-    const missTag = s.missable ? ' (MISSABLE)' : '';
+    const st = spotState(s);
+    if (!srcStates.has(norm(c))) srcStates.set(norm(c), []);
+    srcStates.get(norm(c)).push(st);
+    const missTag = st === 'lost' ? ' (MISSED)' : st === 'moved' ? ` (MOVED: ${rules[s.id].note})` : s.missable ? ' (MISSABLE)' : '';
     addWhere(norm(c), `${how}: ${s.t.replaceAll(' (buy)', '')}, ${s.place}${missTag}`);
   }
 }
@@ -55,13 +65,14 @@ for (const c of cards) {
 }
 
 const all = [...types.values()];
-const have = all.filter(t => t.have), miss = all.filter(t => !t.have);
+const isMissed = t => { const st = srcStates.get(norm(t.name)); return !t.have && !!st && st.length > 0 && st.every(x => x === 'lost'); };
+const have = all.filter(t => t.have), miss = all.filter(t => !t.have && !isMissed(t)), missed = all.filter(isMissed);
 const save = path.basename(file);
 const d = new Date(fs.statSync(file).mtimeMs);
 const when = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const byName = (a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
 console.log(`Save: ${save} (${when})`);
-console.log(`Have ${have.length} of ${types.size} ${showDlc ? 'card types' : 'base-game card types'}; missing ${miss.length}.\n`);
+console.log(`Have ${have.length} of ${types.size} ${showDlc ? 'card types' : 'base-game card types'}; missing ${miss.length}${missed.length ? `, missed for good ${missed.length}` : ''}.\n`);
 for (const f of ['Leader', 'Neutral', 'Northern Realms', 'Nilfgaard', "Scoia'tael", 'Monsters', 'Skellige']) {
   const group = miss.filter(t => t.faction === f).sort(byName);
   if (!group.length) continue;
@@ -74,7 +85,13 @@ for (const f of ['Leader', 'Neutral', 'Northern Realms', 'Nilfgaard', "Scoia'tae
   console.log();
 }
 
+if (missed.length) {
+  console.log(`Missed (can no longer be won in this save) (${missed.length})`);
+  for (const t of missed.sort(byName)) console.log(`  - ${t.name}: ${[...new Set(where.get(norm(t.name)) ?? [])].join('; ')}`);
+  console.log();
+}
+
 const js = path.join(HERE, 'missing.js');
 const names = list => list.map(t => t.name).sort();
-fs.writeFileSync(js, 'window.GWENT_SAVE = ' + pyJson({ save, date: when, missing: names(miss), have: names(have) }) + ';\n');
+fs.writeFileSync(js, 'window.GWENT_SAVE = ' + pyJson({ save, date: when, missing: names([...miss, ...missed]), have: names(have), facts }) + ';\n');
 console.log(`Map data updated: ${js}`);

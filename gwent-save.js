@@ -87,7 +87,42 @@
     return owned;
   }
 
-  const api = { readCollection, decompress };
+  // Returns { factName: value } for the wanted quest facts that are set in the save (value = sum of its entries).
+  // A fact is stored as [0x80 | name length][name][u16 0][u16 entry count] then per entry [i16 value][f32 time][f32 expiry].
+  function readFacts(buf, wanted) {
+    const body = buf instanceof Uint8Array && buf[0] === 0x53 && buf[1] === 0x41 ? buf : decompress(buf);
+    const v = new DataView(body.buffer, body.byteOffset, body.byteLength);
+    const out = {};
+    for (const name of wanted) {
+      const pat = new Uint8Array(name.length + 1);
+      pat[0] = 0x80 | name.length;
+      for (let i = 0; i < name.length; i++) pat[i + 1] = name.charCodeAt(i);
+      for (let at = indexOf(body, pat, 0); at >= 0; at = indexOf(body, pat, at + 1)) {
+        const q = at + pat.length;
+        if (q + 4 > body.length || v.getUint16(q, true) !== 0) continue;
+        const n = v.getUint16(q + 2, true);
+        if (n > 1000 || q + 4 + n * 10 > body.length) continue;
+        let sum = 0, ok = true;
+        for (let e = 0; e < n; e++) {
+          const ex = v.getFloat32(q + 4 + e * 10 + 6, true);
+          if (!(ex === -1 || ex === -2 || ex > 0)) { ok = false; break; }
+          sum += v.getInt16(q + 4 + e * 10, true);
+        }
+        if (ok) { if (sum) out[name] = sum; break; }
+      }
+    }
+    return out;
+  }
+  function indexOf(hay, pat, from) {
+    const first = pat[0];
+    outer: for (let i = hay.indexOf(first, from); i >= 0 && i <= hay.length - pat.length; i = hay.indexOf(first, i + 1)) {
+      for (let j = 1; j < pat.length; j++) if (hay[i + j] !== pat[j]) continue outer;
+      return i;
+    }
+    return -1;
+  }
+
+  const api = { readCollection, readFacts, decompress };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.GwentSave = api;
 })(typeof window !== 'undefined' ? window : globalThis);
