@@ -1213,5 +1213,32 @@
   "note": "Blood and Wine. Also a random reward from ordinary players. Not needed for Collect 'Em All.",
   "missable": false,
   "dlc": "Blood and Wine"
+ },
+ {
+  "id": "x-siegemaster",
+  "m": null,
+  "c": null,
+  "kind": "quest",
+  "t": "Nilfgaardian nobleman",
+  "place": "Royal Palace garden, Vizima (not on the map)",
+  "cards": [
+   "Foltest: The Siegemaster"
+  ],
+  "note": "Prologue only: play him in the palace garden at Vizima before you leave for Velen. There is no way back to Vizima, so the card is gone after that.",
+  "missable": true
+ },
+ {
+  "id": "x-bruxa-bw",
+  "m": null,
+  "c": null,
+  "kind": "quest",
+  "t": "Till Death Do You Part",
+  "place": "Toussaint, Blood and Wine quest (not on the map)",
+  "cards": [
+   "Vampire: Bruxa"
+  ],
+  "note": "Blood and Wine backup for the Vegelbud card: the reward for removing Louis' urn in Till Death Do You Part (you get Barclay Els or Bruxa, whichever you're missing).",
+  "dlc": "Blood and Wine",
+  "missable": false
  }
 ]

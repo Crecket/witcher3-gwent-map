@@ -54,7 +54,6 @@ for (const s of spots) {
     addWhere(norm(c), `${how}: ${s.t.replaceAll(' (buy)', '')}, ${s.place}${missTag}`);
   }
 }
-addWhere(norm('Foltest: The Siegemaster'), 'win: Nilfgaardian nobleman, Vizima palace garden (prologue only)');
 
 const types = new Map();
 for (const c of cards) {

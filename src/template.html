@@ -113,7 +113,8 @@
   #zoom .own.y { background:var(--green); color:#0c1a0c; }
   #zoom .own.n { background:#3a3127; color:var(--text); }
   #zoom .src { font-size:12px; color:var(--dim); }
-  #zoom .src a { display:block; color:var(--blue); cursor:pointer; font-size:13px; margin-top:8px; }
+  #zoom .src .zs { display:block; margin-top:8px; font-size:13px; color:var(--text); }
+  #zoom .src a.zs { display:block; color:var(--blue); cursor:pointer; font-size:13px; margin-top:8px; }
   #zoom .zn { font-size:12px; color:var(--dim); margin-top:2px; line-height:1.35; }
   #zoom .zt { display:block; margin-top:10px; font-size:12px; }
   .geralt div { width:26px; height:26px; border-radius:50%; background:radial-gradient(#f4efe6, #b9b3a8); border:2px solid #16130f; box-shadow:0 0 0 2px var(--gold), 0 2px 8px rgba(0,0,0,.8); color:#16130f; font:800 13px/22px system-ui; text-align:center; }
@@ -432,7 +433,7 @@ function showZoom(c) {
   const z = document.createElement('div'); z.id = 'zoom';
   z.innerHTML = `<img src="${esc(c.a)}" alt=""><div class="zi"><div class="t">${wk(c.n, 'card:' + c.n)}</div>`
     + `<span class="own ${own ? 'y' : 'n'}">${own ? '✔ Owned' : st === 'missed' ? 'Missed: can no longer be won' : 'Missing'}</span>${own || st === 'missed' ? '' : statusTag(st)}${c.d ? `<span class="tag dlc">${esc(c.d)}</span>` : ''}`
-    + `<div class="src">${src.length ? src.map((s, i) => `<a data-i="${i}">${s.kind === 'shop' ? 'Buy' : 'Win'}: ${esc(s.t.replace(' (buy)', ''))}, ${esc(s.place)}</a>${spotNote(s) ? `<div class="zn">${linkify(spotNote(s))}</div>` : ''}`).join('') : esc(text)}</div>`
+    + `<div class="src">${src.length ? src.map((s, i) => `<${MAPS[s.m] ? 'a' : 'span'} class="zs" data-i="${i}">${s.kind === 'shop' ? 'Buy' : 'Win'}: ${esc(s.t.replace(' (buy)', ''))}, ${esc(s.place)}</${MAPS[s.m] ? 'a' : 'span'}>${spotNote(s) ? `<div class="zn">${linkify(spotNote(s))}</div>` : ''}`).join('') : esc(text)}</div>`
     + `<label class="zt"><input type="checkbox" ${own ? 'checked' : ''}> I have this card</label></div>`;
   document.body.appendChild(z);
   z.querySelector('input').onchange = e => { ticks[c.n] = e.target.checked; store('gwentCardTicks', ticks); render(); showZoom(c); };
@@ -546,7 +547,7 @@ const spotNote = s => spotState(s) === 'moved' ? RULES[s.id].note : spotState(s)
 function cardSources(c) {
   const src = sources[key(c.n)] || [];
   return { src, missable: src.some(s => s.missable),
-    text: src.length ? null : (c.n === 'Foltest: The Siegemaster' ? 'Nilfgaardian nobleman, Vizima palace garden (prologue only)' : 'Random reward from gwent players or merchant stock') };
+    text: src.length ? null : 'Random reward from gwent players or merchant stock' };
 }
 
 function renderCards() {
