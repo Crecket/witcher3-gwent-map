@@ -1,0 +1,590 @@
+# Where every gwent card comes from
+
+One section per card name in `cards.json`, grouped by faction as in the game, leaders last within each faction. Each section says who gives the card, what has to happen first, when the source goes away, what happens then, and which save facts mark those points. "Wiki" means the witcher.fandom.com page for the card unless another page is named. "Game" means the game's own files in the Steam install: quest graphs (`.w2phase`) in `content0/bundles/startup.bundle` (base game), `ep1.bundle` (Hearts of Stone) and `bob.bundle` (Blood and Wine), shop stocks in `def_loot_shops.xml`, and scripts in `content0/scripts`. Where the wiki and the game disagree, the game wins and the section says so. Anything not confirmed in either is marked "unverified".
+
+## How the common sources work
+
+**Random reward.** Ordinary gwent players (innkeeps, merchants and craftsmen you can challenge) give one card on your first win against each of them. Game: `GiveMerchantRandomGwintCardToPlayerQuest` in `scripts/game/quests/quest_function.ws` picks it at random from a fixed pool of 51 cards you have not yet been given, then sets `merchant_card_<tag>_card_already_given`; after that the player only gives crafting items. The pool: Impenetrable Fog, Biting Frost, Torrential Rain, Clear Weather, Arachas Behemoth, Assire var Anahid, Filavandrel aén Fidháil, Cahir, Celaeno Harpy, Ciaran aep Easnillien, Cockatrice, Crone: Brewess, Dennis Cranmer, two Dwarven Skirmishers, two Dol Blathanna Scouts, two Elven Skirmishers, Emiel Regis, Endrega, Fire Elemental, Forktail, Frightener, Gargoyle, Vampire: Garkain, two Ghouls, Grave Hag, Griffin, Havekar Healer, Havekar Smuggler, Ida Emean aep Sivney, Imlerith, Kayran, Toruviel, Nekker, Philippa Eilhart, Plague Maiden, Renuald aep Matsen, Riordain, Rotten Mangonel, Shilard Fitz-Oesterlen, Siege Tower, Stefan Skellen, Vanhemar, Vattier de Rideaux, Villentretenmerth, Vreemde, Vrihedd Brigade Recruit, Wyvern. There are far more ordinary players than pool cards, so none of these can be missed. Script quirk: the pick uses `RandRange(size - 1)`, so the last entry in the remaining list is never chosen while more than one card is left; it does not stop you finishing the pool.
+
+**Starter decks.** A new game gives the Northern Realms deck (two of each weather card, Ves, Keira Metz, Síle de Tansarville, Sabrina Glevissig, Sheldon Skaggs, Dethmold, Prince Stennis, two Trebuchets, two Poor Fucking Infantry, Redanian Foot Soldier, two Ballistae, three Kaedweni Siege Experts, Siegfried of Denesle, two Blue Stripes Commandos, Dun Banner Medic, leader Foltest: King of Temeria), plus Yarpen Zigrin and a second Redanian Foot Soldier. Game: deck collection `North`, difficulty 1, in `def_gwint_decks.xml`. The other factions' starter leaders (Emhyr: His Imperial Majesty, Francesca: Pureblood Elf, Eredin: Commander of the Red Riders) are the leaders of the empty `Nilf`, `scotial` and `nml` collections; they come when that faction's deck unlocks (the unlock itself is engine code, not checked).
+
+**Skellige starter deck (Blood and Wine).** Game: `UnlockSkelligeGwentDeck` in `quest_function.ws` gives Mardroeme, Hjalmar, Holger Blackhand, Madman Lugos, Donar an Hindar, Udalryk, Birna Bran, Blueboy Lugos, Svanrige, Berserker, Young Berserker, three Clan an Craite Warriors, Clan Tordarroch Armorsmith, Clan Heymaey Skald, two Light Longships, two War Longships, two Clan Brokvar Archers and a Clan Drummond Shield Maiden, sets `skel_gwint_base_deck_given` and unlocks the deck (leader Crach an Craite). `cg700_card_game` calls it once you hold the item `cg700_base_deck`, which Count Martin Monnier hands over (scene `cg700_01_meeting_monnier`). Wiki (Gwent: Never Fear, Skellige's Here): also when you first win a Skellige card from a random player.
+
+**Toussaint innkeeps (Blood and Wine).** Every innkeep in Toussaint uses one shop, `_EP2_store__Innkeeper` (game: bob `def_loot_shops.xml`; entities shop_02_crossing, shop_18_cocatrice_inn, shop_19_rafstmen_village, shop_25_tournament_meadows, shop_31_trappers_village, shop_37_city_west, shop_53_foxhollow and Hugo Monnart in mq7021). It stocks almost every base-game shop card, so with Blood and Wine installed no base-game shop card can be missed except Foltest: Lord Commander of the North.
+
+## Neutral
+
+### Decoy
+Bought. Game: Elsa (`Innkeeperess_Prologue`, White Orchard, prologue only), the Crow's Perch quartermaster (`Barons_Quartermaster`) and the Seven Cats Inn innkeep (`Seven_Cats_Inn`). Wiki agrees. Not missable: the quartermaster and Seven Cats stay all game.
+
+### Commander's Horn
+Bought. Game: Inn at the Crossroads innkeep (`Crossroads_Innkeeper`), Marquise Serenity at the Passiflora, Stjepan at The Alchemy (`Innkeeper_Stjepan`), the Hearts of Stone circus merchant. Wiki adds the Lindenvale innkeep (same stock as the Crossroads). Not missable.
+
+### Scorch
+Bought. Game: Cunny of the Goose innkeep (`Gooses_Cunt_Barkeep`), Jonas at The New Port in Kaer Trolde (`Kaer_Trolde_Inn`), Urialla Harbor innkeep (`Tuiseach_Inn`). Wiki agrees. Not missable.
+
+### Biting Frost
+Two in the Northern Realms starter deck, one from the random pool. Game: `def_gwint_decks.xml` and the pool. Wiki agrees. Not missable.
+
+### Impenetrable Fog
+Two in the starter deck, one from the random pool. Same sources as Biting Frost. Not missable.
+
+### Torrential Rain
+Two in the starter deck, one from the random pool. Same sources as Biting Frost. Not missable.
+
+### Clear Weather
+Two in the starter deck, one from the random pool. Same sources as Biting Frost. Not missable.
+
+### Geralt of Rivia
+Won from Thaler at the Seven Cats Inn, Novigrad. Precondition: A Deadly Plot finished (`sq315_fdb_quest_complete`). If you beat Roche first, the game sets `cg300_talar_omitted` and Thaler becomes his own quest, Gwent: Playing Thaler; otherwise he is part of Gwent: Old Pals after Roche. Game: `cg_card_minigame_meta`, phases "Talar" and "Talar Standalone". When Thaler dies in Reason of State (`mq3035_fdb_roche_talar_dead`), the gwent dialog is cut and layer `cg100_talar_card_locker` shows the card in a locker at the Seven Cats Inn, so the card is never lost. Bug: in the Old Pals branch the objective then waits for `gwint_card_barclay` instead of the Geralt card and never completes (game graph; the wiki also reports the objective not resolving). `cg300_talar_omitted` does not make Thaler unavailable. Wiki: Thaler during Gwent: Old Pals or Gwent: Playing Thaler. Two indices (7 and 26) share this name; 26 is a leftover duplicate and the save only needs one.
+
+### Vesemir
+Won from Vimme Vivaldi at the Vivaldi bank, Hierarch Square, Novigrad: the first opponent of Gwent: Big City Players (unlocks on `cg_vimme_vivaldi_discovered`). Game: `cg300_novigrad` phase "Vimme Vivaldi". Wiki agrees. Not missable.
+
+### Yennefer of Vengerberg
+Won from Stjepan, innkeep of The Alchemy in Oxenfurt, Gwent: Playing Innkeeps. Unlocks once `cg_stjepan_discovered` or `q001_talked_about_stjepan` is set. Game: `cg_card_minigame_meta` phase "Stjepan". Wiki agrees. Not missable.
+
+### Cirilla Fiona Elen Riannon
+Won from the Scoia'tael merchant camped in the woods west of Novigrad during Gwent: Big City Players. Game: `cg300_novigrad` phase "Scoia'teal Trader" runs independently of Dijkstra; if the quest is no longer active or the game has ended (`witcher3_game_finished`) the game still hands you Ciri after the win. Wiki agrees. Not missable. Two indices (10 and 27) share this name; one is enough.
+
+### Triss Merigold
+Won from Lambert, Gwent: Old Pals (after Roche, and after Thaler when A Deadly Plot was done). Wiki and the spot note: Lambert is in Novigrad only during Following the Thread (Seven Cats Inn until the Vienne scene, then the Nowhere Inn until Ugly Baby), otherwise at Kaer Morhen. Game: `cg_card_minigame_meta` phase "Lambert": a gwent win against him during No Place Like Home (`q401_lambert_defeated_in_gwint`) also gives Triss. When he dies in The Battle of Kaer Morhen (`q403_lambert_dead`), when Keira saved him and the battle is over (`q403_completed` with `q403_keira_saved_lambert`), or when the game ends (`witcher3_game_finished`), layer `cg300_lamberts_card_locker` shows the card in a locker in the Kaer Morhen keep. Never lost.
+
+### Dandelion
+Won at the Vegelbud masquerade in A Matter of Life and Death: the third of three games against the card master (Monsters deck). Game: `sq301_dawn_estate`: NilfNormal then ScoiaNormal then NMLNormal, facts `sq301_cards_won1..3`; a loss allows a retry. Lost for good when the party phase ends (`sq301_completed`) or the quest fails (`sq301_failed`); no failsafe exists, and `cg_card_minigame_meta` treats it as missed. No other source. Wiki agrees.
+
+### Zoltan Chivay
+Won from Aldert Geert at the White Orchard inn, the gwent tutorial; he also gives the Gwent Almanac (game: reward `cg_academic`). He is gone once you leave White Orchard for Vizima (`q002_prologue_point_of_no_return`). Game: `quest_npcs_default_dialogues` bugfix phase "Missing Zoltan Card" puts the card into container `q001_academic_book_container` if you have none. Wiki: found under the Hanged Man's Tree in Velen, with Aldert's body and book. So the card moves, never lost.
+
+### Emiel Regis Rohellec Terzieff
+Random pool only (game). Wiki agrees. Added in a patch; not part of the 120 counted by Collect 'Em All. Not missable.
+
+### Villentretenmerth
+Random pool only (game). Wiki agrees. Patch card, not counted by Collect 'Em All. Not missable.
+
+### Mysterious Elf
+Won from Gremist north of Gedyneith, Gwent: Skellige Style, after Ermion. Game: `cg200_skellige` phase "Gremista" gives `gwint_card_avallach` and sets `cg200_gremista_gwint_unlocked`; winning him unlocks Madman Lugos. Wiki: Gremist only plays after Practicum in Advanced Alchemy (not traced in the graph). No loss condition in the game graph. Not missable.
+
+### Olgierd von Everec (Hearts of Stone)
+Won from Shani in her default dialogue (deck `Shani`), fact `cg600_won_card_from_shani`. Game: `quest_npcs_default_dialogues_ep1`. Failsafe: `ep1_bugfixes` phase "cg600_gwent" waits for the Hearts of Stone finale (q605 journal success) and, if you have no Olgierd card, shows layer `cg600\shani_card` (position from the level: map about [153.4, 163.4], Oxenfurt). Wiki: also found at the top of Shani's Clinic after the main questline. Never lost.
+
+### Gaunter O'Dimm (Hearts of Stone)
+Won from Robert Hilbert, the gambler at the Borsodi auction banquet in Open Sesame!. Game: `q603_bank` phase "Gambler" (`deckName=Gambler`), sets `q603_gambler_lost_in_gwent` and gives `gwint_card_mrmirror`. Failsafe: after the auction (`q603_auction_done`) without the card, `ep1_bugfixes` sets `q603_gamblers_card_failsafe_unlocked` and waits for you to obtain it; the fact is used in the circus camp merchant's dialogue scene. Whether he gives or sells it is unverified. Wiki: won from Hilbert.
+
+### Gaunter O'Dimm: Darkness (Hearts of Stone)
+Bought: one from Dulla kh'Amanni at Upper Mill (`Ofir_merchant`), two from the circus camp merchant (`Circus_camp_merchant`). Game and wiki agree. Not missable.
+
+### Cow (Hearts of Stone)
+Found on a box upstairs in the barn in Brunwich, any time (wiki; easiest during Dead Man's Party). Game: entity `q602_gwent_cow_card` (ep1 `def_loot_quests.xml`), level position map about [246.1, 197.2]. Not missable.
+
+### Bovine Defense Force (Hearts of Stone)
+Not a collectible card: it is summoned when the Cow leaves the battlefield (wiki). It will always show as missing in the save checker.
+
+### Skellige Storm (Blood and Wine)
+Won (fixed card via `GiveSpecificGwentCardViaMerchantQuest`) from the Tourney Grounds armorer (shop_12), the Tourney Grounds barber (shop_14) and the Beauclair Port butcher (shop_22). Game: `bob_shops_and_craftsmen`. Also in the loot of container `mq7001_card_container` (bob `def_loot_quest.xml`) and in `sq701_tournament_backup`. Wiki lists the three players. Not missable.
+
+### Roach
+Bonus card (`dlc: bonus` in `cards.json`), not part of any collection quest; ignored by the tools.
+
+## Northern Realms
+
+### Vernon Roche
+Won from Haddy (Hadko), a boy in Midcopse, Gwent: Velen Players. Game: `cg100_no_mans_land` phase "Prodigy" unlocks (`cg100_prodigy_unlocked`) after you beat the Boatwright or the Old Sage, which in turn unlock after the Baron phase. No loss condition. Wiki agrees.
+
+### John Natalis
+Reward from Zoltan in A Dangerous Game (Rosemary and Thyme, Novigrad) if you take the cards (`sq310_fdb_cards_taken`; reward `sq310_gwint_cards` = Fringilla, Natalis, Isengrim) instead of the crowns (`sq310_coins`). Game: `sq310_dangerous_game`. Backup: in The Great Escape the Prison Warden (`q310_wh_officer`) is given every one of the three you lack (`q310_pregeels_new`), so you loot them from his body. Wiki agrees. Not missable, since The Great Escape is a required main quest.
+
+### Esterad Thyssen
+Won from Dijkstra at his bathhouse, Gwent: Big City Players, after Vivaldi and Serenity and once `dijkstra_met` is set. Game: `cg300_novigrad` phase "Dijkstra". If Dijkstra dies (`mq3035_fdb_dijkstra_dead`), Roche and Thaler die (`mq3035_fdb_roche_talar_dead`), Dijkstra is crippled (`q310_dijkstras_other_leg`) or the game ends (`witcher3_game_finished`), the failsafe gives Esterad Thyssen and Francesca: The Beautiful automatically once the Dijkstra step is reached. Never lost. Wiki: won from Dijkstra.
+
+### Philippa Eilhart
+Random pool only (game). Wiki agrees. Not missable.
+
+### Thaler
+Bought from the Arinbjorn innkeep, Skellige. Game: `Arinbjorn` stock (Thaler, Crone: Whispess, Fiend, Arachas). Wiki agrees. Not missable.
+
+### Ves
+Northern Realms starter deck (game, wiki).
+
+### Siegfried of Denesle
+Starter deck.
+
+### Yarpen Zigrin
+Given on a new game together with the starter deck (game: added alongside the starter in the new-game setup; wiki "part of the base deck").
+
+### Sigismund Dijkstra
+Won from the Bloody Baron at Crow's Perch, the first opponent of Gwent: Velen Players. Precondition: `cg_baron_discovered`. Game: `cg100_no_mans_land` phase "Baron". He stays until Return to Crookback Bog ends (`q107_complete` or `q107_failed`) or the story moves past it (`q402_escort_completed`, set in the "fail story sidequests" step when you leave for the Isle of Mists). If you promised to help the children (`q105_will_help_children`) the game waits further until the hanging is reported (`q107_baron_hanged`) or the quest fails. Family Matters alone does not end it. Then the gwent dialog is cut and layer `cg100_barons_card_locker` shows his notes (`cg100_barons_notes`) with the card in his office; picking them up gives the card and unlocks the other Velen players. Never lost. Wiki agrees (note on patch 1.20).
+
+### Keira Metz
+Starter deck.
+
+### Síle de Tansarville
+Starter deck.
+
+### Sabrina Glevissig
+Starter deck.
+
+### Sheldon Skaggs
+Starter deck.
+
+### Dethmold
+Starter deck.
+
+### Prince Stennis
+Starter deck.
+
+### Trebuchet
+Two copies (indices 120, 121), both in the starter deck.
+
+### Poor Fucking Infantry
+Starter deck (two in the deck list), plus bought from the Midcopse merchant (`Mouths_Shopkeeper`) and the Lindenvale merchant (`Midcotts_trader`). Game; the wiki agrees on the merchants. Not missable. Note: the game's store names are swapped relative to the villages: `Mouths_Shopkeeper` is Midcopse (its notice board is `mouths_notice_board`) and `Midcotts_trader` is Lindenvale; the wiki's per-village lists match this.
+
+### Crinfrid Reavers Dragon Hunter
+Bought from Elsa or Bram in White Orchard (prologue only), the Midcopse merchant and the Claywich merchant (`Glinsks_Trader`); also every Toussaint innkeep. Game and wiki agree. Not missable.
+
+### Redanian Foot Soldier
+Starter deck, plus the extra one given on a new game.
+
+### Catapult
+Bought from Elsa or Bram (prologue), Marquise Serenity at the Passiflora, the circus merchant (Hearts of Stone). Not missable.
+
+### Ballista
+Two copies, both in the starter deck.
+
+### Kaedweni Siege Expert
+Three in the starter deck. Sold by nobody: the old spot entry listing it at the Inn at the Crossroads was wrong (the Crossroads sells Siege Engineer).
+
+### Blue Stripes Commando
+Two in the starter deck; also sold by Elsa or Bram (prologue), the Crow's Perch quartermaster and the Midcopse merchant. Not missable.
+
+### Siege Tower
+Random pool only (game). Wiki agrees.
+
+### Dun Banner Medic
+Starter deck.
+
+### Foltest: King of Temeria
+Leader of the starter deck.
+
+### Foltest: Lord Commander of the North
+Bought from Elsa (`Innkeeperess_Prologue`) at the White Orchard inn or from Bram (`Griffon_merchant`) in White Orchard village. Neither exists after the prologue, and no other shop stocks it (not even the Toussaint innkeeps). Lost for good when you leave White Orchard (`q002_prologue_point_of_no_return`). Wiki agrees.
+
+### Foltest: The Siegemaster
+Won from the Nilfgaardian nobleman in the Royal Palace garden at Vizima during the prologue (game: `persistent_content` gives `foltest_silver` on the first win; wiki agrees). Lost once you leave Vizima; no fact rule in `missables.json` because there is no map spot for Vizima (the save checker prints it as a fixed source line).
+
+### Foltest: The Steel-Forged
+Won from Bernard Tulle, the first opponent in High Stakes at the Passiflora (reward `sq306_01`). Precondition: the High Stakes notice, which appears after Pyres of Novigrad; 1000 crowns entry. Game: `sq306_maverick`. Each opponent you beat gives his card; a loss knocks you out (if you did not hear Sasha out, a loss fails the quest). `sq306_completed` is set on every ending, after which no card can be won. The wiki adds that leaving the Passiflora mid-tournament fails it, and that Blindingly Obvious can fail it.
+
+### Foltest: Son of Medell (Hearts of Stone)
+Bought from the circus camp merchant near Carsten (`Circus_camp_merchant`). Game and wiki agree. Not missable.
+
+## Nilfgaard
+
+### Letho of Gulet
+Won from the Boatwright in Oreton, Gwent: Velen Players, after the Baron phase. Game: `cg100_no_mans_land` "Boat Builder". No loss condition. Wiki agrees.
+
+### Menno Coehoorn
+Won from the Inn at the Crossroads innkeep, Gwent: Playing Innkeeps. Game: `cg_card_minigame_meta` "Crossroads Innkeeper". No loss condition. Wiki agrees.
+
+### Morvran Voorhis
+Won from Marquise Serenity at the Passiflora, Gwent: Big City Players, after Vivaldi. Game: `cg300_novigrad` "Serenity" (`gwint_card_moorvran`). No loss condition. Wiki agrees.
+
+### Tibor Eggebracht
+Won from Olivier, innkeep of the Kingfisher, Gwent: Playing Innkeeps. Game: `cg_card_minigame_meta` "Olivier". If Olivier dies in Now or Never and Geralt sees it (`q309_saw_olivier_dead`), layer `cg300_oliviers_card_stash` shows the card in the room next to the bar; a replacement innkeep then plays ordinary games (random rewards). Never lost. Wiki agrees.
+
+### Albrich
+Bought from the Crow's Perch merchant (`Barons_Village_Trader`); wiki adds the Devil's Pit merchant (same stock). Also every Toussaint innkeep. Not missable.
+
+### Assire var Anahid
+Random pool only.
+
+### Cynthia
+Bought from the Crow's Perch quartermaster (`Barons_Quartermaster`); also every Toussaint innkeep. The quartermaster stays after the Baron leaves (not traced in detail; the wiki raises no warning). Not missable as far as known.
+
+### Fringilla Vigo
+A Dangerous Game reward, or looted from the Prison Warden in The Great Escape; see John Natalis. Not missable.
+
+### Morteisen
+Bought from the Midcopse merchant (`Mouths_Shopkeeper`); also every Toussaint innkeep. Not missable.
+
+### Rainfarn
+Bought from the Lindenvale merchant (`Midcotts_trader`); also every Toussaint innkeep. The old spot entry put it at Midcopse, which was wrong. Not missable.
+
+### Renuald aep Matsen
+Random pool only.
+
+### Rotten Mangonel
+Random pool only.
+
+### Shilard Fitz-Oesterlen
+Random pool only.
+
+### Stefan Skellen
+Random pool only.
+
+### Sweers
+Bought from the Claywich merchant (`Glinsks_Trader`): a trader caged by deserters southeast of Boatmakers' Hut (encounter `lw_cp13_renegade_encampment`). Open the cage (`lw_cp13_cage_door_opened`); he walks to Claywich and his shop opens when he arrives or when `lw_cp13_completed` is set. No story event removes him, so there is no lost fact; the risk is the encounter bugging before he arrives (wiki). Every Toussaint innkeep also sells Sweers.
+
+### Vanhemar
+Random pool only.
+
+### Vattier de Rideaux
+Random pool only.
+
+### Vreemde
+Random pool only.
+
+### Cahir Mawr Dyffryn aep Ceallach
+Random pool only.
+
+### Puttkammer
+Bought from the Claywich merchant; see Sweers. Also every Toussaint innkeep.
+
+### Etolian Auxiliary Archers
+Bought from the Lindenvale merchant and the Claywich merchant; also every Toussaint innkeep. Not missable.
+
+### Black Infantry Archer
+Bought from the Lindenvale merchant and the Claywich merchant; also every Toussaint innkeep. Not missable.
+
+### Heavy Zerrikanian Fire Scorpion
+Bought from the Lindenvale merchant; also every Toussaint innkeep. Not missable.
+
+### Zerrikanian Fire Scorpion
+Bought from the Crow's Perch merchant (wiki: or Devil's Pit); also every Toussaint innkeep. Not missable.
+
+### Impera Brigade Guard
+Bought from Cunny of the Goose, the Seven Cats Inn, the Crow's Perch merchant and the Inn at the Crossroads (wiki: or Lindenvale innkeep); also Toussaint innkeeps. Not missable.
+
+### Nausicaa Cavalry Rider
+Bought from the Crow's Perch quartermaster, the Crow's Perch merchant and the Inn at the Crossroads; also Toussaint innkeeps. Not missable.
+
+### Siege Engineer
+Bought from the Inn at the Crossroads innkeep (wiki: or Lindenvale innkeep); also Toussaint innkeeps. Not missable.
+
+### Young Emissary
+Bought from Cunny of the Goose and the Seven Cats Inn; also Toussaint innkeeps. Not missable.
+
+### Siege Technician
+Bought from the Golden Sturgeon innkeep and the circus merchant (Hearts of Stone); also Toussaint innkeeps. Not missable.
+
+### Emhyr var Emreis: His Imperial Majesty
+Starter leader of the Nilfgaard deck.
+
+### Emhyr var Emreis: Emperor of Nilfgaard
+Bought from the Inn at the Crossroads innkeep (wiki: or Lindenvale innkeep); also Toussaint innkeeps. Not missable.
+
+### Emhyr var Emreis: The White Flame
+Given on finishing Gwent: Skellige Style. Game: `cg200_skellige` gives `gwint_card_emhyr_silver` once both the Sjusta and the Madman Lugos branches are done (an And block; the Lugos branch also completes when you pick up his card from the locker). Never lost.
+
+### Emhyr var Emreis: The Relentless
+Won from Sasha (Carthia van Canten) in High Stakes (reward `sq306_02`). See Foltest: The Steel-Forged for the conditions. Lost with `sq306_completed` if not won.
+
+### Emhyr var Emreis: Invader of the North (Hearts of Stone)
+Bought from the circus camp merchant. Not missable.
+
+## Scoia'tael
+
+### Eithné
+Won from Zoltan at Rosemary and Thyme, the first opponent of Gwent: Old Pals. Game: `cg_card_minigame_meta` "Zoltan"; no loss condition. Wiki agrees.
+
+### Saesenthessis
+Won from Vernon Roche at the Temerian Partisan Hideout, Gwent: Old Pals, after Zoltan. Game: `gwint_card_saskia`. If Roche dies in Reason of State (`mq3035_fdb_roche_talar_dead`), layer `cg300_roches_card_stash` shows his notes (`cg300_roches_list`) with the card at the hideout. Never lost.
+
+### Isengrim Faoiltiarna
+A Dangerous Game reward, or looted from the Prison Warden in The Great Escape; see John Natalis.
+
+### Iorveth
+Reward for the Skellige side quest Shock Therapy (wiki). Not traced in the game files; not missable as far as known.
+
+### Dennis Cranmer
+Random pool only.
+
+### Milva
+Won at the Vegelbud masquerade (A Matter of Life and Death), first game, Nilfgaard deck (`sq301_cards_won1`). Lost with `sq301_completed` or `sq301_failed`; see Dandelion.
+
+### Ida Emean aep Sivney
+Random pool only.
+
+### Filavandrel aén Fidháil
+Random pool only.
+
+### Yaevinn
+Won from Sjusta at Kaer Trolde Harbor, Gwent: Skellige Style, after Crach (or after Draug is auto-given). Game: `cg200_skellige` "Sjusta"; no loss condition. With Blood and Wine installed, losing to him sets `cg200_sjusta_active` and the win can be completed later (`cg200_sjusta_defeated`). Not missable.
+
+### Toruviel
+Random pool only.
+
+### Riordain
+Random pool only.
+
+### Ciaran aep Easnillien
+Random pool only.
+
+### Barclay Els
+Bought from the Golden Sturgeon innkeep and the circus merchant (Hearts of Stone); also Toussaint innkeeps. Wiki: also a possible reward in Till Death Do You Part (Blood and Wine); game: `mq7001_rest_in_peace` checks for Barclay or Bruxa at that step. Not missable.
+
+### Havekar Smuggler
+Bought from the Kingfisher and the Seven Cats Inn, one from the random pool, and the circus merchant; also Toussaint innkeeps. Not missable.
+
+### Vrihedd Brigade Veteran
+Bought from Stjepan and the Kingfisher, and the circus merchant; also Toussaint innkeeps. Not missable.
+
+### Dol Blathanna Scout
+One bought at the Golden Sturgeon, two from the random pool; also the circus merchant and Toussaint innkeeps. Not missable.
+
+### Dwarven Skirmisher
+One bought from Stjepan, two from the random pool; also Toussaint innkeeps. Not missable.
+
+### Mahakaman Defender
+Bought from the Kingfisher, Seven Cats Inn, Golden Sturgeon, Marquise Serenity and Stjepan; three from the circus merchant; Toussaint innkeeps carry four. Not missable.
+
+### Elven Skirmisher
+One bought at Urialla Harbor, two from the random pool; also Toussaint innkeeps. Not missable.
+
+### Vrihedd Brigade Recruit
+Random pool only.
+
+### Dol Blathanna Archer
+Bought from Marquise Serenity and the circus merchant; also Toussaint innkeeps. Not missable.
+
+### Havekar Healer
+Bought from the Kingfisher and Cunny of the Goose, one from the random pool, and the circus merchant; also Toussaint innkeeps. Not missable.
+
+### Schirrú (Hearts of Stone)
+Won from the circus camp merchant northwest of Carsten on your first win (game: ep1 `GiveSpecificGwentCardViaMerchantQuest` with `circus_camp_merchant_01`). Not missable.
+
+### Francesca Findabair: Pureblood Elf
+Starter leader of the Scoia'tael deck.
+
+### Francesca Findabair: Daisy of the Valley
+Bought from the Cunny of the Goose innkeep; also Toussaint innkeeps. Not missable.
+
+### Francesca Findabair: The Beautiful
+Given on finishing Gwent: Big City Players (`gwint_card_francesca_silver`), and also by the Dijkstra failsafe described under Esterad Thyssen. Never lost.
+
+### Francesca Findabair: Queen of Dol Blathanna
+Won from Finneas in High Stakes (reward `sq306_03`). Lost with `sq306_completed` if not won.
+
+### Francesca Findabair: Hope of the Aen Seidhe (Hearts of Stone)
+Bought from Dulla kh'Amanni at Upper Mill (`Ofir_merchant`). Not missable as far as known.
+
+## Monsters
+
+### Draug
+Won from Crach an Craite at Kaer Trolde, Gwent: Skellige Style, after Ermion. Game: `cg200_skellige` "Crach". When the battle at Kaer Trolde starts in On Thin Ice (`q502_fdb_patrol_1_start`), Crach is gone and the game gives Draug automatically and moves the quest on to Sjusta. Never lost.
+
+### Kayran
+Random pool only.
+
+### Imlerith
+Random pool only.
+
+### Leshen
+Won from Ermion (Mousesack) at Gedyneith, the first opponent of Gwent: Skellige Style (unlocks on `cg_mousesack_discovered`, after Echoes of the Past per the wiki). No loss condition.
+
+### Forktail
+Random pool only.
+
+### Earth Elemental
+Bought from Jonas at The New Port, Kaer Trolde; also Toussaint innkeeps. Not missable.
+
+### Fiend
+Bought from the Arinbjorn innkeep; also Toussaint innkeeps. Not missable.
+
+### Plague Maiden
+Random pool only.
+
+### Griffin
+Random pool only.
+
+### Werewolf
+Bought from the Urialla Harbor innkeep; also Toussaint innkeeps. Not missable.
+
+### Botchling
+Bought from Jonas at The New Port; also Toussaint innkeeps. Not missable.
+
+### Frightener
+Random pool only.
+
+### Ice Giant
+Bought from the Svorlag innkeep (`Brokvar_Innkeeper`); also Toussaint innkeeps. Not missable.
+
+### Endrega
+Random pool only.
+
+### Harpy
+Bought from the Harviken innkeep (`Dimun_Tavern`); also Toussaint innkeeps. Not missable.
+
+### Cockatrice
+Random pool only. Patch card.
+
+### Gargoyle
+Random pool only.
+
+### Celaeno Harpy
+Random pool only.
+
+### Grave Hag
+Random pool only.
+
+### Fire Elemental
+Random pool. Wiki: also a 50% chance in a chest in the house in Freya's garden at Hindar during In Wolf's Clothing (not checked in the game files).
+
+### Foglet
+Bought from the Svorlag innkeep; also Toussaint innkeeps. Not missable.
+
+### Wyvern
+Random pool only.
+
+### Arachas Behemoth
+Random pool only.
+
+### Arachas
+Three copies: bought at Arinbjorn, Urialla Harbor and Svorlag (game stocks; wiki agrees); Toussaint innkeeps carry three. Not missable.
+
+### Nekker
+Three copies: bought at Harviken, one from the random pool, and (wiki only) looted from Hammond's body during Following the Thread. Toussaint innkeeps also sell one. Not missable.
+
+### Vampire: Ekimmara
+Bought from the Svorlag innkeep; also Toussaint innkeeps. Not missable.
+
+### Vampire: Fleder
+Bought from the Harviken innkeep; also Toussaint innkeeps. Not missable.
+
+### Vampire: Garkain
+Random pool only.
+
+### Vampire: Bruxa
+Won at the Vegelbud masquerade, second game, Scoia'tael deck (`sq301_cards_won2`); lost with `sq301_completed` or `sq301_failed` like Milva and Dandelion. Blood and Wine backup: reward for removing Louis' urn in Till Death Do You Part (wiki; game: `mq7001_rest_in_peace` waits for Barclay Els or Bruxa at that step). There is no map spot for the Blood and Wine source yet, so the save checker can call Bruxa "missed" for a player who still has that quest open.
+
+### Vampire: Katakan
+Won from Madman Lugos at Kaer Muire, Gwent: Skellige Style, after Gremist. If Lugos dies in Battle Preparations (`q210_lugos_dead`, set in `q210_precanaris`; wiki: unless Svanrige is king), layer `cg200_lugos_the_mad_card_locker` shows the card in a locker at Kaer Muire. Never lost.
+
+### Ghoul
+Three copies: two from the random pool, one bought at Harviken; also Toussaint innkeeps. Not missable.
+
+### Crone: Brewess
+Random pool only.
+
+### Crone: Weavess
+Won from the Old Sage (hermit) in Benek, Gwent: Velen Players, after the Baron phase. No loss condition.
+
+### Crone: Whispess
+Bought from the Arinbjorn innkeep; also Toussaint innkeeps. Not missable.
+
+### Toad (Hearts of Stone)
+Won from Olgierd in his default dialogue (deck `Olgierd`, fact `cg600_won_card_from_olgierd`). Failsafe: after the Hearts of Stone finale, if you lack it, `ep1_bugfixes` shows layer `cg600\olgierds_card` on a table at The Alchemy, Oxenfurt (level position map about [155.7, 164.8]; the wiki agrees on The Alchemy). Never lost.
+
+### Eredin: Commander of the Red Riders
+Starter leader of the Monsters deck. Game: the `nml` collection's leader is `eredin_copper` = index 4001, Commander of the Red Riders. The wiki swaps this card with King of the Wild Hunt; the game is authoritative for the save's indices.
+
+### Eredin: King of the Wild Hunt
+Bought from Jonas at The New Port (game: `Kaer_Trolde_Inn` sells `eredin_bronze` = index 4002, King of the Wild Hunt); also Toussaint innkeeps. The wiki says Jonas sells Commander of the Red Riders; see above. Not missable.
+
+### Eredin: Destroyer of Worlds
+Given on finishing Gwent: Velen Players: game `cg100_no_mans_land` gives `gwint_card_eredin_silver` once the Boatwright, the Old Sage and Haddy are all beaten. Never lost.
+
+### Eredin: Bringer of Death
+Won from Count Tybalt in High Stakes (reward `sq306_04`). Lost with `sq306_completed` if not won.
+
+### Eredin Bréacc Glas: The Treacherous (Hearts of Stone)
+Bought from Dulla kh'Amanni at Upper Mill. Not missable as far as known.
+
+## Skellige (Blood and Wine)
+
+None of these count for Collect 'Em All. Fixed-card players use `GiveSpecificGwentCardViaMerchantQuest` in `cg700_gwent_players` / `bob_shops_and_craftsmen`: the first win gives that card.
+
+### Mardroeme
+Starter deck; won from the Beauclair herbalist (shop_46, Herb Store) and the madame of the Belles of Beauclair (shop_47). Game and wiki agree.
+
+### Hemdall
+Not collectible: summoned when Kambi leaves the battlefield (wiki).
+
+### Hjalmar
+Starter deck.
+
+### Cerys
+Won from the Flovive innkeep, The Barrel and Bung (shop_19, "rafstmen village"). Game and wiki agree.
+
+### Ermion
+Won from the Francollarts innkeep, The Scarlet Cardinal (shop_31, "trappers village").
+
+### Draig Bon-Dhu
+Won from the Pheasantry innkeep (shop_37, "city west"). Wiki: the Pheasantry stops being open for normal visits once the tournament starts, so play him first (unverified in the game files).
+
+### Holger Blackhand
+Starter deck.
+
+### Madman Lugos
+Starter deck.
+
+### Donar an Hindar
+Starter deck.
+
+### Udalryk
+Starter deck.
+
+### Birna Bran
+Starter deck.
+
+### Blueboy Lugos
+Starter deck.
+
+### Svanrige
+Starter deck.
+
+### Olaf
+Won from the sommelier of The Adder and Jewels winery (shop_43, "city east wine merchant").
+
+### Berserker
+Starter deck.
+
+### Transformed Vildkaarl
+Not collectible: Berserker transforms into it when Mardroeme is played on its row (wiki).
+
+### Young Berserker
+Starter deck; won from the Tourney Grounds blacksmith (shop_13) and Pierre the tailor (`q705_tailor`). Also in container `mq7002_card_container`.
+
+### Transformed Young Vildkaarl
+Not collectible: transformed Young Berserker.
+
+### Clan an Craite Warrior
+Starter deck (three).
+
+### Clan Tordarroch Armorsmith
+Starter deck.
+
+### Clan Heymaey Skald
+Starter deck.
+
+### Light Longship
+Starter deck (two); won from the Perfumery merchant in Hauteville (shop_41, "city west alchemist").
+
+### War Longship
+Starter deck (two); won from the Tourney Grounds innkeep (shop_25).
+
+### Clan Brokvar Archer
+Starter deck (two); won from the Castel Ravello herbalist (shop_09).
+
+### Clan Drummond Shield Maiden
+Three indices: starter deck (523), the Cockatrice Inn innkeep (shop_18, `clan_drummond_shieldmaiden3`) and the Francollarts armorer (shop_32, `clan_drummond_shieldmaiden2`).
+
+### Clan Dimun Pirate
+Won from the Dupont & Sons merchant (shop_45, "city east merchant").
+
+### Kambi
+Won from the Hauteville armorer (shop_38, `gwint_card_cock`).
+
+### King Bran
+Won from the Ducal Camerlengo (`shop_cammerlengo`) and given for winning Gwent: To Everything - Turn, Turn, Tournament!. Not missable.
+
+### Crach_an_Craite
+Leader of the Skellige starter deck (comes with the deck unlock).
+
+## Open points
+
+- Upper Mill (Dulla kh'Amanni) map position is approximate, taken from the mq6001 race action points near Upper Mill.
+- Hearts of Stone and Blood and Wine opponents were checked in the graphs only as far as above; none of them has a loss condition that was found.
+- Wiki-only claims not found in the game files: the Hindar Fire Elemental chest, the Hammond Nekker, Iorveth from Shock Therapy, the Pheasantry closing, Gremist needing Practicum in Advanced Alchemy, and the Devil's Pit and Lindenvale innkeep stocks.
+- The Gaunter O'Dimm failsafe exists (`q603_gamblers_card_failsafe_unlocked`), but whether the circus merchant gives or sells the card was not checked.
+- The exact moment the Vegelbud games end is taken as `sq301_completed`; the party may already be over a little before that fact is set.

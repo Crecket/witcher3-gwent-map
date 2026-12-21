@@ -12,14 +12,14 @@
   "cards": [
    "Zoltan Chivay"
   ],
-  "note": "Beat him in your first gwent game. Leaves when you leave White Orchard.",
+  "note": "Aldert Geert, the travelling scholar at the inn, teaches gwent in your first match (Gwent Almanac plus Zoltan Chivay). Gone once you leave White Orchard for Vizima; the card then lies with his unfinished book under his body at the Hanged Man's Tree in Velen.",
   "missable": true
  },
  {
   "id": "wo-elsa",
   "m": "w",
   "c": [
-   -65.0,
+   -65,
    -80.9
   ],
   "kind": "shop",
@@ -32,7 +32,7 @@
    "Catapult",
    "Decoy"
   ],
-  "note": "Buy before leaving White Orchard.",
+  "note": "Elsa's stock: Foltest: Lord Commander of the North, Blue Stripes Commando, Crinfrid Reavers Dragon Hunter, Catapult, Decoy. Bram, the merchant by the griffin notice in White Orchard village, sells the same minus Decoy. Both are prologue only: Lord Commander is sold nowhere else and is lost when you leave for Vizima.",
   "missable": true
  },
  {
@@ -48,7 +48,7 @@
   "cards": [
    "Sigismund Dijkstra"
   ],
-  "note": "Gwent: Velen Players. Play him before he leaves Crow's Perch, which happens when Return to Crookback Bog ends (Family Matters itself is fine).",
+  "note": "Gwent: Velen Players starts here (or from the Crow's Perch or Midcopse notice). Beat the Baron for Sigismund Dijkstra; this unlocks the Boatwright and the Old Sage. He stays until Return to Crookback Bog ends (Family Matters alone is fine). After that the card is in his office with his list of players; on the help-the-children path only after you learn he hanged himself.",
   "missable": true
  },
  {
@@ -64,14 +64,14 @@
   "cards": [
    "Vernon Roche"
   ],
-  "note": "Gwent: Velen Players. Unlocked after beating one other Velen player."
+  "note": "Gwent: Velen Players. Haddy (Hadko), a boy in Midcopse, unlocks after you beat the Boatwright or the Old Sage. Northern Realms deck. Never missable."
  },
  {
   "id": "v-boatwright",
   "m": "v",
   "c": [
    69.109,
-   75.0
+   75
   ],
   "kind": "quest",
   "t": "Boatwright",
@@ -79,7 +79,7 @@
   "cards": [
    "Letho of Gulet"
   ],
-  "note": "Gwent: Velen Players."
+  "note": "Gwent: Velen Players, unlocked by beating the Baron (or reading his notes). Nilfgaard deck. Never missable."
  },
  {
   "id": "v-oldsage",
@@ -95,7 +95,7 @@
    "Crone: Weavess",
    "Eredin: Destroyer of Worlds"
   ],
-  "note": "Gwent: Velen Players. Beating all four Velen players also gives Eredin: Destroyer of Worlds."
+  "note": "Gwent: Velen Players, unlocked by beating the Baron (or reading his notes). Monsters deck, gives Crone: Weavess. Beating the Boatwright, Haddy and the Old Sage also gives Eredin: Destroyer of Worlds. Never missable."
  },
  {
   "id": "v-crossroads",
@@ -110,10 +110,12 @@
   "cards": [
    "Menno Coehoorn",
    "(buy) Emhyr var Emreis: Emperor of Nilfgaard",
-   "(buy) Kaedweni Siege Expert",
-   "(buy) Commander's Horn"
+   "(buy) Siege Engineer",
+   "(buy) Commander's Horn",
+   "(buy) Impera Brigade Guard",
+   "(buy) Nausicaa Cavalry Rider"
   ],
-  "note": "Gwent: Playing Innkeeps."
+  "note": "Gwent: Playing Innkeeps: win Menno Coehoorn. His shop (Crossroads_Innkeeper) sells Emperor of Nilfgaard, Siege Engineer, Commander's Horn, Impera Brigade Guard and Nausicaa Cavalry Rider; the Lindenvale innkeep has the same stock (wiki). Never missable."
  },
  {
   "id": "v-stjepan",
@@ -127,9 +129,12 @@
   "place": "The Alchemy, Oxenfurt",
   "cards": [
    "Yennefer of Vengerberg",
-   "(buy) Dwarven Skirmisher"
+   "(buy) Dwarven Skirmisher",
+   "(buy) Mahakaman Defender",
+   "(buy) Vrihedd Brigade Veteran",
+   "(buy) Commander's Horn"
   ],
-  "note": "Gwent: Playing Innkeeps. Hearts of Stone: Olgierd also plays here for a unique card."
+  "note": "Gwent: Playing Innkeeps: win Yennefer. Unlocks once you have heard of him or met him (cg_stjepan_discovered or q001_talked_about_stjepan). Shop: Dwarven Skirmisher, Mahakaman Defender, Vrihedd Brigade Veteran, Commander's Horn. Never missable."
  },
  {
   "id": "v-olivier",
@@ -143,9 +148,12 @@
   "place": "The Kingfisher, Novigrad",
   "cards": [
    "Tibor Eggebracht",
-   "(buy) Vrihedd Brigade Veteran"
+   "(buy) Vrihedd Brigade Veteran",
+   "(buy) Mahakaman Defender",
+   "(buy) Havekar Smuggler",
+   "(buy) Havekar Healer"
   ],
-  "note": "Gwent: Playing Innkeeps. If he dies in Now or Never, the card is in the room next to the bar.",
+  "note": "Gwent: Playing Innkeeps: win Tibor Eggebracht. Shop: Mahakaman Defender, Havekar Smuggler, Vrihedd Brigade Veteran, Havekar Healer. If Olivier dies in Now or Never, Tibor is in a stash in the room next to the bar and a new innkeep takes over (ordinary games only; whether he keeps the shop is unverified).",
   "missable": true
  },
  {
@@ -162,7 +170,7 @@
    "Vesemir",
    "Francesca Findabair: The Beautiful"
   ],
-  "note": "Starts Gwent: Big City Players. Finishing that quest also gives Francesca Findabair: The Beautiful."
+  "note": "Gwent: Big City Players starts here (Vivaldi bank, Hierarch Square). Win Vesemir. Then Marquise Serenity, then Dijkstra once you have met him in the story, and the Scoia'tael merchant any time. Finishing the quest gives Francesca Findabair: The Beautiful; if Dijkstra can no longer be played, both Esterad Thyssen and The Beautiful are given automatically after Serenity. Never missable."
  },
  {
   "id": "v-serenity",
@@ -175,9 +183,13 @@
   "t": "Marquise Serenity",
   "place": "Passiflora, Novigrad",
   "cards": [
-   "Morvran Voorhis"
+   "Morvran Voorhis",
+   "(buy) Mahakaman Defender",
+   "(buy) Commander's Horn",
+   "(buy) Catapult",
+   "(buy) Dol Blathanna Archer"
   ],
-  "note": "Gwent: Big City Players."
+  "note": "Gwent: Big City Players, after Vimme Vivaldi: win Morvran Voorhis. Her shop (Passiflora) sells Mahakaman Defender, Commander's Horn, Catapult, Dol Blathanna Archer. Never missable."
  },
  {
   "id": "v-highstakes",
@@ -195,7 +207,7 @@
    "Francesca Findabair: Queen of Dol Blathanna",
    "Eredin: Bringer of Death"
   ],
-  "note": "Needs 1000 crowns. You must win the whole tournament. Notice in Novigrad after Big City Players.",
+  "note": "High Stakes: notice in Novigrad after Pyres of Novigrad; 1000 crowns entry. Each opponent you beat gives his leader: Bernard Tulle (Foltest: The Steel-Forged), Sasha (Emhyr: The Relentless), Finneas (Francesca: Queen of Dol Blathanna), Count Tybalt (Eredin: Bringer of Death). A loss knocks you out (hear Sasha out first, or a loss fails the quest), and any leader not yet won is gone for good. Ends for good when the quest ends on any path (sq306_completed); also fails if you leave the Passiflora mid-tournament or if Blindingly Obvious starts first.",
   "missable": true
  },
  {
@@ -211,7 +223,7 @@
   "cards": [
    "Esterad Thyssen"
   ],
-  "note": "Gwent: Big City Players. Available once you reach him in the story.",
+  "note": "Gwent: Big City Players, after Vivaldi and Serenity and once you have met Dijkstra (dijkstra_met). Win Esterad Thyssen. If Dijkstra dies, Roche and Thaler die, he is crippled, or the game ends first, the game gives you Esterad Thyssen automatically (after Serenity), so this card is never lost.",
   "missable": true
  },
  {
@@ -219,7 +231,7 @@
   "m": "v",
   "c": [
    187.9,
-   85.0
+   85
   ],
   "kind": "quest",
   "t": "Scoia'tael merchant",
@@ -227,7 +239,7 @@
   "cards": [
    "Cirilla Fiona Elen Riannon"
   ],
-  "note": "Gwent: Big City Players. Elf merchant camped in the woods west of Novigrad."
+  "note": "Gwent: Big City Players. Elf merchant camped in the woods west of Novigrad; playable as soon as the quest is active, independent of Dijkstra. Win Cirilla. Never missable."
  },
  {
   "id": "v-zoltan",
@@ -245,8 +257,8 @@
    "John Natalis",
    "Fringilla Vigo"
   ],
-  "note": "Eithné: Gwent: Old Pals, after saving Dandelion. Isengrim, John Natalis and Fringilla Vigo: A Dangerous Game here; choose to keep the cards, not the gold.",
-  "missable": true
+  "note": "Eithné: Gwent: Old Pals (after Zoltan's part in the Dandelion questline); Zoltan is always the first Old Pals opponent and is never lost. Isengrim, John Natalis and Fringilla Vigo: A Dangerous Game here; take the cards, not the crowns. If you took the crowns or skipped the quest, all three drop from the Prison Warden in The Great Escape (main quest), so they are not missable.",
+  "missable": false
  },
  {
   "id": "v-roche",
@@ -261,14 +273,14 @@
   "cards": [
    "Saesenthessis"
   ],
-  "note": "Gwent: Old Pals.",
+  "note": "Gwent: Old Pals, after Zoltan. Win Saesenthessis. If Roche dies in Reason of State, the card is with his notes at the Temerian Partisan Hideout.",
   "missable": true
  },
  {
   "id": "v-lambert",
   "m": "v",
   "c": [
-   214.0,
+   214,
    110.672
   ],
   "kind": "quest",
@@ -277,7 +289,7 @@
   "cards": [
    "Triss Merigold"
   ],
-  "note": "Lambert is not in Novigrad until you start the side quest Following the Thread: take 'Contract: Monster in the Bits' from the Hierarch Square notice board (level 11). He then waits at the Seven Cats Inn until the Vienne scene, and at the Nowhere Inn after the quest until you fetch Uma in Ugly Baby. Missed him? Play him at Kaer Morhen; a game during No Place Like Home also counts.",
+  "note": "Gwent: Old Pals (after Roche, and Thaler if A Deadly Plot was done). Lambert is in Novigrad only during Following the Thread (take 'Contract: Monster in the Bits' from the Hierarch Square notice board): at the Seven Cats Inn until the Vienne scene, then the Nowhere Inn until you fetch Uma in Ugly Baby. Otherwise play him at Kaer Morhen; a game during No Place Like Home also counts. If he dies in The Battle of Kaer Morhen, Keira saves him there, or the game ends, the Triss card is in a locker in the Kaer Morhen keep.",
   "missable": true
  },
  {
@@ -293,7 +305,7 @@
   "cards": [
    "Geralt of Rivia"
   ],
-  "note": "After A Deadly Plot. Play him before Reason of State; he can die there.",
+  "note": "After A Deadly Plot (Gwent: Playing Thaler, or Gwent: Old Pals if you had not yet beaten Roche). Win Geralt of Rivia. If Thaler dies in Reason of State, the card is in a locker at the Seven Cats Inn; the Old Pals objective then never ticks off (game bug), but the card is real.",
   "missable": true
  },
  {
@@ -311,7 +323,7 @@
    "Vampire: Bruxa",
    "Dandelion"
   ],
-  "note": "During A Matter of Life and Death, with Triss. Win every round.",
+  "note": "Side quest A Matter of Life and Death, at the Vegelbud masquerade with Triss. The card master plays three games in order: Nilfgaard (Milva), Scoia'tael (Vampire: Bruxa), Monsters (Dandelion); a loss lets you retry. Lost for good when the party ends (sq301_completed) or the quest fails; there is no failsafe. Bruxa is also a Blood and Wine reward and Dandelion has no other source.",
   "missable": true
  },
  {
@@ -327,8 +339,11 @@
   "cards": [
    "Young Emissary",
    "Francesca Findabair: Daisy of the Valley",
-   "Scorch"
-  ]
+   "Scorch",
+   "Havekar Healer",
+   "Impera Brigade Guard"
+  ],
+  "note": "Shop (Gooses_Cunt_Barkeep): Havekar Healer, Scorch, Impera Brigade Guard, Young Emissary, Francesca Findabair: Daisy of the Valley. Never missable."
  },
  {
   "id": "v-sturgeon",
@@ -343,8 +358,10 @@
   "cards": [
    "Siege Technician",
    "Barclay Els",
-   "Dol Blathanna Scout"
-  ]
+   "Dol Blathanna Scout",
+   "Mahakaman Defender"
+  ],
+  "note": "Shop (Golden_Sturgeon): Siege Technician, Mahakaman Defender, Barclay Els, Dol Blathanna Scout. The Hearts of Stone circus merchant sells the same cards. Never missable."
  },
  {
   "id": "v-midcopse-m",
@@ -357,12 +374,31 @@
   "t": "Merchant (buy)",
   "place": "Midcopse",
   "cards": [
+   "Poor Fucking Infantry",
+   "Crinfrid Reavers Dragon Hunter",
+   "Blue Stripes Commando",
+   "Morteisen"
+  ],
+  "note": "Shop (Mouths_Shopkeeper): Poor Fucking Infantry, Crinfrid Reavers Dragon Hunter, Blue Stripes Commando, Morteisen. Never missable."
+ },
+ {
+  "id": "v-lindenvale-m",
+  "m": "v",
+  "c": [
+   99.984,
+   110.703
+  ],
+  "kind": "shop",
+  "t": "Merchant (buy)",
+  "place": "Lindenvale",
+  "cards": [
+   "Poor Fucking Infantry",
    "Etolian Auxiliary Archers",
-   "Morteisen",
-   "Rainfarn",
+   "Black Infantry Archer",
    "Heavy Zerrikanian Fire Scorpion",
-   "Black Infantry Archer"
-  ]
+   "Rainfarn"
+  ],
+  "note": "Shop (Midcotts_trader): Poor Fucking Infantry, Etolian Auxiliary Archers, Black Infantry Archer, Heavy Zerrikanian Fire Scorpion, Rainfarn. Never missable."
  },
  {
   "id": "v-crows-m",
@@ -379,7 +415,8 @@
    "Nausicaa Cavalry Rider",
    "Impera Brigade Guard",
    "Zerrikanian Fire Scorpion"
-  ]
+  ],
+  "note": "Shop (Barons_Village_Trader), outside the Crow's Perch gate: Zerrikanian Fire Scorpion, Impera Brigade Guard, Nausicaa Cavalry Rider, Albrich. The Devil's Pit merchant sells the same (wiki). Stays after the Baron leaves."
  },
  {
   "id": "v-crows-qm",
@@ -392,14 +429,18 @@
   "t": "Quartermaster (buy)",
   "place": "Crow's Perch",
   "cards": [
-   "Cynthia"
-  ]
+   "Cynthia",
+   "Decoy",
+   "Nausicaa Cavalry Rider",
+   "Blue Stripes Commando"
+  ],
+  "note": "Shop (Barons_Quartermaster), inside the keep: Decoy, Nausicaa Cavalry Rider, Blue Stripes Commando, Cynthia. Cynthia is sold nowhere else in the base game; Blood and Wine innkeeps also sell her."
  },
  {
   "id": "v-claywich",
   "m": "v",
   "c": [
-   84.0,
+   84,
    70.125
   ],
   "kind": "shop",
@@ -407,16 +448,53 @@
   "place": "Claywich",
   "cards": [
    "Sweers",
-   "Puttkammer"
+   "Puttkammer",
+   "Etolian Auxiliary Archers",
+   "Black Infantry Archer",
+   "Crinfrid Reavers Dragon Hunter"
   ],
-  "note": "Free him first from the cage southeast of Boatmakers' Hut. Bugged: save before opening the cage and buy all his cards.",
+  "note": "The trader caged by deserters southeast of Boatmakers' Hut moves to Claywich once you open the cage, and sells Etolian Auxiliary Archers, Black Infantry Archer, Crinfrid Reavers Dragon Hunter, Puttkammer, Sweers. No story event removes him, but the encounter can bug before he arrives: save before opening the cage. Every Blood and Wine innkeep in Toussaint also sells Sweers and Puttkammer.",
   "missable": true
+ },
+ {
+  "id": "v-sevencats-shop",
+  "m": "v",
+  "c": [
+   199.3,
+   127.2
+  ],
+  "kind": "shop",
+  "t": "Innkeep (buy)",
+  "place": "Seven Cats Inn",
+  "cards": [
+   "Mahakaman Defender",
+   "Decoy",
+   "Impera Brigade Guard",
+   "Young Emissary",
+   "Havekar Smuggler"
+  ],
+  "note": "Shop (Seven_Cats_Inn): Mahakaman Defender, Decoy, Impera Brigade Guard, Young Emissary, Havekar Smuggler. Never missable."
+ },
+ {
+  "id": "v-hangedman",
+  "m": "v",
+  "c": [
+   137.906,
+   121.516
+  ],
+  "kind": "quest",
+  "t": "Aldert Geert's body",
+  "place": "Hanged Man's Tree",
+  "cards": [
+   "Zoltan Chivay"
+  ],
+  "note": "Only if you left White Orchard without beating Aldert Geert: his unfinished book and the Zoltan card are in a container under his body here (bugfix phase 'Missing Zoltan Card')."
  },
  {
   "id": "v-hilbert",
   "m": "v",
   "c": [
-   158.0,
+   158,
    167.6
   ],
   "kind": "quest",
@@ -425,30 +503,80 @@
   "cards": [
    "Gaunter O'Dimm"
   ],
-  "note": "Hearts of Stone. Not needed for Collect 'Em All.",
+  "note": "Hearts of Stone, Open Sesame!: Robert Hilbert (the gambler at the Borsodi auction banquet) plays for Gaunter O'Dimm. If you never got it, after the auction the circus camp merchant's dialogue unlocks the card as a failsafe (q603_gamblers_card_failsafe_unlocked; whether he gives or sells it is unverified). Not needed for Collect 'Em All.",
   "dlc": true
  },
  {
   "id": "v-shani",
   "m": "v",
   "c": [
-   154.6,
-   168.6
+   153.43,
+   163.37
   ],
   "kind": "quest",
   "t": "Shani (HoS)",
-  "place": "Shani's Clinic, Oxenfurt (approximate)",
+  "place": "Shani's Clinic, Oxenfurt",
   "cards": [
-   "Unique card (Hearts of Stone)"
+   "Olgierd von Everec"
   ],
-  "note": "Hearts of Stone. Not needed for Collect 'Em All.",
+  "note": "Hearts of Stone: Shani plays gwent in her default dialogue (deck Shani) and gives Olgierd von Everec. If you finish Hearts of Stone without it, the card appears here (failsafe layer cg600 shani_card; position from the game's level file). Not needed for Collect 'Em All.",
   "dlc": true
+ },
+ {
+  "id": "v-olgierd",
+  "m": "v",
+  "c": [
+   155.74,
+   164.83
+  ],
+  "kind": "quest",
+  "t": "Olgierd von Everec (HoS)",
+  "place": "The Alchemy, Oxenfurt (failsafe table)",
+  "cards": [
+   "Toad"
+  ],
+  "dlc": true,
+  "note": "Hearts of Stone: Olgierd plays gwent in his default dialogue between the main quests (deck Olgierd) and gives Toad. If you finish Hearts of Stone without it, the card lies on a table in The Alchemy (failsafe layer cg600 olgierds_card; position from the game's level file). Not needed for Collect 'Em All."
+ },
+ {
+  "id": "v-dulla",
+  "m": "v",
+  "c": [
+   242.7,
+   197
+  ],
+  "kind": "shop",
+  "t": "Dulla kh'Amanni (HoS) (buy)",
+  "place": "Upper Mill (position approximate)",
+  "cards": [
+   "Francesca Findabair: Hope of the Aen Seidhe",
+   "Eredin Bréacc Glas: The Treacherous",
+   "Gaunter O'Dimm: Darkness"
+  ],
+  "dlc": true,
+  "note": "Hearts of Stone: the Ofieri merchant at Upper Mill (store Ofir_merchant) sells Hope of the Aen Seidhe, Eredin Bréacc Glas: The Treacherous and one Gaunter O'Dimm: Darkness. Not needed for Collect 'Em All."
+ },
+ {
+  "id": "v-cow",
+  "m": "v",
+  "c": [
+   246.12,
+   197.23
+  ],
+  "kind": "quest",
+  "t": "Cow card (HoS)",
+  "place": "Barn, Brunwich",
+  "cards": [
+   "Cow"
+  ],
+  "dlc": true,
+  "note": "Hearts of Stone: lying on a box on the upper floor of the barn in Brunwich (left after the ladder), easiest during Dead Man's Party but there at any time. Position from the game's level file. Not needed for Collect 'Em All."
  },
  {
   "id": "v-circus",
   "m": "v",
   "c": [
-   187.0,
+   187,
    152.4
   ],
   "kind": "quest",
@@ -456,9 +584,21 @@
   "place": "Northwest of Carsten (approximate)",
   "cards": [
    "Schirrú",
-   "(buy) several Hearts of Stone cards"
+   "(buy) Emhyr var Emreis: Invader of the North",
+   "(buy) Foltest: Son of Medell",
+   "(buy) Gaunter O'Dimm: Darkness",
+   "(buy) Mahakaman Defender",
+   "(buy) Commander's Horn",
+   "(buy) Catapult",
+   "(buy) Dol Blathanna Archer",
+   "(buy) Siege Technician",
+   "(buy) Barclay Els",
+   "(buy) Dol Blathanna Scout",
+   "(buy) Havekar Smuggler",
+   "(buy) Vrihedd Brigade Veteran",
+   "(buy) Havekar Healer"
   ],
-  "note": "Hearts of Stone. Not needed for Collect 'Em All.",
+  "note": "Hearts of Stone: the circus troupe merchant wins you Schirrú on the first win and sells Emhyr: Invader of the North, Foltest: Son of Medell, two Gaunter O'Dimm: Darkness and a batch of base cards (Mahakaman Defender, Commander's Horn, Catapult, Dol Blathanna Archer, Siege Technician, Barclay Els, Dol Blathanna Scout, Havekar Smuggler, Vrihedd Brigade Veteran, Havekar Healer). Not needed for Collect 'Em All.",
   "dlc": true
  },
  {
@@ -475,7 +615,7 @@
    "Leshen",
    "Emhyr var Emreis: The White Flame"
   ],
-  "note": "Starts Gwent: Skellige Style after Echoes of the Past. Finishing that quest also gives Emhyr var Emreis: The White Flame."
+  "note": "Gwent: Skellige Style starts here after Echoes of the Past: win Leshen. Unlocks Crach an Craite and Gremist. Beating Sjusta and Madman Lugos (or getting their cards) finishes the quest and gives Emhyr var Emreis: The White Flame. Never missable."
  },
  {
   "id": "s-druid",
@@ -490,7 +630,7 @@
   "cards": [
    "Iorveth"
   ],
-  "note": "Side quest Shock Therapy."
+  "note": "Side quest Shock Therapy (talk to the druid Ermion sends you to): the reward is Iorveth. Never missable as far as known."
  },
  {
   "id": "s-gremist",
@@ -505,13 +645,13 @@
   "cards": [
    "Mysterious Elf"
   ],
-  "note": "After Practicum in Advanced Alchemy."
+  "note": "Gwent: Skellige Style, after Ermion; Gremist plays once Practicum in Advanced Alchemy is done (wiki). Win Mysterious Elf; then Madman Lugos unlocks. Never missable."
  },
  {
   "id": "s-crach",
   "m": "s",
   "c": [
-   3.0,
+   3,
    -40.2
   ],
   "kind": "quest",
@@ -520,7 +660,7 @@
   "cards": [
    "Draug"
   ],
-  "note": "Play before the battle in On Thin Ice.",
+  "note": "Gwent: Skellige Style, after Ermion: win Draug. Then Sjusta unlocks. When the battle at Kaer Trolde starts in On Thin Ice, Crach is gone and the game gives you Draug automatically.",
   "missable": true
  },
  {
@@ -535,14 +675,15 @@
   "place": "Kaer Trolde Harbor",
   "cards": [
    "Yaevinn"
-  ]
+  ],
+  "note": "Gwent: Skellige Style, after Crach (or after Draug is auto-given): win Yaevinn. Never missable."
  },
  {
   "id": "s-lugos",
   "m": "s",
   "c": [
    -62.8,
-   -39.0
+   -39
   ],
   "kind": "quest",
   "t": "Madman Lugos",
@@ -550,7 +691,7 @@
   "cards": [
    "Vampire: Katakan"
   ],
-  "note": "Play before Battle Preparations unless Svanrige is king.",
+  "note": "Gwent: Skellige Style, after Gremist: win Vampire: Katakan. If Lugos dies in Battle Preparations (he does unless Svanrige is king), the card is in a locker at Kaer Muire.",
   "missable": true
  },
  {
@@ -568,7 +709,8 @@
    "Arachas",
    "Crone: Whispess",
    "Fiend"
-  ]
+  ],
+  "note": "Shop (Arinbjorn): Thaler, Crone: Whispess, Fiend, Arachas. Never missable."
  },
  {
   "id": "s-urialla",
@@ -582,8 +724,11 @@
   "place": "Urialla Harbor, An Skellig",
   "cards": [
    "Elven Skirmisher",
-   "Werewolf"
-  ]
+   "Werewolf",
+   "Arachas",
+   "Scorch"
+  ],
+  "note": "Shop (Tuiseach_Inn): Arachas, Werewolf, Scorch, Elven Skirmisher. Never missable."
  },
  {
   "id": "s-newport",
@@ -598,8 +743,10 @@
   "cards": [
    "Eredin: King of the Wild Hunt",
    "Botchling",
-   "Earth Elemental"
-  ]
+   "Earth Elemental",
+   "Scorch"
+  ],
+  "note": "Shop (Kaer_Trolde_Inn): Earth Elemental, Eredin: King of the Wild Hunt, Scorch, Botchling. The wiki swaps the two Eredin cards; the game's item here is eredin_bronze (index 4002, King of the Wild Hunt), and the Monsters starter leader is Commander of the Red Riders. Never missable."
  },
  {
   "id": "s-harviken",
@@ -616,7 +763,8 @@
    "Nekker",
    "Harpy",
    "Vampire: Fleder"
-  ]
+  ],
+  "note": "Shop (Dimun_Tavern): Vampire: Fleder, Harpy, Ghoul, Nekker. Never missable."
  },
  {
   "id": "s-svorlag",
@@ -631,8 +779,10 @@
   "cards": [
    "Foglet",
    "Vampire: Ekimmara",
-   "Ice Giant"
-  ]
+   "Ice Giant",
+   "Arachas"
+  ],
+  "note": "Shop (Brokvar_Innkeeper): Arachas, Vampire: Ekimmara, Foglet, Ice Giant. Never missable."
  },
  {
   "id": "t-pheasantry",
@@ -647,7 +797,7 @@
   "cards": [
    "Draig Bon-Dhu"
   ],
-  "note": "Blood and Wine. Not needed for Collect 'Em All.",
+  "note": "Blood and Wine. The Pheasantry innkeep gives Draig Bon-Dhu on the first win. The Pheasantry closes to normal visits once the tournament starts, so play him first (wiki). Not needed for Collect 'Em All.",
   "missable": false,
   "dlc": "Blood and Wine"
  },
@@ -664,9 +814,44 @@
   "cards": [
    "King Bran"
   ],
-  "note": "Blood and Wine. Gwent: To Everything - Turn, Turn, Tournament! King Bran is also won from the Ducal Camerlengo. Not needed for Collect 'Em All.",
+  "note": "Blood and Wine. Count Monnier gives the Skellige starter deck when the tournament quest starts. Winning Gwent: To Everything - Turn, Turn, Tournament! gives King Bran; the Ducal Camerlengo also gives him. Not needed for Collect 'Em All.",
   "missable": false,
   "dlc": "Blood and Wine"
+ },
+ {
+  "id": "t-monnier",
+  "m": "t",
+  "c": [
+   51.7,
+   61
+  ],
+  "kind": "quest",
+  "t": "Count Martin Monnier (Skellige deck)",
+  "place": "The Pheasantry, Beauclair (position approximate)",
+  "cards": [
+   "Crach_an_Craite",
+   "Mardroeme",
+   "Hjalmar",
+   "Holger Blackhand",
+   "Madman Lugos",
+   "Donar an Hindar",
+   "Udalryk",
+   "Birna Bran",
+   "Blueboy Lugos",
+   "Svanrige",
+   "Berserker",
+   "Young Berserker",
+   "Clan an Craite Warrior",
+   "Clan Tordarroch Armorsmith",
+   "Clan Heymaey Skald",
+   "Light Longship",
+   "War Longship",
+   "Clan Brokvar Archer",
+   "Clan Drummond Shield Maiden"
+  ],
+  "note": "Blood and Wine: the Skellige starter deck (UnlockSkelligeGwentDeck: Crach an Craite leader plus 18 card types) is given when you meet Count Monnier for Gwent: To Everything - Turn, Turn, Tournament!; per the wiki also when you first win a Skellige card. Not needed for Collect 'Em All.",
+  "dlc": "Blood and Wine",
+  "missable": false
  },
  {
   "id": "t-perfumery",
@@ -956,6 +1141,61 @@
   "note": "Blood and Wine. Not needed for Collect 'Em All.",
   "missable": false,
   "dlc": "Blood and Wine"
+ },
+ {
+  "id": "t-innkeep-shop",
+  "m": "t",
+  "c": [
+   75.2,
+   75.7
+  ],
+  "kind": "shop",
+  "t": "Any Toussaint innkeep (buy)",
+  "place": "Any inn in Toussaint",
+  "cards": [
+   "Albrich",
+   "Arachas",
+   "Etolian Auxiliary Archers",
+   "Barclay Els",
+   "Black Infantry Archer",
+   "Botchling",
+   "Siege Engineer",
+   "Crone: Whispess",
+   "Cynthia",
+   "Dol Blathanna Archer",
+   "Dol Blathanna Scout",
+   "Dwarven Skirmisher",
+   "Earth Elemental",
+   "Vampire: Ekimmara",
+   "Elven Skirmisher",
+   "Emhyr var Emreis: Emperor of Nilfgaard",
+   "Eredin: King of the Wild Hunt",
+   "Fiend",
+   "Vampire: Fleder",
+   "Foglet",
+   "Francesca Findabair: Daisy of the Valley",
+   "Ghoul",
+   "Harpy",
+   "Havekar Healer",
+   "Havekar Smuggler",
+   "Heavy Zerrikanian Fire Scorpion",
+   "Ice Giant",
+   "Impera Brigade Guard",
+   "Mahakaman Defender",
+   "Morteisen",
+   "Nausicaa Cavalry Rider",
+   "Nekker",
+   "Puttkammer",
+   "Rainfarn",
+   "Siege Technician",
+   "Sweers",
+   "Vrihedd Brigade Veteran",
+   "Werewolf",
+   "Young Emissary",
+   "Zerrikanian Fire Scorpion"
+  ],
+  "dlc": "Blood and Wine",
+  "note": "Blood and Wine: every Toussaint innkeep (Cockatrice Inn, Barrel and Bung in Flovive, Tourney Grounds, Scarlet Cardinal in Francollarts, the Pheasantry, Foxhollow, Hugo Monnart and others) shares one stock (_EP2_store__Innkeeper) of base-game cards: a second chance at every shop card from Velen, Novigrad and Skellige, including Sweers, Puttkammer and Cynthia. Foltest: Lord Commander of the North is not in it."
  },
  {
   "id": "t-ravello",

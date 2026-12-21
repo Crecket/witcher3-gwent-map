@@ -11,11 +11,22 @@ const QUESTS = ['Gwent: Velen Players', 'Family Matters', 'Return to Crookback B
   'Gwent: Old Pals', 'A Dangerous Game', 'Following the Thread', 'Contract: Monster in the Bits', 'Ugly Baby', 'No Place Like Home',
   'A Deadly Plot', 'Reason of State', 'A Matter of Life and Death', 'A Matter of Life or Death', 'Gwent: Skellige Style', 'Echoes of the Past',
   'Shock Therapy', 'Practicum in Advanced Alchemy', 'On Thin Ice', 'Battle Preparations', 'Gwent: To Everything - Turn, Turn, Tournament!',
-  "Gwent: Never Fear, Skellige's Here", "Collect 'Em All", 'High Stakes', 'Ladies of the Wood', 'Hearts of Stone', 'Blood and Wine'];
+  "Gwent: Never Fear, Skellige's Here", "Collect 'Em All", 'High Stakes', 'Ladies of the Wood', 'Hearts of Stone', 'Blood and Wine',
+  'Gwent: Playing Thaler', 'The Great Escape', 'Pyres of Novigrad', 'Blindingly Obvious', 'The Battle of Kaer Morhen', "Dead Man's Party",
+  'Till Death Do You Part', "In Wolf's Clothing"];
 
 const terms = new Map(); // term -> candidate titles in order
 const add = (term, ...cands) => { term = term.trim(); if (term && !terms.has(term)) terms.set(term, cands.length ? cands : [term]); };
+add('Following the Thread', 'Following the Thread (The Witcher 3)', 'Following the Thread');
+add('A Matter of Life and Death', 'A Matter of Life and Death (The Witcher 3)', 'A Matter of Life and Death');
 for (const q of QUESTS) add(q);
+add('Open Sesame!', 'Open Sesame! (Hearts of Stone)', 'Open Sesame!');
+add('Robert Hilbert (HoS)', 'Robert Hilbert');
+add('Shani (HoS)', 'Shani');
+add('Olgierd von Everec (HoS)', 'Olgierd von Everec');
+add("Dulla kh'Amanni (HoS)", "Dulla kh'Amanni");
+add('Circus troupe merchant (HoS)', 'Merchant (circus troupe)');
+add("Aldert Geert's body", 'Aldert Geert');
 add('Bloody Baron', 'Phillip Strenger', 'Philip Strenger');
 add('Ermion (Mousesack)', 'Ermion');
 for (const s of spots) {
