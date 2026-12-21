@@ -15,10 +15,17 @@ let done = 0, failed = 0, i = 0;
 await Promise.all(Array.from({ length: 8 }, async () => {
   while (i < files.length) {
     const key = files[i++];
-    try {
-      await run('npx', ['wrangler', 'r2', 'object', 'put', `${bucket}/${key}`, '--file', join(root, key), '--content-type', 'image/png', '--remote'], { env: { ...process.env, WRANGLER_HIDE_BANNER: 'true' } });
-      if (++done % 50 === 0) console.log(`${done}/${files.length}`);
-    } catch (e) { failed++; console.error('failed', key, e.stderr || e.message); }
+    for (let attempt = 1; ; attempt++) {  // wrangler occasionally fails on a single put; retry a few times
+      try {
+        await run('npx', ['wrangler', 'r2', 'object', 'put', `${bucket}/${key}`, '--file', join(root, key), '--content-type', 'image/png', '--remote'], { env: { ...process.env, WRANGLER_HIDE_BANNER: 'true' } });
+        if (++done % 100 === 0) console.log(`${done}/${files.length}`);
+        break;
+      } catch (e) {
+        if (attempt < 3) continue;
+        failed++; console.error('failed', key, (e.stderr || e.message).split('\n').filter(Boolean).slice(-2).join(' '));
+        break;
+      }
+    }
   }
 }));
 console.log(`uploaded ${done} of ${files.length} to ${bucket}${failed ? `, ${failed} failed` : ''}`);

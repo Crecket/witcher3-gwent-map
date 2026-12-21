@@ -1,23 +1,38 @@
-// Downloads the map tiles (zoom 0-4, about 60 MB) from GitHub into tiles/, for local use and for sync-tiles.
-// Skips files that are already there. Usage: node tools/fetch-tiles.mjs
-import { mkdir, writeFile, access } from 'node:fs/promises';
+// Downloads the map tiles from the R2 bucket into tiles/ for local use (npm run serve), with your wrangler login.
+// Skips files that are already there. Usage: node tools/fetch-tiles.mjs [--bucket name]
+import { mkdir, access } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TILE_COMMIT, TILE_RE, githubUrl } from '../tile-source.mjs';
+import { TILE_BUCKET } from '../tile-source.mjs';
 
+const run = promisify(execFile);
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'tiles');
-const tree = await (await fetch(`https://api.github.com/repos/witcher3map/witcher3map-maps/git/trees/${TILE_COMMIT}?recursive=1`)).json();
-const keys = tree.tree.filter(e => e.type === 'blob' && TILE_RE.test(e.path)).map(e => e.path);
+const bi = process.argv.indexOf('--bucket'), bucket = bi > 0 ? process.argv[bi + 1] : TILE_BUCKET;
+
+// Tile grid per map (zoom: [columns, rows]); keys outside a map's grid don't exist.
+const GRID = {
+  hos_velen: { 1: [2, 3], 2: [4, 5], 3: [8, 9], 4: [16, 18] },
+  skellige: { 2: [4, 4], 3: [8, 8], 4: [15, 15] },
+  toussaint: { 2: [3, 3], 3: [5, 5], 4: [9, 9] },
+  white_orchard: { 2: [3, 2], 3: [5, 4], 4: [10, 8] },
+};
+const keys = [];
+for (const [m, zooms] of Object.entries(GRID))
+  for (const [z, [cols, rows]] of Object.entries(zooms))
+    for (let x = 0; x < cols; x++) for (let y = 0; y < rows; y++) keys.push(`${m}/${z}/${x}/${y}.png`);
+
 let got = 0, skipped = 0, failed = 0, i = 0;
-await Promise.all(Array.from({ length: 12 }, async () => {
+await Promise.all(Array.from({ length: 8 }, async () => {
   while (i < keys.length) {
     const key = keys[i++], file = join(root, key);
     if (await access(file).then(() => true, () => false)) { skipped++; continue; }
-    const res = await fetch(githubUrl(key)).catch(() => null);
-    if (!res || !res.ok) { failed++; console.error('failed', key); continue; }
     await mkdir(dirname(file), { recursive: true });
-    await writeFile(file, Buffer.from(await res.arrayBuffer()));
-    got++;
+    try {
+      await run('npx', ['wrangler', 'r2', 'object', 'get', `${bucket}/${key}`, '--file', file, '--remote'], { env: { ...process.env, WRANGLER_HIDE_BANNER: 'true' } });
+      got++;
+    } catch (e) { failed++; console.error('failed', key); }
   }
 }));
 console.log(`${keys.length} tiles: ${got} downloaded, ${skipped} already there, ${failed} failed`);

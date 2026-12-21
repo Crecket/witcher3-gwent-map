@@ -146,7 +146,7 @@ const GENERIC = /*GENERIC*/{};
 const CARDS = /*CARDS*/[];
 // map tiles (zoom 0-4) from witcher3map's tile repo (CC BY-NC-SA, untamed0 and contributors): R2 via worker.mjs, or tiles/ locally
 const TILE = 'tiles/';
-const NATIVE = 4;  // highest bundled zoom; the map can zoom one step further, upscaled
+const NATIVE = 4;  // highest zoom stored in R2; deeper zooms upscale these tiles
 const MAPS = {
   w: { name:'White Orchard', path:'white_orchard', simple:false, sw:[-85,-180], ne:[0,45], center:[-65,-65], zoom:3, maxZoom:5 },
   v: { name:'Velen / Novigrad', path:'hos_velen', simple:true, sw:[0,0], ne:[256,224], center:[128,112], zoom:2, maxZoom:6 },
@@ -331,7 +331,7 @@ function ensureMap(k) {
   if (map) map.remove();
   curMap = k;
   const M = MAPS[k], bounds = L.latLngBounds(M.sw, M.ne);
-  map = L.map('map', { crs: M.simple ? L.CRS.Simple : L.CRS.EPSG3857, minZoom:2, maxZoom:NATIVE + 1, maxBounds:bounds.pad(0.2), zoomSnap:0.5 });
+  map = L.map('map', { crs: M.simple ? L.CRS.Simple : L.CRS.EPSG3857, minZoom:2, maxZoom:NATIVE + 2, maxBounds:bounds.pad(0.2), zoomSnap:0.5 });
   const T = L.TileLayer.extend({ getTileUrl: c => tileUrl(M, c.x, c.y, c.z) });
   new T('', { bounds, crossOrigin:true, noWrap:true, maxNativeZoom:NATIVE, attribution:'Map tiles: <a href="https://github.com/witcher3map/witcher3map" target="_blank">witcher3map</a> (CC BY-NC-SA)', errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACw=' }).addTo(map);
   map.setView(M.center, M.zoom);
