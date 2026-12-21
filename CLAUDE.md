@@ -23,6 +23,8 @@ After changing the template, data, `gwent-save.js` or `icons.js`, run `npm run b
 - `index.html`: the map, built from `template.html` + `spots.json` + witcher3map's player markers by `build.mjs`. Edit the template or the data, never `index.html` directly.
 - `spots.json`: card sources (quest opponents, tournaments, shops) with map coordinates. Card names must match `cards.json` exactly; `(buy) ` prefixes are allowed.
 - `cards.json`: every card index the save's collection can hold, with English names. Regenerate after a game patch with `node tools/build-card-catalog.mjs` (reads the Steam install).
+- `wiki.json`: verified witcher.fandom.com page titles for card, quest, person and place links (Fandom wiki, never Fextralife). Regenerate with `node tools/build-wiki-links.mjs` after adding spots; names without a page link to a wiki search.
+- `missables.json`: when missable opponents stop being available (see Missed cards).
 - `tools/w3lib.mjs`: xml.bundle and w3strings readers. The save reader is `gwent-save.js`, shared by the page and the tools.
 - `witcher3map-markers.json`: marker data from witcher3map.com (CC BY-NC-SA). Map tiles are zoom 0-4 of the witcher3map tile set (CC BY-NC-SA), stored only in the R2 bucket `witcher3-gwent-tiles`; `worker.mjs` serves `/tiles/*` from it and nothing depends on GitHub at runtime. They are not in git: `npm run fetch-tiles` downloads them from R2 into `tiles/` for `npm run serve`, and `npm run sync-tiles` uploads that folder to R2.
 

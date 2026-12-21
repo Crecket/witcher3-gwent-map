@@ -129,6 +129,7 @@ let t = rd('template.html');
 t = sub(t, '/*SPOTS*/[]', dumps(spots, false));
 t = sub(t, '/*GENERIC*/{}', gen);
 t = sub(t, '/*CARDS*/[]', dumps([...types.values()], false));
+t = sub(t, '/*WIKI*/{}', JSON.stringify(JSON.parse(rd('wiki.json'))));
 t = sub(t, '/*RULES*/{}', JSON.stringify(JSON.parse(rd('missables.json'))));
 t = sub(t, '/*SAVEJS*/', js(rd('gwent-save.js')));
 t = sub(t, '/*ICONSJS*/', existsSync(join(here, 'icons.js')) ? js(rd('icons.js')) : '');

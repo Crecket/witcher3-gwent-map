@@ -1,0 +1,43 @@
+// Builds wiki.json: term -> witcher.fandom.com page title, for card, quest, person and place links on the page.
+// Only titles that exist on the wiki are kept (checked with the MediaWiki API). Usage: node tools/build-wiki-links.mjs
+import { readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const rd = f => JSON.parse(readFileSync(join(root, f), 'utf8'));
+const spots = rd('spots.json'), cards = rd('cards.json');
+const QUESTS = ['Gwent: Velen Players', 'Family Matters', 'Gwent: Playing Innkeeps', 'Now or Never', 'Gwent: Big City Players',
+  'Gwent: Old Pals', 'A Dangerous Game', 'Following the Thread', 'Contract: Monster in the Bits', 'Ugly Baby', 'No Place Like Home',
+  'A Deadly Plot', 'Reason of State', 'A Matter of Life and Death', 'A Matter of Life or Death', 'Gwent: Skellige Style', 'Echoes of the Past',
+  'Shock Therapy', 'Practicum in Advanced Alchemy', 'On Thin Ice', 'Battle Preparations', 'Gwent: To Everything - Turn, Turn, Tournament!',
+  "Gwent: Never Fear, Skellige's Here", "Collect 'Em All", 'High Stakes', 'Ladies of the Wood', 'Hearts of Stone', 'Blood and Wine'];
+
+const terms = new Map(); // term -> candidate titles in order
+const add = (term, ...cands) => { term = term.trim(); if (term && !terms.has(term)) terms.set(term, cands.length ? cands : [term]); };
+for (const q of QUESTS) add(q);
+add('Bloody Baron', 'Phillip Strenger', 'Philip Strenger');
+add('Ermion (Mousesack)', 'Ermion');
+for (const s of spots) {
+  const who = s.t.replace(/ \(buy\)$/, '').trim();
+  add(who, who, who.replace(/^(Innkeep|Merchant|Armorer|Herbalist|Blacksmith|Tailor|Butcher|Barber|Madame) /, ''));
+  for (const p of s.place.replace(/\(.*?\)/g, '').split(/,| then | or /)) add(p.trim());
+}
+for (const c of cards) if (c.dlc !== 'bonus') add('card:' + c.name, `${c.name} (gwent card)`, c.name);
+add('card:Filavandrel', 'Filavandrel aen Fidhail (gwent card)');
+
+const all = [...new Set([...terms.values()].flat())];
+const exists = new Map();
+for (let i = 0; i < all.length; i += 50) {
+  const batch = all.slice(i, i + 50);
+  const url = 'https://witcher.fandom.com/api.php?action=query&format=json&redirects=1&titles=' + encodeURIComponent(batch.join('|'));
+  const j = (await (await fetch(url, { headers: { 'User-Agent': 'gwent-card-map/1.0' } })).json()).query;
+  const norm = new Map([...(j.normalized || []), ...(j.redirects || [])].map(r => [r.from, r.to]));
+  const ok = new Set(Object.values(j.pages).filter(p => p.missing === undefined && p.invalid === undefined).map(p => p.title));
+  for (const t of batch) { let x = t; while (norm.has(x)) x = norm.get(x); if (ok.has(x)) exists.set(t, x); }
+}
+const out = {};
+for (const [term, cands] of terms) { const hit = cands.find(c => exists.has(c)); if (hit) out[term] = exists.get(hit); }
+writeFileSync(join(root, 'wiki.json'), JSON.stringify(out, null, 1) + '\n');
+const missing = [...terms.keys()].filter(t => !out[t]);
+console.log(`${Object.keys(out).length} of ${terms.size} terms have a wiki page. Without: ${missing.filter(t => !t.startsWith('card:')).join(' | ')}; cards without: ${missing.filter(t => t.startsWith('card:')).length}`);

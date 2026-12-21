@@ -47,6 +47,8 @@
   #offline { margin-top:6px; display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
   #offline select, #offline button { background:#2b241c; color:var(--text); border:1px solid var(--line); border-radius:4px; font-size:12px; padding:3px 6px; cursor:pointer; }
   .err { color:var(--red); }
+  a.wk { color:inherit; text-decoration:none; border-bottom:1px dotted rgba(232,223,207,.35); }
+  a.wk:hover { color:var(--gold); border-bottom-color:var(--gold); }
   .bar { height:4px; background:#2b241c; border-radius:2px; margin-top:4px; overflow:hidden; }
   .bar > div { height:100%; background:var(--gold); }
   #list { overflow:auto; flex:1; padding:4px 0; }
@@ -158,6 +160,7 @@
 const SPOTS = /*SPOTS*/[];
 const GENERIC = /*GENERIC*/{};
 const CARDS = /*CARDS*/[];
+const WIKI = /*WIKI*/{};    // wiki.json: term -> witcher.fandom.com page title
 const RULES = /*RULES*/{};  // missables.json: save facts that end (lost) or relocate (moved) a missable opponent
 const RULE_FACTS = [...new Set(Object.values(RULES).flatMap(r => [...(r.lost || []), ...(r.moved || [])]))];
 // map tiles (zoom 0-4) from witcher3map's tile repo (CC BY-NC-SA, untamed0 and contributors): R2 via worker.mjs, or tiles/ locally
@@ -178,6 +181,21 @@ const OFFMAP = {
 };
 const FACTION_ORDER = ['Leader','Neutral','Northern Realms','Nilfgaard',"Scoia'tael",'Monsters','Skellige'];
 const $ = id => document.getElementById(id);
+// links to the Witcher wiki (witcher.fandom.com): the exact page when wiki.json knows it, else a wiki search
+const wikiUrl = term => WIKI[term] ? 'https://witcher.fandom.com/wiki/' + encodeURIComponent(WIKI[term].replace(/ /g, '_')).replace(/%2F/g, '/')
+  : 'https://witcher.fandom.com/wiki/Special:Search?search=' + encodeURIComponent(term.replace(/^card:/, '')) + '&go=Go';
+const wk = (text, term = text) => `<a class="wk" href="${wikiUrl(term)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(text)}</a>`;
+const QUEST_TERMS = () => Object.keys(WIKI).filter(k => !k.startsWith('card:') && k.length > 5).sort((a, b) => b.length - a.length);
+// escape text and link any known quest/place names in it
+function linkify(text) {
+  let out = esc(text);
+  for (const k of QUEST_TERMS()) {
+    const e = esc(k), i = out.indexOf(e);
+    if (i >= 0 && !/<a [^>]*$/.test(out.slice(0, i)) && !out.slice(0, i).endsWith('>')) out = out.slice(0, i) + wk(k) + out.slice(i + e.length);
+  }
+  return out;
+}
+const placeHtml = p => esc(p).split(', ').map(x => WIKI[x] ? wk(x) : x).join(', ');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const store = (k, v) => v === undefined ? JSON.parse(localStorage.getItem(k) || 'null') : localStorage.setItem(k, JSON.stringify(v));
 
@@ -268,8 +286,8 @@ function marker(c, kind, s, isDone) {
 const cardHtml = c => hasCard(c) ? `<s style="opacity:.5">${esc(c)}</s>` : esc(c);
 function popupHtml(s) {
   const imgs = s.cards.map(c => { const k = byName[key(cardName(c))]; return k && k.a ? `<figure class="${hasCard(c) ? 'have' : ''}"><img src="${esc(k.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="">${esc(c)}</figure>` : `<figure>${cardHtml(c)}</figure>`; }).join('');
-  return `<h3>${esc(s.t)}</h3><div>${esc(s.place)}</div><div class="pcards">${imgs}</div>`
-    + (spotTag(s) ? `<div>${spotTag(s)}</div>` : '') + (spotNote(s) ? `<div>${esc(spotNote(s))}</div>` : '')
+  return `<h3>${wk(s.t, s.t.replace(/ \(buy\)$/, ''))}</h3><div>${placeHtml(s.place)}</div><div class="pcards">${imgs}</div>`
+    + (spotTag(s) ? `<div>${spotTag(s)}</div>` : '') + (spotNote(s) ? `<div>${linkify(spotNote(s))}</div>` : '')
     + `<label style="display:block;margin-top:6px"><input type="checkbox" data-id="${s.id}" ${spotDone(s) ? 'checked' : ''}> Done</label>`;
 }
 
@@ -347,9 +365,10 @@ function ensureMap(k) {
   if (map) map.remove();
   curMap = k;
   const M = MAPS[k], bounds = L.latLngBounds(M.sw, M.ne);
-  map = L.map('map', { crs: M.simple ? L.CRS.Simple : L.CRS.EPSG3857, minZoom:2, maxZoom:NATIVE + 2, maxBounds:bounds.pad(0.2), zoomSnap:0.5 });
+  map = L.map('map', { attributionControl: false, crs: M.simple ? L.CRS.Simple : L.CRS.EPSG3857, minZoom:2, maxZoom:NATIVE + 2, maxBounds:bounds.pad(0.2), zoomSnap:0.5 });
   const T = L.TileLayer.extend({ getTileUrl: c => tileUrl(M, c.x, c.y, c.z) });
-  new T('', { bounds, crossOrigin:true, noWrap:true, maxNativeZoom:NATIVE, attribution:'Map tiles: <a href="https://github.com/witcher3map/witcher3map" target="_blank">witcher3map</a> (CC BY-NC-SA)', errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACw=' }).addTo(map);
+  new T('', { bounds, crossOrigin:true, noWrap:true, maxNativeZoom:NATIVE, errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACw=' }).addTo(map);
+  L.control.attribution({ position: 'bottomleft', prefix: false }).addAttribution('Map: <a href="https://witcher3map.com/" target="_blank" rel="noopener">witcher3map.com</a>').addTo(map);
   map.setView(M.center, M.zoom);
   map.on('popupopen', e => {
     const cb = e.popup.getElement().querySelector('input[data-id]');
@@ -418,10 +437,10 @@ function renderSpots() {
     if (hideDone && isDone) continue;
     const row = document.createElement('div');
     row.className = 'item' + (isDone ? ' done' : '');
-    const head = `<div class="t">${esc(s.t)}${spotTag(s)}${s.kind === 'shop' ? '<span class="tag dlc">shop</span>' : ''}</div><div class="p">${esc(s.place)}</div>`;
+    const head = `<div class="t">${wk(s.t, s.t.replace(/ \(buy\)$/, ''))}${spotTag(s)}${s.kind === 'shop' ? '<span class="tag dlc">shop</span>' : ''}</div><div class="p">${placeHtml(s.place)}</div>`;
     if (mode === 'grid') {
       row.className += ' spotcards';
-      row.innerHTML = `<input type="checkbox" ${isDone ? 'checked' : ''}><div style="flex:1">${head}${spotNote(s) ? `<div class="note${spotState(s) ? ' ' + spotState(s) : ''}">${esc(spotNote(s))}</div>` : ''}<div class="grid mini"></div></div>`;
+      row.innerHTML = `<input type="checkbox" ${isDone ? 'checked' : ''}><div style="flex:1">${head}${spotNote(s) ? `<div class="note${spotState(s) ? ' ' + spotState(s) : ''}">${linkify(spotNote(s))}</div>` : ''}<div class="grid mini"></div></div>`;
       const g = row.querySelector('.grid');
       for (const name of s.cards) {
         const c = byName[key(cardName(name))];
@@ -466,7 +485,7 @@ function renderDetail(list) {
   if (!c) return;
   const { src, missable, text } = cardSources(c), own = hasCard(c.n);
   const d = document.createElement('div'); d.id = 'detail';
-  d.innerHTML = `<img src="${esc(c.a)}" alt=""><div><div class="t">${esc(c.n)}</div><span class="own ${own ? 'y' : 'n'}">${own ? '✔ Owned' : cardStatus(c) === 'missed' ? 'Missed: can no longer be won' : 'Missing'}</span>${own ? '' : statusTag(cardStatus(c) === 'missed' ? '' : cardStatus(c))}${c.d ? `<span class="tag dlc">${esc(c.d)}</span>` : ''}`
+  d.innerHTML = `<img src="${esc(c.a)}" alt=""><div><div class="t">${wk(c.n, 'card:' + c.n)}</div><span class="own ${own ? 'y' : 'n'}">${own ? '✔ Owned' : cardStatus(c) === 'missed' ? 'Missed: can no longer be won' : 'Missing'}</span>${own ? '' : statusTag(cardStatus(c) === 'missed' ? '' : cardStatus(c))}${c.d ? `<span class="tag dlc">${esc(c.d)}</span>` : ''}`
     + `<div class="src">${src.length ? src.map((s, i) => `<a data-i="${i}">${s.kind === 'shop' ? 'Buy' : 'Win'}: ${esc(s.t.replace(' (buy)', ''))}, ${esc(s.place)}</a>`).join('') : esc(text)}</div>`
     + `<label style="display:block;margin-top:8px;font-size:12px"><input type="checkbox" ${own ? 'checked' : ''}> I have this card</label>`
     + `<a style="font-size:11px;color:var(--dim);cursor:pointer" id="closeDetail">close</a></div>`;
