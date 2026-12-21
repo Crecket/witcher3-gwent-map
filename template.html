@@ -4,8 +4,12 @@
 <meta charset="utf-8">
 <title>Witcher 3 Gwent card map</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<meta name="theme-color" content="#16130f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>/*LEAFLETCSS*/</style>
+<script>/*LEAFLETJS*/</script>
 <style>
   :root { --bg:#16130f; --panel:#201b15; --line:#3a3127; --text:#e8dfcf; --dim:#9c8f7c; --gold:#e0b13a; --blue:#5aa9e6; --grey:#8a8a8a; --red:#e07a5f; }
   * { box-sizing:border-box; }
@@ -20,6 +24,8 @@
   .btn.load { background:#3a2f1c; border-color:var(--gold); color:var(--gold); font-weight:600; padding:8px; width:100%; }
   #saveInfo { font-size:12px; color:var(--dim); margin-top:6px; }
   #saveInfo b { color:var(--text); }
+  #offline { font-size:12px; color:var(--dim); margin-top:6px; display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  #offline select, #offline button { background:#2b241c; color:var(--text); border:1px solid var(--line); border-radius:4px; font-size:12px; padding:3px 6px; cursor:pointer; }
   .err { color:var(--red); }
   .bar { height:6px; background:#2b241c; border-radius:3px; margin-top:6px; overflow:hidden; }
   .bar > div { height:100%; background:var(--gold); }
@@ -80,6 +86,7 @@
       <button class="btn load" id="loadBtn">Load my save file (.sav)</button>
       <input type="file" id="file" accept=".sav" hidden>
       <div id="saveInfo"></div>
+      <div id="offline"></div>
       <div class="row" style="margin-top:8px" id="views"></div>
       <div class="opts">
         <label><input type="checkbox" id="optGeneric" checked> Show players who give a random card</label>
@@ -99,7 +106,8 @@
 const SPOTS = /*SPOTS*/[];
 const GENERIC = /*GENERIC*/{};
 const CARDS = /*CARDS*/[];
-const TILE = 'https://witcher3map.com/files/maps/';
+// witcher3map's tile repo via jsDelivr (their own server refuses other sites); CC BY-NC-SA, untamed0 and contributors
+const TILE = 'https://cdn.jsdelivr.net/gh/witcher3map/witcher3map-maps@master/';
 const MAPS = {
   w: { name:'White Orchard', path:'white_orchard', simple:false, sw:[-85,-180], ne:[0,45], center:[-65,-65], zoom:3, maxZoom:5 },
   v: { name:'Velen / Novigrad', path:'hos_velen', simple:true, sw:[0,0], ne:[256,224], center:[128,112], zoom:2, maxZoom:6 },
@@ -121,7 +129,7 @@ const store = (k, v) => v === undefined ? JSON.parse(localStorage.getItem(k) || 
 // ---- state ----
 const done = store('gwentDone') || {};          // spot id -> manually ticked
 const ticks = store('gwentCardTicks') || {};    // card name -> manual override (true/false)
-// Save result: uploaded in the page, else written by tools/check_save.py (missing.js).
+// Save result: uploaded in the page, else written by tools/check-save.mjs (missing.js).
 let SAVE = store('gwentSave') || (window.GWENT_SAVE ? { save: GWENT_SAVE.save, date: GWENT_SAVE.date, have: GWENT_SAVE.have } : null);
 let view = new URLSearchParams(location.search).get('m') || store('gwentView') || 'v';
 let map, layer, curMap = null;
@@ -172,7 +180,7 @@ function saveInfo() {
   const got = list.filter(c => hasCard(c.n)).length;
   const head = SAVE ? `Save: <b>${esc(SAVE.save)}</b> (${esc(SAVE.date)})<br>` :
     'No save loaded. Saves are in <b>Documents\\The Witcher 3\\gamesaves</b>; pick the newest .sav, or drop it on the page. It is read in your browser and never uploaded.<br>';
-  const hint = location.protocol === 'file:' ? '<span class="err">Card pictures only load when the page is served over http: run <b>python3 -m http.server</b> in the project folder, then open localhost:8000.</span><br>' : '';
+  const hint = location.protocol === 'file:' ? '<span class="err">Card pictures only load when the page is served over http: run <b>npm run serve</b> in the project folder, then open localhost:8000.</span><br>' : '';
   $('saveInfo').innerHTML = hint + head + `Cards: <b>${got} / ${list.length}</b>${showDlc ? '' : ' base game'}<div class="bar"><div style="width:${100*got/list.length}%"></div></div>`;
 }
 
@@ -207,17 +215,85 @@ function popupHtml(s) {
     + `<label style="display:block;margin-top:6px"><input type="checkbox" data-id="${s.id}" ${spotDone(s) ? 'checked' : ''}> Done</label>`;
 }
 
+// witcher3map tiles are TMS; CRS.Simple tiles need y flipped by hand
+function tileUrl(M, x, y, z) {
+  const ty = M.simple ? (-y - 1) : ((1 << z) - 1 - y);
+  return `${TILE}${M.path}/${z}/${x}/${ty}.png`;
+}
+function allTiles(maxZoom) {
+  const urls = [];
+  for (const M of Object.values(MAPS)) {
+    const crs = M.simple ? L.CRS.Simple : L.CRS.EPSG3857;
+    for (let z = 2; z <= Math.min(maxZoom, M.maxZoom); z++) {
+      const a = crs.latLngToPoint(L.latLng(M.sw), z), b = crs.latLngToPoint(L.latLng(M.ne), z);
+      const x0 = Math.floor(Math.min(a.x, b.x) / 256), x1 = Math.ceil(Math.max(a.x, b.x) / 256) - 1;
+      const y0 = Math.floor(Math.min(a.y, b.y) / 256), y1 = Math.ceil(Math.max(a.y, b.y) / 256) - 1;
+      for (let x = Math.max(x0, M.simple ? 0 : 0); x <= x1; x++)
+        for (let y = y0; y <= y1; y++) {
+          if (!M.simple && (x < 0 || y < 0 || x >= (1 << z) || y >= (1 << z))) continue;
+          urls.push(tileUrl(M, x, y, z));
+        }
+    }
+  }
+  return urls;
+}
+
+// ---- offline (service worker + caches) ----
+const canOffline = 'serviceWorker' in navigator && location.protocol !== 'file:';
+let offlineMsg = '';
+async function cacheUrls(cacheName, urls, cors, onStep) {
+  const cache = await caches.open(cacheName);
+  let doneN = 0, failed = 0, i = 0;
+  async function worker() {
+    while (i < urls.length) {
+      const u = urls[i++];
+      try {
+        if (!(await cache.match(u, { ignoreVary: true }))) {
+          const res = await fetch(u, { mode: cors ? 'cors' : 'no-cors' });
+          if (res.ok || res.type === 'opaque') await cache.put(u, res); else failed++;
+        }
+      } catch { failed++; }
+      onStep && onStep(++doneN, failed);
+    }
+  }
+  await Promise.all(Array.from({ length: 6 }, worker));
+  return failed;
+}
+async function offlineStatus() {
+  const el = $('offline');
+  if (!canOffline) { el.innerHTML = ''; return; }
+  const art = await (await caches.open('gwent-art')).keys(), tiles = await (await caches.open('gwent-tiles')).keys();
+  const z = +(store('gwentTileZoom') || 4);
+  el.innerHTML = `Offline: card art ${art.length}/${CARDS.filter(c => c.a).length}, ${tiles.length} map tiles saved.`
+    + ` <select id="tz">${[3,4,5].map(n => `<option value="${n}" ${n===z?'selected':''}>zoom ${n} (${allTiles(n).length} tiles)</option>`).join('')}</select>`
+    + ` <button id="dlTiles">Save maps</button> <span>${esc(offlineMsg)}</span>`;
+  $('tz').onchange = e => store('gwentTileZoom', +e.target.value);
+  $('dlTiles').onclick = async () => {
+    const n = +$('tz').value, urls = allTiles(n);
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+    $('dlTiles').disabled = true;
+    const failed = await cacheUrls('gwent-tiles', urls, true, (d, f) => { offlineMsg = `${d}/${urls.length}${f ? `, ${f} failed` : ''}`; $('offline').lastElementChild.textContent = offlineMsg; });
+    offlineMsg = failed ? `done, ${failed} failed (try again)` : 'maps saved';
+    offlineStatus();
+  };
+}
+if (canOffline) {
+  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(async () => {
+    // card pictures are small (about 5 MB total), so keep them all for offline use
+    await cacheUrls('gwent-art', CARDS.filter(c => c.a).map(c => c.a), true);
+    offlineStatus();
+  }).catch(err => { offlineMsg = 'offline mode unavailable: ' + err.message; offlineStatus(); });
+  offlineStatus();
+}
+
 function ensureMap(k) {
   if (curMap === k) return;
   if (map) map.remove();
   curMap = k;
   const M = MAPS[k], bounds = L.latLngBounds(M.sw, M.ne);
   map = L.map('map', { crs: M.simple ? L.CRS.Simple : L.CRS.EPSG3857, minZoom:2, maxZoom:M.maxZoom, maxBounds:bounds.pad(0.2), zoomSnap:0.5 });
-  const T = L.TileLayer.extend({ getTileUrl(c) {
-    const y = M.simple ? (-c.y - 1) : ((1 << c.z) - 1 - c.y);  // witcher3map tiles are TMS
-    return `${TILE}${M.path}/${c.z}/${c.x}/${y}.png`;
-  }});
-  new T('', { bounds, noWrap:true, maxNativeZoom:M.maxZoom, errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACw=' }).addTo(map);
+  const T = L.TileLayer.extend({ getTileUrl: c => tileUrl(M, c.x, c.y, c.z) });
+  new T('', { bounds, crossOrigin:true, noWrap:true, maxNativeZoom:M.maxZoom, errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACw=' }).addTo(map);
   map.setView(M.center, M.zoom);
   map.on('popupopen', e => {
     const cb = e.popup.getElement().querySelector('input[data-id]');

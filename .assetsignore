@@ -1,3 +1,8 @@
-# Serve only the built page; everything else in the repo stays private.
+# Serve only the app; everything else in the repo stays private.
 *
 !index.html
+!sw.js
+!manifest.webmanifest
+!icons/
+!icons/*
+icons/icon.svg
