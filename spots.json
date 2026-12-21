@@ -273,11 +273,11 @@
   ],
   "kind": "quest",
   "t": "Lambert",
-  "place": "The Nowhere Inn, Novigrad (or Kaer Morhen)",
+  "place": "Seven Cats Inn, then The Nowhere Inn (only during Following the Thread), or Kaer Morhen later",
   "cards": [
    "Triss Merigold"
   ],
-  "note": "Gwent: Old Pals. If missed here, play him in Kaer Morhen when the witchers are drinking.",
+  "note": "Lambert is not in Novigrad until you start the side quest Following the Thread: take 'Contract: Monster in the Bits' from the Hierarch Square notice board (level 11). He then waits at the Seven Cats Inn until the Vienne scene, and at the Nowhere Inn after the quest until you fetch Uma in Ugly Baby. Missed him? Play him at Kaer Morhen; a game during No Place Like Home also counts.",
   "missable": true
  },
  {
