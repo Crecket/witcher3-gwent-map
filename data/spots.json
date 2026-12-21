@@ -49,7 +49,15 @@
    "Sigismund Dijkstra"
   ],
   "note": "Gwent: Velen Players starts here (or from the Crow's Perch or Midcopse notice). Beat the Baron for Sigismund Dijkstra; this unlocks the Boatwright and the Old Sage. He stays until Return to Crookback Bog ends (Family Matters alone is fine). After that the card is in his office with his list of players; on the help-the-children path only after you learn he hanged himself.",
-  "missable": true
+  "missable": true,
+  "needs": [
+   {
+    "t": "Gwent: Velen Players started (Crow's Perch or Midcopse notice, or talk to the Baron)",
+    "facts": [
+     "cg_baron_discovered"
+    ]
+   }
+  ]
  },
  {
   "id": "v-haddy",
@@ -64,7 +72,16 @@
   "cards": [
    "Vernon Roche"
   ],
-  "note": "Gwent: Velen Players. Haddy (Hadko), a boy in Midcopse, unlocks after you beat the Boatwright or the Old Sage. Northern Realms deck. Never missable."
+  "note": "Gwent: Velen Players. Haddy (Hadko), a boy in Midcopse, unlocks after you beat the Boatwright or the Old Sage. Northern Realms deck. Never missable.",
+  "needs": [
+   {
+    "t": "Beat the Boatwright or the Old Sage",
+    "cards": [
+     "Letho of Gulet",
+     "Crone: Weavess"
+    ]
+   }
+  ]
  },
  {
   "id": "v-boatwright",
@@ -79,7 +96,15 @@
   "cards": [
    "Letho of Gulet"
   ],
-  "note": "Gwent: Velen Players, unlocked by beating the Baron (or reading his notes). Nilfgaard deck. Never missable."
+  "note": "Gwent: Velen Players, unlocked by beating the Baron (or reading his notes). Nilfgaard deck. Never missable.",
+  "needs": [
+   {
+    "t": "Beat the Bloody Baron (or find his notes)",
+    "cards": [
+     "Sigismund Dijkstra"
+    ]
+   }
+  ]
  },
  {
   "id": "v-oldsage",
@@ -95,7 +120,15 @@
    "Crone: Weavess",
    "Eredin: Destroyer of Worlds"
   ],
-  "note": "Gwent: Velen Players, unlocked by beating the Baron (or reading his notes). Monsters deck, gives Crone: Weavess. Beating the Boatwright, Haddy and the Old Sage also gives Eredin: Destroyer of Worlds. Never missable."
+  "note": "Gwent: Velen Players, unlocked by beating the Baron (or reading his notes). Monsters deck, gives Crone: Weavess. Beating the Boatwright, Haddy and the Old Sage also gives Eredin: Destroyer of Worlds. Never missable.",
+  "needs": [
+   {
+    "t": "Beat the Bloody Baron (or find his notes)",
+    "cards": [
+     "Sigismund Dijkstra"
+    ]
+   }
+  ]
  },
  {
   "id": "v-crossroads",
@@ -134,7 +167,16 @@
    "(buy) Vrihedd Brigade Veteran",
    "(buy) Commander's Horn"
   ],
-  "note": "Gwent: Playing Innkeeps: win Yennefer. Unlocks once you have heard of him or met him (cg_stjepan_discovered or q001_talked_about_stjepan). Shop: Dwarven Skirmisher, Mahakaman Defender, Vrihedd Brigade Veteran, Commander's Horn. Never missable."
+  "note": "Gwent: Playing Innkeeps: win Yennefer. Unlocks once you have heard of him or met him (cg_stjepan_discovered or q001_talked_about_stjepan). Shop: Dwarven Skirmisher, Mahakaman Defender, Vrihedd Brigade Veteran, Commander's Horn. Never missable.",
+  "needs": [
+   {
+    "t": "Heard of Stjepan or met him (Whitebridge notice)",
+    "facts": [
+     "cg_stjepan_discovered",
+     "q001_talked_about_stjepan"
+    ]
+   }
+  ]
  },
  {
   "id": "v-olivier",
@@ -170,7 +212,15 @@
    "Vesemir",
    "Francesca Findabair: The Beautiful"
   ],
-  "note": "Gwent: Big City Players starts here (Vivaldi bank, Hierarch Square). Win Vesemir. Then Marquise Serenity, then Dijkstra once you have met him in the story, and the Scoia'tael merchant any time. Finishing the quest gives Francesca Findabair: The Beautiful; if Dijkstra can no longer be played, both Esterad Thyssen and The Beautiful are given automatically after Serenity. Never missable."
+  "note": "Gwent: Big City Players starts here (Vivaldi bank, Hierarch Square). Win Vesemir. Then Marquise Serenity, then Dijkstra once you have met him in the story, and the Scoia'tael merchant any time. Finishing the quest gives Francesca Findabair: The Beautiful; if Dijkstra can no longer be played, both Esterad Thyssen and The Beautiful are given automatically after Serenity. Never missable.",
+  "needs": [
+   {
+    "t": "Gwent: Big City Players started (Harbor district notice or Vimme)",
+    "facts": [
+     "cg_vimme_vivaldi_discovered"
+    ]
+   }
+  ]
  },
  {
   "id": "v-serenity",
@@ -189,7 +239,15 @@
    "(buy) Catapult",
    "(buy) Dol Blathanna Archer"
   ],
-  "note": "Gwent: Big City Players, after Vimme Vivaldi: win Morvran Voorhis. Her shop (Passiflora) sells Mahakaman Defender, Commander's Horn, Catapult, Dol Blathanna Archer. Never missable."
+  "note": "Gwent: Big City Players, after Vimme Vivaldi: win Morvran Voorhis. Her shop (Passiflora) sells Mahakaman Defender, Commander's Horn, Catapult, Dol Blathanna Archer. Never missable.",
+  "needs": [
+   {
+    "t": "Beat Vimme Vivaldi",
+    "cards": [
+     "Vesemir"
+    ]
+   }
+  ]
  },
  {
   "id": "v-highstakes",
@@ -224,7 +282,27 @@
    "Esterad Thyssen"
   ],
   "note": "Gwent: Big City Players, after Vivaldi and Serenity and once you have met Dijkstra (dijkstra_met). Win Esterad Thyssen. If Dijkstra dies, Roche and Thaler die, he is crippled, or the game ends first, the game gives you Esterad Thyssen automatically (after Serenity), so this card is never lost.",
-  "missable": true
+  "missable": true,
+  "needs": [
+   {
+    "t": "Beat Vimme Vivaldi",
+    "cards": [
+     "Vesemir"
+    ]
+   },
+   {
+    "t": "Beat Marquise Serenity",
+    "cards": [
+     "Morvran Voorhis"
+    ]
+   },
+   {
+    "t": "Met Dijkstra in the story",
+    "facts": [
+     "dijkstra_met"
+    ]
+   }
+  ]
  },
  {
   "id": "v-elfmerchant",
@@ -239,7 +317,15 @@
   "cards": [
    "Cirilla Fiona Elen Riannon"
   ],
-  "note": "Gwent: Big City Players. Elf merchant camped in the woods west of Novigrad; playable as soon as the quest is active, independent of Dijkstra. Win Cirilla. Never missable."
+  "note": "Gwent: Big City Players. Elf merchant camped in the woods west of Novigrad; playable as soon as the quest is active, independent of Dijkstra. Win Cirilla. Never missable.",
+  "needs": [
+   {
+    "t": "Gwent: Big City Players started",
+    "facts": [
+     "cg_vimme_vivaldi_discovered"
+    ]
+   }
+  ]
  },
  {
   "id": "v-zoltan",
@@ -274,7 +360,15 @@
    "Saesenthessis"
   ],
   "note": "Gwent: Old Pals, after Zoltan. Win Saesenthessis. If Roche dies in Reason of State, the card is with his notes at the Temerian Partisan Hideout.",
-  "missable": true
+  "missable": true,
+  "needs": [
+   {
+    "t": "Beat Zoltan",
+    "cards": [
+     "Eithné"
+    ]
+   }
+  ]
  },
  {
   "id": "v-lambert",
@@ -290,7 +384,15 @@
    "Triss Merigold"
   ],
   "note": "Gwent: Old Pals (after Roche, and Thaler if A Deadly Plot was done). Lambert is in Novigrad only during Following the Thread (take 'Contract: Monster in the Bits' from the Hierarch Square notice board): at the Seven Cats Inn until the Vienne scene, then the Nowhere Inn until you fetch Uma in Ugly Baby. Otherwise play him at Kaer Morhen; a game during No Place Like Home also counts. If he dies in The Battle of Kaer Morhen, Keira saves him there, or the game ends, the Triss card is in a locker in the Kaer Morhen keep.",
-  "missable": true
+  "missable": true,
+  "needs": [
+   {
+    "t": "Old Pals has reached Lambert (beat Roche, and Thaler if A Deadly Plot is done)",
+    "facts": [
+     "cg300_lambert_unlocked"
+    ]
+   }
+  ]
  },
  {
   "id": "v-thaler",
@@ -306,7 +408,15 @@
    "Geralt of Rivia"
   ],
   "note": "After A Deadly Plot (Gwent: Playing Thaler, or Gwent: Old Pals if you had not yet beaten Roche). Win Geralt of Rivia. If Thaler dies in Reason of State, the card is in a locker at the Seven Cats Inn; the Old Pals objective then never ticks off (game bug), but the card is real.",
-  "missable": true
+  "missable": true,
+  "needs": [
+   {
+    "t": "A Deadly Plot finished",
+    "facts": [
+     "sq315_fdb_quest_complete"
+    ]
+   }
+  ]
  },
  {
   "id": "v-vegelbud",
@@ -616,7 +726,15 @@
    "Leshen",
    "Emhyr var Emreis: The White Flame"
   ],
-  "note": "Gwent: Skellige Style starts here after Echoes of the Past: win Leshen. Unlocks Crach an Craite and Gremist. Beating Sjusta and Madman Lugos (or getting their cards) finishes the quest and gives Emhyr var Emreis: The White Flame. Never missable."
+  "note": "Gwent: Skellige Style starts here after Echoes of the Past: win Leshen. Unlocks Crach an Craite and Gremist. Beating Sjusta and Madman Lugos (or getting their cards) finishes the quest and gives Emhyr var Emreis: The White Flame. Never missable.",
+  "needs": [
+   {
+    "t": "Gwent: Skellige Style started (after Echoes of the Past)",
+    "facts": [
+     "cg_mousesack_discovered"
+    ]
+   }
+  ]
  },
  {
   "id": "s-druid",
@@ -646,7 +764,15 @@
   "cards": [
    "Mysterious Elf"
   ],
-  "note": "Gwent: Skellige Style, after Ermion: the quest itself unlocks Gremist's game (cg200_gremista_gwint_unlocked), with no check on Practicum in Advanced Alchemy. Win Mysterious Elf; then Madman Lugos unlocks. Never missable."
+  "note": "Gwent: Skellige Style, after Ermion: the quest itself unlocks Gremist's game (cg200_gremista_gwint_unlocked), with no check on Practicum in Advanced Alchemy. Win Mysterious Elf; then Madman Lugos unlocks. Never missable.",
+  "needs": [
+   {
+    "t": "Beat Ermion",
+    "cards": [
+     "Leshen"
+    ]
+   }
+  ]
  },
  {
   "id": "s-crach",
@@ -662,7 +788,15 @@
    "Draug"
   ],
   "note": "Gwent: Skellige Style, after Ermion: win Draug. Then Sjusta unlocks. When the battle at Kaer Trolde starts in On Thin Ice, Crach is gone and the game gives you Draug automatically.",
-  "missable": true
+  "missable": true,
+  "needs": [
+   {
+    "t": "Beat Ermion",
+    "cards": [
+     "Leshen"
+    ]
+   }
+  ]
  },
  {
   "id": "s-sjusta",
@@ -677,7 +811,15 @@
   "cards": [
    "Yaevinn"
   ],
-  "note": "Gwent: Skellige Style, after Crach (or after Draug is auto-given): win Yaevinn. Never missable."
+  "note": "Gwent: Skellige Style, after Crach (or after Draug is auto-given): win Yaevinn. Never missable.",
+  "needs": [
+   {
+    "t": "Beat Crach an Craite (or get Draug when the battle at Kaer Trolde starts)",
+    "cards": [
+     "Draug"
+    ]
+   }
+  ]
  },
  {
   "id": "s-lugos",
@@ -693,7 +835,15 @@
    "Vampire: Katakan"
   ],
   "note": "Gwent: Skellige Style, after Gremist: win Vampire: Katakan. If Lugos dies in Battle Preparations (he does unless Svanrige is king), the card is in a locker at Kaer Muire.",
-  "missable": true
+  "missable": true,
+  "needs": [
+   {
+    "t": "Beat Gremist",
+    "cards": [
+     "Mysterious Elf"
+    ]
+   }
+  ]
  },
  {
   "id": "s-arinbjorn",

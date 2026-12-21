@@ -100,6 +100,10 @@
   .gc.missed .nm { color:#8a6a62; text-decoration:line-through; }
   .tag.gone { background:#5a2a22; color:#f0c4b8; font-weight:700; }
   .tag.moved { background:#2f4a63; color:#cfe6fa; font-weight:700; }
+  .need { font-size:12px; margin-top:3px; color:var(--dim); }
+  .need.ok { color:#8fc78f; }
+  .need.no { color:#e8907a; }
+  .tag.notyet { background:#3a3127; color:#e8907a; font-weight:700; }
   .tag.unsure { background:#e8b43c; color:#1a1408; font-weight:700; cursor:help; }
   .unsure { color:#e8c46a; font-size:12px; margin-top:3px; }
   .gc .warn { position:absolute; top:4px; right:4px; width:20px; height:20px; border-radius:50%; background:#e8b43c; color:#1a1408; font-size:12px; font-weight:800; line-height:20px; box-shadow:0 0 0 2px #16130f; }
@@ -213,7 +217,8 @@ const GENERIC = /*GENERIC*/{};
 const CARDS = /*CARDS*/[];
 const WIKI = /*WIKI*/{};    // wiki.json: term -> witcher.fandom.com page title
 const RULES = /*RULES*/{};  // missables.json: save facts that end (lost) or relocate (moved) a missable opponent
-const RULE_FACTS = [...new Set(Object.values(RULES).flatMap(r => [...(r.lost || []), ...(r.moved || [])]))];
+// save facts to read: missable rules plus spot requirements (needs)
+const RULE_FACTS = [...new Set([...Object.values(RULES).flatMap(r => [...(r.lost || []), ...(r.moved || [])]), ...SPOTS.flatMap(s => (s.needs || []).flatMap(n => n.facts || []))])];
 // map tiles (zoom 0-4) from witcher3map's tile repo (CC BY-NC-SA, untamed0 and contributors): R2 via src/worker.mjs, or tiles/ locally
 const TILE = 'tiles/';
 const NATIVE = 4;  // highest zoom stored in R2; deeper zooms upscale these tiles
@@ -254,7 +259,7 @@ const store = (k, v) => v === undefined ? JSON.parse(localStorage.getItem(k) || 
 const done = store('gwentDone') || {};          // spot id -> manually ticked
 const ticks = store('gwentCardTicks') || {};    // card name -> manual override (true/false)
 // Save result: uploaded in the page, else written by tools/check-save.mjs (missing.js).
-let SAVE = store('gwentSave') || (window.GWENT_SAVE ? { save: GWENT_SAVE.save, date: GWENT_SAVE.date, have: GWENT_SAVE.have, facts: GWENT_SAVE.facts || {}, pos: GWENT_SAVE.pos || null } : null);
+let SAVE = store('gwentSave') || (window.GWENT_SAVE ? { save: GWENT_SAVE.save, date: GWENT_SAVE.date, have: GWENT_SAVE.have, facts: GWENT_SAVE.facts || {}, factList: GWENT_SAVE.factList, pos: GWENT_SAVE.pos || null } : null);
 let view = new URLSearchParams(location.search).get('m') || store('gwentView') || 'v';
 let map, layer, curMap = null;
 
@@ -338,7 +343,7 @@ async function loadSave(file) {
   try {
     const buf = await file.arrayBuffer(), owned = GwentSave.readCollection(buf);
     const have = [...new Set(CARDS.filter(c => c.i.some(i => owned[i])).map(c => c.n))];
-    SAVE = { save: file.name, date: new Date(file.lastModified).toLocaleString(), have, facts: GwentSave.readFacts(buf, RULE_FACTS), pos: playerFromSave(buf) };
+    SAVE = { save: file.name, date: new Date(file.lastModified).toLocaleString(), have, facts: GwentSave.readFacts(buf, RULE_FACTS), factList: RULE_FACTS, pos: playerFromSave(buf) };
     store('gwentSave', SAVE);
     for (const k of Object.keys(ticks)) delete ticks[k];  // a fresh save replaces manual overrides
     store('gwentCardTicks', ticks);
@@ -390,7 +395,7 @@ function marker(c, kind, s, isDone) {
 const cardHtml = c => hasCard(c) ? `<s style="opacity:.5">${esc(c)}</s>` : esc(c);
 function popupHtml(s) {
   const imgs = s.cards.map(c => { const k = byName[key(cardName(c))]; return k && k.a ? `<figure class="${hasCard(c) ? 'have' : ''}"><img src="${esc(k.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="">${esc(c)}</figure>` : `<figure>${cardHtml(c)}</figure>`; }).join('');
-  return `<h3>${wk(s.t, s.t.replace(/ \(buy\)$/, ''))}${spotTag(s)}</h3><div class="pp">${placeHtml(s.place)}</div><div class="pcards">${imgs}</div>`
+  return `<h3>${wk(s.t, s.t.replace(/ \(buy\)$/, ''))}${spotTag(s)}</h3><div class="pp">${placeHtml(s.place)}</div><div class="pcards">${imgs}</div>` + needsHtml(s)
     + (spotNote(s) ? `<div class="pn">${linkify(spotNote(s))}</div>` : '') + unsureNote(s)
     + `<label><input type="checkbox" data-id="${s.id}" ${spotDone(s) ? 'checked' : ''}> Done</label>`;
 }
@@ -508,7 +513,7 @@ function showZoom(c) {
   const z = document.createElement('div'); z.id = 'zoom';
   z.innerHTML = `<img src="${esc(c.a)}" alt=""><div class="zi"><div class="t">${wk(c.n, 'card:' + c.n)}</div>`
     + `<span class="own ${own ? 'y' : 'n'}">${own ? '✔ Owned' : st === 'missed' ? 'Missed: can no longer be won' : 'Missing'}</span>${own || st === 'missed' ? '' : statusTag(st)}${c.d ? `<span class="tag dlc">${esc(c.d)}</span>` : ''}`
-    + `<div class="src">${src.length ? src.map((s, i) => `<${MAPS[s.m] ? 'a' : 'span'} class="zs" data-i="${i}">${how(s)}: ${esc(s.t.replace(' (buy)', ''))}, ${esc(s.place)}</${MAPS[s.m] ? 'a' : 'span'}>${unsureTag(s)}${spotNote(s) ? `<div class="zn">${linkify(spotNote(s))}</div>` : ''}${unsureNote(s)}`).join('') : esc(text)}</div>`
+    + `<div class="src">${src.length ? src.map((s, i) => `<${MAPS[s.m] ? 'a' : 'span'} class="zs" data-i="${i}">${how(s)}: ${esc(s.t.replace(' (buy)', ''))}, ${esc(s.place)}</${MAPS[s.m] ? 'a' : 'span'}>${unsureTag(s)}${needsHtml(s)}${spotNote(s) ? `<div class="zn">${linkify(spotNote(s))}</div>` : ''}${unsureNote(s)}`).join('') : esc(text)}</div>`
     + `<label class="zt"><input type="checkbox" ${own ? 'checked' : ''}> I have this card</label></div>`;
   document.body.appendChild(z);
   z.querySelector('input').onchange = e => { ticks[c.n] = e.target.checked; store('gwentCardTicks', ticks); render(); showZoom(c); };
@@ -585,7 +590,7 @@ function renderSpots() {
     const head = `<div class="t">${wk(s.t, s.t.replace(/ \(buy\)$/, ''))}${spotTag(s)}${s.kind === 'shop' ? '<span class="tag dlc">shop</span>' : ''}</div><div class="p">${placeHtml(s.place)}</div>`;
     if (mode === 'grid') {
       row.className += ' spotcards';
-      row.innerHTML = `<input type="checkbox" ${isDone ? 'checked' : ''}><div style="flex:1">${head}${spotNote(s) ? `<div class="note${spotState(s) ? ' ' + spotState(s) : ''}">${linkify(spotNote(s))}</div>` : ''}${unsureNote(s)}<div class="grid mini"></div></div>`;
+      row.innerHTML = `<input type="checkbox" ${isDone ? 'checked' : ''}><div style="flex:1">${head}${needsHtml(s)}${spotNote(s) ? `<div class="note${spotState(s) ? ' ' + spotState(s) : ''}">${linkify(spotNote(s))}</div>` : ''}${unsureNote(s)}<div class="grid mini"></div></div>`;
       const g = row.querySelector('.grid');
       for (const name of s.cards) {
         const c = byName[key(cardName(name))];
@@ -616,13 +621,26 @@ function cardStatus(c) {
   return src.some(s => s.missable && spotState(s) !== 'lost') ? 'missable' : 'need';
 }
 const statusTag = st => st === 'missed' ? '<span class="tag gone">MISSED</span>' : st === 'missable' ? '<span class="tag miss">MISSABLE</span>' : '';
-const spotTag = s => { const st = spotState(s); return (st === 'lost' ? '<span class="tag gone">MISSED</span>' : st === 'moved' ? '<span class="tag moved">MOVED</span>' : s.missable ? '<span class="tag miss">MISSABLE</span>' : '') + unsureTag(s); };
+const spotTag = s => { const st = spotState(s); return (st === 'lost' ? '<span class="tag gone">MISSED</span>' : st === 'moved' ? '<span class="tag moved">MOVED</span>' : s.missable ? '<span class="tag miss">MISSABLE</span>' : '') + (spotLocked(s) && !spotDone(s) ? '<span class="tag notyet">NOT YET</span>' : '') + unsureTag(s); };
 // sources we couldn't confirm from the game files (GitHub issue #1): s.unsure says what is in doubt
 const unsureTag = s => s.unsure ? `<span class="tag unsure" title="${esc(s.unsure)}">⚠ UNCONFIRMED</span>` : '';
 const unsureNote = s => s.unsure ? `<div class="unsure">⚠ Unconfirmed: ${esc(s.unsure)}</div>` : '';
 // a card whose every known source has an open question
 const cardUnsure = c => { const src = sources[key(c.n)] || []; return src.length > 0 && src.every(s => s.unsure); };
 const how = s => s.kind === 'shop' ? 'Buy' : s.kind === 'loot' ? 'Find' : 'Win';
+// requirements before an opponent plays: each need is met by any listed card owned or save fact set.
+// true / false, or null when unknown (no save, or the save was loaded before this fact was read)
+function needMet(n) {
+  if ((n.cards || []).some(c => hasCard(c))) return true;
+  if (!SAVE) return null;
+  const f = SAVE.facts || {}, read = SAVE.factList;
+  if ((n.facts || []).some(x => f[x])) return true;
+  if ((n.facts || []).some(x => !read || !read.includes(x))) return null;
+  return false;
+}
+const needsHtml = s => (s.needs || []).map(n => { const m = needMet(n);
+  return `<div class="need ${m === true ? 'ok' : m === false ? 'no' : 'unk'}" title="${m === null ? 'Load your save to check this' : m ? 'Done' : 'Not done yet'}">${m === true ? '✔' : m === false ? '✗' : '○'} ${esc(n.t)}</div>`; }).join('');
+const spotLocked = s => (s.needs || []).some(n => needMet(n) === false);
 const spotNote = s => spotState(s) === 'moved' ? RULES[s.id].note : spotState(s) === 'lost' ? 'No longer available in your game. ' + (s.note || '') : (s.note || '');
 
 function cardSources(c) {

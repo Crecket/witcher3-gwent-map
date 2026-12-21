@@ -24,7 +24,8 @@ const args = argv.filter(a => !a.startsWith('--'));
 const showDlc = argv.includes('--dlc');
 const file = args[0] ?? newestSave();
 const rules = JSON.parse(fs.readFileSync(path.join(HERE, 'data', 'missables.json'), 'utf8'));
-const ruleFacts = [...new Set(Object.values(rules).flatMap(r => [...(r.lost || []), ...(r.moved || [])]))];
+const spots = JSON.parse(fs.readFileSync(path.join(HERE, 'data', 'spots.json'), 'utf8'));
+const ruleFacts = [...new Set([...Object.values(rules).flatMap(r => [...(r.lost || []), ...(r.moved || [])]), ...spots.flatMap(s => (s.needs || []).flatMap(n => n.facts || []))])];
 let owned, facts, pos = null;
 try {
   const buf = fs.readFileSync(file);
@@ -38,7 +39,6 @@ try {
 }
 
 const cards = JSON.parse(fs.readFileSync(path.join(HERE, 'data', 'cards.json'), 'utf8'));
-const spots = JSON.parse(fs.readFileSync(path.join(HERE, 'data', 'spots.json'), 'utf8'));
 // lost: that opponent can no longer be played in this save; moved: gone, but the card is elsewhere
 const spotState = s => { const r = rules[s.id]; if (!r) return null; if ((r.lost || []).some(x => facts[x])) return 'lost'; if ((r.moved || []).some(x => facts[x])) return 'moved'; return null; };
 const srcStates = new Map();
@@ -91,5 +91,5 @@ if (missed.length) {
 
 const js = path.join(HERE, 'missing.js');
 const names = list => list.map(t => t.name).sort();
-fs.writeFileSync(js, 'window.GWENT_SAVE = ' + JSON.stringify({ save, date: when, missing: names([...miss, ...missed]), have: names(have), facts, pos }) + ';\n');
+fs.writeFileSync(js, 'window.GWENT_SAVE = ' + JSON.stringify({ save, date: when, missing: names([...miss, ...missed]), have: names(have), facts, factList: ruleFacts, pos }) + ';\n');
 console.log(`Map data updated: ${js}`);
