@@ -12,7 +12,8 @@ import { fileURLToPath } from 'node:url';
 import { newestSave } from './w3lib.mjs';
 
 const require = createRequire(import.meta.url);
-const { readCollection, readFacts } = require('../gwent-save.js');
+const { readCollection, readFacts, readPlayerPosition } = require('../gwent-save.js');
+const { toMap } = require('../game-coords.js');
 const HERE = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
 const norm = s => (s.toLowerCase().startsWith('(buy) ') ? s.toLowerCase().slice(6) : s.toLowerCase()).trim();
@@ -28,11 +29,13 @@ const showDlc = argv.includes('--dlc');
 const file = args[0] ?? newestSave();
 const rules = JSON.parse(fs.readFileSync(path.join(HERE, 'missables.json'), 'utf8'));
 const ruleFacts = [...new Set(Object.values(rules).flatMap(r => [...(r.lost || []), ...(r.moved || [])]))];
-let owned, facts;
+let owned, facts, pos = null;
 try {
   const buf = fs.readFileSync(file);
   owned = readCollection(buf);
   facts = readFacts(buf, ruleFacts);
+  const p = readPlayerPosition(buf);
+  pos = p && toMap(p.world, p.x, p.y);
 } catch (e) {
   console.error(e.message);
   process.exit(1);
@@ -93,5 +96,5 @@ if (missed.length) {
 
 const js = path.join(HERE, 'missing.js');
 const names = list => list.map(t => t.name).sort();
-fs.writeFileSync(js, 'window.GWENT_SAVE = ' + pyJson({ save, date: when, missing: names([...miss, ...missed]), have: names(have), facts }) + ';\n');
+fs.writeFileSync(js, 'window.GWENT_SAVE = ' + pyJson({ save, date: when, missing: names([...miss, ...missed]), have: names(have), facts, pos }) + ';\n');
 console.log(`Map data updated: ${js}`);

@@ -769,21 +769,28 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .gc.missed .badge { background:#5a2a22; }
   .gc .badge { position:absolute; top:4px; left:4px; }
   .gc.sel img { outline:2px solid var(--gold); }
-  #detail { display:flex; gap:14px; padding:14px; border-bottom:1px solid var(--line); background:linear-gradient(#2a231b,#221c16); }
-  #detail img { width:230px; max-width:48%; height:auto; align-self:flex-start; border-radius:10px; flex:none; box-shadow:0 6px 18px rgba(0,0,0,.7); }
-  #detail .t { font-size:16px; font-weight:700; margin-bottom:6px; }
-  #detail .own { display:inline-block; font-size:12px; font-weight:700; padding:2px 8px; border-radius:999px; margin-bottom:8px; }
-  #detail .own.y { background:var(--green); color:#0c1a0c; }
-  #detail .own.n { background:#3a3127; color:var(--text); }
-  #detail .src { font-size:12px; color:var(--dim); }
+  .card.sel { background:#2f271d; box-shadow:inset 3px 0 0 var(--gold); }
+  #zoom { position:fixed; z-index:2000; display:flex; gap:14px; width:min(500px, calc(100vw - 16px)); padding:14px; border-radius:14px; background:linear-gradient(#2c241b,#1d1813); border:1px solid #6b5a3a; box-shadow:0 18px 50px rgba(0,0,0,.85), 0 0 0 1px rgba(232,180,60,.15); opacity:0; transform:scale(.35); transition:transform .18s ease-out, opacity .18s ease-out; }
+  #zoom.on { opacity:1; transform:none; }
+  #zoom img { width:230px; max-width:48%; height:auto; align-self:flex-start; border-radius:10px; flex:none; box-shadow:0 6px 18px rgba(0,0,0,.7); }
+  #zoom .zi { min-width:0; }
+  #zoom .t { font-size:16px; font-weight:700; margin-bottom:6px; }
+  #zoom .own { display:inline-block; font-size:12px; font-weight:700; padding:2px 8px; border-radius:999px; margin-bottom:8px; }
+  #zoom .own.y { background:var(--green); color:#0c1a0c; }
+  #zoom .own.n { background:#3a3127; color:var(--text); }
+  #zoom .src { font-size:12px; color:var(--dim); }
+  #zoom .src a { display:block; color:var(--blue); cursor:pointer; font-size:13px; margin-top:8px; }
+  #zoom .zn { font-size:12px; color:var(--dim); margin-top:2px; line-height:1.35; }
+  #zoom .zt { display:block; margin-top:10px; font-size:12px; }
   .geralt div { width:26px; height:26px; border-radius:50%; background:radial-gradient(#f4efe6, #b9b3a8); border:2px solid #16130f; box-shadow:0 0 0 2px var(--gold), 0 2px 8px rgba(0,0,0,.8); color:#16130f; font:800 13px/22px system-ui; text-align:center; }
   .hl { pointer-events:none; }
   .hl div { width:100%; height:100%; border-radius:50%; border:3px solid var(--gold); box-shadow:0 0 14px 5px rgba(224,177,58,.85); animation:pulse 1.4s ease-out infinite; }
   @keyframes pulse { 0% { transform:scale(.6); opacity:1; } 100% { transform:scale(1.6); opacity:0; } }
-  #detail .src a { display:block; color:var(--blue); cursor:pointer; font-size:13px; margin-top:6px; }
   .pcards { display:flex; gap:4px; flex-wrap:wrap; margin:6px 0; }
-  .pcards figure { margin:0; width:62px; text-align:center; font-size:10px; line-height:1.15; }
-  .pcards img { width:62px; height:auto; border-radius:4px; display:block; }
+  .pcards { gap:6px; margin:8px 0 2px; }
+  .pcards figure { margin:0; width:72px; text-align:center; font-size:10px; line-height:1.15; color:var(--dim); }
+  .pcards img { box-shadow:0 2px 6px rgba(0,0,0,.6); margin-bottom:3px; }
+  .pcards img { width:72px; height:auto; border-radius:4px; display:block; }
   .pcards .have img { filter:grayscale(.7) brightness(.55); }
   .pcards .have { color:#777; text-decoration:line-through; }
   .offmap { padding:8px 14px 0; font-size:12px; color:var(--dim); }
@@ -791,9 +798,19 @@ svg.leaflet-image-layer.leaflet-interactive path {
   #map { flex:1; background:#0d0b09; }
   #drop { display:none; position:fixed; inset:0; background:rgba(224,177,58,.15); border:4px dashed var(--gold); z-index:9999; align-items:center; justify-content:center; font-size:24px; color:var(--gold); pointer-events:none; }
   body.dragging #drop { display:flex; }
-  .leaflet-popup-content { font-size:13px; }
-  .leaflet-popup-content h3 { margin:0 0 4px; font-size:14px; }
+  .leaflet-popup-content-wrapper { background:linear-gradient(#2c241b,#1d1813); color:var(--text); border:1px solid #6b5a3a; border-radius:12px; box-shadow:0 14px 40px rgba(0,0,0,.8); }
+  .leaflet-popup-tip { background:#1d1813; border:1px solid #6b5a3a; box-shadow:none; }
+  .leaflet-popup-content { margin:12px 14px; font:13px/1.4 system-ui, sans-serif; min-width:220px; }
+  .leaflet-popup-content h3 { margin:0 0 2px; font-size:15px; font-weight:700; padding-right:14px; }
+  .leaflet-popup-content .pp { color:var(--dim); font-size:12px; }
+  .leaflet-popup-content .pn { color:var(--dim); font-size:12px; margin-top:6px; }
+  .leaflet-popup-content h3 .tag { margin-left:6px; vertical-align:2px; }
   .leaflet-popup-content ul { margin:4px 0; padding-left:18px; }
+  .leaflet-popup-content label { display:block; margin-top:8px; padding-top:8px; border-top:1px solid var(--line); font-size:12px; cursor:pointer; }
+  .leaflet-container a.leaflet-popup-close-button { color:var(--dim); top:6px; right:6px; }
+  .leaflet-container a.leaflet-popup-close-button:hover { color:var(--gold); }
+  .leaflet-tooltip { background:#1d1813; color:var(--text); border:1px solid #6b5a3a; border-radius:6px; box-shadow:0 4px 12px rgba(0,0,0,.6); font:600 12px system-ui, sans-serif; }
+  .leaflet-tooltip-top:before { border-top-color:#6b5a3a; } .leaflet-tooltip-bottom:before { border-bottom-color:#6b5a3a; } .leaflet-tooltip-left:before { border-left-color:#6b5a3a; } .leaflet-tooltip-right:before { border-right-color:#6b5a3a; }
 </style>
 </head>
 <body>
@@ -990,6 +1007,42 @@ svg.leaflet-image-layer.leaflet-interactive path {
   else root.GwentSave = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
+<script>// Converts Witcher 3 world positions (metres, from gwent-save.js readPlayerPosition) to this page's
+// witcher3map.com map coordinates, in the browser (window.GameCoords) or in Node (module.exports).
+// Scales are the game's own: minimap_settings.csv "world size" spread over the map's zoom-0 width
+// (White Orchard 2000 m and Skellige 7472 m over 256 px, Velen 8625 m over 512 units, Toussaint 4000 m over 128 units).
+// Offsets were fitted to shopkeeper positions cached in saves against witcher3map's markers (median error 3-9 m).
+(function (root) {
+  const D = Math.PI / 180;
+  // EPSG3857 maps: game metres -> zoom-0 Web Mercator pixels, then to lat/lng.
+  function mercator(u, v) {
+    return [Math.atan(Math.sinh(Math.PI * (1 - v / 128))) / D, u / 256 * 360 - 180];
+  }
+  const MAPS = {
+    // world folder: [page map key, scale, u offset, v offset, mercator?, map bounds [[s, w], [n, e]] as in template.html]
+    prolog_village: ['w', 256 / 2000, 64, 192, true, [[-85, -180], [0, 45]]],
+    novigrad: ['v', 512 / 8625, 64, 96, false, [[0, 0], [256, 224]]],
+    skellige: ['s', 256 / 7472, 104.28, 151.79, true, [[-85.05, -180], [79.3, 135]]],
+    bob: ['t', 0.032, 80, 96, false, [[0, 0], [144, 144]]],
+  };
+
+  // Returns { m: 'w'|'v'|'s'|'t', c: [lat, lng] }, or null for worlds this page has no map for
+  // (Kaer Morhen, Vizima, Isle of Mists, the Spiral, winter White Orchard) or places off the map's edge
+  // (Land of a Thousand Fables sits far outside Toussaint in the same world).
+  function toMap(world, x, y) {
+    const M = MAPS[world];
+    if (!M || !isFinite(x) || !isFinite(y)) return null;
+    const [m, k, a, b, merc, [[s, w], [n, e]]] = M;
+    const c = merc ? mercator(a + k * x, b - k * y) : [b + k * y, a + k * x];
+    if (c[0] < s || c[0] > n || c[1] < w || c[1] > e) return null;
+    return { m, c };
+  }
+
+  const api = { toMap };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.GameCoords = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
 <script src="missing.js"></script>
 <script>// Inline SVG marker icons for the Gwent map. Plain browser script; needs Leaflet (L).
 (function () {
@@ -1107,7 +1160,7 @@ const store = (k, v) => v === undefined ? JSON.parse(localStorage.getItem(k) || 
 const done = store('gwentDone') || {};          // spot id -> manually ticked
 const ticks = store('gwentCardTicks') || {};    // card name -> manual override (true/false)
 // Save result: uploaded in the page, else written by tools/check-save.mjs (missing.js).
-let SAVE = store('gwentSave') || (window.GWENT_SAVE ? { save: GWENT_SAVE.save, date: GWENT_SAVE.date, have: GWENT_SAVE.have, facts: GWENT_SAVE.facts || {} } : null);
+let SAVE = store('gwentSave') || (window.GWENT_SAVE ? { save: GWENT_SAVE.save, date: GWENT_SAVE.date, have: GWENT_SAVE.have, facts: GWENT_SAVE.facts || {}, pos: GWENT_SAVE.pos || null } : null);
 let view = new URLSearchParams(location.search).get('m') || store('gwentView') || 'v';
 let map, layer, curMap = null;
 
@@ -1137,12 +1190,16 @@ addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; doc
 addEventListener('dragover', e => e.preventDefault());
 addEventListener('drop', e => { e.preventDefault(); dragDepth = 0; document.body.classList.remove('dragging'); const f = e.dataTransfer.files[0]; if (f) loadSave(f); });
 
+// where Geralt was when the save was made, as { m, c } on one of our maps, or null (Kaer Morhen, Fables...)
+function playerFromSave(buf) {
+  try { const p = GwentSave.readPlayerPosition(buf); return p && GameCoords.toMap(p.world, p.x, p.y); } catch (e) { return null; }
+}
 async function loadSave(file) {
   $('saveInfo').innerHTML = 'Reading ' + esc(file.name) + '…';
   try {
     const buf = await file.arrayBuffer(), owned = GwentSave.readCollection(buf);
     const have = [...new Set(CARDS.filter(c => c.i.some(i => owned[i])).map(c => c.n))];
-    SAVE = { save: file.name, date: new Date(file.lastModified).toLocaleString(), have, facts: GwentSave.readFacts(buf, RULE_FACTS) };
+    SAVE = { save: file.name, date: new Date(file.lastModified).toLocaleString(), have, facts: GwentSave.readFacts(buf, RULE_FACTS), pos: playerFromSave(buf) };
     store('gwentSave', SAVE);
     for (const k of Object.keys(ticks)) delete ticks[k];  // a fresh save replaces manual overrides
     store('gwentCardTicks', ticks);
@@ -1191,9 +1248,9 @@ function marker(c, kind, s, isDone) {
 const cardHtml = c => hasCard(c) ? `<s style="opacity:.5">${esc(c)}</s>` : esc(c);
 function popupHtml(s) {
   const imgs = s.cards.map(c => { const k = byName[key(cardName(c))]; return k && k.a ? `<figure class="${hasCard(c) ? 'have' : ''}"><img src="${esc(k.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="">${esc(c)}</figure>` : `<figure>${cardHtml(c)}</figure>`; }).join('');
-  return `<h3>${wk(s.t, s.t.replace(/ \(buy\)$/, ''))}</h3><div>${placeHtml(s.place)}</div><div class="pcards">${imgs}</div>`
-    + (spotTag(s) ? `<div>${spotTag(s)}</div>` : '') + (spotNote(s) ? `<div>${linkify(spotNote(s))}</div>` : '')
-    + `<label style="display:block;margin-top:6px"><input type="checkbox" data-id="${s.id}" ${spotDone(s) ? 'checked' : ''}> Done</label>`;
+  return `<h3>${wk(s.t, s.t.replace(/ \(buy\)$/, ''))}${spotTag(s)}</h3><div class="pp">${placeHtml(s.place)}</div><div class="pcards">${imgs}</div>`
+    + (spotNote(s) ? `<div class="pn">${linkify(spotNote(s))}</div>` : '')
+    + `<label><input type="checkbox" data-id="${s.id}" ${spotDone(s) ? 'checked' : ''}> Done</label>`;
 }
 
 // witcher3map tiles are TMS; CRS.Simple tiles need y flipped by hand
@@ -1294,9 +1351,43 @@ function selectCard(c) {
   const onMap = src.filter(s => s.m === curMap);
   const target = onMap.length ? curMap : src.length ? src[0].m : curMap;
   if (target) ensureMap(target);
-  render(); $('list').scrollTop = 0;
+  if (view !== 'cards' && target && target !== view) { view = target; store('gwentView', view); render(); }
+  else drawMarkers();
+  markSelected();
+  showZoom(c);
   focusSpots(src.filter(s => s.m === target), false);
 }
+const markSelected = () => document.querySelectorAll('#list [data-n]').forEach(e => e.classList.toggle('sel', e.dataset.n === selCard));
+// the selected card, enlarged in place over its own tile; closes on a click elsewhere, scrolling or Esc
+function showZoom(c) {
+  hideZoom(true);
+  const anchor = [...document.querySelectorAll('#list [data-n]')].find(e => e.dataset.n === c.n);
+  if (!anchor) return;
+  const { src, text } = cardSources(c), own = hasCard(c.n), st = cardStatus(c);
+  const z = document.createElement('div'); z.id = 'zoom';
+  z.innerHTML = `<img src="${esc(c.a)}" alt=""><div class="zi"><div class="t">${wk(c.n, 'card:' + c.n)}</div>`
+    + `<span class="own ${own ? 'y' : 'n'}">${own ? '✔ Owned' : st === 'missed' ? 'Missed: can no longer be won' : 'Missing'}</span>${own || st === 'missed' ? '' : statusTag(st)}${c.d ? `<span class="tag dlc">${esc(c.d)}</span>` : ''}`
+    + `<div class="src">${src.length ? src.map((s, i) => `<a data-i="${i}">${s.kind === 'shop' ? 'Buy' : 'Win'}: ${esc(s.t.replace(' (buy)', ''))}, ${esc(s.place)}</a>${spotNote(s) ? `<div class="zn">${linkify(spotNote(s))}</div>` : ''}`).join('') : esc(text)}</div>`
+    + `<label class="zt"><input type="checkbox" ${own ? 'checked' : ''}> I have this card</label></div>`;
+  document.body.appendChild(z);
+  z.querySelector('input').onchange = e => { ticks[c.n] = e.target.checked; store('gwentCardTicks', ticks); render(); showZoom(c); };
+  z.querySelectorAll('a[data-i]').forEach(a => a.onclick = () => focusSpots([src[+a.dataset.i]], true));
+  // place it centred on the tile, kept inside the window
+  const r = anchor.getBoundingClientRect(), w = z.offsetWidth, h = z.offsetHeight;
+  const left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+  const top = Math.max(8, Math.min(innerHeight - h - 8, r.top + r.height / 2 - h / 2));
+  z.style.left = left + 'px'; z.style.top = top + 'px';
+  z.style.transformOrigin = `${r.left + r.width / 2 - left}px ${r.top + r.height / 2 - top}px`;
+  requestAnimationFrame(() => z.classList.add('on'));
+}
+function hideZoom(keepSel) {
+  const z = $('zoom'); if (z) z.remove();
+  if (!keepSel && selCard) { selCard = null; markSelected(); drawMarkers(); }
+}
+addEventListener('pointerdown', e => { if ($('zoom') && !e.target.closest('#zoom, #list [data-n]')) hideZoom(); }, true);
+addEventListener('keydown', e => { if (e.key === 'Escape') hideZoom(); });
+$('list').addEventListener('scroll', () => hideZoom(), { passive: true });
+$('map').addEventListener('wheel', () => hideZoom(), { passive: true });
 function focusSpots(spots, popup) {
   if (!spots.length) return;
   const m = spots[0].m;
@@ -1314,7 +1405,7 @@ function drawMarkers() {
   if (pos && pos.m === curMap) L.marker(pos.c, { icon: L.divIcon({ className: 'geralt', html: '<div title="Geralt (from your save)">G</div>', iconSize: [26, 26] }), zIndexOffset: 2000 }).bindTooltip('Geralt, where your save was made').addTo(layer);
   const showDlc = $('optDlc').checked, hideDone = $('optHideDone').checked;
   if ($('optGeneric').checked) for (const g of (GENERIC[curMap] || []))
-    marker(g.c, 'player', null, false).bindPopup(`<h3>Gwent player (${esc(g.who)})</h3>One random card the first time you win.`).addTo(layer);
+    marker(g.c, 'player', null, false).bindPopup(`<h3>Gwent player</h3><div class="pp">${esc(g.who)}</div><div class="pn">One random card the first time you win.</div>`).addTo(layer);
   for (const s of SPOTS.filter(s => s.m === curMap && (showDlc || !s.dlc))) {
     const isDone = spotDone(s), hl = selCard && s.cards.some(x => key(cardName(x)) === key(selCard));
     if (hl) L.marker(s.c, { icon: L.divIcon({ className: 'hl', html: '<div></div>', iconSize: [64, 64] }), interactive: false, zIndexOffset: -1000 }).addTo(layer);
@@ -1327,7 +1418,7 @@ function drawMarkers() {
 // one card picture tile: grey with a green tick when owned, red frame when missing and missable
 function cardTile(c, inSpot) {
   const st = cardStatus(c), el = document.createElement('div');
-  el.className = 'gc ' + st + (selCard === c.n ? ' sel' : '');
+  el.className = 'gc ' + st + (selCard === c.n ? ' sel' : ''); el.dataset.n = c.n;
   el.title = c.n + { have: ' (owned)', missed: ' (missed: can no longer be won)', missable: ' (missing, missable)', need: ' (missing)' }[st];
   el.innerHTML = `<img src="${esc(c.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="${esc(c.n)}">${!inSpot && (st === 'missed' || st === 'missable') ? statusTag(st).replace('class="tag', 'class="badge tag') : ''}<div class="nm">${esc(c.n)}</div>`;
   el.onclick = e => { e.stopPropagation(); selectCard(c); };
@@ -1342,7 +1433,6 @@ function renderSpots() {
   const showDlc = $('optDlc').checked, hideDone = $('optHideDone').checked, list = $('list');
   const top = list.scrollTop;
   list.innerHTML = '';
-  renderDetail(list);
   const pos = playerPos(), byDist = $('optNearest').checked && pos && pos.m === curMap;
   let list2 = SPOTS.filter(s => s.m === curMap && (showDlc || !s.dlc));
   if (byDist) list2 = list2.slice().sort((a, b) => distTo(a, pos) - distTo(b, pos));
@@ -1366,7 +1456,7 @@ function renderSpots() {
     row.onclick = () => goTo(s);
     list.appendChild(row);
   }
-  list.scrollTop = selCard ? 0 : top;
+  list.scrollTop = top;
 }
 
 // 'lost': the opponent can't be played any more; 'moved': gone, but the card is somewhere else (RULES note)
@@ -1394,26 +1484,10 @@ function cardSources(c) {
     text: src.length ? null : (c.n === 'Foltest: The Siegemaster' ? 'Nilfgaardian nobleman, Vizima palace garden (prologue only)' : 'Random reward from gwent players or merchant stock') };
 }
 
-function renderDetail(list) {
-  const c = selCard && byName[key(selCard)];
-  if (!c) return;
-  const { src, missable, text } = cardSources(c), own = hasCard(c.n);
-  const d = document.createElement('div'); d.id = 'detail';
-  d.innerHTML = `<img src="${esc(c.a)}" alt=""><div><div class="t">${wk(c.n, 'card:' + c.n)}</div><span class="own ${own ? 'y' : 'n'}">${own ? '✔ Owned' : cardStatus(c) === 'missed' ? 'Missed: can no longer be won' : 'Missing'}</span>${own ? '' : statusTag(cardStatus(c) === 'missed' ? '' : cardStatus(c))}${c.d ? `<span class="tag dlc">${esc(c.d)}</span>` : ''}`
-    + `<div class="src">${src.length ? src.map((s, i) => `<a data-i="${i}">${s.kind === 'shop' ? 'Buy' : 'Win'}: ${esc(s.t.replace(' (buy)', ''))}, ${esc(s.place)}</a>`).join('') : esc(text)}</div>`
-    + `<label style="display:block;margin-top:8px;font-size:12px"><input type="checkbox" ${own ? 'checked' : ''}> I have this card</label>`
-    + `<a style="font-size:11px;color:var(--dim);cursor:pointer" id="closeDetail">close</a></div>`;
-  d.querySelector('input').onchange = e => { ticks[c.n] = e.target.checked; store('gwentCardTicks', ticks); render(); };
-  d.querySelectorAll('a[data-i]').forEach(a => a.onclick = () => focusSpots([src[+a.dataset.i]], true));
-  d.querySelector('#closeDetail').onclick = () => { selCard = null; render(); };
-  list.appendChild(d);
-}
-
 function renderCards() {
   const showDlc = $('optDlc').checked, hideDone = $('optHideDone').checked, list = $('list');
   const top = list.scrollTop;
   list.innerHTML = '';
-  renderDetail(list);
   for (const f of FACTION_ORDER) {
     const group = CARDS.filter(c => c.f === f && (showDlc || !c.d)).sort((a, b) => a.n.localeCompare(b.n));
     if (!group.length) continue;
@@ -1433,17 +1507,18 @@ function renderCards() {
         const { src, text } = cardSources(c);
         el.className = 'card' + (own ? ' have' : st === 'missed' ? ' missed' : '');
         el.innerHTML = `<span class="${own ? 'ok' : 'no'}">${own ? '✔' : st === 'missed' ? '✕' : '○'}</span><div><div>${esc(c.n)}${statusTag(st)}${c.d ? `<span class="tag dlc">${esc(c.d)}</span>` : ''}</div><div class="src">${src.length ? src.map(s => `${s.kind === 'shop' ? 'Buy' : 'Win'}: ${esc(s.t.replace(' (buy)', ''))}, ${esc(s.place)}`).join(' · ') : esc(text)}</div></div>`;
-        el.style.cursor = 'pointer';
+        el.style.cursor = 'pointer'; el.dataset.n = c.n; if (selCard === c.n) el.classList.add('sel');
         el.onclick = () => selectCard(c);
         grid.appendChild(el); continue;
       }
       grid.appendChild(cardTile(c));
     }
   }
-  list.scrollTop = selCard ? 0 : top;
+  list.scrollTop = top;
 }
 
 function render() {
+  hideZoom(true);
   [...views.children].forEach(b => b.classList.toggle('on', b.dataset.k === view));
   document.querySelectorAll('#mode button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
   $('nearChip').style.display = view !== 'cards' && playerPos() ? '' : 'none';

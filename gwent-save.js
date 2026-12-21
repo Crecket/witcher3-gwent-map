@@ -122,7 +122,44 @@
     return -1;
   }
 
-  const api = { readCollection, readFacts, decompress };
+  // Returns { world, x, y, z } for Geralt (or Ciri) at the moment of saving, or null.
+  // world is the level folder name: 'novigrad' (Velen + Novigrad), 'skellige', 'prolog_village' (White Orchard),
+  // 'bob' (Toussaint), 'kaer_morhen', 'wyzima_castle', 'island_of_mist', 'spiral', 'prolog_village_winter'...
+  // Layout: BS worldInfo > VL world String [0x80|len]path, and later BS universe > BS Player > VL id IdTag ...
+  // then VL position Vector [u8 0] + 4 x [u16 name X/Y/Z/W][u16 Float][f32]. Units are game metres.
+  function readPlayerPosition(buf) {
+    const body = buf instanceof Uint8Array && buf[0] === 0x53 && buf[1] === 0x41 ? buf : decompress(buf);
+    const { list, table } = names(body);
+    const ix = name => list.indexOf(name);
+    const v = new DataView(body.buffer, body.byteOffset, body.byteLength);
+    const u16 = i => v.getUint16(i, true);
+    const BS = 0x5342, VL = 0x4c56;
+    const iWorldInfo = ix('worldInfo'), iWorld = ix('world'), iString = ix('String');
+    const iUniverse = ix('universe'), iPlayer = ix('Player'), iPos = ix('position'), iVector = ix('Vector'), iFloat = ix('Float');
+    if ([iWorldInfo, iWorld, iUniverse, iPlayer, iPos, iVector, iFloat].some(i => i <= 0)) return null;
+    let world = null, pos = null;
+    for (let i = 0; i + 40 <= table && !pos; i++) {
+      if (body[i] !== 0x42 || body[i + 1] !== 0x53) continue;
+      if (!world && u16(i + 2) === iWorldInfo && u16(i + 4) === VL && u16(i + 6) === iWorld && u16(i + 8) === iString) {
+        const len = body[i + 10] & 0x3f;
+        let s = '';
+        for (let j = 0; j < len; j++) s += String.fromCharCode(body[i + 11 + j]);
+        world = s;
+      } else if (u16(i + 2) === iUniverse && u16(i + 4) === BS && u16(i + 6) === iPlayer) {
+        for (let j = i + 8; j < i + 200 && j + 34 <= table; j++) {
+          if (u16(j) !== VL || u16(j + 2) !== iPos || u16(j + 4) !== iVector) continue;
+          if (u16(j + 9) !== iFloat || u16(j + 17) !== iFloat || u16(j + 25) !== iFloat) break;
+          pos = { x: v.getFloat32(j + 11, true), y: v.getFloat32(j + 19, true), z: v.getFloat32(j + 27, true) };
+          break;
+        }
+      }
+    }
+    if (!world || !pos) return null;
+    const m = world.replace(/\//g, '\\').match(/([^\\]+)\\[^\\]+\.w2w$/);
+    return { world: m ? m[1] : world, path: world, x: pos.x, y: pos.y, z: pos.z };
+  }
+
+  const api = { readCollection, readFacts, decompress, readPlayerPosition };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.GwentSave = api;
 })(typeof window !== 'undefined' ? window : globalThis);

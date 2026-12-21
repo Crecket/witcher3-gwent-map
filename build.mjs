@@ -132,6 +132,7 @@ t = sub(t, '/*CARDS*/[]', dumps([...types.values()], false));
 t = sub(t, '/*WIKI*/{}', JSON.stringify(JSON.parse(rd('wiki.json'))));
 t = sub(t, '/*RULES*/{}', JSON.stringify(JSON.parse(rd('missables.json'))));
 t = sub(t, '/*SAVEJS*/', js(rd('gwent-save.js')));
+t = sub(t, '/*COORDSJS*/', js(rd('game-coords.js')));
 t = sub(t, '/*ICONSJS*/', existsSync(join(here, 'icons.js')) ? js(rd('icons.js')) : '');
 t = sub(t, '/*LEAFLETCSS*/', rd('vendor/leaflet/leaflet.css'));
 t = sub(t, '/*LEAFLETJS*/', js(rd('vendor/leaflet/leaflet.js')));
