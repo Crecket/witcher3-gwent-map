@@ -18,10 +18,6 @@ const HERE = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
 const norm = s => (s.toLowerCase().startsWith('(buy) ') ? s.toLowerCase().slice(6) : s.toLowerCase()).trim();
 const pad = n => String(n).padStart(2, '0');
-// Same output as Python's json.dumps defaults (", " and ": " separators, ensure_ascii=False).
-const pyJson = v => Array.isArray(v) ? '[' + v.map(pyJson).join(', ') + ']'
-  : v && typeof v === 'object' ? '{' + Object.entries(v).map(([k, x]) => JSON.stringify(k) + ': ' + pyJson(x)).join(', ') + '}'
-    : JSON.stringify(v);
 
 const argv = process.argv.slice(2);
 const args = argv.filter(a => !a.startsWith('--'));
@@ -96,5 +92,5 @@ if (missed.length) {
 
 const js = path.join(HERE, 'missing.js');
 const names = list => list.map(t => t.name).sort();
-fs.writeFileSync(js, 'window.GWENT_SAVE = ' + pyJson({ save, date: when, missing: names([...miss, ...missed]), have: names(have), facts, pos }) + ';\n');
+fs.writeFileSync(js, 'window.GWENT_SAVE = ' + JSON.stringify({ save, date: when, missing: names([...miss, ...missed]), have: names(have), facts, pos }) + ';\n');
 console.log(`Map data updated: ${js}`);
