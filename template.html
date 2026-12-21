@@ -171,8 +171,9 @@ function saveInfo() {
   const list = CARDS.filter(c => showDlc || !c.d);
   const got = list.filter(c => hasCard(c.n)).length;
   const head = SAVE ? `Save: <b>${esc(SAVE.save)}</b> (${esc(SAVE.date)})<br>` :
-    (location.protocol === 'file:' ? 'Card pictures need the page served over http: run <b>python3 -m http.server</b> in the project folder and open localhost:8000.<br>' : '') + 'No save loaded. Saves are in <b>Documents\\The Witcher 3\\gamesaves</b>; pick the newest .sav, or drop it on the page. It is read in your browser and never uploaded.<br>';
-  $('saveInfo').innerHTML = head + `Cards: <b>${got} / ${list.length}</b>${showDlc ? '' : ' base game'}<div class="bar"><div style="width:${100*got/list.length}%"></div></div>`;
+    'No save loaded. Saves are in <b>Documents\\The Witcher 3\\gamesaves</b>; pick the newest .sav, or drop it on the page. It is read in your browser and never uploaded.<br>';
+  const hint = location.protocol === 'file:' ? '<span class="err">Card pictures only load when the page is served over http: run <b>python3 -m http.server</b> in the project folder, then open localhost:8000.</span><br>' : '';
+  $('saveInfo').innerHTML = hint + head + `Cards: <b>${got} / ${list.length}</b>${showDlc ? '' : ' base game'}<div class="bar"><div style="width:${100*got/list.length}%"></div></div>`;
 }
 
 // ---- views ----
