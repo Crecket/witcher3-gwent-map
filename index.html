@@ -723,6 +723,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .sw input:checked + i::after { transform:translateX(12px); background:var(--gold); }
   .sw input:checked ~ b { color:var(--text); }
   .sw b { font-weight:400; }
+  .mini-i { width:18px; height:18px; padding:0; border-radius:50%; border:1px solid #8a7d66; background:none; color:#8a7d66; font:700 11px/16px Georgia, serif; cursor:pointer; flex:none; }
+  .mini-i:hover, .mini-i[aria-expanded=true] { border-color:var(--gold); color:var(--gold); }
+  .otip { font-size:12px; line-height:1.45; color:var(--dim); border-top:1px solid var(--line); padding-top:7px; }
   .seg { display:flex; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
   .seg button, .seg label span { display:block; background:none; border:0; color:var(--dim); font-size:11px; padding:4px 9px; cursor:pointer; user-select:none; }
   .seg label input { display:none; }
@@ -875,9 +878,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
           <label class="sw" title="Hide cards you own and places you've finished"><input type="checkbox" id="optHideDone"><i></i><b>Hide owned</b></label>
         </div>
         <div class="orow">
-          <span class="ogrp" id="sortChips"><span class="olab">Sort</span><span class="seg"><label title="Sort places by name"><input type="radio" name="sort" value="az"><span>A–Z</span></label><label id="nearChip" title="Sort places by distance from where Geralt is in your save"><input type="radio" name="sort" value="near"><span>Nearest</span></label></span></span>
-          <span class="ogrp"><span class="olab">View</span><span class="seg" id="mode"><button data-m="grid" title="Card pictures">▦ Cards</button><button data-m="list" title="Compact list">☰ List</button></span></span>
+          <span class="ogrp" id="sortChips"><span class="olab">Sort</span><span class="seg"><label title="Sort places by name"><input type="radio" name="sort" value="az"><span>A–Z</span></label><label id="nearChip" title="Sort places by distance from Geralt (from your save, or placed by double-clicking the map)"><input type="radio" name="sort" value="near"><span>Nearest</span></label></span><button class="mini-i" id="nearInfo" aria-expanded="false" title="How Nearest works">i</button></span>
+          <span class="ogrp" id="viewGrp"><span class="olab">View</span><span class="seg" id="mode"><button data-m="grid" title="Card pictures">▦ Cards</button><button data-m="list" title="Compact list">☰ List</button></span></span>
         </div>
+        <div class="otip" id="nearTip" hidden>Nearest sorts places by distance from Geralt. His spot comes from your save file (where you saved), or you can place him yourself: double-click the map or drag the G marker. Without either, places are sorted A–Z.</div>
       </div>
     </header>
     <div id="list"></div>
@@ -1283,6 +1287,7 @@ document.addEventListener('click', e => {
   if (a.dataset.act === 'geralt') resetGeralt();
   if (a.dataset.act === 'forget') { saveDir = null; setDir(null); saveInfo(); }
 });
+$('nearInfo').onclick = () => { const tip = $('nearTip'); tip.hidden = !tip.hidden; $('nearInfo').setAttribute('aria-expanded', !tip.hidden); };
 $('helpBtn').onclick = () => $('saveHelp').showModal();
 $('saveHelp').addEventListener('click', e => { if (e.target === $('saveHelp')) $('saveHelp').close(); });  // click outside closes
 $('file').onchange = e => e.target.files[0] && loadSave(e.target.files[0]);
@@ -1666,6 +1671,7 @@ function render() {
   [...views.children].forEach(b => b.classList.toggle('on', b.dataset.k === view));
   document.querySelectorAll('#mode button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
   $('sortChips').style.display = view !== 'cards' ? '' : 'none';
+  if (view === 'cards') { $('nearTip').hidden = true; $('nearInfo').setAttribute('aria-expanded', false); }
   $('nearChip').style.display = playerPos() ? '' : 'none';
   const wide = mode === 'grid';
   document.body.classList.toggle('cardsview', view === 'cards');
