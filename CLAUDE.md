@@ -14,7 +14,7 @@ When reporting to the user: give the count, then the missing cards that have a s
 
 ## The page
 
-`index.html` is one self-contained file (Leaflet is inlined; map tiles come from witcher3map's tile repo via jsDelivr, card pictures from the wiki CDN). It is an installable PWA: `sw.js` caches the page and every card picture, and "Save maps" stores map tiles for offline use. Views: one per region plus "All cards", a checklist of every card ticked from the save, with manual overrides. "Load my save file" reads a .sav in the browser with `gwent-save.js` (the same reader the Node tools use; nothing is uploaded) and stores the result in localStorage. Without an uploaded save it falls back to `missing.js` from `tools/check-save.mjs`. Marker icons are inline SVG in `icons.js`. Card pictures are wiki card-face thumbnails (`card-art.json`, from each card's wiki page image), loaded straight from the wiki CDN. The CDN refuses requests without a Referer, so they don't show when `index.html` is opened from disk; serve it (`npm run serve`, then http://localhost:8000) or use the deployed site.
+`index.html` is one self-contained file (Leaflet is inlined; map tiles come from witcher3map's tile repo via jsDelivr, card pictures from the wiki CDN). It is an installable PWA: `sw.js` caches the page and every card picture, and "Save maps" stores map tiles for offline use. Views: one per region plus "All cards", every card ticked from the save (card pictures or a compact list, with manual overrides). "Load my save file" reads a .sav in the browser with `gwent-save.js` (the same reader the Node tools use; nothing is uploaded) and stores the result in localStorage. Without an uploaded save it falls back to `missing.js` from `tools/check-save.mjs`. Marker icons are inline SVG in `icons.js`. Card pictures are wiki card-face thumbnails (`card-art.json`, from each card's wiki page image), loaded straight from the wiki CDN. They need the page served over http (the CDN refuses requests without a Referer, which a file opened from disk sends none of): `npm run serve`, then http://localhost:8000.
 
 After changing the template, data, `gwent-save.js` or `icons.js`, run `npm run build` (writes `index.html` and `sw.js`). The project is Node only, no Python and no npm dependencies.
 
@@ -24,7 +24,7 @@ After changing the template, data, `gwent-save.js` or `icons.js`, run `npm run b
 - `spots.json`: card sources (quest opponents, tournaments, shops) with map coordinates. Card names must match `cards.json` exactly; `(buy) ` prefixes are allowed.
 - `cards.json`: every card index the save's collection can hold, with English names. Regenerate after a game patch with `node tools/build-card-catalog.mjs` (reads the Steam install).
 - `tools/w3lib.mjs`: xml.bundle and w3strings readers. The save reader is `gwent-save.js`, shared by the page and the tools.
-- `witcher3map-markers.json`: marker data from witcher3map.com (CC BY-NC-SA); tiles are loaded live from witcher3map.com.
+- `witcher3map-markers.json`: marker data from witcher3map.com (CC BY-NC-SA). Map tiles come from the witcher3map-maps GitHub repo through jsDelivr, because witcher3map.com refuses tile requests from other sites.
 
 ## How the save is read
 
