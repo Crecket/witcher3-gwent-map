@@ -7,11 +7,12 @@ spots = json.loads(rd('spots.json'))
 gen = subprocess.check_output([sys.executable, '-I', os.path.join(here, 'build_generic.py'),
                                os.path.join(here, 'witcher3map-markers.json'), os.path.join(here, 'spots.json')]).decode()
 # one entry per card type: name, faction (or Leader), expansion, and the collection indices that count as owning it
+art = json.loads(rd('card-art.json'))  # wiki card-face thumbnails (the in-game card look)
 types = {}
 for c in json.loads(rd('cards.json')):
     if c['dlc'] == 'bonus':
         continue
-    t = types.setdefault(c['name'], {'n': c['name'], 'f': 'Leader' if c['leader'] else c['faction'], 'd': c['dlc'], 'i': []})
+    t = types.setdefault(c['name'], {'n': c['name'], 'f': 'Leader' if c['leader'] else c['faction'], 'd': c['dlc'], 'a': art.get(c['name'], ''), 'i': []})
     t['i'].append(c['index'])
 js = lambda s: s.replace('</script', '<\\/script')
 t = rd('template.html')

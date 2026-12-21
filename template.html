@@ -44,6 +44,24 @@
   .tag.miss { background:var(--red); color:#000; font-weight:700; }
   .tag.dlc { background:#3a3127; color:var(--dim); }
   .miss { color:var(--red); font-size:11px; font-weight:600; }
+  body.wide #side { width:560px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(100px, 1fr)); gap:8px; padding:8px 12px; }
+  .gc { position:relative; cursor:pointer; text-align:center; }
+  .gc img { width:100%; aspect-ratio:200/340; object-fit:cover; border-radius:6px; display:block; background:#2b241c; box-shadow:0 2px 6px rgba(0,0,0,.6); }
+  .gc img.broken, .pcards img.broken { visibility:hidden; }
+  .gc .nm { font-size:11px; line-height:1.2; margin-top:3px; color:var(--dim); }
+  .gc.have img { filter:grayscale(.7) brightness(.55); }
+  .gc.have::after { content:'✔'; position:absolute; top:4px; right:6px; color:var(--gold); font-size:18px; font-weight:700; text-shadow:0 0 3px #000; }
+  .gc .badge { position:absolute; top:4px; left:4px; }
+  .gc.sel img { outline:2px solid var(--gold); }
+  #detail { display:flex; gap:10px; padding:10px 12px; border-bottom:1px solid var(--line); background:#2a231b; position:sticky; top:0; z-index:2; }
+  #detail img { width:110px; border-radius:6px; flex:none; }
+  #detail .src a { display:block; color:var(--blue); cursor:pointer; font-size:12px; margin-top:3px; }
+  .pcards { display:flex; gap:4px; flex-wrap:wrap; margin:6px 0; }
+  .pcards figure { margin:0; width:62px; text-align:center; font-size:10px; line-height:1.15; }
+  .pcards img { width:62px; border-radius:4px; display:block; }
+  .pcards .have img { filter:grayscale(.7) brightness(.55); }
+  .pcards .have { color:#777; text-decoration:line-through; }
   .offmap { padding:8px 12px; font-size:12px; color:var(--dim); border-top:1px solid var(--line); }
   #map { flex:1; background:#0d0b09; }
   #drop { display:none; position:fixed; inset:0; background:rgba(224,177,58,.15); border:4px dashed var(--gold); z-index:9999; align-items:center; justify-content:center; font-size:24px; color:var(--gold); pointer-events:none; }
@@ -114,6 +132,8 @@ let HAVE = new Set();
 const recompute = () => { HAVE = new Set((SAVE ? SAVE.have : []).map(key)); };
 const hasCard = n => { n = cardName(n); return n in ticks ? ticks[n] : HAVE.has(key(n)); };
 const knownCard = new Set(CARDS.map(c => key(c.n)));
+const byName = Object.fromEntries(CARDS.map(c => [key(c.n), c]));
+let selCard = null;
 const spotDone = s => {
   const known = s.cards.filter(c => knownCard.has(key(cardName(c))));
   return !!done[s.id] || (known.length > 0 && known.every(hasCard));
@@ -151,7 +171,7 @@ function saveInfo() {
   const list = CARDS.filter(c => showDlc || !c.d);
   const got = list.filter(c => hasCard(c.n)).length;
   const head = SAVE ? `Save: <b>${esc(SAVE.save)}</b> (${esc(SAVE.date)})<br>` :
-    'No save loaded. Saves are in <b>Documents\\The Witcher 3\\gamesaves</b>; pick the newest .sav, or drop it on the page. It is read in your browser and never uploaded.<br>';
+    (location.protocol === 'file:' ? 'Card pictures need the page served over http: run <b>python3 -m http.server</b> in the project folder and open localhost:8000.<br>' : '') + 'No save loaded. Saves are in <b>Documents\\The Witcher 3\\gamesaves</b>; pick the newest .sav, or drop it on the page. It is read in your browser and never uploaded.<br>';
   $('saveInfo').innerHTML = head + `Cards: <b>${got} / ${list.length}</b>${showDlc ? '' : ' base game'}<div class="bar"><div style="width:${100*got/list.length}%"></div></div>`;
 }
 
@@ -180,7 +200,8 @@ function marker(c, kind, s, isDone) {
 
 const cardHtml = c => hasCard(c) ? `<s style="opacity:.5">${esc(c)}</s>` : esc(c);
 function popupHtml(s) {
-  return `<h3>${esc(s.t)}</h3><div>${esc(s.place)}</div><ul>${s.cards.map(c => '<li>' + cardHtml(c) + '</li>').join('')}</ul>`
+  const imgs = s.cards.map(c => { const k = byName[key(cardName(c))]; return k && k.a ? `<figure class="${hasCard(c) ? 'have' : ''}"><img src="${esc(k.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="">${esc(c)}</figure>` : `<figure>${cardHtml(c)}</figure>`; }).join('');
+  return `<h3>${esc(s.t)}</h3><div>${esc(s.place)}</div><div class="pcards">${imgs}</div>`
     + (s.missable ? '<div class="miss">MISSABLE</div>' : '') + (s.note ? `<div>${esc(s.note)}</div>` : '')
     + `<label style="display:block;margin-top:6px"><input type="checkbox" data-id="${s.id}" ${spotDone(s) ? 'checked' : ''}> Done</label>`;
 }
@@ -238,33 +259,58 @@ function renderSpots() {
   }
 }
 
+function cardSources(c) {
+  const src = sources[key(c.n)] || [];
+  return { src, missable: src.some(s => s.missable),
+    text: src.length ? null : (c.n === 'Foltest: The Siegemaster' ? 'Nilfgaardian nobleman, Vizima palace garden (prologue only)' : 'Random reward from gwent players or merchant stock') };
+}
+
+function renderDetail(list) {
+  const c = selCard && byName[key(selCard)];
+  if (!c) return;
+  const { src, missable, text } = cardSources(c), own = hasCard(c.n);
+  const d = document.createElement('div'); d.id = 'detail';
+  d.innerHTML = `<img src="${esc(c.a)}" alt=""><div><div class="t" style="font-weight:600">${esc(c.n)}${missable && !own ? '<span class="tag miss">MISSABLE</span>' : ''}${c.d ? `<span class="tag dlc">${esc(c.d)}</span>` : ''}</div>`
+    + `<div class="src">${src.length ? src.map((s, i) => `<a data-i="${i}">${s.kind === 'shop' ? 'Buy' : 'Win'}: ${esc(s.t.replace(' (buy)', ''))}, ${esc(s.place)}</a>`).join('') : esc(text)}</div>`
+    + `<label style="display:block;margin-top:8px;font-size:12px"><input type="checkbox" ${own ? 'checked' : ''}> I have this card</label>`
+    + `<a style="font-size:11px;color:var(--dim);cursor:pointer" id="closeDetail">close</a></div>`;
+  d.querySelector('input').onchange = e => { ticks[c.n] = e.target.checked; store('gwentCardTicks', ticks); render(); };
+  d.querySelectorAll('a[data-i]').forEach(a => a.onclick = () => goTo(src[+a.dataset.i]));
+  d.querySelector('#closeDetail').onclick = () => { selCard = null; render(); };
+  list.appendChild(d);
+}
+
 function renderCards() {
   const showDlc = $('optDlc').checked, hideDone = $('optHideDone').checked, list = $('list');
+  const top = list.scrollTop;
   list.innerHTML = '';
+  renderDetail(list);
   for (const f of FACTION_ORDER) {
     const group = CARDS.filter(c => c.f === f && (showDlc || !c.d)).sort((a, b) => a.n.localeCompare(b.n));
     if (!group.length) continue;
     const have = group.filter(c => hasCard(c.n)).length;
     const h = document.createElement('div'); h.className = 'grp';
     h.innerHTML = `${esc(f)} <span>${have} / ${group.length}</span>`; list.appendChild(h);
+    const grid = document.createElement('div'); grid.className = 'grid'; list.appendChild(grid);
     for (const c of group) {
       const own = hasCard(c.n);
       if (hideDone && own) continue;
-      const src = sources[key(c.n)] || [];
-      const missable = src.some(s => s.missable);
-      const row = document.createElement('div'); row.className = 'card' + (own ? ' have' : '');
-      const where = src.length ? src.map((s, i) => `<a data-i="${i}">${esc(s.t.replace(' (buy)', ''))}, ${esc(s.place)}</a>`).join(' · ')
-        : (c.n === 'Foltest: The Siegemaster' ? 'Nilfgaardian nobleman, Vizima palace garden (prologue only)' : 'random reward');
-      row.innerHTML = `<input type="checkbox" ${own ? 'checked' : ''}><div><div>${esc(c.n)}${missable && !own ? '<span class="tag miss">MISSABLE</span>' : ''}${c.d ? `<span class="tag dlc">${esc(c.d)}</span>` : ''}</div><div class="src">${where}</div></div>`;
-      row.querySelector('input').onchange = e => { ticks[c.n] = e.target.checked; store('gwentCardTicks', ticks); render(); };
-      row.querySelectorAll('a[data-i]').forEach(a => a.onclick = () => goTo(src[+a.dataset.i]));
-      list.appendChild(row);
+      const { missable } = cardSources(c);
+      const el = document.createElement('div');
+      el.className = 'gc' + (own ? ' have' : '') + (selCard === c.n ? ' sel' : '');
+      el.title = c.n;
+      el.innerHTML = `<img src="${esc(c.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="${esc(c.n)}">${missable && !own ? '<span class="badge tag miss">MISSABLE</span>' : ''}<div class="nm">${esc(c.n)}</div>`;
+      el.onclick = () => { selCard = c.n; render(); $('list').scrollTop = 0; };
+      grid.appendChild(el);
     }
   }
+  list.scrollTop = selCard ? 0 : top;
 }
 
 function render() {
   [...views.children].forEach(b => b.classList.toggle('on', b.dataset.k === view));
+  const wide = view === 'cards';
+  if (document.body.classList.contains('wide') !== wide) { document.body.classList.toggle('wide', wide); if (map) setTimeout(() => map.invalidateSize(), 0); }
   ensureMap(view === 'cards' ? (curMap || 'v') : view);
   saveInfo();
   drawMarkers();

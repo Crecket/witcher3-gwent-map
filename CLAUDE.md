@@ -14,7 +14,7 @@ When reporting to the user: give the count, then the missing cards that have a s
 
 ## The page
 
-`index.html` is one self-contained file (only Leaflet and the map tiles load from the web). Views: one per region plus "All cards", a checklist of every card ticked from the save, with manual overrides. "Load my save file" reads a .sav in the browser with `gwent-save.js` (a port of the Python reader; nothing is uploaded) and stores the result in localStorage. Without an uploaded save it falls back to `missing.js` from `check_save.py`. Marker icons are inline SVG in `icons.js`.
+`index.html` is one self-contained file (only Leaflet and the map tiles load from the web). Views: one per region plus "All cards", a checklist of every card ticked from the save, with manual overrides. "Load my save file" reads a .sav in the browser with `gwent-save.js` (a port of the Python reader; nothing is uploaded) and stores the result in localStorage. Without an uploaded save it falls back to `missing.js` from `check_save.py`. Marker icons are inline SVG in `icons.js`. Card pictures are wiki card-face thumbnails (`card-art.json`, from each card's wiki page image), loaded straight from the wiki CDN. The CDN refuses requests without a Referer, so they don't show when `index.html` is opened from disk; serve it (`python3 -m http.server`, then http://localhost:8000) or use the deployed site.
 
 After changing the template, data, `gwent-save.js` or `icons.js`, run `python3 build.py`. To check the JS reader still agrees with Python: `node -e "console.log(Object.keys(require('./gwent-save.js').readCollection(require('fs').readFileSync(process.argv[1]))).length)" <save>` should match the card count from `check_save.py`.
 
