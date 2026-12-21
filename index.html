@@ -709,14 +709,25 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .tabs button { flex:auto; background:none; border:0; color:var(--dim); padding:6px 2px; border-radius:6px; cursor:pointer; font-size:12px; white-space:nowrap; }
   .tabs button:hover { color:var(--text); }
   .tabs button.on { background:var(--gold); color:#16130f; font-weight:600; }
-  .chips { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
-  .chip input { display:none; }
-  .chip span { display:inline-block; font-size:11px; padding:3px 9px; border:1px solid var(--line); border-radius:999px; color:var(--dim); cursor:pointer; user-select:none; }
-  .chip input:checked + span { border-color:var(--gold); color:var(--gold); background:rgba(224,177,58,.1); }
-  .seg { margin-left:auto; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
-  .seg { display:flex; }
-  .seg button { background:none; border:0; color:var(--dim); font-size:11px; padding:3px 8px; cursor:pointer; }
-  .seg button.on { background:#3a3127; color:var(--text); }
+  /* options: "Show" switches, then "Sort" and "View" segmented controls */
+  .opts { display:flex; flex-direction:column; gap:7px; padding:8px 10px; background:#16130f; border:1px solid var(--line); border-radius:8px; }
+  .orow { display:flex; align-items:center; gap:6px 12px; flex-wrap:wrap; }
+  .olab { font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#8a7d66; width:34px; flex:none; }
+  .ogrp { display:flex; align-items:center; gap:8px; }
+  .ogrp + .ogrp { margin-left:auto; }
+  .sw { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--dim); cursor:pointer; user-select:none; }
+  .sw input { display:none; }
+  .sw i { position:relative; width:26px; height:14px; border-radius:7px; background:#3a3127; transition:background .15s; flex:none; }
+  .sw i::after { content:''; position:absolute; top:2px; left:2px; width:10px; height:10px; border-radius:50%; background:#8a7d66; transition:transform .15s, background .15s; }
+  .sw input:checked + i { background:rgba(224,177,58,.35); }
+  .sw input:checked + i::after { transform:translateX(12px); background:var(--gold); }
+  .sw input:checked ~ b { color:var(--text); }
+  .sw b { font-weight:400; }
+  .seg { display:flex; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+  .seg button, .seg label span { display:block; background:none; border:0; color:var(--dim); font-size:11px; padding:4px 9px; cursor:pointer; user-select:none; }
+  .seg label input { display:none; }
+  .seg button.on, .seg label input:checked + span { background:var(--gold); color:#16130f; font-weight:600; }
+  .seg button:not(.on):hover, .seg label span:hover { color:var(--text); }
   footer { border-top:1px solid var(--line); }
   #offlineBox { font-size:12px; color:var(--dim); padding:6px 14px 8px; }
   #offlineBox summary { cursor:pointer; }
@@ -857,12 +868,16 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <input type="file" id="file" accept=".sav" hidden>
       <div id="saveInfo"></div>
       <nav class="tabs" id="views"></nav>
-      <div class="chips">
-        <label class="chip"><input type="checkbox" id="optGeneric"><span>Random players</span></label>
-        <label class="chip"><input type="checkbox" id="optDlc" checked><span>Expansions</span></label>
-        <label class="chip"><input type="checkbox" id="optHideDone"><span>Hide owned</span></label>
-        <label class="chip" id="nearChip" title="Needs a save loaded: sorts places by distance from where Geralt is"><input type="checkbox" id="optNearest"><span>Nearest first</span></label>
-        <span class="seg" id="mode"><button data-m="grid" title="Card pictures">▦ Cards</button><button data-m="list" title="Compact list">☰ List</button></span>
+      <div class="opts">
+        <div class="orow"><span class="olab">Show</span>
+          <label class="sw" title="Grey map markers for ordinary players who give one random card on your first win"><input type="checkbox" id="optGeneric"><i></i><b>Random players</b></label>
+          <label class="sw" title="Include Hearts of Stone and Blood and Wine cards and places"><input type="checkbox" id="optDlc" checked><i></i><b>Expansions</b></label>
+          <label class="sw" title="Hide cards you own and places you've finished"><input type="checkbox" id="optHideDone"><i></i><b>Hide owned</b></label>
+        </div>
+        <div class="orow">
+          <span class="ogrp" id="sortChips"><span class="olab">Sort</span><span class="seg"><label title="Sort places by name"><input type="radio" name="sort" value="az"><span>A–Z</span></label><label id="nearChip" title="Sort places by distance from where Geralt is in your save"><input type="radio" name="sort" value="near"><span>Nearest</span></label></span></span>
+          <span class="ogrp"><span class="olab">View</span><span class="seg" id="mode"><button data-m="grid" title="Card pictures">▦ Cards</button><button data-m="list" title="Compact list">☰ List</button></span></span>
+        </div>
       </div>
     </header>
     <div id="list"></div>
@@ -1317,7 +1332,10 @@ for (const [k, label] of Object.entries(SHORT)) {
   const b = document.createElement('button'); b.textContent = label; b.dataset.k = k;
   b.onclick = () => { view = k; store('gwentView', k); render(); }; views.appendChild(b);
 }
-['optGeneric','optDlc','optHideDone','optNearest'].forEach(id => {
+// region list order: 'az' by name, or 'near' by distance from Geralt (falls back to A–Z without a position)
+let sortBy = store('gwentSort') || (store('optNearest') ? 'near' : 'az');
+document.querySelectorAll('input[name=sort]').forEach(r => { r.checked = r.value === sortBy; r.onchange = () => { sortBy = r.value; store('gwentSort', sortBy); render(); }; });
+['optGeneric','optDlc','optHideDone'].forEach(id => {
   const v = store(id); if (v !== null) $(id).checked = v;
   $(id).onchange = () => { store(id, $(id).checked); render(); };
 });
@@ -1521,9 +1539,10 @@ function renderSpots() {
   const showDlc = $('optDlc').checked, hideDone = $('optHideDone').checked, list = $('list');
   const top = list.scrollTop;
   list.innerHTML = '';
-  const pos = playerPos(), byDist = $('optNearest').checked && pos && pos.m === curMap;
-  let list2 = SPOTS.filter(s => s.m === curMap && (showDlc || !s.dlc));
-  if (byDist) list2 = list2.slice().sort((a, b) => distTo(a, pos) - distTo(b, pos));
+  const pos = playerPos(), byDist = sortBy === 'near' && pos && pos.m === curMap;
+  const name = s => s.t.replace(/ \(buy\)$/, '');
+  const list2 = SPOTS.filter(s => s.m === curMap && (showDlc || !s.dlc))
+    .sort(byDist ? (a, b) => distTo(a, pos) - distTo(b, pos) : (a, b) => name(a).localeCompare(name(b)));
   for (const s of list2) {
     const isDone = spotDone(s);
     if (hideDone && isDone) continue;
@@ -1628,7 +1647,8 @@ function render() {
   hideZoom(true);
   [...views.children].forEach(b => b.classList.toggle('on', b.dataset.k === view));
   document.querySelectorAll('#mode button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
-  $('nearChip').style.display = view !== 'cards' && playerPos() ? '' : 'none';
+  $('sortChips').style.display = view !== 'cards' ? '' : 'none';
+  $('nearChip').style.display = playerPos() ? '' : 'none';
   const wide = mode === 'grid';
   document.body.classList.toggle('cardsview', view === 'cards');
   if (document.body.classList.contains('wide') !== wide) { document.body.classList.toggle('wide', wide); }
