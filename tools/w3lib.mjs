@@ -1,5 +1,5 @@
 // Readers for Witcher 3 files: bundles (xml.bundle) and string tables (.w3strings, v164).
-// Save games are read by ../gwent-save.js. Formats were worked out against the current next-gen PC build (w3strings version 164).
+// Save games are read by ../src/gwent-save.js. Formats were worked out against the current next-gen PC build (w3strings version 164).
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';

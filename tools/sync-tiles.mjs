@@ -5,7 +5,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TILE_BUCKET, TILE_RE } from '../tile-source.mjs';
+import { TILE_BUCKET, TILE_RE } from '../src/tile-source.mjs';
 
 const run = promisify(execFile);
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'tiles');

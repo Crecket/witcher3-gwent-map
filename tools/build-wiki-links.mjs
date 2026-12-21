@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const rd = f => JSON.parse(readFileSync(join(root, f), 'utf8'));
-const spots = rd('spots.json'), cards = rd('cards.json');
+const spots = rd('data/spots.json'), cards = rd('data/cards.json');
 const QUESTS = ['Gwent: Velen Players', 'Family Matters', 'Return to Crookback Bog', 'Gwent: Playing Innkeeps', 'Now or Never', 'Gwent: Big City Players',
   'Gwent: Old Pals', 'A Dangerous Game', 'Following the Thread', 'Contract: Monster in the Bits', 'Ugly Baby', 'No Place Like Home',
   'A Deadly Plot', 'Reason of State', 'A Matter of Life and Death', 'A Matter of Life or Death', 'Gwent: Skellige Style', 'Echoes of the Past',
@@ -49,6 +49,6 @@ for (let i = 0; i < all.length; i += 50) {
 }
 const out = {};
 for (const [term, cands] of terms) { const hit = cands.find(c => exists.has(c)); if (hit) out[term] = exists.get(hit); }
-writeFileSync(join(root, 'wiki.json'), JSON.stringify(out, null, 1) + '\n');
+writeFileSync(join(root, 'data', 'wiki.json'), JSON.stringify(out, null, 1) + '\n');
 const missing = [...terms.keys()].filter(t => !out[t]);
 console.log(`${Object.keys(out).length} of ${terms.size} terms have a wiki page. Without: ${missing.filter(t => !t.startsWith('card:')).join(' | ')}; cards without: ${missing.filter(t => t.startsWith('card:')).length}`);

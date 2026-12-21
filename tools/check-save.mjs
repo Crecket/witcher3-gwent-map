@@ -12,8 +12,8 @@ import { fileURLToPath } from 'node:url';
 import { newestSave } from './w3lib.mjs';
 
 const require = createRequire(import.meta.url);
-const { readCollection, readFacts, readPlayerPosition } = require('../gwent-save.js');
-const { toMap } = require('../game-coords.js');
+const { readCollection, readFacts, readPlayerPosition } = require('../src/gwent-save.js');
+const { toMap } = require('../src/game-coords.js');
 const HERE = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
 const norm = s => (s.toLowerCase().startsWith('(buy) ') ? s.toLowerCase().slice(6) : s.toLowerCase()).trim();
@@ -23,7 +23,7 @@ const argv = process.argv.slice(2);
 const args = argv.filter(a => !a.startsWith('--'));
 const showDlc = argv.includes('--dlc');
 const file = args[0] ?? newestSave();
-const rules = JSON.parse(fs.readFileSync(path.join(HERE, 'missables.json'), 'utf8'));
+const rules = JSON.parse(fs.readFileSync(path.join(HERE, 'data', 'missables.json'), 'utf8'));
 const ruleFacts = [...new Set(Object.values(rules).flatMap(r => [...(r.lost || []), ...(r.moved || [])]))];
 let owned, facts, pos = null;
 try {
@@ -37,8 +37,8 @@ try {
   process.exit(1);
 }
 
-const cards = JSON.parse(fs.readFileSync(path.join(HERE, 'cards.json'), 'utf8'));
-const spots = JSON.parse(fs.readFileSync(path.join(HERE, 'spots.json'), 'utf8'));
+const cards = JSON.parse(fs.readFileSync(path.join(HERE, 'data', 'cards.json'), 'utf8'));
+const spots = JSON.parse(fs.readFileSync(path.join(HERE, 'data', 'spots.json'), 'utf8'));
 // lost: that opponent can no longer be played in this save; moved: gone, but the card is elsewhere
 const spotState = s => { const r = rules[s.id]; if (!r) return null; if ((r.lost || []).some(x => facts[x])) return 'lost'; if ((r.moved || []).some(x => facts[x])) return 'moved'; return null; };
 const srcStates = new Map();

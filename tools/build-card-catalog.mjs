@@ -57,7 +57,7 @@ for (const [kind, file] of Object.entries(FILES)) {
   }
 }
 
-const dest = path.join(HERE, 'cards.json');
+const dest = path.join(HERE, 'data', 'cards.json');
 fs.writeFileSync(dest, JSON.stringify(out, null, 1));
 const baseTypes = new Set(out.filter(c => !c.dlc).map(c => c.name));
 console.log(`${out.length} cards, ${baseTypes.size} base-game card types -> ${dest}`);

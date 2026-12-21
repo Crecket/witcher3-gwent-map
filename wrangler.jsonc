@@ -5,9 +5,9 @@
   "build": {
     "command": "npm run build"
   },
-  // worker.mjs only runs for /tiles/*: map tiles from R2. Everything else is a static asset,
+  // src/worker.mjs only runs for /tiles/*: map tiles from R2. Everything else is a static asset,
   // limited by .assetsignore to the app files.
-  "main": "worker.mjs",
+  "main": "src/worker.mjs",
   "assets": {
     "directory": ".",
     "binding": "ASSETS",

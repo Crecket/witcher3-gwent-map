@@ -186,7 +186,7 @@ const CARDS = /*CARDS*/[];
 const WIKI = /*WIKI*/{};    // wiki.json: term -> witcher.fandom.com page title
 const RULES = /*RULES*/{};  // missables.json: save facts that end (lost) or relocate (moved) a missable opponent
 const RULE_FACTS = [...new Set(Object.values(RULES).flatMap(r => [...(r.lost || []), ...(r.moved || [])]))];
-// map tiles (zoom 0-4) from witcher3map's tile repo (CC BY-NC-SA, untamed0 and contributors): R2 via worker.mjs, or tiles/ locally
+// map tiles (zoom 0-4) from witcher3map's tile repo (CC BY-NC-SA, untamed0 and contributors): R2 via src/worker.mjs, or tiles/ locally
 const TILE = 'tiles/';
 const NATIVE = 4;  // highest zoom stored in R2; deeper zooms upscale these tiles
 const MAPS = {
@@ -406,8 +406,7 @@ function ensureMap(k) {
 
 function goTo(s) {
   view = s.m; store('gwentView', view); render();
-  map.setView(s.c, NATIVE);
-  layer.eachLayer(l => { if (l.spotId === s.id) l.openPopup(); });
+  focusSpots([s], true);  // fly there, then open its popup (opening mid-flight left it cut off at the top)
 }
 
 // select a card: show it large and move the map to where you get it

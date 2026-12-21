@@ -1,10 +1,10 @@
-// Tiny static server for local testing: node serve.mjs [port], then http://localhost:8000
+// Tiny static server for local testing: node tools/serve.mjs [port], then http://localhost:8000
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { dirname, extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = dirname(fileURLToPath(import.meta.url));
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');  // project root
 const port = Number(process.argv[2] || process.env.PORT || 8000);
 const types = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
