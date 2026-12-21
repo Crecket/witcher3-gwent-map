@@ -338,6 +338,7 @@ document.addEventListener('click', e => {
   const a = e.target.closest('[data-act]'); if (!a) return;
   e.preventDefault();
   if (a.dataset.act === 'folder') pickFolder();
+  if (a.dataset.act === 'geralt') resetGeralt();
   if (a.dataset.act === 'forget') { saveDir = null; setDir(null); saveInfo(); }
 });
 $('helpBtn').onclick = () => $('saveHelp').showModal();
@@ -377,8 +378,11 @@ function saveInfo() {
   const folder = !FS ? '' : saveDir
     ? `<div class="savefile">Load save takes the newest .sav in <b>${esc(saveDir.name)}</b> · <a href="#" data-act="folder">change</a> · <a href="#" data-act="forget">forget</a></div>`
     : '<div class="savefile" style="white-space:normal"><a href="#" data-act="folder">Pick your gamesaves folder</a> once (Documents\\The Witcher 3\\gamesaves) and Load save will always take the newest save.</div>';
+  const p = playerPos();
+  const geralt = p && p.manual ? `<div class="savefile">Geralt placed by you${savePos() ? ' · <a href="#" data-act="geralt">back to the save position</a>' : ' · <a href="#" data-act="geralt">remove</a>'}</div>`
+    : '<div class="savefile" style="white-space:normal">Double-click the map to place Geralt; Nearest sorts from there.</div>';
   const hint = location.protocol === 'file:' ? '<span class="err">Card pictures only load when the page is served over http: run <b>npm run serve</b> in the project folder, then open localhost:8000.</span><br>' : '';
-  $('saveInfo').innerHTML = hint + `<div class="prog"><span class="num">${got}</span><span class="of">of ${list.length} cards${showDlc ? '' : ' (base game)'}</span></div><div class="bar"><div style="width:${100*got/list.length}%"></div></div>` + head + folder;
+  $('saveInfo').innerHTML = hint + `<div class="prog"><span class="num">${got}</span><span class="of">of ${list.length} cards${showDlc ? '' : ' (base game)'}</span></div><div class="bar"><div style="width:${100*got/list.length}%"></div></div>` + head + folder + geralt;
 }
 
 // ---- views ----
@@ -492,7 +496,8 @@ function ensureMap(k) {
   if (map) map.remove();
   curMap = k;
   const M = MAPS[k], bounds = L.latLngBounds(M.sw, M.ne);
-  map = L.map('map', { attributionControl: false, crs: M.simple ? L.CRS.Simple : L.CRS.EPSG3857, minZoom:2, maxZoom:NATIVE + 2, maxBounds:bounds.pad(0.2), zoomSnap:0.5 });
+  map = L.map('map', { attributionControl: false, crs: M.simple ? L.CRS.Simple : L.CRS.EPSG3857, minZoom:2, maxZoom:NATIVE + 2, maxBounds:bounds.pad(0.2), zoomSnap:0.5, doubleClickZoom:false });
+  map.on('dblclick', e => setGeralt(e.latlng));  // move Geralt by hand (drives Nearest)
   const T = L.TileLayer.extend({ getTileUrl: c => tileUrl(M, c.x, c.y, c.z) });
   new T('', { bounds, crossOrigin:true, noWrap:true, maxNativeZoom:NATIVE, errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACw=' }).addTo(map);
   L.control.attribution({ position: 'bottomleft', prefix: false }).addAttribution('Map: <a href="https://witcher3map.com/" target="_blank" rel="noopener">witcher3map.com</a>').addTo(map);
@@ -566,7 +571,11 @@ function drawMarkers() {
   if (layer) layer.remove();
   layer = L.layerGroup().addTo(map);
   const pos = playerPos();
-  if (pos && pos.m === curMap) L.marker(pos.c, { icon: L.divIcon({ className: 'geralt', html: '<div title="Geralt (from your save)">G</div>', iconSize: [26, 26] }), zIndexOffset: 2000 }).bindTooltip('Geralt, where your save was made').addTo(layer);
+  if (pos && pos.m === curMap) {
+    const g = L.marker(pos.c, { icon: L.divIcon({ className: 'geralt', html: '<div>G</div>', iconSize: [26, 26] }), zIndexOffset: 2000, draggable: true })
+      .bindTooltip(pos.manual ? 'Geralt, placed by you. Drag him or double-click the map to move him.' : 'Geralt, where your save was made. Drag him or double-click the map to move him.').addTo(layer);
+    g.on('dragend', () => setGeralt(g.getLatLng()));
+  }
   const showDlc = $('optDlc').checked, hideDone = $('optHideDone').checked;
   if ($('optGeneric').checked) for (const g of (GENERIC[curMap] || []))
     marker(g.c, 'player', null, false).bindPopup(`<h3>Gwent player</h3><div class="pp">${esc(g.who)}</div><div class="pn">One random card the first time you win.</div>`).addTo(layer);
@@ -590,7 +599,16 @@ function cardTile(c, inSpot) {
 }
 
 // Geralt's position from the loaded save, in map coordinates: { m: map key, c: [lat, lng] } or null
-const playerPos = () => (SAVE && SAVE.pos) || null;
+// Geralt on the map: placed by hand (double-click or drag) or from the save. A hand-placed spot is kept, across
+// reloads, for as long as the same save is shown (or no save); loading a different save uses that save's position.
+let manualPos = store('gwentGeralt');
+const savePos = () => (SAVE && SAVE.pos) || null;
+const playerPos = () => manualPos && manualPos.save === (SAVE ? SAVE.save : null) ? { m: manualPos.m, c: manualPos.c, manual: true } : savePos();
+function setGeralt(ll) {
+  manualPos = { m: curMap, c: [+ll.lat.toFixed(3), +ll.lng.toFixed(3)], save: SAVE ? SAVE.save : null };
+  store('gwentGeralt', manualPos); render();
+}
+function resetGeralt() { manualPos = null; store('gwentGeralt', null); render(); }
 const distTo = (s, p) => Math.hypot(s.c[0] - p.c[0], s.c[1] - p.c[1]);
 
 function renderSpots() {
