@@ -31,3 +31,7 @@ After changing the template, data, `gwent-save.js` or `icons.js`, run `python3 b
 `.sav` = `SNFHFZLC` header + LZ4 block chunks. The decompressed body ends with a `MANU` name table; variables are `BS`/`VL` records that refer to names by u16 index. The card collection is `CR4GwintManager` → `SBCollectionCard` / `SBLeaderCollectionCard` entries of `cardIndex` + `numCopies`. Indices match `def_gwint_cards_final.xml` and `def_gwint_battle_king_cards.xml` in `content0/bundles/xml.bundle`. Names come from `en.w3strings` (v164, per-byte XOR, key hash = `h*31+c`).
 
 Collect 'Em All counts the base game only. The catalog has 143 base card types against the wiki's 120; the difference is cards added in later patches (Emiel, Villentretenmerth, Cockatrice and others), which are still worth collecting.
+
+## Deploying
+
+The site deploys as an assets-only Cloudflare Worker from `wrangler.jsonc`; only `index.html` is served (see `.assetsignore`). There is no build step at deploy time: run `python3 build.py` and commit `index.html` before pushing.

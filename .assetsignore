@@ -1,0 +1,3 @@
+# Serve only the built page; everything else in the repo stays private.
+*
+!index.html

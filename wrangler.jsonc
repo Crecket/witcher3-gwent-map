@@ -1,0 +1,8 @@
+{
+  "name": "witcher3-gwent-map",
+  "compatibility_date": "2026-12-21",
+  // Assets-only Worker: no script, just the built page. .assetsignore limits it to index.html.
+  "assets": {
+    "directory": "."
+  }
+}
