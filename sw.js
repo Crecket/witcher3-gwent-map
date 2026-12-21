@@ -1,9 +1,10 @@
 // Service worker: keeps the app usable offline. build.mjs writes sw.js from this file with a fresh VERSION.
-const VERSION = '87ca6f42af';
+const VERSION = '0200555321';
 const APP = 'gwent-app-' + VERSION;       // the page itself, replaced on every build
 const ART = 'gwent-art';                  // wiki card pictures (kept across versions)
 const TILES = 'gwent-tiles';              // witcher3map tiles (kept across versions)
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon.svg'];
+// './' and never 'index.html': Cloudflare redirects /index.html to /, and a cached redirect can't answer a page load.
+const SHELL = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(APP).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -34,7 +35,10 @@ self.addEventListener('fetch', e => {
     if (url.pathname.endsWith('/missing.js'))  // local save summary from tools/check-save.mjs; optional
       return e.respondWith(fetch(req).catch(() => new Response('', { headers: { 'Content-Type': 'text/javascript' } })));
     if (req.mode === 'navigate')
-      return e.respondWith(caches.match('index.html').then(r => r || fetch(req)));
+      return e.respondWith(fetch(req).then(r => {
+        if (r.ok && !r.redirected) caches.open(APP).then(c => c.put('./', r.clone()));
+        return r;
+      }).catch(() => caches.match('./')));  // network first for the page, so updates show at once; cache when offline
     return e.respondWith(caches.match(req, { ignoreSearch: true }).then(r => r || fetch(req)));
   }
   if (url.hostname === 'static.wikia.nocookie.net') return e.respondWith(cacheFirst(ART, req));

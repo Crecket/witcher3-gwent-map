@@ -15,6 +15,7 @@ const types = {
 createServer(async (req, res) => {
   let path;
   try { path = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { path = null; }
+  if (path === '/index.html') { res.writeHead(307, { Location: '/' }); res.end(); return; }  // same as Cloudflare
   if (path === '/') path = '/index.html';
   const file = path && normalize(join(root, path));
   const type = file && types[extname(file).toLowerCase()];

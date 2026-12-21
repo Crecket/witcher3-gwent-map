@@ -703,8 +703,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .chip input { display:none; }
   .chip span { display:inline-block; font-size:11px; padding:3px 9px; border:1px solid var(--line); border-radius:999px; color:var(--dim); cursor:pointer; user-select:none; }
   .chip input:checked + span { border-color:var(--gold); color:var(--gold); background:rgba(224,177,58,.1); }
-  .seg { margin-left:auto; display:none; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
-  body.cardsview .seg { display:flex; }
+  .seg { margin-left:auto; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+  .seg { display:flex; }
   .seg button { background:none; border:0; color:var(--dim); font-size:11px; padding:3px 8px; cursor:pointer; }
   .seg button.on { background:#3a3127; color:var(--text); }
   footer { border-top:1px solid var(--line); }
@@ -716,9 +716,14 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .bar { height:4px; background:#2b241c; border-radius:2px; margin-top:4px; overflow:hidden; }
   .bar > div { height:100%; background:var(--gold); }
   #list { overflow:auto; flex:1; padding:4px 0; }
-  .item { display:flex; gap:8px; padding:6px 12px; cursor:pointer; border-bottom:1px solid #2a231b; }
+  .item { display:flex; align-items:flex-start; gap:8px; padding:6px 12px; cursor:pointer; border-bottom:1px solid #2a231b; }
   .item:hover { background:#2a231b; }
   .item.done { opacity:.4; }
+  .item.spotcards { padding:10px 12px; }
+  .item.spotcards.done { opacity:.7; }
+  .item .note { font-size:12px; color:var(--dim); margin-top:3px; }
+  .grid.mini { padding:8px 0 2px; grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); }
+  .gc.txt { font-size:11px; color:var(--dim); border:1px dashed var(--line); border-radius:6px; padding:8px; display:flex; align-items:center; justify-content:center; min-height:80px; cursor:default; }
   .item input { margin-top:3px; }
   .item .t { font-weight:600; }
   .item .p { color:var(--dim); font-size:12px; }
@@ -1209,19 +1214,42 @@ function drawMarkers() {
   }
 }
 
+// one card picture tile: grey with a green tick when owned, red frame when missing and missable
+function cardTile(c, missable) {
+  const own = hasCard(c.n), el = document.createElement('div');
+  el.className = 'gc' + (own ? ' have' : missable ? ' missable' : ' need') + (selCard === c.n ? ' sel' : '');
+  el.title = c.n + (own ? ' (owned)' : missable ? ' (missing, missable)' : ' (missing)');
+  el.innerHTML = `<img src="${esc(c.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="${esc(c.n)}">${missable && !own ? '<span class="badge tag miss">MISSABLE</span>' : ''}<div class="nm">${esc(c.n)}</div>`;
+  el.onclick = e => { e.stopPropagation(); selectCard(c); };
+  return el;
+}
+
 function renderSpots() {
   const showDlc = $('optDlc').checked, hideDone = $('optHideDone').checked, list = $('list');
+  const top = list.scrollTop;
   list.innerHTML = '';
+  renderDetail(list);
   for (const s of SPOTS.filter(s => s.m === curMap && (showDlc || !s.dlc))) {
     const isDone = spotDone(s);
     if (hideDone && isDone) continue;
     const row = document.createElement('div');
     row.className = 'item' + (isDone ? ' done' : '');
-    row.innerHTML = `<input type="checkbox" ${isDone ? 'checked' : ''}><div><div class="t">${esc(s.t)}${s.missable ? '<span class="tag miss">MISSABLE</span>' : ''}</div><div class="p">${esc(s.place)}</div><div class="c">${s.cards.map(cardHtml).join(' · ')}</div></div>`;
+    const head = `<div class="t">${esc(s.t)}${s.missable ? '<span class="tag miss">MISSABLE</span>' : ''}${s.kind === 'shop' ? '<span class="tag dlc">shop</span>' : ''}</div><div class="p">${esc(s.place)}</div>`;
+    if (mode === 'grid') {
+      row.className += ' spotcards';
+      row.innerHTML = `<input type="checkbox" ${isDone ? 'checked' : ''}><div style="flex:1">${head}${s.note ? `<div class="note">${esc(s.note)}</div>` : ''}<div class="grid mini"></div></div>`;
+      const g = row.querySelector('.grid');
+      for (const name of s.cards) {
+        const c = byName[key(cardName(name))];
+        if (c && c.a) g.appendChild(cardTile(c, s.missable || cardSources(c).missable));
+        else { const x = document.createElement('div'); x.className = 'gc txt'; x.textContent = name; g.appendChild(x); }
+      }
+    } else row.innerHTML = `<input type="checkbox" ${isDone ? 'checked' : ''}><div>${head}<div class="c">${s.cards.map(cardHtml).join(' · ')}</div></div>`;
     row.querySelector('input').onclick = e => { e.stopPropagation(); if (e.target.checked) done[s.id] = true; else delete done[s.id]; store('gwentDone', done); render(); };
     row.onclick = () => goTo(s);
     list.appendChild(row);
   }
+  list.scrollTop = selCard ? 0 : top;
 }
 
 function cardSources(c) {
@@ -1283,7 +1311,7 @@ function renderCards() {
 function render() {
   [...views.children].forEach(b => b.classList.toggle('on', b.dataset.k === view));
   document.querySelectorAll('#mode button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
-  const wide = view === 'cards' && mode === 'grid';
+  const wide = mode === 'grid';
   document.body.classList.toggle('cardsview', view === 'cards');
   if (document.body.classList.contains('wide') !== wide) { document.body.classList.toggle('wide', wide); }
   ensureMap(view === 'cards' ? (curMap || 'v') : view);
