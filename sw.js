@@ -1,5 +1,5 @@
 // Service worker: keeps the app usable offline. build.mjs writes sw.js from this file with a fresh VERSION.
-const VERSION = 'c4051f1858';
+const VERSION = '2a71dc8695';
 const APP = 'gwent-app-' + VERSION;       // the page itself, replaced on every build
 const ART = 'gwent-art';                  // wiki card pictures (kept across versions)
 const TILES = 'gwent-tiles';              // witcher3map tiles (kept across versions)

@@ -46,12 +46,12 @@ const where = new Map();
 const addWhere = (k, v) => { if (!where.has(k)) where.set(k, []); where.get(k).push(v); };
 for (const s of spots) {
   for (const c of s.cards) {
-    const how = c.startsWith('(buy)') || s.kind === 'shop' ? 'buy' : 'win';
+    const how = c.startsWith('(buy)') || s.kind === 'shop' ? 'buy' : s.kind === 'loot' ? 'find' : 'win';
     const st = spotState(s);
     if (!srcStates.has(norm(c))) srcStates.set(norm(c), []);
     srcStates.get(norm(c)).push(st);
     const missTag = st === 'lost' ? ' (MISSED)' : st === 'moved' ? ` (MOVED: ${rules[s.id].note})` : s.missable ? ' (MISSABLE)' : '';
-    addWhere(norm(c), `${how}: ${s.t.replaceAll(' (buy)', '')}, ${s.place}${missTag}`);
+    addWhere(norm(c), `${how}: ${s.t.replaceAll(' (buy)', '')}, ${s.place}${missTag}${s.unsure ? ` (UNCONFIRMED: ${s.unsure})` : ''}`);
   }
 }
 

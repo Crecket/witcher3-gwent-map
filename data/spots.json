@@ -115,7 +115,8 @@
    "(buy) Impera Brigade Guard",
    "(buy) Nausicaa Cavalry Rider"
   ],
-  "note": "Gwent: Playing Innkeeps: win Menno Coehoorn. His shop (Crossroads_Innkeeper) sells Emperor of Nilfgaard, Siege Engineer, Commander's Horn, Impera Brigade Guard and Nausicaa Cavalry Rider; the Lindenvale innkeep has the same stock (wiki). Never missable."
+  "note": "Gwent: Playing Innkeeps: win Menno Coehoorn. His shop (Crossroads_Innkeeper) sells Emperor of Nilfgaard, Siege Engineer, Commander's Horn, Impera Brigade Guard and Nausicaa Cavalry Rider; the Lindenvale innkeep has the same stock (wiki). Never missable.",
+  "unsure": "The Lindenvale innkeep selling the same stock is from the wiki; not found in the game files."
  },
  {
   "id": "v-stjepan",
@@ -324,7 +325,8 @@
    "Dandelion"
   ],
   "note": "Side quest A Matter of Life and Death, at the Vegelbud masquerade with Triss. The card master plays three games in order: Nilfgaard (Milva), Scoia'tael (Vampire: Bruxa), Monsters (Dandelion); a loss lets you retry. Lost for good when the party ends (sq301_completed) or the quest fails; there is no failsafe. Bruxa is also a Blood and Wine reward and Dandelion has no other source.",
-  "missable": true
+  "missable": true,
+  "unsure": "The card master may leave a little before the party ends (sq301_completed); play him as soon as you can."
  },
  {
   "id": "v-cunny",
@@ -416,7 +418,8 @@
    "Impera Brigade Guard",
    "Zerrikanian Fire Scorpion"
   ],
-  "note": "Shop (Barons_Village_Trader), outside the Crow's Perch gate: Zerrikanian Fire Scorpion, Impera Brigade Guard, Nausicaa Cavalry Rider, Albrich. The Devil's Pit merchant sells the same (wiki). Stays after the Baron leaves."
+  "note": "Shop (Barons_Village_Trader), outside the Crow's Perch gate: Zerrikanian Fire Scorpion, Impera Brigade Guard, Nausicaa Cavalry Rider, Albrich. The Devil's Pit merchant sells the same (wiki). Stays after the Baron leaves.",
+  "unsure": "The Devil's Pit merchant selling the same stock is from the wiki; not found in the game files."
  },
  {
   "id": "v-crows-qm",
@@ -504,7 +507,8 @@
    "Gaunter O'Dimm"
   ],
   "note": "Hearts of Stone, Open Sesame!: Robert Hilbert (the gambler at the Borsodi auction banquet) plays for Gaunter O'Dimm. If you never got it, after the auction the circus camp merchant's dialogue unlocks the card as a failsafe (q603_gamblers_card_failsafe_unlocked; whether he gives or sells it is unverified). Not needed for Collect 'Em All.",
-  "dlc": true
+  "dlc": true,
+  "unsure": "Not verified whether the circus merchant failsafe gives Gaunter O'Dimm or sells it."
  },
  {
   "id": "v-shani",
@@ -554,7 +558,8 @@
    "Gaunter O'Dimm: Darkness"
   ],
   "dlc": true,
-  "note": "Hearts of Stone: the Ofieri merchant at Upper Mill (store Ofir_merchant) sells Hope of the Aen Seidhe, Eredin Bréacc Glas: The Treacherous and one Gaunter O'Dimm: Darkness. Not needed for Collect 'Em All."
+  "note": "Hearts of Stone: the Ofieri merchant at Upper Mill (store Ofir_merchant) sells Hope of the Aen Seidhe, Eredin Bréacc Glas: The Treacherous and one Gaunter O'Dimm: Darkness. Not needed for Collect 'Em All.",
+  "unsure": "His map position is approximate."
  },
  {
   "id": "v-cow",
@@ -630,7 +635,8 @@
   "cards": [
    "Iorveth"
   ],
-  "note": "Side quest Shock Therapy (talk to the druid Ermion sends you to): the reward is Iorveth. Never missable as far as known."
+  "note": "Side quest Shock Therapy (talk to the druid Ermion sends you to): the reward is Iorveth. Never missable as far as known.",
+  "unsure": "Iorveth as the Shock Therapy reward is from the wiki; not found in the game files."
  },
  {
   "id": "s-gremist",
@@ -645,7 +651,8 @@
   "cards": [
    "Mysterious Elf"
   ],
-  "note": "Gwent: Skellige Style, after Ermion; Gremist plays once Practicum in Advanced Alchemy is done (wiki). Win Mysterious Elf; then Madman Lugos unlocks. Never missable."
+  "note": "Gwent: Skellige Style, after Ermion; Gremist plays once Practicum in Advanced Alchemy is done (wiki). Win Mysterious Elf; then Madman Lugos unlocks. Never missable.",
+  "unsure": "Gremist only playing after Practicum in Advanced Alchemy is from the wiki; not found in the game files."
  },
  {
   "id": "s-crach",
@@ -799,7 +806,8 @@
   ],
   "note": "Blood and Wine. The Pheasantry innkeep gives Draig Bon-Dhu on the first win. The Pheasantry closes to normal visits once the tournament starts, so play him first (wiki). Not needed for Collect 'Em All.",
   "missable": false,
-  "dlc": "Blood and Wine"
+  "dlc": "Blood and Wine",
+  "unsure": "The Pheasantry closing to normal visits once the tournament starts is from the wiki; not found in the game files."
  },
  {
   "id": "t-tournament",
@@ -1240,5 +1248,31 @@
   "note": "Blood and Wine backup for the Vegelbud card: the reward for removing Louis' urn in Till Death Do You Part (you get Barclay Els or Bruxa, whichever you're missing).",
   "dlc": "Blood and Wine",
   "missable": false
+ },
+ {
+  "id": "x-fire-elemental",
+  "m": null,
+  "c": null,
+  "kind": "loot",
+  "t": "Chest in Freya's garden",
+  "place": "Hindar, Skellige, during In Wolf's Clothing (not on the map)",
+  "cards": [
+   "Fire Elemental"
+  ],
+  "note": "A 50% chance of Fire Elemental in a chest in the house in Freya's garden at Hindar, during In Wolf's Clothing. Otherwise it only comes from the random pool.",
+  "unsure": "This chest is from the wiki; not found in the game files."
+ },
+ {
+  "id": "x-nekker-hammond",
+  "m": null,
+  "c": null,
+  "kind": "loot",
+  "t": "Hammond's body",
+  "place": "Velen, during Following the Thread (not on the map)",
+  "cards": [
+   "Nekker"
+  ],
+  "note": "Loot Nekker from Hammond's body during Following the Thread. Harviken sells it too.",
+  "unsure": "This loot is from the wiki; not found in the game files."
  }
 ]
