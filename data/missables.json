@@ -72,9 +72,10 @@
   "v-vegelbud": {
     "lost": [
       "sq301_completed",
-      "sq301_failed"
+      "sq301_failed",
+      "sq301_tr_left_dawn_for_good"
     ],
-    "why": "The three games are only played during the Vegelbud party in A Matter of Life and Death (sq301_cards_won1..3). sq301_completed is set when the party phase ends and sq301_failed if the quest fails; there is no failsafe or locker."
+    "why": "The three games are only played during the Vegelbud party in A Matter of Life and Death (sq301_cards_won1..3). Leaving the estate for good (sq301_tr_left_dawn_for_good) despawns the card master with the rest of the party (sq301_events_after); sq301_completed is set when the party phase ends and sq301_failed if the quest fails; there is no failsafe or locker."
   },
   "v-claywich": {
     "lost": [],

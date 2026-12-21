@@ -18,7 +18,7 @@ One section per card name in `cards.json`, grouped by faction as in the game, le
 Bought. Game: Elsa (`Innkeeperess_Prologue`, White Orchard, prologue only), the Crow's Perch quartermaster (`Barons_Quartermaster`) and the Seven Cats Inn innkeep (`Seven_Cats_Inn`). Wiki agrees. Not missable: the quartermaster and Seven Cats stay all game.
 
 ### Commander's Horn
-Bought. Game: Inn at the Crossroads innkeep (`Crossroads_Innkeeper`), Marquise Serenity at the Passiflora, Stjepan at The Alchemy (`Innkeeper_Stjepan`), the Hearts of Stone circus merchant. Wiki adds the Lindenvale innkeep (same stock as the Crossroads). Not missable.
+Bought. Game: Inn at the Crossroads innkeep (`Crossroads_Innkeeper`), Marquise Serenity at the Passiflora, Stjepan at The Alchemy (`Innkeeper_Stjepan`), the Hearts of Stone circus merchant. Also the Lindenvale innkeep (the generic innkeeper in the Lindenvale inn, `nml_midcotts_inn` spawn tree, uses `Crossroads_Innkeeper`). Not missable.
 
 ### Scorch
 Bought. Game: Cunny of the Goose innkeep (`Gooses_Cunt_Barkeep`), Jonas at The New Port in Kaer Trolde (`Kaer_Trolde_Inn`), Urialla Harbor innkeep (`Tuiseach_Inn`). Wiki agrees. Not missable.
@@ -51,7 +51,7 @@ Won from the Scoia'tael merchant camped in the woods west of Novigrad during Gwe
 Won from Lambert, Gwent: Old Pals (after Roche, and after Thaler when A Deadly Plot was done). Wiki and the spot note: Lambert is in Novigrad only during Following the Thread (Seven Cats Inn until the Vienne scene, then the Nowhere Inn until Ugly Baby), otherwise at Kaer Morhen. Game: `cg_card_minigame_meta` phase "Lambert": a gwent win against him during No Place Like Home (`q401_lambert_defeated_in_gwint`) also gives Triss. When he dies in The Battle of Kaer Morhen (`q403_lambert_dead`), when Keira saved him and the battle is over (`q403_completed` with `q403_keira_saved_lambert`), or when the game ends (`witcher3_game_finished`), layer `cg300_lamberts_card_locker` shows the card in a locker in the Kaer Morhen keep. Never lost.
 
 ### Dandelion
-Won at the Vegelbud masquerade in A Matter of Life and Death: the third of three games against the card master (Monsters deck). Game: `sq301_dawn_estate`: NilfNormal then ScoiaNormal then NMLNormal, facts `sq301_cards_won1..3`; a loss allows a retry. Lost for good when the party phase ends (`sq301_completed`) or the quest fails (`sq301_failed`); no failsafe exists, and `cg_card_minigame_meta` treats it as missed. No other source. Wiki agrees.
+Won at the Vegelbud masquerade in A Matter of Life and Death: the third of three games against the card master (Monsters deck). Game: `sq301_dawn_estate`: NilfNormal then ScoiaNormal then NMLNormal, facts `sq301_cards_won1..3`; a loss allows a retry. Lost for good when you leave the estate (`sq301_tr_left_dawn_for_good`: `sq301_events_after` despawns the card master with the rest of the party), when the party phase ends (`sq301_completed`) or the quest fails (`sq301_failed`); no failsafe exists, and `cg_card_minigame_meta` treats it as missed. No other source. Wiki agrees.
 
 ### Zoltan Chivay
 Won from Aldert Geert at the White Orchard inn, the gwent tutorial; he also gives the Gwent Almanac (game: reward `cg_academic`). He is gone once you leave White Orchard for Vizima (`q002_prologue_point_of_no_return`). Game: `quest_npcs_default_dialogues` bugfix phase "Missing Zoltan Card" puts the card into container `q001_academic_book_container` if you have none. Wiki: found under the Hanged Man's Tree in Velen, with Aldert's body and book. So the card moves, never lost.
@@ -63,16 +63,16 @@ Random pool only (game). Wiki agrees. Added in a patch; not part of the 120 coun
 Random pool only (game). Wiki agrees. Patch card, not counted by Collect 'Em All. Not missable.
 
 ### Mysterious Elf
-Won from Gremist north of Gedyneith, Gwent: Skellige Style, after Ermion. Game: `cg200_skellige` phase "Gremista" gives `gwint_card_avallach` and sets `cg200_gremista_gwint_unlocked`; winning him unlocks Madman Lugos. Wiki: Gremist only plays after Practicum in Advanced Alchemy (not traced in the graph). No loss condition in the game graph. Not missable.
+Won from Gremist north of Gedyneith, Gwent: Skellige Style, after Ermion. Game: `cg200_skellige` phase "Gremista" gives `gwint_card_avallach` and sets `cg200_gremista_gwint_unlocked`; winning him unlocks Madman Lugos. The wiki says Gremist only plays after Practicum in Advanced Alchemy (`sq205_alchemist`), but neither the graph nor his default dialogue (`master_alchemist_gremista_default`, gated only on `cg200_gremista_gwint_unlocked`) checks that quest. No loss condition in the game graph. Not missable.
 
 ### Olgierd von Everec (Hearts of Stone)
 Won from Shani in her default dialogue (deck `Shani`), fact `cg600_won_card_from_shani`. Game: `quest_npcs_default_dialogues_ep1`. Failsafe: `ep1_bugfixes` phase "cg600_gwent" waits for the Hearts of Stone finale (q605 journal success) and, if you have no Olgierd card, shows layer `cg600\shani_card` (position from the level: map about [153.4, 163.4], Oxenfurt). Wiki: also found at the top of Shani's Clinic after the main questline. Never lost.
 
 ### Gaunter O'Dimm (Hearts of Stone)
-Won from Robert Hilbert, the gambler at the Borsodi auction banquet in Open Sesame!. Game: `q603_bank` phase "Gambler" (`deckName=Gambler`), sets `q603_gambler_lost_in_gwent` and gives `gwint_card_mrmirror`. Failsafe: after the auction (`q603_auction_done`) without the card, `ep1_bugfixes` sets `q603_gamblers_card_failsafe_unlocked` and waits for you to obtain it; the fact is used in the circus camp merchant's dialogue scene. Whether he gives or sells it is unverified. Wiki: won from Hilbert.
+Won from Robert Hilbert, the gambler at the Borsodi auction banquet in Open Sesame!. Game: `q603_bank` phase "Gambler" (`deckName=Gambler`), sets `q603_gambler_lost_in_gwent` and gives `gwint_card_mrmirror`. Failsafe: after the auction (`q603_auction_done`) without the card, `ep1_bugfixes` sets `q603_gamblers_card_failsafe_unlocked` and waits for you to obtain it; the fact is used in the circus camp merchant's dialogue scene. He sells it: the circus merchant's shop scene (`shop_circus_camp_merchant_01`) adds `gwint_card_mrmirror` to his stock through a `ShopQuestItemManager` entry gated on the failsafe fact, and `q603_gamblers_card_picked_up` is set once you have it. Wiki: won from Hilbert.
 
 ### Gaunter O'Dimm: Darkness (Hearts of Stone)
-Bought: one from Dulla kh'Amanni at Upper Mill (`Ofir_merchant`), two from the circus camp merchant (`Circus_camp_merchant`). Game and wiki agree. Not missable.
+Bought: one from Dulla kh'Amanni at Upper Mill (`Ofir_merchant`), two from the circus camp merchant (`Circus_camp_merchant`). Game and wiki agree. Dulla's camp stand (`mq6001_ap_merchant_camp`, layer `mq6001\merchant\actionpoints`) is at map about [239.6, 213.5]. Not missable.
 
 ### Cow (Hearts of Stone)
 Found on a box upstairs in the barn in Brunwich, any time (wiki; easiest during Dead Man's Party). Game: entity `q602_gwent_cow_card` (ep1 `def_loot_quests.xml`), level position map about [246.1, 197.2]. Not missable.
@@ -193,7 +193,7 @@ Won from Marquise Serenity at the Passiflora, Gwent: Big City Players, after Viv
 Won from Olivier, innkeep of the Kingfisher, Gwent: Playing Innkeeps. Game: `cg_card_minigame_meta` "Olivier". If Olivier dies in Now or Never and Geralt sees it (`q309_saw_olivier_dead`), layer `cg300_oliviers_card_stash` shows the card in the room next to the bar; a replacement innkeep then plays ordinary games (random rewards). Never lost. Wiki agrees.
 
 ### Albrich
-Bought from the Crow's Perch merchant (`Barons_Village_Trader`); wiki adds the Devil's Pit merchant (same stock). Also every Toussaint innkeep. Not missable.
+Bought from the Crow's Perch merchant (`Barons_Village_Trader`); also the Devil's Pit merchant (game: `mq1060_merchant` uses `Barons_Village_Trader`). Also every Toussaint innkeep. Not missable.
 
 ### Assire var Anahid
 Random pool only.
@@ -250,16 +250,16 @@ Bought from the Lindenvale merchant and the Claywich merchant; also every Toussa
 Bought from the Lindenvale merchant; also every Toussaint innkeep. Not missable.
 
 ### Zerrikanian Fire Scorpion
-Bought from the Crow's Perch merchant (wiki: or Devil's Pit); also every Toussaint innkeep. Not missable.
+Bought from the Crow's Perch merchant (or the Devil's Pit merchant, same store); also every Toussaint innkeep. Not missable.
 
 ### Impera Brigade Guard
-Bought from Cunny of the Goose, the Seven Cats Inn, the Crow's Perch merchant and the Inn at the Crossroads (wiki: or Lindenvale innkeep); also Toussaint innkeeps. Not missable.
+Bought from Cunny of the Goose, the Seven Cats Inn, the Crow's Perch merchant and the Inn at the Crossroads (or the Lindenvale innkeep, same store); also Toussaint innkeeps. Not missable.
 
 ### Nausicaa Cavalry Rider
 Bought from the Crow's Perch quartermaster, the Crow's Perch merchant and the Inn at the Crossroads; also Toussaint innkeeps. Not missable.
 
 ### Siege Engineer
-Bought from the Inn at the Crossroads innkeep (wiki: or Lindenvale innkeep); also Toussaint innkeeps. Not missable.
+Bought from the Inn at the Crossroads innkeep (or the Lindenvale innkeep, same store); also Toussaint innkeeps. Not missable.
 
 ### Young Emissary
 Bought from Cunny of the Goose and the Seven Cats Inn; also Toussaint innkeeps. Not missable.
@@ -271,7 +271,7 @@ Bought from the Golden Sturgeon innkeep and the circus merchant (Hearts of Stone
 Starter leader of the Nilfgaard deck.
 
 ### Emhyr var Emreis: Emperor of Nilfgaard
-Bought from the Inn at the Crossroads innkeep (wiki: or Lindenvale innkeep); also Toussaint innkeeps. Not missable.
+Bought from the Inn at the Crossroads innkeep (or the Lindenvale innkeep, same store); also Toussaint innkeeps. Not missable.
 
 ### Emhyr var Emreis: The White Flame
 Given on finishing Gwent: Skellige Style. Game: `cg200_skellige` gives `gwint_card_emhyr_silver` once both the Sjusta and the Madman Lugos branches are done (an And block; the Lugos branch also completes when you pick up his card from the locker). Never lost.
@@ -294,7 +294,7 @@ Won from Vernon Roche at the Temerian Partisan Hideout, Gwent: Old Pals, after Z
 A Dangerous Game reward, or looted from the Prison Warden in The Great Escape; see John Natalis.
 
 ### Iorveth
-Reward for the Skellige side quest Shock Therapy (wiki). Not traced in the game files; not missable as far as known.
+Reward for the Skellige side quest Shock Therapy. Game: `mq2039_vow_of_silence` (journal `mq2039vowofsilence`, titled Shock Therapy) gives `gwint_card_iorveth` with `AddItemQuest` at the end, next to the `mq2039_01_completed` reward. Not missable as far as known.
 
 ### Dennis Cranmer
 Random pool only.
@@ -428,7 +428,7 @@ Random pool only.
 Random pool only.
 
 ### Fire Elemental
-Random pool. Wiki: also a 50% chance in a chest in the house in Freya's garden at Hindar during In Wolf's Clothing (not checked in the game files).
+Random pool, and a 50% chance in the unique chest at Freya's temple in Freya's garden on Hindarsfjall. Game: loot table `_chest_uniq_freyachest` (`def_loot_unique.xml`, `gwint_card_fire_elemental` chance 50), placed by `levels\skellige\hindarsfjall\freyja_temple\loot.w2l`, map about [-18.8, 89.4]. The wiki ties it to In Wolf's Clothing.
 
 ### Foglet
 Bought from the Svorlag innkeep; also Toussaint innkeeps. Not missable.
@@ -443,7 +443,7 @@ Random pool only.
 Three copies: bought at Arinbjorn, Urialla Harbor and Svorlag (game stocks; wiki agrees); Toussaint innkeeps carry three. Not missable.
 
 ### Nekker
-Three copies: bought at Harviken, one from the random pool, and (wiki only) looted from Hammond's body during Following the Thread. Toussaint innkeeps also sell one. Not missable.
+Three copies: bought at Harviken, one from the random pool, and looted from Hammond's body during Following the Thread. Game: `sq106_hammond.w2ent` carries `gwint_card_nekker`; he stands at `sq106_hammond_praying` in Skellige, map about [-78.5, 79.2] near Trottheim (the wiki's Velen is wrong). Toussaint innkeeps also sell one. Not missable.
 
 ### Vampire: Ekimmara
 Bought from the Svorlag innkeep; also Toussaint innkeeps. Not missable.
@@ -510,7 +510,7 @@ Won from the Flovive innkeep, The Barrel and Bung (shop_19, "rafstmen village").
 Won from the Francollarts innkeep, The Scarlet Cardinal (shop_31, "trappers village").
 
 ### Draig Bon-Dhu
-Won from the Pheasantry innkeep (shop_37, "city west"). Wiki: the Pheasantry stops being open for normal visits once the tournament starts, so play him first (unverified in the game files).
+Won from the Pheasantry innkeep (shop_37, "city west"). Game: while the tournament (`cg700_card_game`) runs, the Pheasantry's normal encounter (`enc_com_beauclair_pheasantry`) is switched off and its doors (`cg700_door_01..03`) are locked, so play him first. Whether he is a gwent player again afterwards was not traced.
 
 ### Holger Blackhand
 Starter deck.
@@ -583,8 +583,7 @@ Leader of the Skellige starter deck (comes with the deck unlock).
 
 ## Open points
 
-- Upper Mill (Dulla kh'Amanni) map position is approximate, taken from the mq6001 race action points near Upper Mill.
 - Hearts of Stone and Blood and Wine opponents were checked in the graphs only as far as above; none of them has a loss condition that was found.
-- Wiki-only claims not found in the game files: the Hindar Fire Elemental chest, the Hammond Nekker, Iorveth from Shock Therapy, the Pheasantry closing, Gremist needing Practicum in Advanced Alchemy, and the Devil's Pit and Lindenvale innkeep stocks.
-- The Gaunter O'Dimm failsafe exists (`q603_gamblers_card_failsafe_unlocked`), but whether the circus merchant gives or sells the card was not checked.
-- The exact moment the Vegelbud games end is taken as `sq301_completed`; the party may already be over a little before that fact is set.
+- Gremist needing Practicum in Advanced Alchemy (wiki) is not in the game files; the map follows the game.
+- Whether the Pheasantry innkeep plays gwent again after the tournament was not traced.
+- The Vegelbud games may already stop once the fireworks start (`sq301_fireworks_started`, a crowd despawn in `sq301_dawn_estate`); only leaving the estate is certain.
