@@ -1,0 +1,10 @@
+{
+  "name": "witcher3-gwent-map",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "node serve.mjs",
+    "check": "node tools/check-save.mjs",
+    "catalog": "node tools/build-card-catalog.mjs"
+  }
+}

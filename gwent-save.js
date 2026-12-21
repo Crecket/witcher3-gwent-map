@@ -1,5 +1,5 @@
 // Reads the gwent card collection from a Witcher 3 .sav file, in the browser or in Node.
-// Same format notes as tools/w3lib.py: SNFHFZLC header + LZ4 chunks, MANU name table at the end,
+// Same format notes as CLAUDE.md: SNFHFZLC header + LZ4 chunks, MANU name table at the end,
 // collection = CR4GwintManager > SBCollectionCard / SBLeaderCollectionCard { cardIndex, numCopies }.
 (function (root) {
   function lz4Block(src, s, e, dst, o) {
