@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Witcher 3 Gwent card map</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root { --bg:#16130f; --panel:#201b15; --line:#3a3127; --text:#e8dfcf; --dim:#9c8f7c; --gold:#e0b13a; --blue:#5aa9e6; --grey:#8a8a8a; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--text); font:14px/1.4 system-ui, sans-serif; }
+  #app { display:flex; height:100%; }
+  #side { width:340px; display:flex; flex-direction:column; border-right:1px solid var(--line); background:var(--panel); }
+  #side header { padding:12px; border-bottom:1px solid var(--line); }
+  h1 { font-size:16px; margin:0 0 8px; }
+  .tabs { display:flex; gap:4px; flex-wrap:wrap; }
+  .tabs button { flex:1; background:#2b241c; color:var(--text); border:1px solid var(--line); padding:6px 4px; border-radius:4px; cursor:pointer; font-size:12px; }
+  .tabs button.on { background:var(--gold); color:#000; border-color:var(--gold); }
+  .opts { margin-top:8px; display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--dim); }
+  .opts label { cursor:pointer; }
+  .legend { display:flex; gap:10px; font-size:12px; color:var(--dim); margin-top:6px; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; vertical-align:-1px; margin-right:4px; border:1px solid #000; }
+  #progress { margin-top:6px; font-size:12px; color:var(--dim); }
+  #list { overflow:auto; flex:1; padding:6px 0; }
+  .item { display:flex; gap:8px; padding:6px 12px; cursor:pointer; border-bottom:1px solid #2a231b; }
+  .item:hover { background:#2a231b; }
+  .item.done { opacity:.4; }
+  .item input { margin-top:3px; }
+  .item .t { font-weight:600; }
+  .item .p { color:var(--dim); font-size:12px; }
+  .item .c { font-size:12px; }
+  .miss { color:#e07a5f; font-size:11px; font-weight:600; }
+  .offmap { padding:8px 12px; font-size:12px; color:var(--dim); border-top:1px solid var(--line); }
+  #map { flex:1; background:#0d0b09; }
+  .leaflet-popup-content { font-size:13px; }
+  .leaflet-popup-content h3 { margin:0 0 4px; font-size:14px; }
+  .leaflet-popup-content ul { margin:4px 0; padding-left:18px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <header>
+      <h1>Gwent cards: where to go</h1>
+      <div class="tabs" id="tabs"></div>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--gold)"></span>specific card (win)</span>
+        <span><span class="dot" style="background:var(--blue)"></span>buy cards</span>
+        <span><span class="dot" style="background:var(--grey)"></span>random card</span>
+      </div>
+      <div class="opts">
+        <label><input type="checkbox" id="optGeneric" checked> Show players who give a random card on first win</label>
+        <label><input type="checkbox" id="optDlc"> Show expansion-only spots</label>
+        <label><input type="checkbox" id="optHideDone"> Hide spots I've ticked off</label>
+      </div>
+      <div id="progress"></div>
+    </header>
+    <div id="list"></div>
+    <div class="offmap" id="offmap"></div>
+  </aside>
+  <div id="map"></div>
+</div>
+<script src="missing.js"></script>
+<script>
+const SPOTS = /*SPOTS*/[];
+const GENERIC = /*GENERIC*/{};
+const TILE = 'https://witcher3map.com/files/maps/';
+const MAPS = {
+  w: { name:'White Orchard', path:'white_orchard', simple:false, sw:[-85,-180], ne:[0,45], center:[-65,-65], zoom:3, maxZoom:5 },
+  v: { name:'Velen / Novigrad', path:'hos_velen', simple:true, sw:[0,0], ne:[256,224], center:[128,112], zoom:2, maxZoom:6 },
+  s: { name:'Skellige', path:'skellige', simple:false, sw:[-85.05,-180], ne:[79.3,135], center:[-35,-10], zoom:3, maxZoom:6 },
+  t: { name:'Toussaint', path:'toussaint', simple:true, sw:[0,0], ne:[144,144], center:[64,58], zoom:3, maxZoom:6 },
+};
+const OFFMAP = {
+  w: '<b>Not on this map:</b> Vizima, Royal Palace garden: the Nilfgaardian nobleman gives <b>Foltest: The Siegemaster</b>. Play him during the prologue, you can\'t go back.',
+  v: '<b>Random cards:</b> every grey marker gives one random card the first time you beat that player. Beat most of them (about 80%) to get all non-unique cards; when a new opponent stops giving cards, you have them all.',
+  s: '<b>Random cards:</b> grey markers give one random card on first win.',
+  t: 'Toussaint (Blood and Wine): grey markers give Skellige deck cards on first win. Not needed for Collect \'Em All.',
+};
+const done = JSON.parse(localStorage.getItem('gwentDone') || '{}');
+// From tools/check_save.py: cards your latest save already has.
+const SAVE = window.GWENT_SAVE || null;
+const HAVE = new Set((SAVE ? SAVE.have : []).map(n => n.toLowerCase()));
+const cardName = c => c.replace(/^\(buy\) /, '');
+const hasCard = c => HAVE.has(cardName(c).toLowerCase());
+window.isDone = s => !!done[s.id] || (SAVE && s.cards.every(hasCard));
+const cardHtml = c => hasCard(c) ? `<s style="opacity:.5">${esc(c)}</s>` : esc(c);
+const save = () => localStorage.setItem('gwentDone', JSON.stringify(done));
+let cur = new URLSearchParams(location.search).get('m') || localStorage.getItem('gwentMap') || 'v';
+let map, layer;
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+const tabs = $('tabs');
+for (const k of Object.keys(MAPS)) {
+  const b = document.createElement('button'); b.textContent = MAPS[k].name; b.dataset.k = k;
+  b.onclick = () => show(k); tabs.appendChild(b);
+}
+['optGeneric','optDlc','optHideDone'].forEach(id => {
+  $(id).checked = localStorage.getItem(id) ? localStorage.getItem(id) === '1' : $(id).checked;
+  $(id).onchange = () => { localStorage.setItem(id, $(id).checked ? '1' : '0'); render(); };
+});
+
+function popupHtml(s) {
+  return `<h3>${esc(s.t)}</h3><div>${esc(s.place)}</div><ul>${s.cards.map(c => '<li>'+cardHtml(c)+'</li>').join('')}</ul>`
+    + (s.missable ? '<div class="miss">MISSABLE</div>' : '')
+    + (s.note ? `<div>${esc(s.note)}</div>` : '')
+    + `<label style="display:block;margin-top:6px"><input type="checkbox" data-id="${s.id}" ${done[s.id]?'checked':''}> Got it</label>`;
+}
+
+function show(k) {
+  cur = k; localStorage.setItem('gwentMap', k);
+  [...tabs.children].forEach(b => b.classList.toggle('on', b.dataset.k === k));
+  if (map) map.remove();
+  const M = MAPS[k];
+  const bounds = L.latLngBounds(M.sw, M.ne);
+  map = L.map('map', { crs: M.simple ? L.CRS.Simple : L.CRS.EPSG3857, minZoom:2, maxZoom:M.maxZoom, maxBounds:bounds.pad(0.2), zoomSnap:0.5 });
+  const T = L.TileLayer.extend({ getTileUrl(c) {
+    // witcher3map tiles are TMS; CRS.Simple tiles need y flipped by hand
+    const y = M.simple ? (-c.y - 1) : ((1 << c.z) - 1 - c.y);
+    return `${TILE}${M.path}/${c.z}/${c.x}/${y}.png`;
+  }});
+  new T('', { bounds, noWrap:true, maxNativeZoom:M.maxZoom, errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACw=' }).addTo(map);
+  map.setView(M.center, M.zoom);
+  map.on('popupopen', e => {
+    const cb = e.popup.getElement().querySelector('input[data-id]');
+    if (cb) cb.onchange = () => { done[cb.dataset.id] = cb.checked; if (!cb.checked) delete done[cb.dataset.id]; save(); render(false); };
+  });
+  $('offmap').innerHTML = OFFMAP[k] || '';
+  render();
+}
+
+function render() {
+  if (layer) layer.remove();
+  layer = L.layerGroup().addTo(map);
+  const showDlc = $('optDlc').checked, hideDone = $('optHideDone').checked;
+  if ($('optGeneric').checked) {
+    for (const g of (GENERIC[cur] || [])) {
+      L.circleMarker(g.c, { radius:5, color:'#000', weight:1, fillColor:'#8a8a8a', fillOpacity:.85 })
+        .bindPopup(`<h3>Gwent player (${esc(g.who)})</h3>One random card the first time you win.`).addTo(layer);
+    }
+  }
+  const spots = SPOTS.filter(s => s.m === cur && (showDlc || !s.dlc));
+  const list = $('list'); list.innerHTML = '';
+  for (const s of spots) {
+    const isDone = window.isDone(s);
+    if (!(hideDone && isDone)) {
+      const color = s.kind === 'shop' ? '#5aa9e6' : '#e0b13a';
+      L.circleMarker(s.c, { radius: s.kind === 'shop' ? 7 : 9, color: s.missable ? '#e07a5f' : '#000', weight: s.missable ? 3 : 1.5, fillColor: color, fillOpacity: isDone ? .3 : 1 })
+        .bindTooltip(esc(s.t)).bindPopup(popupHtml(s)).addTo(layer);
+    }
+    const row = document.createElement('div');
+    row.className = 'item' + (isDone ? ' done' : '');
+    row.innerHTML = `<input type="checkbox" ${isDone?'checked':''}><div><div class="t"><span class="dot" style="background:${s.kind==='shop'?'var(--blue)':'var(--gold)'}"></span>${esc(s.t)} ${s.missable?'<span class="miss">MISSABLE</span>':''}</div><div class="p">${esc(s.place)}</div><div class="c">${s.cards.map(cardHtml).join(' · ')}</div></div>`;
+    row.querySelector('input').onclick = e => { e.stopPropagation(); if (e.target.checked) done[s.id] = true; else delete done[s.id]; save(); render(); };
+    row.onclick = () => { map.setView(s.c, Math.max(map.getZoom(), MAPS[cur].maxZoom - 1)); };
+    list.appendChild(row);
+  }
+  const all = SPOTS.filter(s => showDlc || !s.dlc), got = all.filter(isDone).length;
+  $('progress').innerHTML = `Done: ${got} / ${all.length} spots (all regions)` + (SAVE ? `<br>From save ${esc(SAVE.save)} (${esc(SAVE.date)}): missing ${SAVE.missing.length} cards. Crossed-out cards you already have.` : '<br>Run tools/check_save.py to grey out cards you already have.');
+}
+show(cur);
+</script>
+</body>
+</html>

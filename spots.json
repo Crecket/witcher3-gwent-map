@@ -1,0 +1,637 @@
+[
+ {
+  "id": "wo-aldert",
+  "m": "w",
+  "c": [
+   -65.731,
+   -80.068
+  ],
+  "kind": "quest",
+  "t": "Aldert Geert",
+  "place": "White Orchard Inn",
+  "cards": [
+   "Zoltan Chivay"
+  ],
+  "note": "Beat him in your first gwent game. Leaves when you leave White Orchard.",
+  "missable": true
+ },
+ {
+  "id": "wo-elsa",
+  "m": "w",
+  "c": [
+   -65.0,
+   -80.9
+  ],
+  "kind": "shop",
+  "t": "Innkeep Elsa (buy)",
+  "place": "White Orchard Inn",
+  "cards": [
+   "Foltest: Lord Commander of the North",
+   "Blue Stripes Commando",
+   "Crinfrid Reavers Dragon Hunter",
+   "Catapult",
+   "Decoy"
+  ],
+  "note": "Buy before leaving White Orchard.",
+  "missable": true
+ },
+ {
+  "id": "v-baron",
+  "m": "v",
+  "c": [
+   107.078,
+   74.234
+  ],
+  "kind": "quest",
+  "t": "Bloody Baron",
+  "place": "Crow's Perch",
+  "cards": [
+   "Sigismund Dijkstra"
+  ],
+  "note": "Gwent: Velen Players. Play him before Family Matters ends.",
+  "missable": true
+ },
+ {
+  "id": "v-haddy",
+  "m": "v",
+  "c": [
+   82.688,
+   42.859
+  ],
+  "kind": "quest",
+  "t": "Haddy",
+  "place": "Midcopse",
+  "cards": [
+   "Vernon Roche"
+  ],
+  "note": "Gwent: Velen Players. Unlocked after beating one other Velen player."
+ },
+ {
+  "id": "v-boatwright",
+  "m": "v",
+  "c": [
+   69.109,
+   75.0
+  ],
+  "kind": "quest",
+  "t": "Boatwright",
+  "place": "Oreton",
+  "cards": [
+   "Letho of Gulet"
+  ],
+  "note": "Gwent: Velen Players."
+ },
+ {
+  "id": "v-oldsage",
+  "m": "v",
+  "c": [
+   86.313,
+   175.969
+  ],
+  "kind": "quest",
+  "t": "Old Sage",
+  "place": "Benek",
+  "cards": [
+   "Crone: Weavess",
+   "Eredin: Destroyer of Worlds"
+  ],
+  "note": "Gwent: Velen Players. Beating all four Velen players also gives Eredin: Destroyer of Worlds."
+ },
+ {
+  "id": "v-crossroads",
+  "m": "v",
+  "c": [
+   128.141,
+   95.516
+  ],
+  "kind": "quest",
+  "t": "Innkeep",
+  "place": "Inn at the Crossroads",
+  "cards": [
+   "Menno Coehoorn",
+   "(buy) Emhyr var Emreis: Emperor of Nilfgaard",
+   "(buy) Kaedweni Siege Expert",
+   "(buy) Commander's Horn"
+  ],
+  "note": "Gwent: Playing Innkeeps."
+ },
+ {
+  "id": "v-stjepan",
+  "m": "v",
+  "c": [
+   156.063,
+   165.172
+  ],
+  "kind": "quest",
+  "t": "Stjepan",
+  "place": "The Alchemy, Oxenfurt",
+  "cards": [
+   "Yennefer of Vengerberg",
+   "(buy) Dwarven Skirmisher"
+  ],
+  "note": "Gwent: Playing Innkeeps. Hearts of Stone: Olgierd also plays here for a unique card."
+ },
+ {
+  "id": "v-olivier",
+  "m": "v",
+  "c": [
+   209.328,
+   104.719
+  ],
+  "kind": "quest",
+  "t": "Olivier",
+  "place": "The Kingfisher, Novigrad",
+  "cards": [
+   "Tibor Eggebracht",
+   "(buy) Vrihedd Brigade Veteran"
+  ],
+  "note": "Gwent: Playing Innkeeps. If he dies in Now or Never, the card is in the room next to the bar.",
+  "missable": true
+ },
+ {
+  "id": "v-vimme",
+  "m": "v",
+  "c": [
+   207.375,
+   103.75
+  ],
+  "kind": "quest",
+  "t": "Vimme Vivaldi",
+  "place": "Hierarch Square, Novigrad",
+  "cards": [
+   "Vesemir",
+   "Francesca Findabair: The Beautiful"
+  ],
+  "note": "Starts Gwent: Big City Players. Finishing that quest also gives Francesca Findabair: The Beautiful."
+ },
+ {
+  "id": "v-serenity",
+  "m": "v",
+  "c": [
+   220.2,
+   104.8
+  ],
+  "kind": "quest",
+  "t": "Marquise Serenity",
+  "place": "Passiflora, Novigrad",
+  "cards": [
+   "Morvran Voorhis"
+  ],
+  "note": "Gwent: Big City Players."
+ },
+ {
+  "id": "v-highstakes",
+  "m": "v",
+  "c": [
+   220.813,
+   103.844
+  ],
+  "kind": "quest",
+  "t": "High Stakes tournament",
+  "place": "Passiflora, Novigrad",
+  "cards": [
+   "Foltest: The Steel-Forged",
+   "Emhyr var Emreis: The Relentless",
+   "Francesca Findabair: Queen of Dol Blathanna",
+   "Eredin: Bringer of Death"
+  ],
+  "note": "Needs 1000 crowns. You must win the whole tournament. Notice in Novigrad after Big City Players.",
+  "missable": true
+ },
+ {
+  "id": "v-dijkstra",
+  "m": "v",
+  "c": [
+   218.6,
+   98.8
+  ],
+  "kind": "quest",
+  "t": "Sigismund Dijkstra",
+  "place": "Sigismund's Bathhouse, Gildorf (position approximate)",
+  "cards": [
+   "Esterad Thyssen"
+  ],
+  "note": "Gwent: Big City Players. Available once you reach him in the story.",
+  "missable": true
+ },
+ {
+  "id": "v-elfmerchant",
+  "m": "v",
+  "c": [
+   187.9,
+   85.0
+  ],
+  "kind": "quest",
+  "t": "Scoia'tael merchant",
+  "place": "Between Loggers' Hut and Lucian's Windmill (approximate)",
+  "cards": [
+   "Cirilla Fiona Elen Riannon"
+  ],
+  "note": "Gwent: Big City Players. Elf merchant camped in the woods west of Novigrad."
+ },
+ {
+  "id": "v-zoltan",
+  "m": "v",
+  "c": [
+   198.859,
+   106.875
+  ],
+  "kind": "quest",
+  "t": "Zoltan Chivay",
+  "place": "Rosemary and Thyme, Novigrad",
+  "cards": [
+   "Eithné",
+   "Isengrim Faoiltiarna",
+   "John Natalis",
+   "Fringilla Vigo"
+  ],
+  "note": "Eithné: Gwent: Old Pals, after saving Dandelion. Isengrim, John Natalis and Fringilla Vigo: A Dangerous Game here; choose to keep the cards, not the gold.",
+  "missable": true
+ },
+ {
+  "id": "v-roche",
+  "m": "v",
+  "c": [
+   179.703,
+   174.922
+  ],
+  "kind": "quest",
+  "t": "Vernon Roche",
+  "place": "Temerian Partisan Hideout",
+  "cards": [
+   "Saesenthessis"
+  ],
+  "note": "Gwent: Old Pals.",
+  "missable": true
+ },
+ {
+  "id": "v-lambert",
+  "m": "v",
+  "c": [
+   214.0,
+   110.672
+  ],
+  "kind": "quest",
+  "t": "Lambert",
+  "place": "The Nowhere Inn, Novigrad (or Kaer Morhen)",
+  "cards": [
+   "Triss Merigold"
+  ],
+  "note": "Gwent: Old Pals. If missed here, play him in Kaer Morhen when the witchers are drinking.",
+  "missable": true
+ },
+ {
+  "id": "v-thaler",
+  "m": "v",
+  "c": [
+   198.875,
+   126.656
+  ],
+  "kind": "quest",
+  "t": "Thaler",
+  "place": "Seven Cats Inn",
+  "cards": [
+   "Geralt of Rivia"
+  ],
+  "note": "After A Deadly Plot. Play him before Reason of State; he can die there.",
+  "missable": true
+ },
+ {
+  "id": "v-vegelbud",
+  "m": "v",
+  "c": [
+   189.813,
+   161.063
+  ],
+  "kind": "quest",
+  "t": "Vegelbud masquerade tournament",
+  "place": "Vegelbud Residence",
+  "cards": [
+   "Milva",
+   "Vampire: Bruxa",
+   "Dandelion"
+  ],
+  "note": "During A Matter of Life and Death, with Triss. Win every round.",
+  "missable": true
+ },
+ {
+  "id": "v-cunny",
+  "m": "v",
+  "c": [
+   185.125,
+   118.047
+  ],
+  "kind": "shop",
+  "t": "Innkeep (buy)",
+  "place": "Cunny of the Goose",
+  "cards": [
+   "Young Emissary",
+   "Francesca Findabair: Daisy of the Valley",
+   "Scorch"
+  ]
+ },
+ {
+  "id": "v-sturgeon",
+  "m": "v",
+  "c": [
+   206.406,
+   96.734
+  ],
+  "kind": "shop",
+  "t": "Innkeep (buy)",
+  "place": "The Golden Sturgeon, Novigrad",
+  "cards": [
+   "Siege Technician",
+   "Barclay Els",
+   "Dol Blathanna Scout"
+  ]
+ },
+ {
+  "id": "v-midcopse-m",
+  "m": "v",
+  "c": [
+   81.969,
+   41.453
+  ],
+  "kind": "shop",
+  "t": "Merchant (buy)",
+  "place": "Midcopse",
+  "cards": [
+   "Etolian Auxiliary Archers",
+   "Morteisen",
+   "Rainfarn",
+   "Heavy Zerrikanian Fire Scorpion",
+   "Black Infantry Archer"
+  ]
+ },
+ {
+  "id": "v-crows-m",
+  "m": "v",
+  "c": [
+   101.75,
+   76.297
+  ],
+  "kind": "shop",
+  "t": "Merchant (buy)",
+  "place": "Crow's Perch, outside the gate",
+  "cards": [
+   "Albrich",
+   "Nausicaa Cavalry Rider",
+   "Impera Brigade Guard",
+   "Zerrikanian Fire Scorpion"
+  ]
+ },
+ {
+  "id": "v-crows-qm",
+  "m": "v",
+  "c": [
+   104.297,
+   76.969
+  ],
+  "kind": "shop",
+  "t": "Quartermaster (buy)",
+  "place": "Crow's Perch",
+  "cards": [
+   "Cynthia"
+  ]
+ },
+ {
+  "id": "v-claywich",
+  "m": "v",
+  "c": [
+   84.0,
+   70.125
+  ],
+  "kind": "shop",
+  "t": "Merchant (buy)",
+  "place": "Claywich",
+  "cards": [
+   "Sweers",
+   "Puttkammer"
+  ],
+  "note": "Free him first from the cage southeast of Boatmakers' Hut. Bugged: save before opening the cage and buy all his cards.",
+  "missable": true
+ },
+ {
+  "id": "v-hilbert",
+  "m": "v",
+  "c": [
+   158.0,
+   167.6
+  ],
+  "kind": "quest",
+  "t": "Robert Hilbert (HoS)",
+  "place": "Borsodi Auction House, Oxenfurt (approximate)",
+  "cards": [
+   "Gaunter O'Dimm"
+  ],
+  "note": "Hearts of Stone. Not needed for Collect 'Em All.",
+  "dlc": true
+ },
+ {
+  "id": "v-shani",
+  "m": "v",
+  "c": [
+   154.6,
+   168.6
+  ],
+  "kind": "quest",
+  "t": "Shani (HoS)",
+  "place": "Shani's Clinic, Oxenfurt (approximate)",
+  "cards": [
+   "Unique card (Hearts of Stone)"
+  ],
+  "note": "Hearts of Stone. Not needed for Collect 'Em All.",
+  "dlc": true
+ },
+ {
+  "id": "v-circus",
+  "m": "v",
+  "c": [
+   187.0,
+   152.4
+  ],
+  "kind": "quest",
+  "t": "Circus troupe merchant (HoS)",
+  "place": "Northwest of Carsten (approximate)",
+  "cards": [
+   "Schirrú",
+   "(buy) several Hearts of Stone cards"
+  ],
+  "note": "Hearts of Stone. Not needed for Collect 'Em All.",
+  "dlc": true
+ },
+ {
+  "id": "s-ermion",
+  "m": "s",
+  "c": [
+   -22.614,
+   12.986
+  ],
+  "kind": "quest",
+  "t": "Ermion (Mousesack)",
+  "place": "Gedyneith, Ard Skellig",
+  "cards": [
+   "Leshen",
+   "Emhyr var Emreis: The White Flame"
+  ],
+  "note": "Starts Gwent: Skellige Style after Echoes of the Past. Finishing that quest also gives Emhyr var Emreis: The White Flame."
+ },
+ {
+  "id": "s-druid",
+  "m": "s",
+  "c": [
+   -22.533,
+   17.996
+  ],
+  "kind": "quest",
+  "t": "Shock Therapy (druid)",
+  "place": "Gedyneith, Ard Skellig",
+  "cards": [
+   "Iorveth"
+  ],
+  "note": "Side quest Shock Therapy."
+ },
+ {
+  "id": "s-gremist",
+  "m": "s",
+  "c": [
+   -19.555,
+   17.514
+  ],
+  "kind": "quest",
+  "t": "Gremist",
+  "place": "North of Gedyneith",
+  "cards": [
+   "Mysterious Elf"
+  ],
+  "note": "After Practicum in Advanced Alchemy."
+ },
+ {
+  "id": "s-crach",
+  "m": "s",
+  "c": [
+   3.0,
+   -40.2
+  ],
+  "kind": "quest",
+  "t": "Crach an Craite",
+  "place": "Kaer Trolde citadel",
+  "cards": [
+   "Draug"
+  ],
+  "note": "Play before the battle in On Thin Ice.",
+  "missable": true
+ },
+ {
+  "id": "s-sjusta",
+  "m": "s",
+  "c": [
+   -7.067,
+   -37.617
+  ],
+  "kind": "quest",
+  "t": "Sjusta",
+  "place": "Kaer Trolde Harbor",
+  "cards": [
+   "Yaevinn"
+  ]
+ },
+ {
+  "id": "s-lugos",
+  "m": "s",
+  "c": [
+   -62.8,
+   -39.0
+  ],
+  "kind": "quest",
+  "t": "Madman Lugos",
+  "place": "Kaer Muire",
+  "cards": [
+   "Vampire: Katakan"
+  ],
+  "note": "Play before Battle Preparations unless Svanrige is king.",
+  "missable": true
+ },
+ {
+  "id": "s-arinbjorn",
+  "m": "s",
+  "c": [
+   -42.131,
+   -62.073
+  ],
+  "kind": "shop",
+  "t": "Innkeep (buy)",
+  "place": "Arinbjorn",
+  "cards": [
+   "Thaler",
+   "Arachas",
+   "Crone: Whispess",
+   "Fiend"
+  ]
+ },
+ {
+  "id": "s-urialla",
+  "m": "s",
+  "c": [
+   50.569,
+   40.43
+  ],
+  "kind": "shop",
+  "t": "Innkeep (buy)",
+  "place": "Urialla Harbor, An Skellig",
+  "cards": [
+   "Elven Skirmisher",
+   "Werewolf"
+  ]
+ },
+ {
+  "id": "s-newport",
+  "m": "s",
+  "c": [
+   -3.294,
+   -36.167
+  ],
+  "kind": "shop",
+  "t": "Jonas the Innkeep (buy)",
+  "place": "The New Port inn, Kaer Trolde",
+  "cards": [
+   "Eredin: King of the Wild Hunt",
+   "Botchling",
+   "Earth Elemental"
+  ]
+ },
+ {
+  "id": "s-harviken",
+  "m": "s",
+  "c": [
+   -77.485,
+   49.007
+  ],
+  "kind": "shop",
+  "t": "Innkeep (buy)",
+  "place": "Harviken, Faroe",
+  "cards": [
+   "Ghoul",
+   "Nekker",
+   "Harpy",
+   "Vampire: Fleder"
+  ]
+ },
+ {
+  "id": "s-svorlag",
+  "m": "s",
+  "c": [
+   31.241,
+   -113.049
+  ],
+  "kind": "shop",
+  "t": "Innkeep (buy)",
+  "place": "Svorlag, Spikeroog",
+  "cards": [
+   "Foglet",
+   "Vampire: Ekimmara",
+   "Ice Giant"
+  ]
+ }
+]

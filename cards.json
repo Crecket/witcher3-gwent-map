@@ -1,0 +1,1826 @@
+[
+ {
+  "index": 0,
+  "key": "dummy",
+  "name": "Decoy",
+  "faction": "Neutral",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 1,
+  "key": "horn",
+  "name": "Commander's Horn",
+  "faction": "Neutral",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 2,
+  "key": "scorch",
+  "name": "Scorch",
+  "faction": "Neutral",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 3,
+  "key": "frost",
+  "name": "Biting Frost",
+  "faction": "Neutral",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 4,
+  "key": "fog",
+  "name": "Impenetrable Fog",
+  "faction": "Neutral",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 5,
+  "key": "rain",
+  "name": "Torrential Rain",
+  "faction": "Neutral",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 6,
+  "key": "clear_sky",
+  "name": "Clear Weather",
+  "faction": "Neutral",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 7,
+  "key": "geralt",
+  "name": "Geralt of Rivia",
+  "faction": "Neutral",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 8,
+  "key": "vesemir",
+  "name": "Vesemir",
+  "faction": "Neutral",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 9,
+  "key": "yennefer",
+  "name": "Yennefer of Vengerberg",
+  "faction": "Neutral",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 10,
+  "key": "ciri",
+  "name": "Cirilla Fiona Elen Riannon",
+  "faction": "Neutral",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 11,
+  "key": "triss",
+  "name": "Triss Merigold",
+  "faction": "Neutral",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 12,
+  "key": "dandelion",
+  "name": "Dandelion",
+  "faction": "Neutral",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 13,
+  "key": "zoltan",
+  "name": "Zoltan Chivay",
+  "faction": "Neutral",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 14,
+  "key": "emiel",
+  "name": "Emiel Regis Rohellec Terzieff",
+  "faction": "Neutral",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 15,
+  "key": "villen",
+  "name": "Villentretenmerth",
+  "faction": "Neutral",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 16,
+  "key": "mysterious_elf",
+  "name": "Mysterious Elf",
+  "faction": "Neutral",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 17,
+  "key": "olgierd",
+  "name": "Olgierd von Everec",
+  "faction": "Neutral",
+  "leader": false,
+  "dlc": "Hearts of Stone"
+ },
+ {
+  "index": 18,
+  "key": "mrmirror",
+  "name": "Gaunter O'Dimm",
+  "faction": "Neutral",
+  "leader": false,
+  "dlc": "Hearts of Stone"
+ },
+ {
+  "index": 19,
+  "key": "mrmirror_foglet",
+  "name": "Gaunter O'Dimm: Darkness",
+  "faction": "Neutral",
+  "leader": false,
+  "dlc": "Hearts of Stone"
+ },
+ {
+  "index": 20,
+  "key": "cow",
+  "name": "Cow",
+  "faction": "Neutral",
+  "leader": false,
+  "dlc": "Hearts of Stone"
+ },
+ {
+  "index": 21,
+  "key": "cow_czart",
+  "name": "Bovine Defense Force",
+  "faction": "Neutral",
+  "leader": false,
+  "dlc": "Hearts of Stone"
+ },
+ {
+  "index": 22,
+  "key": "mushroom",
+  "name": "Mardroeme",
+  "faction": "Skellige",
+  "leader": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "index": 23,
+  "key": "skellige_storm",
+  "name": "Skellige Storm",
+  "faction": "Neutral",
+  "leader": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "index": 26,
+  "key": "geraltGOG",
+  "name": "Geralt of Rivia",
+  "faction": "Neutral",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 27,
+  "key": "ciriGOG",
+  "name": "Cirilla Fiona Elen Riannon",
+  "faction": "Neutral",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 28,
+  "key": "roach",
+  "name": "Roach",
+  "faction": "Neutral",
+  "leader": false,
+  "dlc": "bonus"
+ },
+ {
+  "index": 100,
+  "key": "vernon",
+  "name": "Vernon Roche",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 101,
+  "key": "natalis",
+  "name": "John Natalis",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 102,
+  "key": "esterad",
+  "name": "Esterad Thyssen",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 103,
+  "key": "philippa",
+  "name": "Philippa Eilhart",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 105,
+  "key": "thaler",
+  "name": "Thaler",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 106,
+  "key": "ves",
+  "name": "Ves",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 107,
+  "key": "siegfried",
+  "name": "Siegfried of Denesle",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 108,
+  "key": "yarpen",
+  "name": "Yarpen Zigrin",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 109,
+  "key": "dijkstra",
+  "name": "Sigismund Dijkstra",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 111,
+  "key": "keira",
+  "name": "Keira Metz",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 112,
+  "key": "sile",
+  "name": "Síle de Tansarville",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 113,
+  "key": "sabrina",
+  "name": "Sabrina Glevissig",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 114,
+  "key": "sheldon",
+  "name": "Sheldon Skaggs",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 115,
+  "key": "dethmold",
+  "name": "Dethmold",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 116,
+  "key": "stennis",
+  "name": "Prince Stennis",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 120,
+  "key": "trebuchet",
+  "name": "Trebuchet",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 121,
+  "key": "trebuchet2",
+  "name": "Trebuchet",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 125,
+  "key": "poor_infantry",
+  "name": "Poor Fucking Infantry",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 126,
+  "key": "poor_infantry2",
+  "name": "Poor Fucking Infantry",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 127,
+  "key": "poor_infantry3",
+  "name": "Poor Fucking Infantry",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 130,
+  "key": "crinfrid",
+  "name": "Crinfrid Reavers Dragon Hunter",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 131,
+  "key": "crinfrid2",
+  "name": "Crinfrid Reavers Dragon Hunter",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 132,
+  "key": "crinfrid3",
+  "name": "Crinfrid Reavers Dragon Hunter",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 135,
+  "key": "redanian",
+  "name": "Redanian Foot Soldier",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 136,
+  "key": "redanian2",
+  "name": "Redanian Foot Soldier",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 140,
+  "key": "catapult",
+  "name": "Catapult",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 141,
+  "key": "catapult2",
+  "name": "Catapult",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 145,
+  "key": "ballista",
+  "name": "Ballista",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 146,
+  "key": "ballista2",
+  "name": "Ballista",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 150,
+  "key": "kaedweni_siege",
+  "name": "Kaedweni Siege Expert",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 151,
+  "key": "kaedweni_siege2",
+  "name": "Kaedweni Siege Expert",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 152,
+  "key": "kaedweni_siege3",
+  "name": "Kaedweni Siege Expert",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 160,
+  "key": "blue_stripes",
+  "name": "Blue Stripes Commando",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 170,
+  "key": "siege_tower",
+  "name": "Siege Tower",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 175,
+  "key": "dun_banner_medic",
+  "name": "Dun Banner Medic",
+  "faction": "Northern Realms",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 200,
+  "key": "letho",
+  "name": "Letho of Gulet",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 201,
+  "key": "menno",
+  "name": "Menno Coehoorn",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 202,
+  "key": "moorvran",
+  "name": "Morvran Voorhis",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 203,
+  "key": "tibor",
+  "name": "Tibor Eggebracht",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 205,
+  "key": "albrich",
+  "name": "Albrich",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 206,
+  "key": "assire",
+  "name": "Assire var Anahid",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 207,
+  "key": "cynthia",
+  "name": "Cynthia",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 208,
+  "key": "fringilla",
+  "name": "Fringilla Vigo",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 209,
+  "key": "morteisen",
+  "name": "Morteisen",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 210,
+  "key": "rainfarn",
+  "name": "Rainfarn",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 211,
+  "key": "renuald",
+  "name": "Renuald aep Matsen",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 212,
+  "key": "rotten",
+  "name": "Rotten Mangonel",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 213,
+  "key": "shilard",
+  "name": "Shilard Fitz-Oesterlen",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 214,
+  "key": "stefan",
+  "name": "Stefan Skellen",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 215,
+  "key": "sweers",
+  "name": "Sweers",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 217,
+  "key": "vanhemar",
+  "name": "Vanhemar",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 218,
+  "key": "vattier",
+  "name": "Vattier de Rideaux",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 219,
+  "key": "vreemde",
+  "name": "Vreemde",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 220,
+  "key": "cahir",
+  "name": "Cahir Mawr Dyffryn aep Ceallach",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 221,
+  "key": "puttkammer",
+  "name": "Puttkammer",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 230,
+  "key": "archer_support",
+  "name": "Etolian Auxiliary Archers",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 231,
+  "key": "archer_support2",
+  "name": "Etolian Auxiliary Archers",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 235,
+  "key": "black_archer",
+  "name": "Black Infantry Archer",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 236,
+  "key": "black_archer2",
+  "name": "Black Infantry Archer",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 240,
+  "key": "heavy_zerri",
+  "name": "Heavy Zerrikanian Fire Scorpion",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 241,
+  "key": "zerri",
+  "name": "Zerrikanian Fire Scorpion",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 245,
+  "key": "impera_brigade",
+  "name": "Impera Brigade Guard",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 246,
+  "key": "impera_brigade2",
+  "name": "Impera Brigade Guard",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 247,
+  "key": "impera_brigade3",
+  "name": "Impera Brigade Guard",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 248,
+  "key": "impera_brigade4",
+  "name": "Impera Brigade Guard",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 250,
+  "key": "nausicaa",
+  "name": "Nausicaa Cavalry Rider",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 251,
+  "key": "nausicaa2",
+  "name": "Nausicaa Cavalry Rider",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 252,
+  "key": "nausicaa3",
+  "name": "Nausicaa Cavalry Rider",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 255,
+  "key": "combat_engineer",
+  "name": "Siege Engineer",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 260,
+  "key": "young_emissary",
+  "name": "Young Emissary",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 261,
+  "key": "young_emissary2",
+  "name": "Young Emissary",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 265,
+  "key": "siege_support",
+  "name": "Siege Technician",
+  "faction": "Nilfgaard",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 300,
+  "key": "eithne",
+  "name": "Eithné",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 301,
+  "key": "saskia",
+  "name": "Saesenthessis",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 302,
+  "key": "isengrim",
+  "name": "Isengrim Faoiltiarna",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 303,
+  "key": "iorveth",
+  "name": "Iorveth",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 305,
+  "key": "dennis",
+  "name": "Dennis Cranmer",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 306,
+  "key": "milva",
+  "name": "Milva",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 307,
+  "key": "ida",
+  "name": "Ida Emean aep Sivney",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 308,
+  "key": "filavandrel",
+  "name": "Filavandrel aén Fidháil",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 309,
+  "key": "yaevinn",
+  "name": "Yaevinn",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 310,
+  "key": "toruviel",
+  "name": "Toruviel",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 311,
+  "key": "riordain",
+  "name": "Riordain",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 312,
+  "key": "ciaran",
+  "name": "Ciaran aep Easnillien",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 313,
+  "key": "barclay",
+  "name": "Barclay Els",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 320,
+  "key": "havcaaren_support",
+  "name": "Havekar Smuggler",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 321,
+  "key": "havcaaren_support2",
+  "name": "Havekar Smuggler",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 322,
+  "key": "havcaaren_support3",
+  "name": "Havekar Smuggler",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 325,
+  "key": "vrihedd_brigade",
+  "name": "Vrihedd Brigade Veteran",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 326,
+  "key": "vrihedd_brigade2",
+  "name": "Vrihedd Brigade Veteran",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 330,
+  "key": "dol_scout",
+  "name": "Dol Blathanna Scout",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 331,
+  "key": "dol_scout2",
+  "name": "Dol Blathanna Scout",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 332,
+  "key": "dol_scout3",
+  "name": "Dol Blathanna Scout",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 335,
+  "key": "dwarf",
+  "name": "Dwarven Skirmisher",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 336,
+  "key": "dwarf2",
+  "name": "Dwarven Skirmisher",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 337,
+  "key": "dwarf3",
+  "name": "Dwarven Skirmisher",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 340,
+  "key": "mahakam",
+  "name": "Mahakaman Defender",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 341,
+  "key": "mahakam2",
+  "name": "Mahakaman Defender",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 342,
+  "key": "mahakam3",
+  "name": "Mahakaman Defender",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 343,
+  "key": "mahakam4",
+  "name": "Mahakaman Defender",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 344,
+  "key": "mahakam5",
+  "name": "Mahakaman Defender",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 350,
+  "key": "elf_skirmisher",
+  "name": "Elven Skirmisher",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 351,
+  "key": "elf_skirmisher2",
+  "name": "Elven Skirmisher",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 352,
+  "key": "elf_skirmisher3",
+  "name": "Elven Skirmisher",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 355,
+  "key": "vrihedd_cadet",
+  "name": "Vrihedd Brigade Recruit",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 360,
+  "key": "dol_archer",
+  "name": "Dol Blathanna Archer",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 365,
+  "key": "havcaaren_medic",
+  "name": "Havekar Healer",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 366,
+  "key": "havcaaren_medic2",
+  "name": "Havekar Healer",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 367,
+  "key": "havcaaren_medic3",
+  "name": "Havekar Healer",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 368,
+  "key": "schirru",
+  "name": "Schirrú",
+  "faction": "Scoia'tael",
+  "leader": false,
+  "dlc": "Hearts of Stone"
+ },
+ {
+  "index": 400,
+  "key": "draug",
+  "name": "Draug",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 401,
+  "key": "kayran",
+  "name": "Kayran",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 402,
+  "key": "imlerith",
+  "name": "Imlerith",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 403,
+  "key": "leshen",
+  "name": "Leshen",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 405,
+  "key": "forktail",
+  "name": "Forktail",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 407,
+  "key": "earth_elemental",
+  "name": "Earth Elemental",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 410,
+  "key": "fiend",
+  "name": "Fiend",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 413,
+  "key": "plague_maiden",
+  "name": "Plague Maiden",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 415,
+  "key": "griffin",
+  "name": "Griffin",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 417,
+  "key": "werewolf",
+  "name": "Werewolf",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 420,
+  "key": "botchling",
+  "name": "Botchling",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 423,
+  "key": "frightener",
+  "name": "Frightener",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 425,
+  "key": "ice_giant",
+  "name": "Ice Giant",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 427,
+  "key": "endrega",
+  "name": "Endrega",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 430,
+  "key": "harpy",
+  "name": "Harpy",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 433,
+  "key": "cockatrice",
+  "name": "Cockatrice",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 435,
+  "key": "gargoyle",
+  "name": "Gargoyle",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 437,
+  "key": "celaeno_harpy",
+  "name": "Celaeno Harpy",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 440,
+  "key": "grave_hag",
+  "name": "Grave Hag",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 443,
+  "key": "fire_elemental",
+  "name": "Fire Elemental",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 445,
+  "key": "fogling",
+  "name": "Foglet",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 447,
+  "key": "wyvern",
+  "name": "Wyvern",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 450,
+  "key": "arachas_behemoth",
+  "name": "Arachas Behemoth",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 451,
+  "key": "arachas",
+  "name": "Arachas",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 452,
+  "key": "arachas2",
+  "name": "Arachas",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 453,
+  "key": "arachas3",
+  "name": "Arachas",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 455,
+  "key": "nekker",
+  "name": "Nekker",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 456,
+  "key": "nekker2",
+  "name": "Nekker",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 457,
+  "key": "nekker3",
+  "name": "Nekker",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 460,
+  "key": "ekkima",
+  "name": "Vampire: Ekimmara",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 461,
+  "key": "fleder",
+  "name": "Vampire: Fleder",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 462,
+  "key": "garkain",
+  "name": "Vampire: Garkain",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 463,
+  "key": "bruxa",
+  "name": "Vampire: Bruxa",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 464,
+  "key": "katakan",
+  "name": "Vampire: Katakan",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 470,
+  "key": "ghoul",
+  "name": "Ghoul",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 471,
+  "key": "ghoul2",
+  "name": "Ghoul",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 472,
+  "key": "ghoul3",
+  "name": "Ghoul",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 475,
+  "key": "crone_brewess",
+  "name": "Crone: Brewess",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 476,
+  "key": "crone_weavess",
+  "name": "Crone: Weavess",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 477,
+  "key": "crone_whispess",
+  "name": "Crone: Whispess",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": null
+ },
+ {
+  "index": 478,
+  "key": "toad",
+  "name": "Toad",
+  "faction": "Monsters",
+  "leader": false,
+  "dlc": "Hearts of Stone"
+ },
+ {
+  "index": 500,
+  "key": "hemdal",
+  "name": "Hemdall",
+  "faction": "Skellige",
+  "leader": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "index": 501,
+  "key": "hjalmar",
+  "name": "Hjalmar",
+  "faction": "Skellige",
+  "leader": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "index": 502,
+  "key": "cerys",
+  "name": "Cerys",
+  "faction": "Skellige",
+  "leader": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "index": 503,
+  "key": "ermion",
+  "name": "Ermion",
+  "faction": "Skellige",
+  "leader": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "index": 504,
+  "key": "draig",
+  "name": "Draig Bon-Dhu",
+  "faction": "Skellige",
+  "leader": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "index": 505,
+  "key": "holger_blackhand",
+  "name": "Holger Blackhand",
+  "faction": "Skellige",
+  "leader": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "index": 506,
+  "key": "madman_lugos",
+  "name": "Madman Lugos",
+  "faction": "Skellige",
+  "leader": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "index": 507,
+  "key": "donar_an_hindar",
+  "name": "Donar an Hindar",
+  "faction": "Skellige",
+  "leader": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "index": 508,
+  "key": "udalryk",
+  "name": "Udalryk",
+  "faction": "Skellige",
+  "leader": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "index": 509,
+  "key": "birna_bran",
+  "name": "Birna Bran",
+  "faction": "Skellige",
+  "leader": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "index": 510,
+  "key": "blueboy_lugos",
+  "name": "Blueboy Lugos",
+  "faction": "Skellige",
+  "leader": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "index": 511,
+  "key": "svanrige",
+  "name": "Svanrige",
+  "faction": "Skellige",
+  "leader": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "index": 512,
+  "key": "olaf",
+  "name": "Olaf",
+  "faction": "Skellige",
+  "leader": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "index": 513,
+  "key": "berserker",
+  "name": "Berserker",
+  "faction": "Skellige",
+  "leader": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "index": 514,
+  "key": "berserker_bear",
+  "name": "Transformed Vildkaarl",
+  "faction": "Skellige",
+  "leader": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "index": 515,
+  "key": "young_berserker",
+  "name": "Young Berserker",
+  "faction": "Skellige",
+  "leader": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "index": 516,
+  "key": "young_berserker_bear",
+  "name": "Transformed Young Vildkaarl",
+  "faction": "Skellige",
+  "leader": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "index": 517,
+  "key": "clan_an_craite_warrior",
+  "name": "Clan an Craite Warrior",
+  "faction": "Skellige",
+  "leader": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "index": 518,
+  "key": "clan_tordarroch_armorsmith",
+  "name": "Clan Tordarroch Armorsmith",
+  "faction": "Skellige",
+  "leader": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "index": 519,
+  "key": "clan_heymaey_skald",
+  "name": "Clan Heymaey Skald",
+  "faction": "Skellige",
+  "leader": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "index": 520,
+  "key": "light_drakkar",
+  "name": "Light Longship",
+  "faction": "Skellige",
+  "leader": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "index": 521,
+  "key": "war_drakkar",
+  "name": "War Longship",
+  "faction": "Skellige",
+  "leader": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "index": 522,
+  "key": "clan_brokvar_archer",
+  "name": "Clan Brokvar Archer",
+  "faction": "Skellige",
+  "leader": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "index": 523,
+  "key": "clan_drummond_shieldmaiden",
+  "name": "Clan Drummond Shield Maiden",
+  "faction": "Skellige",
+  "leader": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "index": 524,
+  "key": "clan_dimun_pirate",
+  "name": "Clan Dimun Pirate",
+  "faction": "Skellige",
+  "leader": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "index": 525,
+  "key": "cock",
+  "name": "Kambi",
+  "faction": "Skellige",
+  "leader": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "index": 526,
+  "key": "clan_drummond_shieldmaiden2",
+  "name": "Clan Drummond Shield Maiden",
+  "faction": "Skellige",
+  "leader": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "index": 527,
+  "key": "clan_drummond_shieldmaiden3",
+  "name": "Clan Drummond Shield Maiden",
+  "faction": "Skellige",
+  "leader": false,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "index": 1001,
+  "key": "foltest_copper",
+  "name": "Foltest: King of Temeria",
+  "faction": "Northern Realms",
+  "leader": true,
+  "dlc": null
+ },
+ {
+  "index": 1002,
+  "key": "foltest_bronze",
+  "name": "Foltest: Lord Commander of the North",
+  "faction": "Northern Realms",
+  "leader": true,
+  "dlc": null
+ },
+ {
+  "index": 1003,
+  "key": "foltest_silver",
+  "name": "Foltest: The Siegemaster",
+  "faction": "Northern Realms",
+  "leader": true,
+  "dlc": null
+ },
+ {
+  "index": 1004,
+  "key": "foltest_gold",
+  "name": "Foltest: The Steel-Forged",
+  "faction": "Northern Realms",
+  "leader": true,
+  "dlc": null
+ },
+ {
+  "index": 2001,
+  "key": "emhyr_copper",
+  "name": "Emhyr var Emreis: His Imperial Majesty",
+  "faction": "Nilfgaard",
+  "leader": true,
+  "dlc": null
+ },
+ {
+  "index": 2002,
+  "key": "emhyr_bronze",
+  "name": "Emhyr var Emreis: Emperor of Nilfgaard",
+  "faction": "Nilfgaard",
+  "leader": true,
+  "dlc": null
+ },
+ {
+  "index": 2003,
+  "key": "emhyr_silver",
+  "name": "Emhyr var Emreis: The White Flame",
+  "faction": "Nilfgaard",
+  "leader": true,
+  "dlc": null
+ },
+ {
+  "index": 2004,
+  "key": "emhyr_gold",
+  "name": "Emhyr var Emreis: The Relentless",
+  "faction": "Nilfgaard",
+  "leader": true,
+  "dlc": null
+ },
+ {
+  "index": 3001,
+  "key": "francesca_copper",
+  "name": "Francesca Findabair: Pureblood Elf",
+  "faction": "Scoia'tael",
+  "leader": true,
+  "dlc": null
+ },
+ {
+  "index": 3002,
+  "key": "francesca_bronze",
+  "name": "Francesca Findabair: Daisy of the Valley",
+  "faction": "Scoia'tael",
+  "leader": true,
+  "dlc": null
+ },
+ {
+  "index": 3003,
+  "key": "francesca_silver",
+  "name": "Francesca Findabair: The Beautiful",
+  "faction": "Scoia'tael",
+  "leader": true,
+  "dlc": null
+ },
+ {
+  "index": 3004,
+  "key": "francesca_gold",
+  "name": "Francesca Findabair: Queen of Dol Blathanna",
+  "faction": "Scoia'tael",
+  "leader": true,
+  "dlc": null
+ },
+ {
+  "index": 4001,
+  "key": "eredin_copper",
+  "name": "Eredin: Commander of the Red Riders",
+  "faction": "Monsters",
+  "leader": true,
+  "dlc": null
+ },
+ {
+  "index": 4002,
+  "key": "eredin_bronze",
+  "name": "Eredin: King of the Wild Hunt",
+  "faction": "Monsters",
+  "leader": true,
+  "dlc": null
+ },
+ {
+  "index": 4003,
+  "key": "eredin_silver",
+  "name": "Eredin: Destroyer of Worlds",
+  "faction": "Monsters",
+  "leader": true,
+  "dlc": null
+ },
+ {
+  "index": 4004,
+  "key": "eredin_gold",
+  "name": "Eredin: Bringer of Death",
+  "faction": "Monsters",
+  "leader": true,
+  "dlc": null
+ },
+ {
+  "index": 1005,
+  "key": "foltest_platinium",
+  "name": "Foltest: Son of Medell",
+  "faction": "Northern Realms",
+  "leader": true,
+  "dlc": "Hearts of Stone"
+ },
+ {
+  "index": 2005,
+  "key": "emhyr_platinium",
+  "name": "Emhyr var Emreis: Invader of the North",
+  "faction": "Nilfgaard",
+  "leader": true,
+  "dlc": "Hearts of Stone"
+ },
+ {
+  "index": 3005,
+  "key": "francesca_platinium",
+  "name": "Francesca Findabair: Hope of the Aen Seidhe",
+  "faction": "Scoia'tael",
+  "leader": true,
+  "dlc": "Hearts of Stone"
+ },
+ {
+  "index": 4005,
+  "key": "eredin_platinium",
+  "name": "Eredin Bréacc Glas: The Treacherous",
+  "faction": "Monsters",
+  "leader": true,
+  "dlc": "Hearts of Stone"
+ },
+ {
+  "index": 5001,
+  "key": "king_bran",
+  "name": "King Bran",
+  "faction": "Skellige",
+  "leader": true,
+  "dlc": "Blood and Wine"
+ },
+ {
+  "index": 5002,
+  "key": "Crach_an_Craite",
+  "name": "Crach_an_Craite",
+  "faction": "Skellige",
+  "leader": true,
+  "dlc": "Blood and Wine"
+ }
+]

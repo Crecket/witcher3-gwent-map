@@ -1,0 +1,27 @@
+# Witcher 3 Gwent card map
+
+Local map of where to get every gwent card for the Collect 'Em All quest, plus a save checker that lists the cards a save is still missing.
+
+## Check a save (the common request)
+
+```bash
+python3 tools/check_save.py
+```
+
+Reads the newest `.sav` in `C:\Users\creck\Documents\The Witcher 3\gamesaves` (WSL: `/mnt/c/Users/creck/Documents/The Witcher 3/gamesaves`), prints the missing base-game cards by faction with where to get each one, and rewrites `missing.js` so the map crosses out owned cards. Pass a path to check another save, `--dlc` to include Hearts of Stone and Blood and Wine cards. It only reads saves; never write to the save folder.
+
+When reporting to the user: give the count, then the missing cards that have a specific source (quest opponent, tournament, shop), grouped by region, flagging missable ones from `spots.json`. Cards marked "random reward" come from beating ordinary players for the first time, so summarise those instead of listing each.
+
+## Files
+
+- `index.html`: the map, built from `template.html` + `spots.json` + witcher3map's player markers by `python3 build.py`. Edit the template or the data, never `index.html` directly.
+- `spots.json`: card sources (quest opponents, tournaments, shops) with map coordinates. Card names must match `cards.json` exactly; `(buy) ` prefixes are allowed.
+- `cards.json`: every card index the save's collection can hold, with English names. Regenerate after a game patch with `python3 tools/build_card_catalog.py` (reads the Steam install).
+- `tools/w3lib.py`: save/bundle/w3strings readers.
+- `witcher3map-markers.json`: marker data from witcher3map.com (CC BY-NC-SA); tiles are loaded live from witcher3map.com.
+
+## How the save is read
+
+`.sav` = `SNFHFZLC` header + LZ4 block chunks. The decompressed body ends with a `MANU` name table; variables are `BS`/`VL` records that refer to names by u16 index. The card collection is `CR4GwintManager` → `SBCollectionCard` / `SBLeaderCollectionCard` entries of `cardIndex` + `numCopies`. Indices match `def_gwint_cards_final.xml` and `def_gwint_battle_king_cards.xml` in `content0/bundles/xml.bundle`. Names come from `en.w3strings` (v164, per-byte XOR, key hash = `h*31+c`).
+
+Collect 'Em All counts the base game only. The catalog has 143 base card types against the wiki's 120; the difference is cards added in later patches (Emiel, Villentretenmerth, Cockatrice and others), which are still worth collecting.
