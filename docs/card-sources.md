@@ -140,7 +140,7 @@ Two copies (indices 120, 121), both in the starter deck.
 Starter deck (two in the deck list), plus bought from the Midcopse merchant (`Mouths_Shopkeeper`) and the Lindenvale merchant (`Midcotts_trader`). Game; the wiki agrees on the merchants. Not missable. Note: the game's store names are swapped relative to the villages: `Mouths_Shopkeeper` is Midcopse (its notice board is `mouths_notice_board`) and `Midcotts_trader` is Lindenvale; the wiki's per-village lists match this.
 
 ### Crinfrid Reavers Dragon Hunter
-Bought from Elsa or Bram in White Orchard (prologue only), the Midcopse merchant and the Claywich merchant (`Glinsks_Trader`); also every Toussaint innkeep. Game and wiki agree. Not missable.
+Bought from Elsa or Bram in White Orchard (prologue only), the Midcopse merchant and the Claywich merchant (`Glinsks_Trader`). Game and wiki agree. Not missable.
 
 ### Redanian Foot Soldier
 Starter deck, plus the extra one given on a new game.
@@ -170,7 +170,7 @@ Leader of the starter deck.
 Bought from Elsa (`Innkeeperess_Prologue`) at the White Orchard inn or from Bram (`Griffon_merchant`) in White Orchard village. Neither exists after the prologue, and no other shop stocks it (not even the Toussaint innkeeps). Lost for good when you leave White Orchard (`q002_prologue_point_of_no_return`). Wiki agrees.
 
 ### Foltest: The Siegemaster
-Won from the Nilfgaardian nobleman in the Royal Palace garden at Vizima during the prologue (game: `persistent_content` gives `foltest_silver` on the first win; wiki agrees). Lost once you leave Vizima; no fact rule in `missables.json` because there is no map spot for Vizima (the save checker prints it as a fixed source line).
+Won from the Nilfgaardian nobleman in the Royal Palace garden at Vizima during the prologue (game: `persistent_content` gives `foltest_silver` on the first win; wiki agrees). Lost once you leave Vizima; `missables.json` has no fact rule for it yet, so it stays "missable" after that (spot `x-siegemaster`).
 
 ### Foltest: The Steel-Forged
 Won from Bernard Tulle, the first opponent in High Stakes at the Passiflora (reward `sq306_01`). Precondition: the High Stakes notice, which appears after Pyres of Novigrad; 1000 crowns entry. Game: `sq306_maverick`. Each opponent you beat gives his card; a loss knocks you out (if you did not hear Sasha out, a loss fails the quest). `sq306_completed` is set on every ending, after which no card can be won. The wiki adds that leaving the Passiflora mid-tournament fails it, and that Blindingly Obvious can fail it.
@@ -455,7 +455,7 @@ Bought from the Harviken innkeep; also Toussaint innkeeps. Not missable.
 Random pool only.
 
 ### Vampire: Bruxa
-Won at the Vegelbud masquerade, second game, Scoia'tael deck (`sq301_cards_won2`); lost with `sq301_completed` or `sq301_failed` like Milva and Dandelion. Blood and Wine backup: reward for removing Louis' urn in Till Death Do You Part (wiki; game: `mq7001_rest_in_peace` waits for Barclay Els or Bruxa at that step). There is no map spot for the Blood and Wine source yet, so the save checker can call Bruxa "missed" for a player who still has that quest open.
+Won at the Vegelbud masquerade, second game, Scoia'tael deck (`sq301_cards_won2`); lost with `sq301_completed` or `sq301_failed` like Milva and Dandelion. Blood and Wine backup: reward for removing Louis' urn in Till Death Do You Part (wiki; game: `mq7001_rest_in_peace` waits for Barclay Els or Bruxa at that step). That source is spot `x-bruxa-bw` (no map position).
 
 ### Vampire: Katakan
 Won from Madman Lugos at Kaer Muire, Gwent: Skellige Style, after Gremist. If Lugos dies in Battle Preparations (`q210_lugos_dead`, set in `q210_precanaris`; wiki: unless Svanrige is king), layer `cg200_lugos_the_mad_card_locker` shows the card in a locker at Kaer Muire. Never lost.

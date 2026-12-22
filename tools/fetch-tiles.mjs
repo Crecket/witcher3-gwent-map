@@ -1,6 +1,6 @@
 // Downloads the map tiles from the R2 bucket into tiles/ for local use (npm run serve), with your wrangler login.
 // Skips files that are already there. Usage: node tools/fetch-tiles.mjs [--bucket name]
-import { mkdir, access } from 'node:fs/promises';
+import { mkdir, access, rename, rm } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { dirname, join } from 'node:path';
@@ -28,11 +28,13 @@ await Promise.all(Array.from({ length: 8 }, async () => {
   while (i < keys.length) {
     const key = keys[i++], file = join(root, key);
     if (await access(file).then(() => true, () => false)) { skipped++; continue; }
+    const part = file + '.part';  // renamed when complete, so an interrupted download is fetched again next time
     await mkdir(dirname(file), { recursive: true });
     try {
-      await run('npx', ['wrangler', 'r2', 'object', 'get', `${bucket}/${key}`, '--file', file, '--remote'], { env: { ...process.env, WRANGLER_HIDE_BANNER: 'true' } });
+      await run('npx', ['wrangler', 'r2', 'object', 'get', `${bucket}/${key}`, '--file', part, '--remote'], { env: { ...process.env, WRANGLER_HIDE_BANNER: 'true' } });
+      await rename(part, file);
       got++;
-    } catch (e) { failed++; console.error('failed', key); }
+    } catch (e) { failed++; await rm(part, { force: true }); console.error('failed', key, (e.stderr || e.message).split('\n').filter(Boolean).slice(-2).join(' ')); }
   }
 }));
 console.log(`${keys.length} tiles: ${got} downloaded, ${skipped} already there, ${failed} failed`);

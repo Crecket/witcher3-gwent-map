@@ -22,12 +22,12 @@ const pad = n => String(n).padStart(2, '0');
 const argv = process.argv.slice(2);
 const args = argv.filter(a => !a.startsWith('--'));
 const showDlc = argv.includes('--dlc');
-const file = args[0] ?? newestSave();
 const rules = JSON.parse(fs.readFileSync(path.join(HERE, 'data', 'missables.json'), 'utf8'));
 const spots = JSON.parse(fs.readFileSync(path.join(HERE, 'data', 'spots.json'), 'utf8'));
 const ruleFacts = [...new Set([...Object.values(rules).flatMap(r => [...(r.lost || []), ...(r.moved || [])]), ...spots.flatMap(s => (s.needs || []).flatMap(n => n.facts || []))])];
-let owned, facts, pos = null;
+let file, owned, facts, pos = null;
 try {
+  file = args[0] ?? newestSave();
   const buf = fs.readFileSync(file);
   owned = readCollection(buf);
   facts = readFacts(buf, ruleFacts);
@@ -90,6 +90,7 @@ if (missed.length) {
 }
 
 const js = path.join(HERE, 'missing.js');
-const names = list => list.map(t => t.name).sort();
-fs.writeFileSync(js, 'window.GWENT_SAVE = ' + JSON.stringify({ save, date: when, missing: names([...miss, ...missed]), have: names(have), facts, factList: ruleFacts, pos }) + ';\n');
+// expansion cards too, with or without --dlc: the page has its own Expansions switch
+const ownedNames = [...new Set(cards.filter(c => c.dlc !== 'bonus' && owned[c.index]).map(c => c.name))].sort();
+fs.writeFileSync(js, 'window.GWENT_SAVE = ' + JSON.stringify({ save, date: when, have: ownedNames, facts, factList: ruleFacts, pos }) + ';\n');
 console.log(`Map data updated: ${js}`);

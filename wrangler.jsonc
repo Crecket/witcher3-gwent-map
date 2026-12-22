@@ -5,8 +5,8 @@
   "build": {
     "command": "npm run build"
   },
-  // src/worker.mjs only runs for /tiles/*: map tiles from R2. Everything else is a static asset,
-  // limited by .assetsignore to the app files.
+  // src/worker.mjs serves map tiles from R2 at /tiles/*, and answers paths that match no static asset (404).
+  // Static assets are limited by .assetsignore to the app files; _headers sets their security headers.
   "main": "src/worker.mjs",
   "assets": {
     "directory": ".",

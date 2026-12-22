@@ -160,8 +160,7 @@
   .hl { pointer-events:none; }
   .hl div { width:100%; height:100%; border-radius:50%; border:3px solid var(--gold); box-shadow:0 0 14px 5px rgba(224,177,58,.85); animation:pulse 1.4s ease-out infinite; }
   @keyframes pulse { 0% { transform:scale(.6); opacity:1; } 100% { transform:scale(1.6); opacity:0; } }
-  .pcards { display:flex; gap:4px; flex-wrap:wrap; margin:6px 0; }
-  .pcards { gap:6px; margin:8px 0 2px; }
+  .pcards { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 2px; }
   .pcards figure { margin:0; width:72px; text-align:center; font-size:11px; line-height:1.25; color:var(--dim); }
   .pcards img { box-shadow:0 2px 6px rgba(0,0,0,.6); margin-bottom:3px; }
   .pcards img { width:72px; height:auto; border-radius:4px; display:block; }
@@ -278,10 +277,10 @@ const RULE_FACTS = [...new Set([...Object.values(RULES).flatMap(r => [...(r.lost
 const TILE = 'tiles/';
 const NATIVE = 4;  // highest zoom stored in R2; deeper zooms upscale these tiles
 const MAPS = {
-  w: { name:'White Orchard', path:'white_orchard', simple:false, sw:[-85,-180], ne:[0,45], center:[-65,-65], zoom:3, maxZoom:5 },
-  v: { name:'Velen / Novigrad', path:'hos_velen', simple:true, sw:[0,0], ne:[256,224], center:[128,112], zoom:2, maxZoom:6 },
-  s: { name:'Skellige', path:'skellige', simple:false, sw:[-85.05,-180], ne:[79.3,135], center:[-35,-10], zoom:3, maxZoom:6 },
-  t: { name:'Toussaint', path:'toussaint', simple:true, sw:[0,0], ne:[144,144], center:[64,58], zoom:3, maxZoom:6 },
+  w: { name:'White Orchard', path:'white_orchard', simple:false, sw:[-85,-180], ne:[0,45], center:[-65,-65], zoom:3 },
+  v: { name:'Velen / Novigrad', path:'hos_velen', simple:true, sw:[0,0], ne:[256,224], center:[128,112], zoom:2 },
+  s: { name:'Skellige', path:'skellige', simple:false, sw:[-85.05,-180], ne:[79.3,135], center:[-35,-10], zoom:3 },
+  t: { name:'Toussaint', path:'toussaint', simple:true, sw:[0,0], ne:[144,144], center:[64,58], zoom:3 },
 };
 const OFFMAP = {
   w: '',
@@ -296,11 +295,11 @@ const $ = id => document.getElementById(id);
 const wikiUrl = term => WIKI[term] ? 'https://witcher.fandom.com/wiki/' + encodeURIComponent(WIKI[term].replace(/ /g, '_')).replace(/%2F/g, '/')
   : 'https://witcher.fandom.com/wiki/Special:Search?search=' + encodeURIComponent(term.replace(/^card:/, '')) + '&go=Go';
 const wk = (text, term = text) => `<a class="wk" href="${wikiUrl(term)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(text)}</a>`;
-const QUEST_TERMS = () => Object.keys(WIKI).filter(k => !k.startsWith('card:') && k.length > 5).sort((a, b) => b.length - a.length);
+const QUEST_TERMS = Object.keys(WIKI).filter(k => !k.startsWith('card:') && k.length > 5).sort((a, b) => b.length - a.length);
 // escape text and link any known quest/place names in it
 function linkify(text) {
   let out = esc(text);
-  for (const k of QUEST_TERMS()) {
+  for (const k of QUEST_TERMS) {
     const e = esc(k), i = out.indexOf(e);
     if (i >= 0 && !/<a [^>]*$/.test(out.slice(0, i)) && !out.slice(0, i).endsWith('>')) out = out.slice(0, i) + wk(k) + out.slice(i + e.length);
   }
@@ -311,14 +310,17 @@ const nice = n => n.replace(/_/g, ' ');  // the game's own name for one card is 
 const dlcTag = s => s.dlc ? `<span class="tag dlc" title="Not needed for Collect 'Em All">${s.dlc === true ? 'Hearts of Stone' : esc(s.dlc)}</span>` : '';
 const title = s => s.t.replace(/ \((?:buy|HoS)\)/g, '');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const store = (k, v) => v === undefined ? JSON.parse(localStorage.getItem(k) || 'null') : localStorage.setItem(k, JSON.stringify(v));
+// browser storage; a broken stored value reads as null, and a full or blocked storage only means nothing is remembered
+const store = (k, v) => { try { return v === undefined ? JSON.parse(localStorage.getItem(k) || 'null') : localStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
 
 // ---- state ----
 const done = store('gwentDone') || {};          // spot id -> manually ticked
 const ticks = store('gwentCardTicks') || {};    // card name -> manual override (true/false)
 // Save result: uploaded in the page, else written by tools/check-save.mjs (missing.js).
 let SAVE = store('gwentSave') || (window.GWENT_SAVE && store('gwentCleared') !== GWENT_SAVE.save + GWENT_SAVE.date ? { save: GWENT_SAVE.save, date: GWENT_SAVE.date, have: GWENT_SAVE.have, facts: GWENT_SAVE.facts || {}, factList: GWENT_SAVE.factList, pos: GWENT_SAVE.pos || null } : null);
-let view = new URLSearchParams(location.search).get('m') || store('gwentView') || 'v';
+if (SAVE && !Array.isArray(SAVE.have)) SAVE = null;
+const SHORT = { w:'White Orchard', v:'Velen', s:'Skellige', t:'Toussaint', cards:'All cards' };
+let view = [new URLSearchParams(location.search).get('m'), store('gwentView')].find(k => k && Object.hasOwn(SHORT, k)) || 'v';
 let map, layer, curMap = null;
 
 const cardName = c => c.replace(/^\(buy\) /, '');
@@ -363,12 +365,14 @@ async function newestIn(dir) {
   if (!best) throw new Error('No .sav files in ' + dir.name);
   return best;
 }
+// an error above the save panel, which keeps its progress and folder links
+function showError(e) { saveInfo(); $('saveInfo').insertAdjacentHTML('afterbegin', `<div class="err" role="alert">${esc(e.message)}</div>`); }
 async function pickFolder() {
   try {
     const dir = await showDirectoryPicker({ id: 'w3saves', startIn: saveDir || 'documents', mode: 'read' });
     saveDir = dir; await setDir(dir);
     const f = await newestIn(dir); if (f) loadSave(f);
-  } catch (e) { if (e.name !== 'AbortError') $('saveInfo').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+  } catch (e) { if (e.name !== 'AbortError') showError(e); }
 }
 $('loadBtn').onclick = async () => {
   if (!FS) return $('file').click();
@@ -376,7 +380,7 @@ $('loadBtn').onclick = async () => {
     if (saveDir) { const f = await newestIn(saveDir); if (f) return loadSave(f); }
     const [h] = await showOpenFilePicker({ id: 'w3saves', startIn: saveDir || 'documents', types: [{ description: 'Witcher 3 save', accept: { 'application/octet-stream': ['.sav'] } }] });
     loadSave(await h.getFile());
-  } catch (e) { if (e.name !== 'AbortError') $('saveInfo').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+  } catch (e) { if (e.name !== 'AbortError') showError(e); }
 };
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-act]'); if (!a) return;
@@ -398,7 +402,7 @@ $('clearDlg').onclose = () => {
 $('nearInfo').onclick = () => { const tip = $('nearTip'); tip.hidden = !tip.hidden; $('nearInfo').setAttribute('aria-expanded', !tip.hidden); };
 $('helpBtn').onclick = () => $('saveHelp').showModal();
 $('saveHelp').addEventListener('click', e => { if (e.target === $('saveHelp')) $('saveHelp').close(); });  // click outside closes
-$('file').onchange = e => e.target.files[0] && loadSave(e.target.files[0]);
+$('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadSave(f); };  // cleared so the same file can be picked again
 let dragDepth = 0;
 addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; document.body.classList.add('dragging'); });
 addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; document.body.classList.remove('dragging'); } });
@@ -420,7 +424,7 @@ async function loadSave(file) {
     store('gwentCardTicks', ticks);
     recompute(); render();
   } catch (err) {
-    $('saveInfo').innerHTML = `<span class="err">${esc(err.message)}</span>`;
+    showError(err);
   }
 }
 
@@ -443,12 +447,11 @@ function saveInfo() {
 
 // ---- views ----
 const views = $('views');
-const SHORT = { w:'White Orchard', v:'Velen', s:'Skellige', t:'Toussaint', cards:'All cards' };
 let mode = store('gwentMode') || 'grid';
 document.querySelectorAll('#mode button').forEach(b => b.onclick = () => { mode = b.dataset.m; store('gwentMode', mode); render(); });
 for (const [k, label] of Object.entries(SHORT)) {
   const b = document.createElement('button'); b.textContent = label; b.dataset.k = k;
-  b.onclick = () => { view = k; store('gwentView', k); render(); }; views.appendChild(b);
+  b.onclick = () => { const same = view === k; view = k; store('gwentView', k); render(); if (!same) $('list').scrollTop = 0; }; views.appendChild(b);
 }
 // region list order: 'az' by name, or 'near' by distance from Geralt (falls back to A–Z without a position)
 let sortBy = store('gwentSort') || (store('optNearest') ? 'near' : 'az');
@@ -458,17 +461,7 @@ document.querySelectorAll('input[name=sort]').forEach(r => { r.checked = r.value
   $(id).onchange = () => { store(id, $(id).checked); render(); };
 });
 
-function icon(kind, s, isDone) {
-  const opts = { missable: !!(s && s.missable), unsure: !!(s && s.unsure), done: isDone };
-  if (window.GwentIcons) return { icon: GwentIcons[kind](opts) };
-  return null;
-}
-function marker(c, kind, s, isDone) {
-  const ic = icon(kind, s, isDone);
-  if (ic) return L.marker(c, ic);
-  const color = { quest:'#e0b13a', shop:'#5aa9e6', player:'#8a8a8a' }[kind];
-  return L.circleMarker(c, { radius: kind === 'player' ? 5 : 8, color: s && s.missable ? '#e07a5f' : '#000', weight: 1.5, fillColor: color, fillOpacity: isDone ? .3 : 1 });
-}
+const marker = (c, kind, s, isDone) => L.marker(c, { icon: GwentIcons[kind]({ missable: !!(s && s.missable), unsure: !!(s && s.unsure), done: isDone }) });
 
 const cardHtml = c => hasCard(c) ? `<s style="opacity:.6">${esc(nice(c))}</s>` : esc(nice(c));
 function popupHtml(s) {
@@ -491,7 +484,7 @@ function allTiles(maxZoom) {
       const a = crs.latLngToPoint(L.latLng(M.sw), z), b = crs.latLngToPoint(L.latLng(M.ne), z);
       const x0 = Math.floor(Math.min(a.x, b.x) / 256), x1 = Math.ceil(Math.max(a.x, b.x) / 256) - 1;
       const y0 = Math.floor(Math.min(a.y, b.y) / 256), y1 = Math.ceil(Math.max(a.y, b.y) / 256) - 1;
-      for (let x = Math.max(x0, M.simple ? 0 : 0); x <= x1; x++)
+      for (let x = Math.max(x0, 0); x <= x1; x++)
         for (let y = y0; y <= y1; y++) {
           if (!M.simple && (x < 0 || y < 0 || x >= (1 << z) || y >= (1 << z))) continue;
           urls.push(tileUrl(M, x, y, z));
@@ -504,7 +497,7 @@ function allTiles(maxZoom) {
 // ---- offline (service worker + caches) ----
 const canOffline = 'serviceWorker' in navigator && location.protocol !== 'file:';
 let savingMap = false, saveFailed = false;
-async function cacheUrls(cacheName, urls, cors, onStep) {
+async function cacheUrls(cacheName, urls, onStep) {
   const cache = await caches.open(cacheName);
   let doneN = 0, failed = 0, i = 0;
   async function worker() {
@@ -512,8 +505,8 @@ async function cacheUrls(cacheName, urls, cors, onStep) {
       const u = urls[i++];
       try {
         if (!(await cache.match(u, { ignoreVary: true }))) {
-          const res = await fetch(u, { mode: cors ? 'cors' : 'no-cors' });
-          if (res.ok || res.type === 'opaque') await cache.put(u, res); else failed++;
+          const res = await fetch(u, { mode: 'cors' });
+          if (res.ok) await cache.put(u, res); else failed++;
         }
       } catch { failed++; }
       onStep && onStep(++doneN, failed);
@@ -534,7 +527,7 @@ async function offlineStatus() {
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
     $('dlTiles').disabled = true; $('dlTiles').textContent = 'Saving map…';
     const pct = el.lastElementChild; pct.textContent = '0%';
-    try { saveFailed = !!(await cacheUrls('gwent-tiles', urls, true, d => { pct.textContent = Math.floor(100 * d / urls.length) + '%'; })); }
+    try { saveFailed = !!(await cacheUrls('gwent-tiles', urls, d => { pct.textContent = Math.floor(100 * d / urls.length) + '%'; })); }
     catch { saveFailed = true; }
     savingMap = false;
     offlineStatus();
@@ -544,7 +537,7 @@ if (canOffline) {
   navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(async () => {
     offlineStatus();
     // card pictures are small (about 5 MB total), so keep them all for offline use
-    await cacheUrls('gwent-art', CARDS.filter(c => c.a).map(c => c.a), true);
+    await cacheUrls('gwent-art-2', CARDS.filter(c => c.a).map(c => c.a));
     await offlineStatus();
   }).catch(() => { $('offline').innerHTML = ''; });  // no offline support here: hide the button
 }
@@ -591,16 +584,20 @@ const markSelected = () => document.querySelectorAll('#list [data-n]').forEach(e
 function showZoom(c) {
   hideZoom(true);
   const anchor = [...document.querySelectorAll('#list [data-n]')].find(e => e.dataset.n === c.n);
-  if (!anchor) return;
+  if (!anchor) return hideZoom();  // its tile was just hidden: drop the selection too
   const { src, text } = cardSources(c), own = hasCard(c.n), st = cardStatus(c);
   const z = document.createElement('div'); z.id = 'zoom';
   z.innerHTML = `<img src="${esc(c.a)}" alt=""><div class="zi"><div class="t">${wk(nice(c.n), 'card:' + c.n)}</div>`
     + `<span class="own ${own ? 'y' : 'n'}">${own ? '✔ Owned' : st === 'missed' ? 'Missed: can no longer be won' : 'Missing'}</span>${own || st === 'missed' ? '' : statusTag(st)}${c.d ? `<span class="tag dlc">${esc(c.d)}</span>` : ''}`
-    + `<div class="src">${src.length ? src.map((s, i) => `<${MAPS[s.m] ? 'a' : 'span'} class="zs" data-i="${i}">${how(s)}: ${esc(title(s))}, ${esc(s.place)}</${MAPS[s.m] ? 'a' : 'span'}>${needsHtml(s)}${spotNote(s) ? `<div class="zn">${linkify(spotNote(s))}</div>` : ''}${unsureNote(s)}`).join('') : esc(text)}</div>`
+    + `<div class="src">${src.length ? src.map((s, i) => `<${MAPS[s.m] ? 'a href="#"' : 'span'} class="zs" data-i="${i}">${how(s)}: ${esc(title(s))}, ${esc(s.place)}</${MAPS[s.m] ? 'a' : 'span'}>${needsHtml(s)}${spotNote(s) ? `<div class="zn">${linkify(spotNote(s))}</div>` : ''}${unsureNote(s)}`).join('') : esc(text)}</div>`
     + `<label class="zt"><input type="checkbox" ${own ? 'checked' : ''}> I have this card</label></div>`;
   document.body.appendChild(z);
   z.querySelector('input').onchange = e => { ticks[c.n] = e.target.checked; store('gwentCardTicks', ticks); render(); showZoom(c); };
-  z.querySelectorAll('a[data-i]').forEach(a => a.onclick = () => focusSpots([src[+a.dataset.i]], true));
+  z.querySelectorAll('a[data-i]').forEach(a => a.onclick = e => {
+    e.preventDefault();
+    const s = src[+a.dataset.i];
+    if (view !== 'cards' && s.m !== view) goTo(s); else focusSpots([s], true);  // another region: switch tab and list as well
+  });
   // place it centred on the tile, kept inside the window
   const r = anchor.getBoundingClientRect(), w = z.offsetWidth, h = z.offsetHeight;
   const left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
@@ -611,7 +608,7 @@ function showZoom(c) {
 }
 function hideZoom(keepSel) {
   const z = $('zoom'); if (z) z.remove();
-  if (!keepSel && selCard) { selCard = null; markSelected(); drawMarkers(); }
+  if (!keepSel && selCard) { selCard = null; markSelected(); layer.eachLayer(l => { if (l.isHl) layer.removeLayer(l); }); }  // no full redraw: it would swallow a click on a marker
 }
 addEventListener('pointerdown', e => { if ($('zoom') && !e.target.closest('#zoom, #list [data-n]')) hideZoom(); }, true);
 addEventListener('keydown', e => { if (e.key === 'Escape') hideZoom(); });
@@ -641,17 +638,23 @@ function drawMarkers() {
     marker(g.c, 'player', null, false).bindPopup(`<h3>Gwent player</h3><div class="pp">${esc(g.who)}</div><div class="pn">One random card the first time you win.</div>`).addTo(layer);
   for (const s of SPOTS.filter(s => s.m === curMap && (showDlc || !s.dlc))) {
     const isDone = spotDone(s), hl = selCard && s.cards.some(x => key(cardName(x)) === key(selCard));
-    if (hl) L.marker(s.c, { icon: L.divIcon({ className: 'hl', html: '<div></div>', iconSize: [64, 64] }), interactive: false, zIndexOffset: -1000 }).addTo(layer);
+    if (hl) L.marker(s.c, { icon: L.divIcon({ className: 'hl', html: '<div></div>', iconSize: [64, 64] }), interactive: false, keyboard: false, zIndexOffset: -1000 }).addTo(layer).isHl = true;
     if (hideDone && isDone && !hl) continue;
-    const m = marker(s.c, s.kind === 'shop' ? 'shop' : 'quest', s, isDone || spotState(s) === 'lost').bindTooltip(esc(s.t)).bindPopup(popupHtml(s)).addTo(layer);
+    const m = marker(s.c, s.kind === 'shop' ? 'shop' : 'quest', s, isDone || spotState(s) === 'lost').bindTooltip(esc(s.t)).bindPopup(() => popupHtml(s)).addTo(layer);
     m.spotId = s.id;
   }
 }
 
+// clickable divs in the list work from the keyboard too
+function asButton(el) { el.tabIndex = 0; el.setAttribute('role', 'button'); }
+$('list').addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role=button], .item')) { e.preventDefault(); e.target.click(); }
+});
+
 // one card picture tile: grey with a green tick when owned, red frame when missing and missable
 function cardTile(c, inSpot) {
   const st = cardStatus(c), el = document.createElement('div');
-  el.className = 'gc ' + st + (selCard === c.n ? ' sel' : ''); el.dataset.n = c.n;
+  el.className = 'gc ' + st + (selCard === c.n ? ' sel' : ''); el.dataset.n = c.n; asButton(el);
   el.title = c.n + { have: ' (owned)', missed: ' (missed: can no longer be won)', missable: ' (missing, missable)', need: ' (missing)' }[st];
   el.innerHTML = `<img src="${esc(c.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="${esc(c.n)}">${!inSpot && (st === 'missed' || st === 'missable') ? statusTag(st).replace('class="tag', 'class="badge tag') : ''}${st !== 'have' && cardUnsure(c) ? '<span class="warn" title="Unconfirmed source: see where to get it">⚠</span>' : ''}<div class="nm">${esc(nice(c.n))}</div>`;
   el.onclick = e => { e.stopPropagation(); selectCard(c); };
@@ -663,13 +666,15 @@ function cardTile(c, inSpot) {
 // reloads, for as long as the same save is shown (or no save); loading a different save uses that save's position.
 let manualPos = store('gwentGeralt');
 const savePos = () => (SAVE && SAVE.pos) || null;
-const playerPos = () => manualPos && manualPos.save === (SAVE ? SAVE.save : null) ? { m: manualPos.m, c: manualPos.c, manual: true } : savePos();
+const saveKey = () => SAVE ? SAVE.save + SAVE.date : null;  // name and time: quicksaves reuse the same file name
+const playerPos = () => manualPos && manualPos.save === saveKey() ? { m: manualPos.m, c: manualPos.c, manual: true } : savePos();
 function setGeralt(ll) {
-  manualPos = { m: curMap, c: [+ll.lat.toFixed(3), +ll.lng.toFixed(3)], save: SAVE ? SAVE.save : null };
+  manualPos = { m: curMap, c: [+ll.lat.toFixed(3), +ll.lng.toFixed(3)], save: saveKey() };
   store('gwentGeralt', manualPos); render();
 }
 function resetGeralt() { manualPos = null; store('gwentGeralt', null); render(); }
-const distTo = (s, p) => Math.hypot(s.c[0] - p.c[0], s.c[1] - p.c[1]);
+// distance on the drawn map: plain lat/lng is stretched on the Mercator maps (White Orchard, Skellige)
+const distTo = (s, p) => map.project(s.c, 0).distanceTo(map.project(p.c, 0));
 
 function renderSpots() {
   const showDlc = $('optDlc').checked, hideDone = $('optHideDone').checked, list = $('list');
@@ -683,11 +688,11 @@ function renderSpots() {
     const isDone = spotDone(s);
     if (hideDone && isDone) continue;
     const row = document.createElement('div');
-    row.className = 'item' + (isDone ? ' done' : '');
+    row.className = 'item' + (isDone ? ' done' : ''); row.tabIndex = 0;
     const head = `<div class="t">${wk(title(s), s.t.replace(/ \(buy\)$/, ''))}${spotTag(s)}${s.kind === 'shop' ? '<span class="tag dlc">Shop</span>' : ''}${dlcTag(s)}</div><div class="p">${placeHtml(s.place)}</div>`;
     if (mode === 'grid') {
       row.className += ' spotcards';
-      row.innerHTML = `<input type="checkbox" ${isDone ? 'checked' : ''}><div style="flex:1">${head}${needsHtml(s)}${spotNote(s) ? `<div class="note${spotState(s) ? ' ' + spotState(s) : ''}">${linkify(spotNote(s))}</div>` : ''}${unsureNote(s)}<div class="grid mini"></div></div>`;
+      row.innerHTML = `<input type="checkbox" ${isDone ? 'checked' : ''}><div style="flex:1">${head}${needsHtml(s)}${spotNote(s) ? `<div class="note${spotState(s) && !spotDone(s) ? ' ' + spotState(s) : ''}">${linkify(spotNote(s))}</div>` : ''}${unsureNote(s)}<div class="grid mini"></div></div>`;
       const g = row.querySelector('.grid');
       for (const name of s.cards) {
         const c = byName[key(cardName(name))];
@@ -695,6 +700,7 @@ function renderSpots() {
         else { const x = document.createElement('div'); x.className = 'gc txt'; x.textContent = name; g.appendChild(x); }
       }
     } else row.innerHTML = `<input type="checkbox" ${isDone ? 'checked' : ''}><div>${head}<div class="c">${s.cards.map(cardHtml).join(' · ')}</div></div>`;
+    row.querySelector('input').setAttribute('aria-label', 'Done: ' + title(s));
     row.querySelector('input').onclick = e => { e.stopPropagation(); if (e.target.checked) done[s.id] = true; else delete done[s.id]; store('gwentDone', done); render(); };
     row.onclick = () => goTo(s);
     list.appendChild(row);
@@ -718,7 +724,7 @@ function cardStatus(c) {
   return src.some(s => s.missable && spotState(s) !== 'lost') ? 'missable' : 'need';
 }
 const statusTag = st => st === 'missed' ? '<span class="tag gone">Missed</span>' : st === 'missable' ? '<span class="tag miss">Missable</span>' : '';
-const spotTag = s => { const st = spotState(s); return (st === 'lost' ? '<span class="tag gone">Missed</span>' : st === 'moved' ? '<span class="tag moved">Moved</span>' : s.missable ? '<span class="tag miss">Missable</span>' : '') + (spotLocked(s) && !spotDone(s) ? '<span class="tag notyet">Not yet</span>' : '') + unsureTag(s); };
+const spotTag = s => { const st = spotState(s); return (spotDone(s) ? '' : st === 'lost' ? '<span class="tag gone">Missed</span>' : st === 'moved' ? '<span class="tag moved">Moved</span>' : s.missable ? '<span class="tag miss">Missable</span>' : '') + (spotLocked(s) && !spotDone(s) ? '<span class="tag notyet">Not yet</span>' : '') + unsureTag(s); };
 // sources we couldn't confirm from the game files (GitHub issue #1): s.unsure says what is in doubt
 const unsureTag = s => s.unsure ? `<span class="tag unsure" title="${esc(s.unsure)}">⚠ Unconfirmed</span>` : '';
 const unsureNote = s => s.unsure ? `<div class="unsure">⚠ Unconfirmed: ${esc(s.unsure)}</div>` : '';
@@ -738,12 +744,11 @@ function needMet(n) {
 const needsHtml = s => (s.needs || []).map(n => { const m = needMet(n);
   return `<div class="need ${m === true ? 'ok' : m === false ? 'no' : 'unk'}" title="${m === null ? 'Load your save to check this' : m ? 'Done' : 'Not done yet'}">${m === true ? '✔' : m === false ? '✗' : '○'} ${esc(n.t)}</div>`; }).join('');
 const spotLocked = s => (s.needs || []).some(n => needMet(n) === false);
-const spotNote = s => spotState(s) === 'moved' ? RULES[s.id].note : spotState(s) === 'lost' ? 'No longer available in your game. ' + (s.note || '') : (s.note || '');
+const spotNote = s => spotState(s) === 'moved' ? RULES[s.id].note : spotState(s) === 'lost' && !spotDone(s) ? 'No longer available in your game. ' + (s.note || '') : (s.note || '');
 
 function cardSources(c) {
   const src = sources[key(c.n)] || [];
-  return { src, missable: src.some(s => s.missable),
-    text: src.length ? null : 'Random reward from gwent players or merchant stock' };
+  return { src, text: src.length ? null : 'Random reward from gwent players or merchant stock' };
 }
 
 function renderCards() {
@@ -757,6 +762,7 @@ function renderCards() {
     const shut = !!collapsed[f];
     const h = document.createElement('div'); h.className = 'grp toggle' + (shut ? ' shut' : '');
     h.innerHTML = `<i>${shut ? '▸' : '▾'}</i> ${esc(f)} <span>${have} / ${group.length}</span>`; list.appendChild(h);
+    asButton(h); h.setAttribute('aria-expanded', !shut);
     h.onclick = () => { if (shut) delete collapsed[f]; else collapsed[f] = true; render(); };
     if (shut) continue;
     const grid = document.createElement('div'); grid.className = mode === 'list' ? '' : 'grid'; list.appendChild(grid);
@@ -769,7 +775,7 @@ function renderCards() {
         const { src, text } = cardSources(c);
         el.className = 'card' + (own ? ' have' : st === 'missed' ? ' missed' : '');
         el.innerHTML = `<span class="${own ? 'ok' : 'no'}">${own ? '✔' : st === 'missed' ? '✕' : '○'}</span><div><div>${esc(nice(c.n))}${statusTag(st)}${c.d ? `<span class="tag dlc">${esc(c.d)}</span>` : ''}</div><div class="src">${src.length ? src.map(s => `${how(s)}: ${esc(title(s))}, ${esc(s.place)}${s.unsure ? ` <span class="unsure" title="${esc(s.unsure)}">⚠</span>` : ''}`).join(' · ') : esc(text)}</div></div>`;
-        el.style.cursor = 'pointer'; el.dataset.n = c.n; if (selCard === c.n) el.classList.add('sel');
+        el.style.cursor = 'pointer'; el.dataset.n = c.n; asButton(el); if (selCard === c.n) el.classList.add('sel');
         el.onclick = () => selectCard(c);
         grid.appendChild(el); continue;
       }
@@ -781,12 +787,11 @@ function renderCards() {
 
 function render() {
   hideZoom(true);
-  [...views.children].forEach(b => b.classList.toggle('on', b.dataset.k === view));
-  document.querySelectorAll('#mode button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+  [...views.children].forEach(b => { b.classList.toggle('on', b.dataset.k === view); b.setAttribute('aria-pressed', b.dataset.k === view); });
+  document.querySelectorAll('#mode button').forEach(b => { b.classList.toggle('on', b.dataset.m === mode); b.setAttribute('aria-pressed', b.dataset.m === mode); });
   $('sortChips').style.display = view !== 'cards' ? '' : 'none';
   if (view === 'cards') { $('nearTip').hidden = true; $('nearInfo').setAttribute('aria-expanded', false); }
   $('nearChip').style.display = playerPos() ? '' : 'none';
-  document.body.classList.toggle('cardsview', view === 'cards');
   ensureMap(view === 'cards' ? (curMap || 'v') : view);
   saveInfo();
   drawMarkers();

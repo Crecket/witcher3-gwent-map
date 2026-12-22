@@ -21,7 +21,11 @@
     return o;
   }
 
+  // damaged files run past the end of the data somewhere in here: say so instead of "offset is out of bounds"
   function decompress(buf) {
+    try { return unpack(buf); } catch (e) { throw e instanceof RangeError ? new Error('Save file looks damaged.') : e; }
+  }
+  function unpack(buf) {
     const d = new Uint8Array(buf), v = new DataView(d.buffer, d.byteOffset, d.byteLength);
     if (String.fromCharCode(...d.subarray(0, 8)) !== 'SNFHFZLC') throw new Error('This is not a Witcher 3 save file (.sav).');
     const count = v.getUint32(8, true), header = v.getUint32(12, true);
@@ -49,11 +53,13 @@
   function names(body) {
     const p = lastIndexOf(body, [0x4d, 0x41, 0x4e, 0x55]); // MANU
     if (p < 0) throw new Error('Name table not found in save.');
+    if (p + 12 > body.length) throw new Error('Save file looks damaged (name table).');
     const v = new DataView(body.buffer, body.byteOffset);
     const n = v.getUint32(p + 4, true);
     const list = [''];
     let q = p + 12;
     for (let k = 0; k < n; k++) {
+      if (q >= body.length) throw new Error('Save file looks damaged (name table).');
       const ln = body[q++];
       let s = '';
       for (let j = 0; j < ln; j++) s += String.fromCharCode(body[q + j]);
@@ -72,7 +78,7 @@
     if (iCard < 0 || iNum < 0 || !blocks.length) throw new Error('No gwent collection in this save.');
     const v = new DataView(body.buffer, body.byteOffset);
     const owned = {};
-    const BS = 0x5342, VL = 0x4c56; // "BS", "VL" read as little-endian u16
+    const VL = 0x4c56; // "VL" read as little-endian u16
     for (let i = 0; i + 26 <= table; i++) {
       if (body[i] !== 0x42 || body[i + 1] !== 0x53) continue;
       if (!blocks.includes(v.getUint16(i + 2, true))) continue;
@@ -83,7 +89,6 @@
       i += 23;
     }
     if (!Object.keys(owned).length) throw new Error('No gwent collection in this save.');
-    void BS;
     return owned;
   }
 
