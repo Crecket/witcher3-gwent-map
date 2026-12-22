@@ -24,6 +24,7 @@ const args = argv.filter(a => !a.startsWith('--'));
 const showDlc = argv.includes('--dlc');
 const rules = JSON.parse(fs.readFileSync(path.join(HERE, 'data', 'missables.json'), 'utf8'));
 const spots = JSON.parse(fs.readFileSync(path.join(HERE, 'data', 'spots.json'), 'utf8'));
+const starter = JSON.parse(fs.readFileSync(path.join(HERE, 'data', 'starter-cards.json'), 'utf8'));
 const ruleFacts = [...new Set([...Object.values(rules).flatMap(r => [...(r.lost || []), ...(r.moved || [])]), ...spots.flatMap(s => (s.needs || []).flatMap(n => n.facts || []))])];
 let file, owned, facts, pos = null;
 try {
@@ -45,6 +46,7 @@ const srcStates = new Map();
 const where = new Map();
 const addWhere = (k, v) => { if (!where.has(k)) where.set(k, []); where.get(k).push(v); };
 for (const s of spots) {
+  if (s.dlc && !showDlc) continue;
   for (const c of s.cards) {
     const how = c.startsWith('(buy)') || s.kind === 'shop' ? 'buy' : s.kind === 'loot' ? 'find' : 'win';
     const st = spotState(s);
@@ -78,7 +80,7 @@ for (const f of ['Leader', 'Neutral', 'Northern Realms', 'Nilfgaard', "Scoia'tae
   for (const t of group) {
     const src = [...new Set(where.get(norm(t.name)) ?? [])];
     const tag = t.dlc ? ` [${t.dlc}]` : '';
-    console.log(`  - ${t.name}${tag}: ${src.length ? src.join('; ') : 'random reward from gwent players or merchant stock'}`);
+    console.log(`  - ${t.name}${tag}: ${src.length ? src.join('; ') : starter[t.name] ?? 'random reward from gwent players or merchant stock'}`);
   }
   console.log();
 }
@@ -92,5 +94,5 @@ if (missed.length) {
 const js = path.join(HERE, 'missing.js');
 // expansion cards too, with or without --dlc: the page has its own Expansions switch
 const ownedNames = [...new Set(cards.filter(c => c.dlc !== 'bonus' && owned[c.index]).map(c => c.name))].sort();
-fs.writeFileSync(js, 'window.GWENT_SAVE = ' + JSON.stringify({ save, date: when, have: ownedNames, facts, factList: ruleFacts, pos }) + ';\n');
+fs.writeFileSync(js, 'window.GWENT_SAVE = ' + JSON.stringify({ save, date: when, time: Math.floor(d.getTime()), have: ownedNames, facts, factList: ruleFacts, pos }) + ';\n');
 console.log(`Map data updated: ${js}`);

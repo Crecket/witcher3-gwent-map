@@ -26,10 +26,11 @@ for (const x of rj('data/witcher3map-markers.json')) {
 
 // --- one entry per card type: name, faction (or Leader), expansion, art, and the collection indices that count ---
 const art = rj('data/card-art.json'); // wiki card-face thumbnails (the in-game card look)
+const starter = rj('data/starter-cards.json'); // cards that come with a deck: name -> where from
 const types = new Map();
 for (const c of rj('data/cards.json')) {
   if (c.dlc === 'bonus') continue;
-  if (!types.has(c.name)) types.set(c.name, { n: c.name, f: c.leader ? 'Leader' : c.faction, d: c.dlc, a: art[c.name] || '', i: [] });
+  if (!types.has(c.name)) types.set(c.name, { n: c.name, f: c.leader ? 'Leader' : c.faction, d: c.dlc, a: art[c.name] || '', s: starter[c.name], i: [] });
   types.get(c.name).i.push(c.index);
 }
 

@@ -18,9 +18,10 @@ const FACTIONS = {
 };
 const LEADER_FACTION = { 1: 'Northern Realms', 2: 'Nilfgaard', 3: "Scoia'tael", 4: 'Monsters', 5: 'Skellige' };
 // Expansion cards per the wiki categories "Hearts of Stone gwent" and "Blood and Wine gwent".
-const HOS = new Set(['olgierd', 'mrmirror', 'mrmirror_foglet', 'cow', 'cow_czart', 'toad', 'schirru']);
+const HOS = new Set(['olgierd', 'mrmirror', 'mrmirror_foglet', 'cow', 'toad', 'schirru']);
 const BAW = new Set(['mushroom', 'skellige_storm']);
-const SKIP = new Set(['roach']); // free bonus card, not part of Collect 'Em All
+// Never in a collection you can complete: Roach is a free bonus card, the others only appear during a game (summoned or transformed).
+const SKIP = new Set(['roach', 'cow_czart', 'hemdal', 'berserker_bear', 'young_berserker_bear']);
 
 function* cardsIn(xml) {
   xml = xml.replace(/<!--[\s\S]*?-->/g, '');
@@ -49,9 +50,9 @@ for (const [kind, file] of Object.entries(FILES)) {
     else { faction = FACTIONS[a.faction_index] ?? 'Neutral'; leader = false; }
     const base = short.replace(/\d+$/, '');
     let dlc;
-    if (faction === 'Skellige' || BAW.has(base)) dlc = 'Blood and Wine';
+    if (SKIP.has(base) || name.startsWith('map_location')) dlc = 'bonus';
+    else if (faction === 'Skellige' || BAW.has(base)) dlc = 'Blood and Wine';
     else if (HOS.has(base) || short.endsWith('_platinium')) dlc = 'Hearts of Stone';
-    else if (SKIP.has(base) || name.startsWith('map_location')) dlc = 'bonus';
     else dlc = null;
     out.push({ index: idx, key: short, name, faction, leader, dlc });
   }

@@ -25,6 +25,7 @@ Layout: `src/` holds the page source (`template.html`, `sw-template.js`, `gwent-
 - `index.html`: the map, built from `src/template.html` + `data/` by `tools/build.mjs`. Edit the template or the data, never `index.html` directly.
 - `data/spots.json`: card sources (quest opponents, tournaments, shops) with map coordinates. Card names must match `data/cards.json` exactly; `(buy) ` prefixes are allowed. `needs` lists what has to happen before an opponent plays: each entry is met by any of its `cards` owned or `facts` set in the save (facts from the gwent quest graphs only), and shows as a ✔/✗ line. `unsure` marks a source the game files could not confirm. Notes are shown to players, so keep them plain: fact, store and file names belong in `docs/card-sources.md`.
 - `data/cards.json`: every card index the save's collection can hold, with English names. Regenerate after a game patch with `node tools/build-card-catalog.mjs` (reads the Steam install).
+- `data/starter-cards.json`: cards that come with a deck and have no other source, with the text shown for them.
 - `data/wiki.json`: verified witcher.fandom.com page titles for card, quest, person and place links (Fandom wiki, never Fextralife). Regenerate with `node tools/build-wiki-links.mjs` after adding spots; names without a page link to a wiki search.
 - `data/missables.json`: when missable opponents stop being available (see Missed cards).
 - `tools/w3lib.mjs`: xml.bundle and w3strings readers. The save reader is `src/gwent-save.js`, shared by the page and the tools.
@@ -42,4 +43,4 @@ Collect 'Em All counts the base game only. The catalog has 143 base card types a
 
 ## Deploying
 
-The site deploys as a Cloudflare Worker from `wrangler.jsonc` (static assets, plus `src/worker.mjs` for `/tiles/*` with the R2 binding `TILES`); only `index.html`, `sw.js`, the manifest and `icons/` are served as assets (see `.assetsignore`). Deploys run `npm run build` themselves; still commit the built `index.html` so the repo stays usable.
+`_headers` sets the security headers (CSP) for the static files; a new outside host for pictures or requests must be added there. The site deploys as a Cloudflare Worker from `wrangler.jsonc` (static assets, plus `src/worker.mjs` for `/tiles/*` with the R2 binding `TILES`); only `index.html`, `sw.js`, the manifest and `icons/` are served as assets (see `.assetsignore`). Deploys run `npm run build` themselves; still commit the built `index.html` so the repo stays usable.

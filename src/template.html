@@ -65,7 +65,7 @@
   .sw input:checked + i::after { transform:translateX(14px); background:var(--gold); }
   .sw input:checked ~ b { color:var(--text); }
   .sw b { font-weight:400; }
-  .mini-i { width:22px; height:22px; padding:0; border-radius:50%; border:1px solid #8a7d66; background:none; color:var(--dim); font:700 12px/20px Georgia, serif; cursor:pointer; flex:none; }
+  .mini-i { width:24px; height:24px; padding:0; border-radius:50%; border:1px solid #8a7d66; background:none; color:var(--dim); font:700 12px/22px Georgia, serif; cursor:pointer; flex:none; }
   .mini-i:hover, .mini-i[aria-expanded=true] { border-color:var(--gold); color:var(--gold); }
   .otip { font-size:13px; color:var(--soft); border-top:1px solid var(--line); padding-top:7px; }
   .seg { display:flex; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
@@ -78,20 +78,21 @@
   #offline button { background:#2b241c; color:var(--text); border:1px solid var(--line); border-radius:6px; font:inherit; padding:6px 12px; cursor:pointer; }
   #offline button:disabled { color:var(--dim); cursor:default; }
   .err { color:var(--red); }
-  a.wk { color:inherit; text-decoration:none; border-bottom:1px dotted rgba(232,223,207,.35); }
-  a.wk:hover { color:var(--gold); border-bottom-color:var(--gold); }
+  a.wk { color:inherit; text-decoration:underline dotted rgba(232,223,207,.45) 1px; text-underline-offset:3px; }
+  a.wk:hover { color:var(--gold); text-decoration-color:var(--gold); }
+  .item .t a.wk, .item .p a.wk { display:inline-block; padding:3px 0; }  /* big enough to tap */
   .bar { height:4px; background:#2b241c; border-radius:2px; margin-top:4px; overflow:hidden; }
   .bar > div { height:100%; background:var(--gold); }
   #list { overflow:auto; flex:1; padding:4px 0; }
   .item { display:flex; align-items:flex-start; gap:10px; padding:9px 14px; cursor:pointer; border-bottom:1px solid #2a231b; }
   .item:hover { background:#2a231b; }
-  .item.done { opacity:.6; }
+  .item.done { opacity:.85; }
   .item.spotcards { padding:14px; }
-  .item.spotcards.done { opacity:.7; }
   .item .note { font-size:13px; color:var(--soft); margin-top:6px; }
   .grid.mini { padding:10px 0 2px; grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); }
   .gc.txt { font-size:11px; color:var(--dim); border:1px dashed var(--line); border-radius:6px; padding:8px; display:flex; align-items:center; justify-content:center; min-height:80px; cursor:default; }
   .item input { margin-top:3px; }
+  input:disabled { cursor:default; }
   .item .t { font-size:15px; font-weight:600; line-height:1.35; }
   .item .p { color:var(--dim); font-size:13px; }
   .item .c { font-size:13px; color:var(--soft); }
@@ -101,7 +102,7 @@
   .grp i { font-style:normal; display:inline-block; width:12px; color:var(--dim); }
   .grp span { color:var(--dim); font-weight:400; text-transform:none; letter-spacing:0; }
   .card { display:flex; gap:10px; padding:8px 14px; font-size:14px; border-bottom:1px solid #261f18; }
-  .card.have { opacity:.6; }
+  .card.have { opacity:.85; }
   .card:hover { background:#2a231b; }
   .card .ok { color:var(--green); font-weight:700; width:14px; flex:none; }
   .card .no { color:var(--dim); width:14px; flex:none; }
@@ -110,7 +111,7 @@
   .card .src a:hover { text-decoration:underline; }
   .tag { display:inline-block; font-size:11px; font-weight:600; line-height:17px; padding:0 6px; border-radius:4px; margin-left:6px; vertical-align:1px; white-space:nowrap; }
   .tag.miss { background:var(--red); color:#000; font-weight:700; }
-  .tag.dlc { background:#3a3127; color:var(--dim); }
+  .tag.dlc { background:#3a3127; color:var(--soft); }
   .miss { color:var(--red); font-size:11px; font-weight:600; }
   .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(100px, 1fr)); gap:12px 10px; padding:10px 14px 14px; }
   .gc { position:relative; cursor:pointer; text-align:center; }
@@ -130,14 +131,14 @@
   .gc .warn { position:absolute; top:4px; right:4px; width:20px; height:20px; border-radius:50%; background:#e8b43c; color:#1a1408; font-size:12px; font-weight:800; line-height:20px; box-shadow:0 0 0 2px #16130f; }
   .item .note.lost { color:#d9a090; }
   .item .note.moved { color:#9cc8ef; }
-  .card.missed { opacity:.6; }
+  .card.missed { opacity:.85; }
   .card.missed .no { color:var(--red); }
   .gc img, .pcards img, #zoom img { aspect-ratio:auto 200/374; }  /* keep the space while a picture loads */
   .gc img.broken, .pcards img.broken { visibility:hidden; }
   .gc .nm { font-size:12px; line-height:1.3; margin-top:5px; color:var(--dim); }
   .gc.have img { filter:grayscale(.85) brightness(.45); }
   .gc.have::after { content:'✔'; position:absolute; top:6px; right:6px; width:22px; height:22px; border-radius:50%; background:var(--green); color:#0c1a0c; font-size:14px; font-weight:800; line-height:22px; box-shadow:0 0 0 2px #16130f; }
-  .gc.have .nm { color:#968a76; }
+  .gc.have .nm { color:var(--dim); }
   .gc.need .nm, .gc.missable .nm { color:var(--text); }
   .gc.missed .badge { background:#5a2a22; }
   .gc .badge { position:absolute; top:4px; left:4px; }
@@ -165,7 +166,7 @@
   .pcards img { box-shadow:0 2px 6px rgba(0,0,0,.6); margin-bottom:3px; }
   .pcards img { width:72px; height:auto; border-radius:4px; display:block; }
   .pcards .have img { filter:grayscale(.7) brightness(.55); }
-  .pcards .have { color:#968a76; text-decoration:line-through; }
+  .pcards .have { color:var(--dim); text-decoration:line-through; }
   .offmap { padding:9px 14px 0; font-size:13px; color:var(--dim); }
   .offmap:empty { display:none; }
   #map { flex:1; background:#0d0b09; }
@@ -174,10 +175,10 @@
   .leaflet-popup-content-wrapper { background:linear-gradient(#2c241b,#1d1813); color:var(--text); border:1px solid #6b5a3a; border-radius:12px; box-shadow:0 14px 40px rgba(0,0,0,.8); }
   .leaflet-popup-tip { background:#1d1813; border:1px solid #6b5a3a; box-shadow:none; }
   .leaflet-popup-content { margin:12px 14px; font:13px/1.5 system-ui, sans-serif; min-width:220px; max-height:min(62vh, 520px); overflow:auto; }
-  .leaflet-popup-content h3 { margin:0 0 2px; font-size:15px; font-weight:700; padding-right:14px; }
+  .leaflet-popup-content h2 { margin:0 0 2px; font-size:15px; font-weight:700; padding-right:14px; }
   .leaflet-popup-content .pp { color:var(--dim); font-size:13px; }
   .leaflet-popup-content .pn { color:var(--soft); font-size:13px; margin-top:6px; }
-  .leaflet-popup-content h3 .tag { margin-left:6px; vertical-align:2px; }
+  .leaflet-popup-content h2 .tag { margin-left:6px; vertical-align:2px; }
   .leaflet-popup-content ul { margin:4px 0; padding-left:18px; }
   .leaflet-popup-content label { display:flex; align-items:center; gap:8px; margin-top:10px; padding-top:10px; border-top:1px solid var(--line); font-size:13px; cursor:pointer; }
   .leaflet-container a.leaflet-popup-close-button { color:var(--dim); top:6px; right:6px; }
@@ -206,19 +207,20 @@
     #zoom img { max-width:40%; }
   }
   @media (max-width:420px) { h1 img { display:none; } .btn.load { padding:0 10px; } }
+  #zoom:focus, .leaflet-popup-content:focus { outline:none; }
   @media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
 </style>
 </head>
 <body>
 <div id="drop">Drop your .sav file</div>
-<dialog id="clearDlg" class="dlg">
-  <h2>Clear everything?</h2>
+<dialog id="clearDlg" class="dlg" aria-labelledby="clearH">
+  <h2 id="clearH">Clear everything?</h2>
   <p>This removes the loaded save, your ticks and Geralt's placed spot from this browser. Your save files are not touched.</p>
   <form method="dialog" class="acts"><button class="btn" value="no" autofocus>Cancel</button><button class="btn danger" value="yes">Clear</button></form>
 </dialog>
-<dialog id="saveHelp" class="dlg">
+<dialog id="saveHelp" class="dlg" aria-labelledby="helpH">
   <form method="dialog"><button class="close" aria-label="Close">×</button></form>
-  <h2>Where are my saves?</h2>
+  <h2 id="helpH">Where are my saves?</h2>
   <p>Your save holds your card collection and quest progress. Loading it ticks off the cards you own, marks the ones you can no longer get, and shows where Geralt is. It's read in your browser and never uploaded.</p>
   <h3>Windows (Steam, GOG, Epic)</h3>
   <code>%USERPROFILE%\Documents\The Witcher 3\gamesaves</code>
@@ -230,16 +232,16 @@
   <p>Xbox, PlayStation and Switch saves can't be copied to a computer, so they can't be loaded here. Tick your cards by hand instead.</p>
   <p>Tip: paste a path into the file dialog's address bar to jump straight there. In Chrome or Edge, pick the folder once with "Choose your saves folder" and Load save will always take the newest save.</p>
 </dialog>
-<div id="app">
-  <aside id="side">
+<main id="app">
+  <section id="side" aria-label="Cards and places">
     <header>
       <div class="top">
         <div class="left"><h1><img src="icons/favicon.svg" alt=""> Gwent cards</h1><button class="btn clear" id="clearBtn" title="Remove the loaded save and all ticks from this browser">Clear</button></div>
         <span class="right"><button class="btn info" id="helpBtn" title="Where to find your saves" aria-label="Where to find your saves">i</button><button class="btn load" id="loadBtn" title="Read a .sav file in your browser">Load save</button></span>
       </div>
       <input type="file" id="file" accept=".sav" hidden>
-      <div id="saveInfo"></div>
-      <nav class="tabs" id="views"></nav>
+      <div id="saveInfo" aria-live="polite"></div>
+      <nav class="tabs" id="views" aria-label="Region"></nav>
       <div class="opts">
         <div class="orow">
           <label class="sw" title="Grey map markers for ordinary players who give one random card on your first win"><input type="checkbox" id="optGeneric"><i></i><b>Random players</b></label>
@@ -247,10 +249,10 @@
           <label class="sw" title="Hide cards you own and places you've finished"><input type="checkbox" id="optHideDone"><i></i><b>Hide owned</b></label>
         </div>
         <div class="orow">
-          <span class="ogrp" id="viewGrp"><span class="olab">View</span><span class="seg" id="mode"><button data-m="grid" title="Card pictures">▦ Cards</button><button data-m="list" title="Compact list">☰ List</button></span></span>
-          <span class="ogrp" id="sortChips"><span class="olab">Sort</span><span class="seg"><label title="Sort places by name"><input type="radio" name="sort" value="az"><span>A–Z</span></label><label id="nearChip" title="Sort places by distance from Geralt (from your save, or placed by double-clicking the map)"><input type="radio" name="sort" value="near"><span>Nearest</span></label></span><button class="mini-i" id="nearInfo" aria-expanded="false" title="How Nearest works">i</button></span>
+          <span class="ogrp" id="viewGrp"><span class="olab">View</span><span class="seg" id="mode" role="group" aria-label="View"><button data-m="grid" title="Card pictures">▦ Cards</button><button data-m="list" title="Compact list">☰ List</button></span></span>
+          <span class="ogrp" id="sortChips"><span class="olab">Sort</span><span class="seg" role="radiogroup" aria-label="Sort"><label title="Sort places by name"><input type="radio" name="sort" value="az"><span>A–Z</span></label><label id="nearChip" title="Sort places by distance from Geralt (from your save, or placed by double-clicking the map)"><input type="radio" name="sort" value="near"><span>Nearest</span></label></span><button class="mini-i" id="nearInfo" aria-expanded="false" title="How Nearest works">i</button></span>
         </div>
-        <div class="otip" id="nearTip" hidden>Nearest sorts places by distance from Geralt. His spot comes from your save file (where you saved), or you can place him yourself: double-click the map or drag the G marker. Without either, places are sorted A–Z.</div>
+        <div class="otip" id="nearTip" hidden>Nearest sorts places by distance from Geralt. His spot comes from your save file (where you saved), or you can place him yourself: double-click the map or drag the G marker. On a keyboard, move the map with the arrow keys and press G to put him in the middle. Without a position, or on a map he isn't on, places are sorted A–Z.</div>
       </div>
     </header>
     <div id="list"></div>
@@ -258,9 +260,9 @@
       <div class="offmap" id="offmap"></div>
       <div id="offline" aria-live="polite"></div>
     </footer>
-  </aside>
-  <div id="map"></div>
-</div>
+  </section>
+  <div id="map" role="region" aria-label="Map"></div>
+</main>
 <script>/*SAVEJS*/</script>
 <script>/*COORDSJS*/</script>
 <script src="missing.js"></script>
@@ -287,7 +289,7 @@ const OFFMAP = {
   v: '<b>Random cards:</b> every grey marker gives one random card the first time you beat that player. Beat most of them (about 80%) to get all non-unique cards.',
   s: '<b>Random cards:</b> grey markers give one random card on first win.',
   t: 'Grey markers give Skellige deck cards on first win. Nothing here is needed for Collect \'Em All.',
-  cards: 'Red frame: can be missed. Crossed out: can no longer be won. Click a card for where to get it or to tick it. Cards without a listed source are random rewards.',
+  cards: 'Red frame: can be missed. Crossed out: can no longer be won. Click a card for where to get it or to tick it. Cards without a listed place are random rewards or come with a deck.',
 };
 const FACTION_ORDER = ['Leader','Neutral','Northern Realms','Nilfgaard',"Scoia'tael",'Monsters','Skellige'];
 const $ = id => document.getElementById(id);
@@ -317,8 +319,16 @@ const store = (k, v) => { try { return v === undefined ? JSON.parse(localStorage
 const done = store('gwentDone') || {};          // spot id -> manually ticked
 const ticks = store('gwentCardTicks') || {};    // card name -> manual override (true/false)
 // Save result: uploaded in the page, else written by tools/check-save.mjs (missing.js).
-let SAVE = store('gwentSave') || (window.GWENT_SAVE && store('gwentCleared') !== GWENT_SAVE.save + GWENT_SAVE.date ? { save: GWENT_SAVE.save, date: GWENT_SAVE.date, have: GWENT_SAVE.have, facts: GWENT_SAVE.facts || {}, factList: GWENT_SAVE.factList, pos: GWENT_SAVE.pos || null } : null);
+let SAVE = store('gwentSave');
 if (SAVE && !Array.isArray(SAVE.have)) SAVE = null;
+{ // the checker's save is used when nothing was uploaded, or when it is newer than the uploaded one
+  const G = window.GWENT_SAVE;
+  if (G && Array.isArray(G.have) && store('gwentCleared') !== G.save + G.date && (!SAVE || (SAVE.time && G.time > SAVE.time))) {
+    const newer = !!SAVE;
+    SAVE = { save: G.save, date: G.date, time: G.time, have: G.have, facts: G.facts || {}, factList: G.factList, pos: G.pos || null };
+    if (newer) { for (const k of Object.keys(ticks)) delete ticks[k]; store('gwentCardTicks', ticks); store('gwentSave', SAVE); }
+  }
+}
 const SHORT = { w:'White Orchard', v:'Velen', s:'Skellige', t:'Toussaint', cards:'All cards' };
 let view = [new URLSearchParams(location.search).get('m'), store('gwentView')].find(k => k && Object.hasOwn(SHORT, k)) || 'v';
 let map, layer, curMap = null;
@@ -333,10 +343,13 @@ const byName = Object.fromEntries(CARDS.map(c => [key(c.n), c]));
 let selCard = null;
 const collapsed = {};   // faction name -> true when its group is closed; not stored, so every visit starts with all open
 localStorage.removeItem('gwentCollapsed');
-const spotDone = s => {
+const ownsAll = s => {
   const known = s.cards.filter(c => knownCard.has(key(cardName(c))));
-  return !!done[s.id] || (known.length > 0 && known.every(hasCard));
+  return known.length > 0 && known.every(hasCard);
 };
+const spotDone = s => !!done[s.id] || ownsAll(s);
+// Done box of a place: fixed on once you own every card there
+const doneBox = s => `<input type="checkbox" data-id="${s.id}" ${spotDone(s) ? 'checked' : ''} ${ownsAll(s) ? 'disabled title="You own every card here"' : ''}`;
 const sources = {};
 for (const s of SPOTS) for (const c of s.cards) (sources[key(cardName(c))] ||= []).push(s);
 recompute();
@@ -387,7 +400,8 @@ document.addEventListener('click', e => {
   e.preventDefault();
   if (a.dataset.act === 'folder') pickFolder();
   if (a.dataset.act === 'geralt') resetGeralt();
-  if (a.dataset.act === 'forget') { saveDir = null; setDir(null); saveInfo(); }
+  if (a.dataset.act === 'forget') { saveDir = null; setDir(null).catch(() => {}); saveInfo(); }
+  if (a.dataset.act !== 'folder') $('loadBtn').focus();  // the link itself is gone
 });
 // Clear: forget the save, ticks and placed Geralt; the local missing.js summary stays hidden until it changes
 $('clearBtn').onclick = () => { $('clearDlg').returnValue = ''; $('clearDlg').showModal(); };
@@ -418,7 +432,9 @@ async function loadSave(file) {
   try {
     const buf = await file.arrayBuffer(), owned = GwentSave.readCollection(buf);
     const have = [...new Set(CARDS.filter(c => c.i.some(i => owned[i])).map(c => c.n))];
-    SAVE = { save: file.name, date: new Date(file.lastModified).toLocaleString(), have, facts: GwentSave.readFacts(buf, RULE_FACTS), factList: RULE_FACTS, pos: playerFromSave(buf) };
+    // a save without cards the last one had is another playthrough (or an earlier point): its places aren't done
+    if (SAVE && SAVE.have.some(n => !have.includes(n))) { for (const k of Object.keys(done)) delete done[k]; store('gwentDone', done); }
+    SAVE = { save: file.name, date: new Date(file.lastModified).toLocaleString(), time: file.lastModified, have, facts: GwentSave.readFacts(buf, RULE_FACTS), factList: RULE_FACTS, pos: playerFromSave(buf) };
     store('gwentSave', SAVE);
     for (const k of Object.keys(ticks)) delete ticks[k];  // a fresh save replaces manual overrides
     store('gwentCardTicks', ticks);
@@ -463,12 +479,12 @@ document.querySelectorAll('input[name=sort]').forEach(r => { r.checked = r.value
 
 const marker = (c, kind, s, isDone) => L.marker(c, { icon: GwentIcons[kind]({ missable: !!(s && s.missable), unsure: !!(s && s.unsure), done: isDone }) });
 
-const cardHtml = c => hasCard(c) ? `<s style="opacity:.6">${esc(nice(c))}</s>` : esc(nice(c));
+const cardHtml = c => hasCard(c) ? `<s style="opacity:.85">${esc(nice(c))}</s>` : esc(nice(c));
 function popupHtml(s) {
   const imgs = s.cards.map(c => { const k = byName[key(cardName(c))]; return k && k.a ? `<figure class="${hasCard(c) ? 'have' : ''}"><img src="${esc(k.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="">${esc(nice(c))}</figure>` : `<figure>${cardHtml(c)}</figure>`; }).join('');
-  return `<h3>${wk(title(s), s.t.replace(/ \(buy\)$/, ''))}${spotTag(s)}${dlcTag(s)}</h3><div class="pp">${placeHtml(s.place)}</div><div class="pcards">${imgs}</div>` + needsHtml(s)
+  return `<h2>${wk(title(s), s.t.replace(/ \(buy\)$/, ''))}${spotTag(s)}${dlcTag(s)}</h2><div class="pp">${placeHtml(s.place)}</div><div class="pcards">${imgs}</div>` + needsHtml(s)
     + (spotNote(s) ? `<div class="pn">${linkify(spotNote(s))}</div>` : '') + unsureNote(s)
-    + `<label><input type="checkbox" data-id="${s.id}" ${spotDone(s) ? 'checked' : ''}> Done</label>`;
+    + `<label>${doneBox(s)}> ${ownsAll(s) ? 'Done: you own every card here' : 'Done'}</label>`;
 }
 
 // witcher3map tiles are TMS; CRS.Simple tiles need y flipped by hand
@@ -556,9 +572,19 @@ function ensureMap(k) {
   L.control.attribution({ position: 'bottomleft', prefix: false }).addAttribution('Map: <a href="https://witcher3map.com/" target="_blank" rel="noopener">witcher3map.com</a>').addTo(map);
   map.setView(M.center, M.zoom);
   map.on('popupopen', e => {
-    const cb = e.popup.getElement().querySelector('input[data-id]');
-    if (cb) cb.onchange = () => { if (cb.checked) done[cb.dataset.id] = true; else delete done[cb.dataset.id]; store('gwentDone', done); render(); };
+    const box = e.popup.getElement(), cb = box.querySelector('input[data-id]'), content = box.querySelector('.leaflet-popup-content');
+    content.tabIndex = -1; if (document.activeElement && document.activeElement.closest('.leaflet-marker-icon')) content.focus({ preventScroll: true });
+    if (cb) cb.onchange = () => { if (cb.checked) done[cb.dataset.id] = true; else delete done[cb.dataset.id]; store('gwentDone', done); render();
+      const pop = openSpot(cb.dataset.id), again = pop && pop.getElement().querySelector('input[data-id]'); (again || $('map')).focus({ preventScroll: true }); };  // not by selector: the old popup is still fading out
   });
+  map.on('popupclose', e => {  // keyboard: back to the marker it belongs to
+    const m = e.popup._source, el = e.popup.getElement();
+    if (el && el.contains(document.activeElement) && m && m.getElement()) m.getElement().focus({ preventScroll: true });
+  });
+  $('map').onkeydown = e => {
+    if (e.key === 'Escape') map.closePopup();  // Leaflet only does this while the map itself has focus
+    if ((e.key === 'g' || e.key === 'G') && !e.ctrlKey && !e.metaKey && !e.altKey) setGeralt(map.getCenter());
+  };
 }
 
 function goTo(s) {
@@ -569,7 +595,7 @@ function goTo(s) {
 // select a card: show it large and move the map to where you get it
 function selectCard(c) {
   selCard = c.n;
-  const src = (sources[key(c.n)] || []).filter(s => MAPS[s.m]);
+  const src = activeSources(c).filter(s => MAPS[s.m]);
   const onMap = src.filter(s => s.m === curMap);
   const target = onMap.length ? curMap : src.length ? src[0].m : curMap;
   if (target) ensureMap(target);
@@ -579,6 +605,7 @@ function selectCard(c) {
   showZoom(c);
   focusSpots(src.filter(s => s.m === target), false);
 }
+let zoomAt = 0;  // scroll position when the enlarged card opened
 const markSelected = () => document.querySelectorAll('#list [data-n]').forEach(e => e.classList.toggle('sel', e.dataset.n === selCard));
 // the selected card, enlarged in place over its own tile; closes on a click elsewhere, scrolling or Esc
 function showZoom(c) {
@@ -586,13 +613,13 @@ function showZoom(c) {
   const anchor = [...document.querySelectorAll('#list [data-n]')].find(e => e.dataset.n === c.n);
   if (!anchor) return hideZoom();  // its tile was just hidden: drop the selection too
   const { src, text } = cardSources(c), own = hasCard(c.n), st = cardStatus(c);
-  const z = document.createElement('div'); z.id = 'zoom';
+  const z = document.createElement('div'); z.id = 'zoom'; z.tabIndex = -1; z.setAttribute('role', 'dialog'); z.setAttribute('aria-label', nice(c.n));
   z.innerHTML = `<img src="${esc(c.a)}" alt=""><div class="zi"><div class="t">${wk(nice(c.n), 'card:' + c.n)}</div>`
     + `<span class="own ${own ? 'y' : 'n'}">${own ? '✔ Owned' : st === 'missed' ? 'Missed: can no longer be won' : 'Missing'}</span>${own || st === 'missed' ? '' : statusTag(st)}${c.d ? `<span class="tag dlc">${esc(c.d)}</span>` : ''}`
     + `<div class="src">${src.length ? src.map((s, i) => `<${MAPS[s.m] ? 'a href="#"' : 'span'} class="zs" data-i="${i}">${how(s)}: ${esc(title(s))}, ${esc(s.place)}</${MAPS[s.m] ? 'a' : 'span'}>${needsHtml(s)}${spotNote(s) ? `<div class="zn">${linkify(spotNote(s))}</div>` : ''}${unsureNote(s)}`).join('') : esc(text)}</div>`
     + `<label class="zt"><input type="checkbox" ${own ? 'checked' : ''}> I have this card</label></div>`;
   document.body.appendChild(z);
-  z.querySelector('input').onchange = e => { ticks[c.n] = e.target.checked; store('gwentCardTicks', ticks); render(); showZoom(c); };
+  z.querySelector('input').onchange = e => { ticks[c.n] = e.target.checked; store('gwentCardTicks', ticks); render(); showZoom(c); const box = document.querySelector('#zoom input'); if (box) box.focus({ preventScroll: true }); };
   z.querySelectorAll('a[data-i]').forEach(a => a.onclick = e => {
     e.preventDefault();
     const s = src[+a.dataset.i];
@@ -605,14 +632,27 @@ function showZoom(c) {
   z.style.left = left + 'px'; z.style.top = top + 'px';
   z.style.transformOrigin = `${r.left + r.width / 2 - left}px ${r.top + r.height / 2 - top}px`;
   requestAnimationFrame(() => z.classList.add('on'));
+  zoomAt = scrolled();
+  z.focus({ preventScroll: true });
+  z.onkeydown = e => {  // Tab stays inside; Esc closes it and goes back to the card
+    if (e.key !== 'Tab') return;
+    const f = [...z.querySelectorAll('a[href], input')], i = f.indexOf(document.activeElement);
+    if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
+  };
 }
 function hideZoom(keepSel) {
-  const z = $('zoom'); if (z) z.remove();
+  const z = $('zoom');
+  if (z) {
+    const back = z.contains(document.activeElement) && [...document.querySelectorAll('#list [data-n]')].find(e => e.dataset.n === selCard);
+    z.remove(); if (back) back.focus({ preventScroll: true });
+  }
   if (!keepSel && selCard) { selCard = null; markSelected(); layer.eachLayer(l => { if (l.isHl) layer.removeLayer(l); }); }  // no full redraw: it would swallow a click on a marker
 }
 addEventListener('pointerdown', e => { if ($('zoom') && !e.target.closest('#zoom, #list [data-n]')) hideZoom(); }, true);
 addEventListener('keydown', e => { if (e.key === 'Escape') hideZoom(); });
-for (const id of ['list', 'side']) $(id).addEventListener('scroll', () => hideZoom(), { passive: true });  // on phones #side scrolls
+// scrolling closes it, but only if the list really moved: a late scroll event from before it opened doesn't count. On phones #side scrolls.
+const scrolled = () => $('list').scrollTop + $('side').scrollTop;
+for (const id of ['list', 'side']) $(id).addEventListener('scroll', () => { if ($('zoom') && Math.abs(scrolled() - zoomAt) > 2) hideZoom(); }, { passive: true });
 $('map').addEventListener('wheel', () => hideZoom(), { passive: true });
 function focusSpots(spots, popup) {
   if (!spots.length) return;
@@ -621,7 +661,12 @@ function focusSpots(spots, popup) {
   const z = 3.5;  // close enough to see the town, far enough to see the region around it
   if (spots.length === 1) map.flyTo(spots[0].c, z, { duration: .6 });
   else map.flyToBounds(L.latLngBounds(spots.map(s => s.c)), { padding: [80, 80], maxZoom: z, duration: .6 });
-  if (popup) map.once('moveend', () => layer.eachLayer(l => { if (l.spotId === spots[0].id) l.openPopup(); }));
+  if (popup) map.once('moveend', () => openSpot(spots[0].id));
+}
+// opens a place's popup and returns it (null when the place is hidden)
+function openSpot(id) {
+  const m = layer.getLayers().find(l => l.spotId === id);
+  return m ? m.openPopup().getPopup() : null;
 }
 
 function drawMarkers() {
@@ -631,17 +676,18 @@ function drawMarkers() {
   if (pos && pos.m === curMap) {
     const g = L.marker(pos.c, { icon: L.divIcon({ className: 'geralt', html: '<div>G</div>', iconSize: [26, 26] }), zIndexOffset: 2000, draggable: true })
       .bindTooltip(pos.manual ? 'Geralt, placed by you. Drag him or double-click the map to move him.' : 'Geralt, where your save was made. Drag him or double-click the map to move him.').addTo(layer);
+    g.getElement().setAttribute('aria-label', 'Geralt');
     g.on('dragend', () => setGeralt(g.getLatLng()));
   }
   const showDlc = $('optDlc').checked, hideDone = $('optHideDone').checked;
   if ($('optGeneric').checked) for (const g of (GENERIC[curMap] || []))
-    marker(g.c, 'player', null, false).bindPopup(`<h3>Gwent player</h3><div class="pp">${esc(g.who)}</div><div class="pn">One random card the first time you win.</div>`).addTo(layer);
+    marker(g.c, 'player', null, false).bindPopup(`<h2>Gwent player</h2><div class="pp">${esc(g.who)}</div><div class="pn">One random card the first time you win.</div>`).addTo(layer).getElement().setAttribute('aria-label', 'Gwent player');
   for (const s of SPOTS.filter(s => s.m === curMap && (showDlc || !s.dlc))) {
     const isDone = spotDone(s), hl = selCard && s.cards.some(x => key(cardName(x)) === key(selCard));
     if (hl) L.marker(s.c, { icon: L.divIcon({ className: 'hl', html: '<div></div>', iconSize: [64, 64] }), interactive: false, keyboard: false, zIndexOffset: -1000 }).addTo(layer).isHl = true;
     if (hideDone && isDone && !hl) continue;
     const m = marker(s.c, s.kind === 'shop' ? 'shop' : 'quest', s, isDone || spotState(s) === 'lost').bindTooltip(esc(s.t)).bindPopup(() => popupHtml(s)).addTo(layer);
-    m.spotId = s.id;
+    m.spotId = s.id; m.getElement().setAttribute('aria-label', title(s) + ', ' + s.place);
   }
 }
 
@@ -656,7 +702,7 @@ function cardTile(c, inSpot) {
   const st = cardStatus(c), el = document.createElement('div');
   el.className = 'gc ' + st + (selCard === c.n ? ' sel' : ''); el.dataset.n = c.n; asButton(el);
   el.title = c.n + { have: ' (owned)', missed: ' (missed: can no longer be won)', missable: ' (missing, missable)', need: ' (missing)' }[st];
-  el.innerHTML = `<img src="${esc(c.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="${esc(c.n)}">${!inSpot && (st === 'missed' || st === 'missable') ? statusTag(st).replace('class="tag', 'class="badge tag') : ''}${st !== 'have' && cardUnsure(c) ? '<span class="warn" title="Unconfirmed source: see where to get it">⚠</span>' : ''}<div class="nm">${esc(nice(c.n))}</div>`;
+  el.innerHTML = `<img src="${esc(c.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="">${!inSpot && (st === 'missed' || st === 'missable') ? statusTag(st).replace('class="tag', 'class="badge tag') : ''}${st !== 'have' && cardUnsure(c) ? '<span class="warn" title="Unconfirmed source: see where to get it">⚠</span>' : ''}<div class="nm">${esc(nice(c.n))}</div>`;
   el.onclick = e => { e.stopPropagation(); selectCard(c); };
   return el;
 }
@@ -688,19 +734,18 @@ function renderSpots() {
     const isDone = spotDone(s);
     if (hideDone && isDone) continue;
     const row = document.createElement('div');
-    row.className = 'item' + (isDone ? ' done' : ''); row.tabIndex = 0;
+    row.className = 'item' + (isDone ? ' done' : ''); row.tabIndex = 0; row.dataset.id = s.id;
     const head = `<div class="t">${wk(title(s), s.t.replace(/ \(buy\)$/, ''))}${spotTag(s)}${s.kind === 'shop' ? '<span class="tag dlc">Shop</span>' : ''}${dlcTag(s)}</div><div class="p">${placeHtml(s.place)}</div>`;
     if (mode === 'grid') {
       row.className += ' spotcards';
-      row.innerHTML = `<input type="checkbox" ${isDone ? 'checked' : ''}><div style="flex:1">${head}${needsHtml(s)}${spotNote(s) ? `<div class="note${spotState(s) && !spotDone(s) ? ' ' + spotState(s) : ''}">${linkify(spotNote(s))}</div>` : ''}${unsureNote(s)}<div class="grid mini"></div></div>`;
+      row.innerHTML = `${doneBox(s)} aria-label="Done: ${esc(title(s))}"><div style="flex:1">${head}${needsHtml(s)}${spotNote(s) ? `<div class="note${spotState(s) && !spotDone(s) ? ' ' + spotState(s) : ''}">${linkify(spotNote(s))}</div>` : ''}${unsureNote(s)}<div class="grid mini"></div></div>`;
       const g = row.querySelector('.grid');
       for (const name of s.cards) {
         const c = byName[key(cardName(name))];
         if (c && c.a) g.appendChild(cardTile(c, true));
         else { const x = document.createElement('div'); x.className = 'gc txt'; x.textContent = name; g.appendChild(x); }
       }
-    } else row.innerHTML = `<input type="checkbox" ${isDone ? 'checked' : ''}><div>${head}<div class="c">${s.cards.map(cardHtml).join(' · ')}</div></div>`;
-    row.querySelector('input').setAttribute('aria-label', 'Done: ' + title(s));
+    } else row.innerHTML = `${doneBox(s)} aria-label="Done: ${esc(title(s))}"><div>${head}<div class="c">${s.cards.map(cardHtml).join(' · ')}</div></div>`;
     row.querySelector('input').onclick = e => { e.stopPropagation(); if (e.target.checked) done[s.id] = true; else delete done[s.id]; store('gwentDone', done); render(); };
     row.onclick = () => goTo(s);
     list.appendChild(row);
@@ -717,9 +762,11 @@ function spotState(s) {
   return null;
 }
 // have / missed (every source lost) / missable / need
+// (without the expansions their places don't count: a card only they still offer is missed)
+const activeSources = c => (sources[key(c.n)] || []).filter(s => $('optDlc').checked || !s.dlc);
 function cardStatus(c) {
   if (hasCard(c.n)) return 'have';
-  const src = sources[key(c.n)] || [];
+  const src = activeSources(c);
   if (src.length && src.every(s => spotState(s) === 'lost')) return 'missed';
   return src.some(s => s.missable && spotState(s) !== 'lost') ? 'missable' : 'need';
 }
@@ -729,7 +776,7 @@ const spotTag = s => { const st = spotState(s); return (spotDone(s) ? '' : st ==
 const unsureTag = s => s.unsure ? `<span class="tag unsure" title="${esc(s.unsure)}">⚠ Unconfirmed</span>` : '';
 const unsureNote = s => s.unsure ? `<div class="unsure">⚠ Unconfirmed: ${esc(s.unsure)}</div>` : '';
 // a card whose every known source has an open question
-const cardUnsure = c => { const src = sources[key(c.n)] || []; return src.length > 0 && src.every(s => s.unsure); };
+const cardUnsure = c => { const src = activeSources(c); return src.length > 0 && src.every(s => s.unsure); };
 const how = s => s.kind === 'shop' ? 'Buy' : s.kind === 'loot' ? 'Find' : 'Win';
 // requirements before an opponent plays: each need is met by any listed card owned or save fact set.
 // true / false, or null when unknown (no save, or the save was loaded before this fact was read)
@@ -747,8 +794,8 @@ const spotLocked = s => (s.needs || []).some(n => needMet(n) === false);
 const spotNote = s => spotState(s) === 'moved' ? RULES[s.id].note : spotState(s) === 'lost' && !spotDone(s) ? 'No longer available in your game. ' + (s.note || '') : (s.note || '');
 
 function cardSources(c) {
-  const src = sources[key(c.n)] || [];
-  return { src, text: src.length ? null : 'Random reward from gwent players or merchant stock' };
+  const src = activeSources(c);
+  return { src, text: src.length ? null : c.s || 'Random reward from gwent players or merchant stock' };
 }
 
 function renderCards() {
@@ -760,7 +807,7 @@ function renderCards() {
     if (!group.length) continue;
     const have = group.filter(c => hasCard(c.n)).length;
     const shut = !!collapsed[f];
-    const h = document.createElement('div'); h.className = 'grp toggle' + (shut ? ' shut' : '');
+    const h = document.createElement('div'); h.className = 'grp toggle' + (shut ? ' shut' : ''); h.dataset.f = f;
     h.innerHTML = `<i>${shut ? '▸' : '▾'}</i> ${esc(f)} <span>${have} / ${group.length}</span>`; list.appendChild(h);
     asButton(h); h.setAttribute('aria-expanded', !shut);
     h.onclick = () => { if (shut) delete collapsed[f]; else collapsed[f] = true; render(); };
@@ -785,8 +832,17 @@ function renderCards() {
   list.scrollTop = top;
 }
 
+// the list is rebuilt on every change: find the focused thing again afterwards, so the keyboard keeps its place
+function listFocus() {
+  const a = document.activeElement;
+  if (!$('list').contains(a)) return null;
+  const at = (el, ks) => ks.map(k => el.dataset[k] ? `[data-${k}="${CSS.escape(el.dataset[k])}"]` : '').join('');
+  const row = a.closest('.item'), own = a.matches('input') ? ' input' : a !== row ? ' ' + at(a, ['n', 'f']) : '';
+  return (row ? '.item' + at(row, ['id']) : '') + own;
+}
 function render() {
   hideZoom(true);
+  const focused = listFocus();
   [...views.children].forEach(b => { b.classList.toggle('on', b.dataset.k === view); b.setAttribute('aria-pressed', b.dataset.k === view); });
   document.querySelectorAll('#mode button').forEach(b => { b.classList.toggle('on', b.dataset.m === mode); b.setAttribute('aria-pressed', b.dataset.m === mode); });
   $('sortChips').style.display = view !== 'cards' ? '' : 'none';
@@ -797,6 +853,7 @@ function render() {
   drawMarkers();
   if (view === 'cards') renderCards(); else renderSpots();
   $('offmap').innerHTML = OFFMAP[view] || '';
+  if (focused && focused.trim()) { const el = $('list').querySelector(focused); if (el) el.focus({ preventScroll: true }); }
 }
 render();
 </script>

@@ -173,7 +173,7 @@
   "name": "Bovine Defense Force",
   "faction": "Neutral",
   "leader": false,
-  "dlc": "Hearts of Stone"
+  "dlc": "bonus"
  },
  {
   "index": 22,
@@ -1429,7 +1429,7 @@
   "name": "Hemdall",
   "faction": "Skellige",
   "leader": false,
-  "dlc": "Blood and Wine"
+  "dlc": "bonus"
  },
  {
   "index": 501,
@@ -1541,7 +1541,7 @@
   "name": "Transformed Vildkaarl",
   "faction": "Skellige",
   "leader": false,
-  "dlc": "Blood and Wine"
+  "dlc": "bonus"
  },
  {
   "index": 515,
@@ -1557,7 +1557,7 @@
   "name": "Transformed Young Vildkaarl",
   "faction": "Skellige",
   "leader": false,
-  "dlc": "Blood and Wine"
+  "dlc": "bonus"
  },
  {
   "index": 517,
