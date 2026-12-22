@@ -29,7 +29,7 @@ Layout: `src/` holds the page source (`template.html`, `sw-template.js`, `gwent-
 - `data/wiki.json`: verified witcher.fandom.com page titles for card, quest, person and place links (Fandom wiki, never Fextralife). Regenerate with `node tools/build-wiki-links.mjs` after adding spots; names without a page link to a wiki search.
 - `data/missables.json`: when missable opponents stop being available (see Missed cards).
 - `tools/w3lib.mjs`: xml.bundle and w3strings readers. The save reader is `src/gwent-save.js`, shared by the page and the tools.
-- `data/witcher3map-markers.json`: marker data from witcher3map.com (CC BY-NC-SA). Map tiles are zoom 0-4 of the witcher3map tile set (CC BY-NC-SA), stored only in the R2 bucket `witcher3-gwent-tiles`; `src/worker.mjs` serves `/tiles/*` from it and nothing depends on GitHub at runtime. They are not in git: `npm run fetch-tiles` downloads them from R2 into `tiles/` for `npm run serve`, and `npm run sync-tiles` uploads that folder to R2.
+- `data/witcher3map-markers.json`: marker data from witcher3map.com (CC BY-NC-SA). Map tiles are zoom 0-4 of the witcher3map tile set (CC BY-NC-SA), stored only in the R2 bucket `witcher3-gwent-tiles`; `src/worker.mjs` serves `/tiles/*` from it and nothing depends on GitHub at runtime. They are not in git: `npm run fetch-tiles` downloads them from R2 into `tiles/` for `npm run serve`, and `npm run sync-tiles` uploads that folder to R2. That upload uses `wrangler` and is the one allowed exception to the no-`wrangler`-uploads rule: run it only when the tiles have changed and R2 needs the new version, never as a routine step.
 
 ## Missed cards
 
