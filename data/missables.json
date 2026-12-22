@@ -5,7 +5,7 @@
       "q002_prologue_point_of_no_return"
     ],
     "why": "Set when you leave White Orchard for Vizima. Aldert Geert does not come with you.",
-    "note": "Aldert is gone. His Zoltan card is in the container with his unfinished book under his body at the Hanged Man's Tree in Velen (bugfix phase 'Missing Zoltan Card', only if you never got the card)."
+    "note": "Aldert is gone. His Zoltan card is in the container with his unfinished book under his body at the Hanged Man's Tree in Velen."
   },
   "wo-elsa": {
     "lost": [
@@ -21,28 +21,28 @@
       "q107_baron_hanged"
     ],
     "why": "cg100_no_mans_land waits for Return to Crookback Bog to end (q107_complete or q107_failed) or for the story to move past it (q402_escort_completed, set when you sail to the Isle of Mists). If you promised to help the children (q105_will_help_children) it waits further for the hanging (q107_baron_hanged). Family Matters alone does not end it.",
-    "note": "The Baron is gone. The gwent dialog is cut and his card appears in a locker with his notes (cg100_barons_notes) in his rooms at Crow's Perch; on the help-the-children path only after you learn he hanged himself."
+    "note": "The Baron is gone. His card appears in a locker with his notes in his rooms at Crow's Perch; on the help-the-children path only after you learn he hanged himself."
   },
   "v-olivier": {
     "moved": [
       "q309_saw_olivier_dead"
     ],
     "why": "Set when Olivier dies in Now or Never and Geralt sees the body.",
-    "note": "Olivier is dead. His Tibor card is in a stash (cg300_oliviers_card_stash) in the room next to the bar at the Kingfisher. A replacement innkeep later plays ordinary games there for random rewards."
+    "note": "Olivier is dead. His Tibor card is in a stash in the room next to the bar at the Kingfisher. A replacement innkeep later plays ordinary games there for random rewards."
   },
   "v-thaler": {
     "moved": [
       "mq3035_fdb_roche_talar_dead"
     ],
     "why": "Set in Reason of State when Roche and Thaler are killed (siding with Dijkstra). cg300_talar_omitted only means Roche was beaten before A Deadly Plot; Thaler then gets his own quest (Gwent: Playing Thaler) and is still playable.",
-    "note": "Thaler is dead. His Geralt card is in a locker (cg100_talar_card_locker) at the Seven Cats Inn. In the Old Pals branch the objective then waits for the wrong card and never ticks off; that is a game bug, the card itself is fine."
+    "note": "Thaler is dead. His Geralt card is in a locker at the Seven Cats Inn. In the Old Pals branch the objective then waits for the wrong card and never ticks off; that is a game bug, the card itself is fine."
   },
   "v-roche": {
     "moved": [
       "mq3035_fdb_roche_talar_dead"
     ],
     "why": "Set in Reason of State when Roche and Thaler are killed.",
-    "note": "Roche is dead. His Saesenthessis card is with his notes (cg300_roches_list) in a stash at the Temerian Partisan Hideout."
+    "note": "Roche is dead. His Saesenthessis card is with his notes in a stash at the Temerian Partisan Hideout."
   },
   "v-dijkstra": {
     "moved": [
@@ -61,7 +61,7 @@
       "witcher3_game_finished"
     ],
     "why": "cg_card_minigame_meta moves Lambert's card when he dies in The Battle of Kaer Morhen, when Keira saved him there and the battle is over, or when the game ends.",
-    "note": "Lambert can no longer be played. His Triss card is in a locker (cg300_lamberts_card_locker) in the Kaer Morhen keep."
+    "note": "Lambert can no longer be played. His Triss card is in a locker in the Kaer Morhen keep."
   },
   "v-highstakes": {
     "lost": [
@@ -93,6 +93,6 @@
       "q210_lugos_dead"
     ],
     "why": "Set during Battle Preparations (quest file q210_precanaris), where Madman Lugos dies unless Svanrige is king.",
-    "note": "Madman Lugos is dead. His Katakan card is in a locker (cg200_lugos_the_mad_card_locker) at Kaer Muire."
+    "note": "Madman Lugos is dead. His Katakan card is in a locker at Kaer Muire."
   }
 }

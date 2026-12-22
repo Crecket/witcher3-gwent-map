@@ -11,62 +11,69 @@
 <style>/*LEAFLETCSS*/</style>
 <script>/*LEAFLETJS*/</script>
 <style>
-  :root { --bg:#16130f; --panel:#201b15; --line:#3a3127; --text:#e8dfcf; --dim:#9c8f7c; --gold:#e0b13a; --blue:#5aa9e6; --grey:#8a8a8a; --red:#e07a5f; --green:#7cc576; }
+  :root { color-scheme:dark; --bg:#16130f; --panel:#201b15; --line:#3a3127; --text:#e8dfcf; --dim:#b5a892; --soft:#d0c5b2; --gold:#e0b13a; --blue:#5aa9e6; --grey:#8a8a8a; --red:#e07a5f; --green:#7cc576; }
   * { box-sizing:border-box; }
-  html,body { margin:0; height:100%; background:var(--bg); color:var(--text); font:14px/1.4 system-ui, sans-serif; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--text); font:14px/1.5 system-ui, sans-serif; }
   #app { display:flex; height:100%; }
-  #side { width:400px; flex:none; display:flex; flex-direction:column; border-right:1px solid var(--line); background:var(--panel); }
+  #side { width:clamp(400px, 38vw, 560px); flex:none; display:flex; flex-direction:column; border-right:1px solid var(--line); background:var(--panel); }
   #side header { padding:14px 14px 10px; border-bottom:1px solid var(--line); display:flex; flex-direction:column; gap:10px; }
   .top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
-  h1 { font-size:17px; margin:0; display:flex; align-items:center; gap:8px; letter-spacing:.02em; }
+  h1 { font-size:18px; margin:0; display:flex; align-items:center; gap:8px; white-space:nowrap; }
   h1 img { width:26px; height:26px; }
-  .btn { background:#2b241c; color:var(--text); border:1px solid var(--line); padding:6px 10px; border-radius:6px; cursor:pointer; font-size:12px; }
-  .btn.load { background:transparent; border-color:var(--gold); color:var(--gold); font-weight:600; }
-  .btn.load:hover { background:rgba(224,177,58,.12); }
-  .btn.info { width:28px; height:28px; padding:0; border-radius:50%; border-color:var(--gold); background:transparent; color:var(--gold); font:700 14px/26px Georgia, serif; margin-right:6px; }
-  .btn.info:hover { background:rgba(224,177,58,.12); }
-  #saveHelp { max-width:min(520px, calc(100vw - 32px)); padding:18px 20px; border-radius:12px; background:linear-gradient(#2c241b,#1d1813); color:var(--text); border:1px solid #6b5a3a; box-shadow:0 18px 50px rgba(0,0,0,.85); font-size:13px; line-height:1.45; }
-  #saveHelp::backdrop { background:rgba(0,0,0,.55); }
-  #saveHelp h2 { margin:0 0 8px; font-size:16px; color:var(--gold); }
-  #saveHelp h3 { margin:14px 0 4px; font-size:13px; }
-  #saveHelp p { margin:0 0 6px; color:var(--dim); }
-  #saveHelp code { display:block; background:#16130f; border:1px solid var(--line); border-radius:6px; padding:5px 8px; margin:3px 0 6px; font-size:12px; color:var(--text); word-break:break-all; user-select:all; }
-  #saveHelp .close { float:right; background:none; border:none; color:var(--dim); font-size:20px; cursor:pointer; line-height:1; }
-  #saveInfo { font-size:12px; color:var(--dim); }
+  button { font-family:inherit; }
+  input[type=checkbox] { accent-color:var(--gold); width:16px; height:16px; flex:none; cursor:pointer; }
+  :focus-visible, input:focus-visible + i, input:focus-visible + span { outline:2px solid var(--gold); outline-offset:2px; }
+  .btn { height:32px; background:#2b241c; color:var(--text); border:1px solid #57493a; padding:0 12px; border-radius:6px; cursor:pointer; font-size:13px; white-space:nowrap; }
+  .btn:hover { border-color:#8a7d66; }
+  .btn:disabled { opacity:.45; cursor:default; border-color:var(--line); }
+  .btn.clear { height:26px; padding:0 10px; font-size:12px; background:none; color:var(--dim); }
+  .btn.clear:not(:disabled):hover { color:var(--red); border-color:var(--red); }
+  .btn.danger { background:var(--red); border-color:var(--red); color:#1a0f0b; font-weight:600; }
+  .top .left, .top .right { display:flex; align-items:center; gap:10px; }
+  .btn.load { background:var(--gold); border-color:var(--gold); color:#16130f; font-weight:600; }
+  .btn.load:hover { background:#ecc257; border-color:#ecc257; }
+  .btn.info { width:32px; padding:0; border-radius:50%; background:none; color:var(--gold); font:700 15px/30px Georgia, serif; }
+  .dlg { max-width:min(520px, calc(100vw - 32px)); padding:18px 20px; border-radius:12px; background:linear-gradient(#2c241b,#1d1813); color:var(--text); border:1px solid #6b5a3a; box-shadow:0 18px 50px rgba(0,0,0,.85); font-size:14px; line-height:1.5; }
+  .dlg .acts { display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
+  .dlg::backdrop { background:rgba(0,0,0,.55); }
+  .dlg h2 { margin:0 0 8px; font-size:16px; color:var(--gold); }
+  .dlg h3 { margin:16px 0 4px; font-size:14px; }
+  .dlg p { margin:0 0 8px; color:var(--soft); }
+  .dlg code { display:block; background:#16130f; border:1px solid var(--line); border-radius:6px; padding:5px 8px; margin:3px 0 6px; font-size:12px; color:var(--text); word-break:break-all; user-select:all; }
+  .dlg .close { float:right; background:none; border:none; color:var(--dim); font-size:20px; cursor:pointer; line-height:1; }
+  #saveInfo { font-size:13px; color:var(--dim); }
   #saveInfo b { color:var(--text); }
   .prog { display:flex; align-items:baseline; gap:8px; }
-  .prog .num { font-size:22px; font-weight:700; color:var(--gold); }
+  .prog .num { font-size:24px; line-height:1.2; font-weight:700; color:var(--gold); }
   .prog .of { color:var(--dim); }
   .savefile { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:4px; }
   .savefile a { color:var(--gold); }
   .tabs { display:flex; background:#16130f; border:1px solid var(--line); border-radius:8px; padding:3px; gap:2px; }
-  .tabs button { flex:auto; background:none; border:0; color:var(--dim); padding:6px 2px; border-radius:6px; cursor:pointer; font-size:12px; white-space:nowrap; }
+  .tabs button { flex:auto; background:none; border:0; color:var(--soft); padding:7px 2px; border-radius:6px; cursor:pointer; font-size:13px; white-space:nowrap; }
   .tabs button:hover { color:var(--text); }
   .tabs button.on { background:var(--gold); color:#16130f; font-weight:600; }
   /* options: "Show" switches, then "Sort" and "View" segmented controls */
-  .opts { display:flex; flex-direction:column; gap:7px; padding:8px 10px; background:#16130f; border:1px solid var(--line); border-radius:8px; }
-  .orow { display:flex; align-items:center; gap:6px 12px; flex-wrap:wrap; }
-  .olab { font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#8a7d66; width:34px; flex:none; }
+  .opts { display:flex; flex-direction:column; gap:10px; padding:10px 12px; background:#16130f; border:1px solid var(--line); border-radius:8px; }
+  .orow { display:flex; align-items:center; gap:8px 18px; flex-wrap:wrap; }
+  .olab { font-size:12px; color:var(--dim); flex:none; }
   .ogrp { display:flex; align-items:center; gap:8px; }
-  .ogrp + .ogrp { margin-left:auto; }
-  .sw { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--dim); cursor:pointer; user-select:none; }
-  .sw input { display:none; }
-  .sw i { position:relative; width:26px; height:14px; border-radius:7px; background:#3a3127; transition:background .15s; flex:none; }
-  .sw i::after { content:''; position:absolute; top:2px; left:2px; width:10px; height:10px; border-radius:50%; background:#8a7d66; transition:transform .15s, background .15s; }
+  .sw { display:inline-flex; align-items:center; gap:7px; font-size:13px; color:var(--soft); cursor:pointer; user-select:none; position:relative; }
+  .sw input, .seg label input { position:absolute; opacity:0; width:1px; height:1px; }
+  .sw i { position:relative; width:30px; height:16px; border-radius:8px; background:#4a3f32; transition:background .15s; flex:none; }
+  .sw i::after { content:''; position:absolute; top:2px; left:2px; width:12px; height:12px; border-radius:50%; background:#b5a892; transition:transform .15s, background .15s; }
   .sw input:checked + i { background:rgba(224,177,58,.35); }
-  .sw input:checked + i::after { transform:translateX(12px); background:var(--gold); }
+  .sw input:checked + i::after { transform:translateX(14px); background:var(--gold); }
   .sw input:checked ~ b { color:var(--text); }
   .sw b { font-weight:400; }
-  .mini-i { width:18px; height:18px; padding:0; border-radius:50%; border:1px solid #8a7d66; background:none; color:#8a7d66; font:700 11px/16px Georgia, serif; cursor:pointer; flex:none; }
+  .mini-i { width:22px; height:22px; padding:0; border-radius:50%; border:1px solid #8a7d66; background:none; color:var(--dim); font:700 12px/20px Georgia, serif; cursor:pointer; flex:none; }
   .mini-i:hover, .mini-i[aria-expanded=true] { border-color:var(--gold); color:var(--gold); }
-  .otip { font-size:12px; line-height:1.45; color:var(--dim); border-top:1px solid var(--line); padding-top:7px; }
+  .otip { font-size:13px; color:var(--soft); border-top:1px solid var(--line); padding-top:7px; }
   .seg { display:flex; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
-  .seg button, .seg label span { display:block; background:none; border:0; color:var(--dim); font-size:11px; padding:4px 9px; cursor:pointer; user-select:none; }
-  .seg label input { display:none; }
+  .seg button, .seg label span { display:block; background:none; border:0; color:var(--soft); font-size:13px; line-height:20px; padding:3px 11px; cursor:pointer; user-select:none; }
   .seg button.on, .seg label input:checked + span { background:var(--gold); color:#16130f; font-weight:600; }
   .seg button:not(.on):hover, .seg label span:hover { color:var(--text); }
   footer { border-top:1px solid var(--line); }
-  #offlineBox { font-size:12px; color:var(--dim); padding:6px 14px 8px; }
+  #offlineBox { font-size:13px; color:var(--dim); padding:6px 14px 8px; }
   #offlineBox summary { cursor:pointer; }
   #offline { margin-top:6px; display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
   #offline select, #offline button { background:#2b241c; color:var(--text); border:1px solid var(--line); border-radius:4px; font-size:12px; padding:3px 6px; cursor:pointer; }
@@ -76,112 +83,141 @@
   .bar { height:4px; background:#2b241c; border-radius:2px; margin-top:4px; overflow:hidden; }
   .bar > div { height:100%; background:var(--gold); }
   #list { overflow:auto; flex:1; padding:4px 0; }
-  .item { display:flex; align-items:flex-start; gap:8px; padding:6px 12px; cursor:pointer; border-bottom:1px solid #2a231b; }
+  .item { display:flex; align-items:flex-start; gap:10px; padding:9px 14px; cursor:pointer; border-bottom:1px solid #2a231b; }
   .item:hover { background:#2a231b; }
-  .item.done { opacity:.4; }
-  .item.spotcards { padding:10px 12px; }
+  .item.done { opacity:.6; }
+  .item.spotcards { padding:14px; }
   .item.spotcards.done { opacity:.7; }
-  .item .note { font-size:12px; color:var(--dim); margin-top:3px; }
-  .grid.mini { padding:8px 0 2px; grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); }
+  .item .note { font-size:13px; color:var(--soft); margin-top:6px; }
+  .grid.mini { padding:10px 0 2px; grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); }
   .gc.txt { font-size:11px; color:var(--dim); border:1px dashed var(--line); border-radius:6px; padding:8px; display:flex; align-items:center; justify-content:center; min-height:80px; cursor:default; }
   .item input { margin-top:3px; }
-  .item .t { font-weight:600; }
-  .item .p { color:var(--dim); font-size:12px; }
-  .item .c { font-size:12px; }
-  .grp { padding:10px 12px 4px; font-size:12px; font-weight:700; color:var(--gold); text-transform:uppercase; letter-spacing:.04em; position:sticky; top:0; background:var(--panel); border-bottom:1px solid var(--line); }
+  .item .t { font-size:15px; font-weight:600; line-height:1.35; }
+  .item .p { color:var(--dim); font-size:13px; }
+  .item .c { font-size:13px; color:var(--soft); }
+  .grp { padding:10px 14px 7px; z-index:2; font-size:13px; font-weight:700; color:var(--gold); text-transform:uppercase; letter-spacing:.04em; position:sticky; top:0; background:var(--panel); border-bottom:1px solid var(--line); }
   .grp.toggle { cursor:pointer; user-select:none; }
   .grp.toggle:hover { color:#f0c75a; }
   .grp i { font-style:normal; display:inline-block; width:12px; color:var(--dim); }
   .grp span { color:var(--dim); font-weight:400; text-transform:none; letter-spacing:0; }
-  .card { display:flex; gap:8px; padding:4px 12px; font-size:13px; border-bottom:1px solid #261f18; }
-  .card.have { opacity:.45; }
+  .card { display:flex; gap:10px; padding:8px 14px; font-size:14px; border-bottom:1px solid #261f18; }
+  .card.have { opacity:.6; }
+  .card:hover { background:#2a231b; }
   .card .ok { color:var(--green); font-weight:700; width:14px; flex:none; }
   .card .no { color:var(--dim); width:14px; flex:none; }
-  .card .src { font-size:11px; color:var(--dim); }
+  .card .src { font-size:12.5px; color:var(--dim); }
   .card .src a { color:var(--blue); cursor:pointer; text-decoration:none; }
   .card .src a:hover { text-decoration:underline; }
-  .tag { font-size:10px; padding:0 4px; border-radius:3px; margin-left:4px; vertical-align:1px; }
+  .tag { display:inline-block; font-size:11px; font-weight:600; line-height:17px; padding:0 6px; border-radius:4px; margin-left:6px; vertical-align:1px; white-space:nowrap; }
   .tag.miss { background:var(--red); color:#000; font-weight:700; }
   .tag.dlc { background:#3a3127; color:var(--dim); }
   .miss { color:var(--red); font-size:11px; font-weight:600; }
-  body.wide #side { width:560px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(100px, 1fr)); gap:8px; padding:8px 12px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(100px, 1fr)); gap:12px 10px; padding:10px 14px 14px; }
   .gc { position:relative; cursor:pointer; text-align:center; }
   .gc img { width:100%; height:auto; min-height:60px; border-radius:6px; display:block; background:#2b241c; box-shadow:0 2px 6px rgba(0,0,0,.6); border:2px solid transparent; }
   .gc.need img { border-color:#6b5a3a; }
   .gc.missable img { border-color:var(--red); }
   .gc.missed img { filter:grayscale(1) brightness(.35); border-color:#5a2a22; }
-  .gc.missed .nm { color:#8a6a62; text-decoration:line-through; }
+  .gc.missed .nm { color:#a98a82; text-decoration:line-through; }
   .tag.gone { background:#5a2a22; color:#f0c4b8; font-weight:700; }
   .tag.moved { background:#2f4a63; color:#cfe6fa; font-weight:700; }
-  .need { font-size:12px; margin-top:3px; color:var(--dim); }
+  .need { font-size:13px; margin-top:4px; color:var(--dim); }
   .need.ok { color:#8fc78f; }
   .need.no { color:#e8907a; }
   .tag.notyet { background:#3a3127; color:#e8907a; font-weight:700; }
   .tag.unsure { background:#e8b43c; color:#1a1408; font-weight:700; cursor:help; }
-  .unsure { color:#e8c46a; font-size:12px; margin-top:3px; }
+  .unsure { color:#e8c46a; font-size:13px; margin-top:6px; }
   .gc .warn { position:absolute; top:4px; right:4px; width:20px; height:20px; border-radius:50%; background:#e8b43c; color:#1a1408; font-size:12px; font-weight:800; line-height:20px; box-shadow:0 0 0 2px #16130f; }
   .item .note.lost { color:#d9a090; }
   .item .note.moved { color:#9cc8ef; }
   .card.missed { opacity:.6; }
   .card.missed .no { color:var(--red); }
+  .gc img, .pcards img, #zoom img { aspect-ratio:auto 200/374; }  /* keep the space while a picture loads */
   .gc img.broken, .pcards img.broken { visibility:hidden; }
-  .gc .nm { font-size:11px; line-height:1.2; margin-top:3px; color:var(--dim); }
+  .gc .nm { font-size:12px; line-height:1.3; margin-top:5px; color:var(--dim); }
   .gc.have img { filter:grayscale(.85) brightness(.45); }
   .gc.have::after { content:'✔'; position:absolute; top:6px; right:6px; width:22px; height:22px; border-radius:50%; background:var(--green); color:#0c1a0c; font-size:14px; font-weight:800; line-height:22px; box-shadow:0 0 0 2px #16130f; }
-  .gc.have .nm { color:#6f6656; }
+  .gc.have .nm { color:#968a76; }
   .gc.need .nm, .gc.missable .nm { color:var(--text); }
   .gc.missed .badge { background:#5a2a22; }
   .gc .badge { position:absolute; top:4px; left:4px; }
   .gc.sel img { outline:2px solid var(--gold); }
   .card.sel { background:#2f271d; box-shadow:inset 3px 0 0 var(--gold); }
-  #zoom { position:fixed; z-index:2000; display:flex; gap:14px; width:min(500px, calc(100vw - 16px)); padding:14px; border-radius:14px; background:linear-gradient(#2c241b,#1d1813); border:1px solid #6b5a3a; box-shadow:0 18px 50px rgba(0,0,0,.85), 0 0 0 1px rgba(232,180,60,.15); opacity:0; transform:scale(.35); transition:transform .18s ease-out, opacity .18s ease-out; }
+  #zoom { position:fixed; z-index:2000; display:flex; gap:14px; width:min(500px, calc(100vw - 16px)); padding:14px; border-radius:14px; background:linear-gradient(#2c241b,#1d1813); max-height:calc(100vh - 16px); overflow:auto; border:1px solid #6b5a3a; box-shadow:0 18px 50px rgba(0,0,0,.85), 0 0 0 1px rgba(232,180,60,.15); opacity:0; transform:scale(.35); transition:transform .18s ease-out, opacity .18s ease-out; }
   #zoom.on { opacity:1; transform:none; }
   #zoom img { width:230px; max-width:48%; height:auto; align-self:flex-start; border-radius:10px; flex:none; box-shadow:0 6px 18px rgba(0,0,0,.7); }
   #zoom .zi { min-width:0; }
-  #zoom .t { font-size:16px; font-weight:700; margin-bottom:6px; }
+  #zoom .t { font-size:17px; line-height:1.3; font-weight:700; margin-bottom:6px; }
   #zoom .own { display:inline-block; font-size:12px; font-weight:700; padding:2px 8px; border-radius:999px; margin-bottom:8px; }
   #zoom .own.y { background:var(--green); color:#0c1a0c; }
   #zoom .own.n { background:#3a3127; color:var(--text); }
-  #zoom .src { font-size:12px; color:var(--dim); }
-  #zoom .src .zs { display:block; margin-top:8px; font-size:13px; color:var(--text); }
-  #zoom .src a.zs { display:block; color:var(--blue); cursor:pointer; font-size:13px; margin-top:8px; }
-  #zoom .zn { font-size:12px; color:var(--dim); margin-top:2px; line-height:1.35; }
-  #zoom .zt { display:block; margin-top:10px; font-size:12px; }
+  #zoom .src { font-size:13px; color:var(--dim); }
+  #zoom .src .zs { display:block; margin-top:8px; font-size:14px; font-weight:600; color:var(--text); }
+  #zoom .src a.zs { display:block; color:#7dbcf0; cursor:pointer; font-size:14px; margin-top:8px; }
+  #zoom .zn { font-size:13px; color:var(--soft); margin-top:4px; }
+  #zoom .zt { display:flex; align-items:center; gap:8px; margin-top:14px; font-size:13px; cursor:pointer; }
   .geralt div { width:26px; height:26px; border-radius:50%; background:radial-gradient(#f4efe6, #b9b3a8); border:2px solid #16130f; box-shadow:0 0 0 2px var(--gold), 0 2px 8px rgba(0,0,0,.8); color:#16130f; font:800 13px/22px system-ui; text-align:center; }
   .hl { pointer-events:none; }
   .hl div { width:100%; height:100%; border-radius:50%; border:3px solid var(--gold); box-shadow:0 0 14px 5px rgba(224,177,58,.85); animation:pulse 1.4s ease-out infinite; }
   @keyframes pulse { 0% { transform:scale(.6); opacity:1; } 100% { transform:scale(1.6); opacity:0; } }
   .pcards { display:flex; gap:4px; flex-wrap:wrap; margin:6px 0; }
   .pcards { gap:6px; margin:8px 0 2px; }
-  .pcards figure { margin:0; width:72px; text-align:center; font-size:10px; line-height:1.15; color:var(--dim); }
+  .pcards figure { margin:0; width:72px; text-align:center; font-size:11px; line-height:1.25; color:var(--dim); }
   .pcards img { box-shadow:0 2px 6px rgba(0,0,0,.6); margin-bottom:3px; }
   .pcards img { width:72px; height:auto; border-radius:4px; display:block; }
   .pcards .have img { filter:grayscale(.7) brightness(.55); }
-  .pcards .have { color:#777; text-decoration:line-through; }
-  .offmap { padding:8px 14px 0; font-size:12px; color:var(--dim); }
+  .pcards .have { color:#968a76; text-decoration:line-through; }
+  .offmap { padding:9px 14px 0; font-size:13px; color:var(--dim); }
   .offmap:empty { display:none; }
   #map { flex:1; background:#0d0b09; }
   #drop { display:none; position:fixed; inset:0; background:rgba(224,177,58,.15); border:4px dashed var(--gold); z-index:9999; align-items:center; justify-content:center; font-size:24px; color:var(--gold); pointer-events:none; }
   body.dragging #drop { display:flex; }
   .leaflet-popup-content-wrapper { background:linear-gradient(#2c241b,#1d1813); color:var(--text); border:1px solid #6b5a3a; border-radius:12px; box-shadow:0 14px 40px rgba(0,0,0,.8); }
   .leaflet-popup-tip { background:#1d1813; border:1px solid #6b5a3a; box-shadow:none; }
-  .leaflet-popup-content { margin:12px 14px; font:13px/1.4 system-ui, sans-serif; min-width:220px; }
+  .leaflet-popup-content { margin:12px 14px; font:13px/1.5 system-ui, sans-serif; min-width:220px; max-height:min(62vh, 520px); overflow:auto; }
   .leaflet-popup-content h3 { margin:0 0 2px; font-size:15px; font-weight:700; padding-right:14px; }
-  .leaflet-popup-content .pp { color:var(--dim); font-size:12px; }
-  .leaflet-popup-content .pn { color:var(--dim); font-size:12px; margin-top:6px; }
+  .leaflet-popup-content .pp { color:var(--dim); font-size:13px; }
+  .leaflet-popup-content .pn { color:var(--soft); font-size:13px; margin-top:6px; }
   .leaflet-popup-content h3 .tag { margin-left:6px; vertical-align:2px; }
   .leaflet-popup-content ul { margin:4px 0; padding-left:18px; }
-  .leaflet-popup-content label { display:block; margin-top:8px; padding-top:8px; border-top:1px solid var(--line); font-size:12px; cursor:pointer; }
+  .leaflet-popup-content label { display:flex; align-items:center; gap:8px; margin-top:10px; padding-top:10px; border-top:1px solid var(--line); font-size:13px; cursor:pointer; }
   .leaflet-container a.leaflet-popup-close-button { color:var(--dim); top:6px; right:6px; }
   .leaflet-container a.leaflet-popup-close-button:hover { color:var(--gold); }
   .leaflet-tooltip { background:#1d1813; color:var(--text); border:1px solid #6b5a3a; border-radius:6px; box-shadow:0 4px 12px rgba(0,0,0,.6); font:600 12px system-ui, sans-serif; }
   .leaflet-tooltip-top:before { border-top-color:#6b5a3a; } .leaflet-tooltip-bottom:before { border-bottom-color:#6b5a3a; } .leaflet-tooltip-left:before { border-left-color:#6b5a3a; } .leaflet-tooltip-right:before { border-right-color:#6b5a3a; }
+  .leaflet-container .leaflet-bar a { background:#201b15; color:var(--text); border-color:var(--line); }
+  .leaflet-container .leaflet-bar a:hover { background:#2f271d; color:var(--gold); }
+  .leaflet-container .leaflet-bar a.leaflet-disabled { background:#201b15; color:#6b5f4e; }
+  .leaflet-container .leaflet-control-attribution { background:rgba(22,19,15,.8); color:var(--dim); }
+  .leaflet-container .leaflet-control-attribution a { color:var(--soft); }
+  /* phones: map on top, everything else scrolls below it */
+  @media (max-width:800px) {
+    #app { flex-direction:column-reverse; }
+    #side { width:100%; flex:1; min-height:0; overflow:auto; border-right:0; border-top:1px solid var(--line); }
+    #map { flex:none; height:38vh; }
+    #side header { flex:none; padding:12px; }
+    #list { flex:none; overflow:visible; }
+    .tabs button { font-size:12px; }
+    .orow { gap:10px 14px; }
+    .leaflet-popup-content { max-height:24vh; }
+    .pcards img { display:none; }
+    .pcards figure { width:auto; font-size:13px; color:var(--text); }
+    .pcards figure:not(:last-child)::after { content:' ·'; }
+    .savefile { white-space:normal; overflow-wrap:anywhere; }
+    #zoom img { max-width:40%; }
+  }
+  @media (max-width:420px) { h1 img { display:none; } .btn.load { padding:0 10px; } }
+  @media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
 </style>
 </head>
 <body>
 <div id="drop">Drop your .sav file</div>
-<dialog id="saveHelp">
+<dialog id="clearDlg" class="dlg">
+  <h2>Clear everything?</h2>
+  <p>This removes the loaded save, your ticks and Geralt's placed spot from this browser. Your save files are not touched.</p>
+  <form method="dialog" class="acts"><button class="btn" value="no" autofocus>Cancel</button><button class="btn danger" value="yes">Clear</button></form>
+</dialog>
+<dialog id="saveHelp" class="dlg">
   <form method="dialog"><button class="close" aria-label="Close">×</button></form>
   <h2>Where are my saves?</h2>
   <p>Your save holds your card collection and quest progress. Loading it ticks off the cards you own, marks the ones you can no longer get, and shows where Geralt is. It's read in your browser and never uploaded.</p>
@@ -193,27 +229,27 @@
   <code>~/.local/share/Steam/steamapps/compatdata/292030/pfx/drive_c/users/steamuser/Documents/The Witcher 3/gamesaves</code>
   <h3>Consoles</h3>
   <p>Xbox, PlayStation and Switch saves can't be copied to a computer, so they can't be loaded here. Tick your cards by hand instead.</p>
-  <p>Tip: paste a path into the file dialog's address bar to jump straight there. In Chrome or Edge, pick the folder once with "Pick your gamesaves folder" and Load save will always take the newest save.</p>
+  <p>Tip: paste a path into the file dialog's address bar to jump straight there. In Chrome or Edge, pick the folder once with "Choose your saves folder" and Load save will always take the newest save.</p>
 </dialog>
 <div id="app">
   <aside id="side">
     <header>
       <div class="top">
-        <h1><img src="icons/favicon.svg" alt=""> Gwent cards</h1>
-        <span><button class="btn info" id="helpBtn" title="Where to find your saves" aria-label="Where to find your saves">i</button><button class="btn load" id="loadBtn" title="Read a .sav file in your browser">Load save</button></span>
+        <div class="left"><h1><img src="icons/favicon.svg" alt=""> Gwent cards</h1><button class="btn clear" id="clearBtn" title="Remove the loaded save and all ticks from this browser">Clear</button></div>
+        <span class="right"><button class="btn info" id="helpBtn" title="Where to find your saves" aria-label="Where to find your saves">i</button><button class="btn load" id="loadBtn" title="Read a .sav file in your browser">Load save</button></span>
       </div>
       <input type="file" id="file" accept=".sav" hidden>
       <div id="saveInfo"></div>
       <nav class="tabs" id="views"></nav>
       <div class="opts">
-        <div class="orow"><span class="olab">Show</span>
+        <div class="orow">
           <label class="sw" title="Grey map markers for ordinary players who give one random card on your first win"><input type="checkbox" id="optGeneric"><i></i><b>Random players</b></label>
           <label class="sw" title="Include Hearts of Stone and Blood and Wine cards and places"><input type="checkbox" id="optDlc" checked><i></i><b>Expansions</b></label>
           <label class="sw" title="Hide cards you own and places you've finished"><input type="checkbox" id="optHideDone"><i></i><b>Hide owned</b></label>
         </div>
         <div class="orow">
-          <span class="ogrp" id="sortChips"><span class="olab">Sort</span><span class="seg"><label title="Sort places by name"><input type="radio" name="sort" value="az"><span>A–Z</span></label><label id="nearChip" title="Sort places by distance from Geralt (from your save, or placed by double-clicking the map)"><input type="radio" name="sort" value="near"><span>Nearest</span></label></span><button class="mini-i" id="nearInfo" aria-expanded="false" title="How Nearest works">i</button></span>
           <span class="ogrp" id="viewGrp"><span class="olab">View</span><span class="seg" id="mode"><button data-m="grid" title="Card pictures">▦ Cards</button><button data-m="list" title="Compact list">☰ List</button></span></span>
+          <span class="ogrp" id="sortChips"><span class="olab">Sort</span><span class="seg"><label title="Sort places by name"><input type="radio" name="sort" value="az"><span>A–Z</span></label><label id="nearChip" title="Sort places by distance from Geralt (from your save, or placed by double-clicking the map)"><input type="radio" name="sort" value="near"><span>Nearest</span></label></span><button class="mini-i" id="nearInfo" aria-expanded="false" title="How Nearest works">i</button></span>
         </div>
         <div class="otip" id="nearTip" hidden>Nearest sorts places by distance from Geralt. His spot comes from your save file (where you saved), or you can place him yourself: double-click the map or drag the G marker. Without either, places are sorted A–Z.</div>
       </div>
@@ -251,8 +287,8 @@ const OFFMAP = {
   w: '',
   v: '<b>Random cards:</b> every grey marker gives one random card the first time you beat that player. Beat most of them (about 80%) to get all non-unique cards.',
   s: '<b>Random cards:</b> grey markers give one random card on first win.',
-  t: 'Toussaint (Blood and Wine): grey markers give Skellige deck cards on first win. Not needed for Collect \'Em All.',
-  cards: 'Green tick: owned. Red frame: missing and missable. Dark and crossed out: missed, can no longer be won in your game. Click a card for where to get it, or to change its tick. Cards with no listed source are random rewards from players or merchant stock.',
+  t: 'Grey markers give Skellige deck cards on first win. Nothing here is needed for Collect \'Em All.',
+  cards: 'Red frame: can be missed. Crossed out: can no longer be won. Click a card for where to get it or to tick it. Cards without a listed source are random rewards.',
 };
 const FACTION_ORDER = ['Leader','Neutral','Northern Realms','Nilfgaard',"Scoia'tael",'Monsters','Skellige'];
 const $ = id => document.getElementById(id);
@@ -271,6 +307,9 @@ function linkify(text) {
   return out;
 }
 const placeHtml = p => esc(p).split(', ').map(x => WIKI[x] ? wk(x) : x).join(', ');
+const nice = n => n.replace(/_/g, ' ');  // the game's own name for one card is Crach_an_Craite
+const dlcTag = s => s.dlc ? `<span class="tag dlc" title="Not needed for Collect 'Em All">${s.dlc === true ? 'Hearts of Stone' : esc(s.dlc)}</span>` : '';
+const title = s => s.t.replace(/ \((?:buy|HoS)\)/g, '');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const store = (k, v) => v === undefined ? JSON.parse(localStorage.getItem(k) || 'null') : localStorage.setItem(k, JSON.stringify(v));
 
@@ -278,7 +317,7 @@ const store = (k, v) => v === undefined ? JSON.parse(localStorage.getItem(k) || 
 const done = store('gwentDone') || {};          // spot id -> manually ticked
 const ticks = store('gwentCardTicks') || {};    // card name -> manual override (true/false)
 // Save result: uploaded in the page, else written by tools/check-save.mjs (missing.js).
-let SAVE = store('gwentSave') || (window.GWENT_SAVE ? { save: GWENT_SAVE.save, date: GWENT_SAVE.date, have: GWENT_SAVE.have, facts: GWENT_SAVE.facts || {}, factList: GWENT_SAVE.factList, pos: GWENT_SAVE.pos || null } : null);
+let SAVE = store('gwentSave') || (window.GWENT_SAVE && store('gwentCleared') !== GWENT_SAVE.save + GWENT_SAVE.date ? { save: GWENT_SAVE.save, date: GWENT_SAVE.date, have: GWENT_SAVE.have, facts: GWENT_SAVE.facts || {}, factList: GWENT_SAVE.factList, pos: GWENT_SAVE.pos || null } : null);
 let view = new URLSearchParams(location.search).get('m') || store('gwentView') || 'v';
 let map, layer, curMap = null;
 
@@ -345,6 +384,16 @@ document.addEventListener('click', e => {
   if (a.dataset.act === 'geralt') resetGeralt();
   if (a.dataset.act === 'forget') { saveDir = null; setDir(null); saveInfo(); }
 });
+// Clear: forget the save, ticks and placed Geralt; the local missing.js summary stays hidden until it changes
+$('clearBtn').onclick = () => { $('clearDlg').returnValue = ''; $('clearDlg').showModal(); };
+$('clearDlg').onclose = () => {
+  if ($('clearDlg').returnValue !== 'yes') return;
+  for (const o of [done, ticks]) for (const k of Object.keys(o)) delete o[k];
+  SAVE = null; manualPos = null; selCard = null;
+  for (const k of ['gwentSave', 'gwentDone', 'gwentCardTicks', 'gwentGeralt']) localStorage.removeItem(k);
+  if (window.GWENT_SAVE) store('gwentCleared', GWENT_SAVE.save + GWENT_SAVE.date);
+  recompute(); render();
+};
 $('nearInfo').onclick = () => { const tip = $('nearTip'); tip.hidden = !tip.hidden; $('nearInfo').setAttribute('aria-expanded', !tip.hidden); };
 $('helpBtn').onclick = () => $('saveHelp').showModal();
 $('saveHelp').addEventListener('click', e => { if (e.target === $('saveHelp')) $('saveHelp').close(); });  // click outside closes
@@ -379,14 +428,15 @@ function saveInfo() {
   const list = CARDS.filter(c => showDlc || !c.d);
   const got = list.filter(c => hasCard(c.n)).length;
   const head = SAVE ? `<div class="savefile" title="${esc(SAVE.save)}">From ${esc(SAVE.save)} · ${esc(SAVE.date)}</div>` :
-    '<div class="savefile" style="white-space:normal">No save loaded. Pick the newest .sav in <b>Documents\\The Witcher 3\\gamesaves</b>, or drop it on the page. It is read in your browser, never uploaded.</div>';
+    '<div class="savefile" style="white-space:normal">No save loaded. Load one or drop it on the page to see which cards you have. It is never uploaded.</div>';
   const folder = !FS ? '' : saveDir
     ? `<div class="savefile">Load save takes the newest .sav in <b>${esc(saveDir.name)}</b> · <a href="#" data-act="folder">change</a> · <a href="#" data-act="forget">forget</a></div>`
-    : '<div class="savefile" style="white-space:normal"><a href="#" data-act="folder">Pick your gamesaves folder</a> once (Documents\\The Witcher 3\\gamesaves) and Load save will always take the newest save.</div>';
+    : '<div class="savefile" style="white-space:normal"><a href="#" data-act="folder">Choose your saves folder</a> to load the newest save in one click.</div>';
   const p = playerPos();
   const geralt = p && p.manual ? `<div class="savefile">Geralt placed by you${savePos() ? ' · <a href="#" data-act="geralt">back to the save position</a>' : ' · <a href="#" data-act="geralt">remove</a>'}</div>`
-    : '<div class="savefile" style="white-space:normal">Double-click the map to place Geralt; Nearest sorts from there.</div>';
+    : '';
   const hint = location.protocol === 'file:' ? '<span class="err">Card pictures only load when the page is served over http: run <b>npm run serve</b> in the project folder, then open localhost:8000.</span><br>' : '';
+  $('clearBtn').disabled = !(SAVE || manualPos || Object.keys(done).length || Object.keys(ticks).length);
   $('saveInfo').innerHTML = hint + `<div class="prog"><span class="num">${got}</span><span class="of">of ${list.length} cards${showDlc ? '' : ' (base game)'}</span></div><div class="bar"><div style="width:${100*got/list.length}%"></div></div>` + head + folder + geralt;
 }
 
@@ -419,10 +469,10 @@ function marker(c, kind, s, isDone) {
   return L.circleMarker(c, { radius: kind === 'player' ? 5 : 8, color: s && s.missable ? '#e07a5f' : '#000', weight: 1.5, fillColor: color, fillOpacity: isDone ? .3 : 1 });
 }
 
-const cardHtml = c => hasCard(c) ? `<s style="opacity:.5">${esc(c)}</s>` : esc(c);
+const cardHtml = c => hasCard(c) ? `<s style="opacity:.6">${esc(nice(c))}</s>` : esc(nice(c));
 function popupHtml(s) {
-  const imgs = s.cards.map(c => { const k = byName[key(cardName(c))]; return k && k.a ? `<figure class="${hasCard(c) ? 'have' : ''}"><img src="${esc(k.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="">${esc(c)}</figure>` : `<figure>${cardHtml(c)}</figure>`; }).join('');
-  return `<h3>${wk(s.t, s.t.replace(/ \(buy\)$/, ''))}${spotTag(s)}</h3><div class="pp">${placeHtml(s.place)}</div><div class="pcards">${imgs}</div>` + needsHtml(s)
+  const imgs = s.cards.map(c => { const k = byName[key(cardName(c))]; return k && k.a ? `<figure class="${hasCard(c) ? 'have' : ''}"><img src="${esc(k.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="">${esc(nice(c))}</figure>` : `<figure>${cardHtml(c)}</figure>`; }).join('');
+  return `<h3>${wk(title(s), s.t.replace(/ \(buy\)$/, ''))}${spotTag(s)}${dlcTag(s)}</h3><div class="pp">${placeHtml(s.place)}</div><div class="pcards">${imgs}</div>` + needsHtml(s)
     + (spotNote(s) ? `<div class="pn">${linkify(spotNote(s))}</div>` : '') + unsureNote(s)
     + `<label><input type="checkbox" data-id="${s.id}" ${spotDone(s) ? 'checked' : ''}> Done</label>`;
 }
@@ -501,7 +551,8 @@ function ensureMap(k) {
   if (map) map.remove();
   curMap = k;
   const M = MAPS[k], bounds = L.latLngBounds(M.sw, M.ne);
-  map = L.map('map', { attributionControl: false, crs: M.simple ? L.CRS.Simple : L.CRS.EPSG3857, minZoom:2, maxZoom:NATIVE + 2, maxBounds:bounds.pad(0.2), zoomSnap:0.5, doubleClickZoom:false });
+  map = L.map('map', { attributionControl: false, zoomControl: false, crs: M.simple ? L.CRS.Simple : L.CRS.EPSG3857, minZoom:2, maxZoom:NATIVE + 2, maxBounds:bounds.pad(0.5), zoomSnap:0.5, doubleClickZoom:false });
+  L.control.zoom({ position: 'bottomright' }).addTo(map);
   map.on('dblclick', e => setGeralt(e.latlng));  // move Geralt by hand (drives Nearest)
   const T = L.TileLayer.extend({ getTileUrl: c => tileUrl(M, c.x, c.y, c.z) });
   new T('', { bounds, crossOrigin:true, noWrap:true, maxNativeZoom:NATIVE, errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACw=' }).addTo(map);
@@ -539,9 +590,9 @@ function showZoom(c) {
   if (!anchor) return;
   const { src, text } = cardSources(c), own = hasCard(c.n), st = cardStatus(c);
   const z = document.createElement('div'); z.id = 'zoom';
-  z.innerHTML = `<img src="${esc(c.a)}" alt=""><div class="zi"><div class="t">${wk(c.n, 'card:' + c.n)}</div>`
+  z.innerHTML = `<img src="${esc(c.a)}" alt=""><div class="zi"><div class="t">${wk(nice(c.n), 'card:' + c.n)}</div>`
     + `<span class="own ${own ? 'y' : 'n'}">${own ? '✔ Owned' : st === 'missed' ? 'Missed: can no longer be won' : 'Missing'}</span>${own || st === 'missed' ? '' : statusTag(st)}${c.d ? `<span class="tag dlc">${esc(c.d)}</span>` : ''}`
-    + `<div class="src">${src.length ? src.map((s, i) => `<${MAPS[s.m] ? 'a' : 'span'} class="zs" data-i="${i}">${how(s)}: ${esc(s.t.replace(' (buy)', ''))}, ${esc(s.place)}</${MAPS[s.m] ? 'a' : 'span'}>${unsureTag(s)}${needsHtml(s)}${spotNote(s) ? `<div class="zn">${linkify(spotNote(s))}</div>` : ''}${unsureNote(s)}`).join('') : esc(text)}</div>`
+    + `<div class="src">${src.length ? src.map((s, i) => `<${MAPS[s.m] ? 'a' : 'span'} class="zs" data-i="${i}">${how(s)}: ${esc(title(s))}, ${esc(s.place)}</${MAPS[s.m] ? 'a' : 'span'}>${needsHtml(s)}${spotNote(s) ? `<div class="zn">${linkify(spotNote(s))}</div>` : ''}${unsureNote(s)}`).join('') : esc(text)}</div>`
     + `<label class="zt"><input type="checkbox" ${own ? 'checked' : ''}> I have this card</label></div>`;
   document.body.appendChild(z);
   z.querySelector('input').onchange = e => { ticks[c.n] = e.target.checked; store('gwentCardTicks', ticks); render(); showZoom(c); };
@@ -560,7 +611,7 @@ function hideZoom(keepSel) {
 }
 addEventListener('pointerdown', e => { if ($('zoom') && !e.target.closest('#zoom, #list [data-n]')) hideZoom(); }, true);
 addEventListener('keydown', e => { if (e.key === 'Escape') hideZoom(); });
-$('list').addEventListener('scroll', () => hideZoom(), { passive: true });
+for (const id of ['list', 'side']) $(id).addEventListener('scroll', () => hideZoom(), { passive: true });  // on phones #side scrolls
 $('map').addEventListener('wheel', () => hideZoom(), { passive: true });
 function focusSpots(spots, popup) {
   if (!spots.length) return;
@@ -598,7 +649,7 @@ function cardTile(c, inSpot) {
   const st = cardStatus(c), el = document.createElement('div');
   el.className = 'gc ' + st + (selCard === c.n ? ' sel' : ''); el.dataset.n = c.n;
   el.title = c.n + { have: ' (owned)', missed: ' (missed: can no longer be won)', missable: ' (missing, missable)', need: ' (missing)' }[st];
-  el.innerHTML = `<img src="${esc(c.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="${esc(c.n)}">${!inSpot && (st === 'missed' || st === 'missable') ? statusTag(st).replace('class="tag', 'class="badge tag') : ''}${st !== 'have' && cardUnsure(c) ? '<span class="warn" title="Unconfirmed source: see where to get it">⚠</span>' : ''}<div class="nm">${esc(c.n)}</div>`;
+  el.innerHTML = `<img src="${esc(c.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="${esc(c.n)}">${!inSpot && (st === 'missed' || st === 'missable') ? statusTag(st).replace('class="tag', 'class="badge tag') : ''}${st !== 'have' && cardUnsure(c) ? '<span class="warn" title="Unconfirmed source: see where to get it">⚠</span>' : ''}<div class="nm">${esc(nice(c.n))}</div>`;
   el.onclick = e => { e.stopPropagation(); selectCard(c); };
   return el;
 }
@@ -629,7 +680,7 @@ function renderSpots() {
     if (hideDone && isDone) continue;
     const row = document.createElement('div');
     row.className = 'item' + (isDone ? ' done' : '');
-    const head = `<div class="t">${wk(s.t, s.t.replace(/ \(buy\)$/, ''))}${spotTag(s)}${s.kind === 'shop' ? '<span class="tag dlc">shop</span>' : ''}</div><div class="p">${placeHtml(s.place)}</div>`;
+    const head = `<div class="t">${wk(title(s), s.t.replace(/ \(buy\)$/, ''))}${spotTag(s)}${s.kind === 'shop' ? '<span class="tag dlc">Shop</span>' : ''}${dlcTag(s)}</div><div class="p">${placeHtml(s.place)}</div>`;
     if (mode === 'grid') {
       row.className += ' spotcards';
       row.innerHTML = `<input type="checkbox" ${isDone ? 'checked' : ''}><div style="flex:1">${head}${needsHtml(s)}${spotNote(s) ? `<div class="note${spotState(s) ? ' ' + spotState(s) : ''}">${linkify(spotNote(s))}</div>` : ''}${unsureNote(s)}<div class="grid mini"></div></div>`;
@@ -662,10 +713,10 @@ function cardStatus(c) {
   if (src.length && src.every(s => spotState(s) === 'lost')) return 'missed';
   return src.some(s => s.missable && spotState(s) !== 'lost') ? 'missable' : 'need';
 }
-const statusTag = st => st === 'missed' ? '<span class="tag gone">MISSED</span>' : st === 'missable' ? '<span class="tag miss">MISSABLE</span>' : '';
-const spotTag = s => { const st = spotState(s); return (st === 'lost' ? '<span class="tag gone">MISSED</span>' : st === 'moved' ? '<span class="tag moved">MOVED</span>' : s.missable ? '<span class="tag miss">MISSABLE</span>' : '') + (spotLocked(s) && !spotDone(s) ? '<span class="tag notyet">NOT YET</span>' : '') + unsureTag(s); };
+const statusTag = st => st === 'missed' ? '<span class="tag gone">Missed</span>' : st === 'missable' ? '<span class="tag miss">Missable</span>' : '';
+const spotTag = s => { const st = spotState(s); return (st === 'lost' ? '<span class="tag gone">Missed</span>' : st === 'moved' ? '<span class="tag moved">Moved</span>' : s.missable ? '<span class="tag miss">Missable</span>' : '') + (spotLocked(s) && !spotDone(s) ? '<span class="tag notyet">Not yet</span>' : '') + unsureTag(s); };
 // sources we couldn't confirm from the game files (GitHub issue #1): s.unsure says what is in doubt
-const unsureTag = s => s.unsure ? `<span class="tag unsure" title="${esc(s.unsure)}">⚠ UNCONFIRMED</span>` : '';
+const unsureTag = s => s.unsure ? `<span class="tag unsure" title="${esc(s.unsure)}">⚠ Unconfirmed</span>` : '';
 const unsureNote = s => s.unsure ? `<div class="unsure">⚠ Unconfirmed: ${esc(s.unsure)}</div>` : '';
 // a card whose every known source has an open question
 const cardUnsure = c => { const src = sources[key(c.n)] || []; return src.length > 0 && src.every(s => s.unsure); };
@@ -713,7 +764,7 @@ function renderCards() {
       if (mode === 'list') {
         const { src, text } = cardSources(c);
         el.className = 'card' + (own ? ' have' : st === 'missed' ? ' missed' : '');
-        el.innerHTML = `<span class="${own ? 'ok' : 'no'}">${own ? '✔' : st === 'missed' ? '✕' : '○'}</span><div><div>${esc(c.n)}${statusTag(st)}${c.d ? `<span class="tag dlc">${esc(c.d)}</span>` : ''}</div><div class="src">${src.length ? src.map(s => `${how(s)}: ${esc(s.t.replace(' (buy)', ''))}, ${esc(s.place)}${s.unsure ? ` <span class="unsure" title="${esc(s.unsure)}">⚠</span>` : ''}`).join(' · ') : esc(text)}</div></div>`;
+        el.innerHTML = `<span class="${own ? 'ok' : 'no'}">${own ? '✔' : st === 'missed' ? '✕' : '○'}</span><div><div>${esc(nice(c.n))}${statusTag(st)}${c.d ? `<span class="tag dlc">${esc(c.d)}</span>` : ''}</div><div class="src">${src.length ? src.map(s => `${how(s)}: ${esc(title(s))}, ${esc(s.place)}${s.unsure ? ` <span class="unsure" title="${esc(s.unsure)}">⚠</span>` : ''}`).join(' · ') : esc(text)}</div></div>`;
         el.style.cursor = 'pointer'; el.dataset.n = c.n; if (selCard === c.n) el.classList.add('sel');
         el.onclick = () => selectCard(c);
         grid.appendChild(el); continue;
@@ -731,9 +782,7 @@ function render() {
   $('sortChips').style.display = view !== 'cards' ? '' : 'none';
   if (view === 'cards') { $('nearTip').hidden = true; $('nearInfo').setAttribute('aria-expanded', false); }
   $('nearChip').style.display = playerPos() ? '' : 'none';
-  const wide = mode === 'grid';
   document.body.classList.toggle('cardsview', view === 'cards');
-  if (document.body.classList.contains('wide') !== wide) { document.body.classList.toggle('wide', wide); }
   ensureMap(view === 'cards' ? (curMap || 'v') : view);
   saveInfo();
   drawMarkers();
