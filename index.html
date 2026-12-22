@@ -1271,7 +1271,8 @@ const hasCard = n => { n = cardName(n); return n in ticks ? ticks[n] : HAVE.has(
 const knownCard = new Set(CARDS.map(c => key(c.n)));
 const byName = Object.fromEntries(CARDS.map(c => [key(c.n), c]));
 let selCard = null;
-const collapsed = store('gwentCollapsed') || {};   // faction name -> true when its group is closed
+const collapsed = {};   // faction name -> true when its group is closed; not stored, so every visit starts with all open
+localStorage.removeItem('gwentCollapsed');
 const spotDone = s => {
   const known = s.cards.filter(c => knownCard.has(key(cardName(c))));
   return !!done[s.id] || (known.length > 0 && known.every(hasCard));
@@ -1695,7 +1696,7 @@ function renderCards() {
     const shut = !!collapsed[f];
     const h = document.createElement('div'); h.className = 'grp toggle' + (shut ? ' shut' : '');
     h.innerHTML = `<i>${shut ? '▸' : '▾'}</i> ${esc(f)} <span>${have} / ${group.length}</span>`; list.appendChild(h);
-    h.onclick = () => { if (shut) delete collapsed[f]; else collapsed[f] = true; store('gwentCollapsed', collapsed); render(); };
+    h.onclick = () => { if (shut) delete collapsed[f]; else collapsed[f] = true; render(); };
     if (shut) continue;
     const grid = document.createElement('div'); grid.className = mode === 'list' ? '' : 'grid'; list.appendChild(grid);
     for (const c of group) {
