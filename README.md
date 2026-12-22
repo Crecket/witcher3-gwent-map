@@ -11,7 +11,7 @@ Live: https://witcher3-gwent-map.crecketgaming.workers.dev/
 - Geralt's position from the save on the map, with places sorted nearest first.
 - Card pictures or a compact list, per region or all cards by faction.
 - Links to the Witcher wiki (witcher.fandom.com) for cards, quests, people and places.
-- Installable and works offline; "Save all maps" stores every map tile.
+- Installable and works offline; "Save map for offline use" stores every map tile.
 
 Saves are in `Documents\The Witcher 3\gamesaves`.
 

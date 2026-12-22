@@ -739,10 +739,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .seg button.on, .seg label input:checked + span { background:var(--gold); color:#16130f; font-weight:600; }
   .seg button:not(.on):hover, .seg label span:hover { color:var(--text); }
   footer { border-top:1px solid var(--line); }
-  #offlineBox { font-size:13px; color:var(--dim); padding:6px 14px 8px; }
-  #offlineBox summary { cursor:pointer; }
-  #offline { margin-top:6px; display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
-  #offline select, #offline button { background:#2b241c; color:var(--text); border:1px solid var(--line); border-radius:4px; font-size:12px; padding:3px 6px; cursor:pointer; }
+  #offline { font-size:13px; color:var(--dim); padding:4px 14px 10px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  #offline:empty { display:none; }
+  #offline button { background:#2b241c; color:var(--text); border:1px solid var(--line); border-radius:6px; font:inherit; padding:6px 12px; cursor:pointer; }
+  #offline button:disabled { color:var(--dim); cursor:default; }
   .err { color:var(--red); }
   a.wk { color:inherit; text-decoration:none; border-bottom:1px dotted rgba(232,223,207,.35); }
   a.wk:hover { color:var(--gold); border-bottom-color:var(--gold); }
@@ -923,7 +923,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     <div id="list"></div>
     <footer>
       <div class="offmap" id="offmap"></div>
-      <details id="offlineBox"><summary>Offline use</summary><div id="offline"></div></details>
+      <div id="offline" aria-live="polite"></div>
     </footer>
   </aside>
   <div id="map"></div>
@@ -1445,7 +1445,7 @@ function allTiles(maxZoom) {
 
 // ---- offline (service worker + caches) ----
 const canOffline = 'serviceWorker' in navigator && location.protocol !== 'file:';
-let offlineMsg = '';
+let savingMap = false, saveFailed = false;
 async function cacheUrls(cacheName, urls, cors, onStep) {
   const cache = await caches.open(cacheName);
   let doneN = 0, failed = 0, i = 0;
@@ -1466,26 +1466,29 @@ async function cacheUrls(cacheName, urls, cors, onStep) {
 }
 async function offlineStatus() {
   const el = $('offline');
-  if (!canOffline) { el.innerHTML = ''; return; }
-  const art = await (await caches.open('gwent-art')).keys(), tiles = await (await caches.open('gwent-tiles')).keys();
-  el.innerHTML = `Offline: card art ${art.length}/${CARDS.filter(c => c.a).length}, map tiles ${tiles.length}/${allTiles(NATIVE).length}.`
-    + ` <button id="dlTiles">Save all maps (about 60 MB)</button> <span>${esc(offlineMsg)}</span>`;
+  if (!canOffline || savingMap) return;
+  const urls = allTiles(NATIVE), have = new Set((await (await caches.open('gwent-tiles')).keys()).map(r => r.url));
+  if (savingMap) return;
+  if (urls.every(u => have.has(new URL(u, location.href).href))) { el.textContent = '✔ Map saved for offline use'; return; }
+  el.innerHTML = `<button id="dlTiles">Save map for offline use</button> <span>${saveFailed ? "Some parts didn't save. Try again." : 'About 60 MB'}</span>`;
   $('dlTiles').onclick = async () => {
-    const urls = allTiles(NATIVE);
+    savingMap = true;
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
-    $('dlTiles').disabled = true;
-    const failed = await cacheUrls('gwent-tiles', urls, true, (d, f) => { offlineMsg = `${d}/${urls.length}${f ? `, ${f} failed` : ''}`; $('offline').lastElementChild.textContent = offlineMsg; });
-    offlineMsg = failed ? `done, ${failed} failed (try again)` : 'maps saved';
+    $('dlTiles').disabled = true; $('dlTiles').textContent = 'Saving map…';
+    const pct = el.lastElementChild; pct.textContent = '0%';
+    try { saveFailed = !!(await cacheUrls('gwent-tiles', urls, true, d => { pct.textContent = Math.floor(100 * d / urls.length) + '%'; })); }
+    catch { saveFailed = true; }
+    savingMap = false;
     offlineStatus();
   };
 }
 if (canOffline) {
   navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(async () => {
+    offlineStatus();
     // card pictures are small (about 5 MB total), so keep them all for offline use
     await cacheUrls('gwent-art', CARDS.filter(c => c.a).map(c => c.a), true);
-    offlineStatus();
-  }).catch(err => { offlineMsg = 'offline mode unavailable: ' + err.message; offlineStatus(); });
-  offlineStatus();
+    await offlineStatus();
+  }).catch(() => { $('offline').innerHTML = ''; });  // no offline support here: hide the button
 }
 
 new ResizeObserver(() => map && map.invalidateSize()).observe($('map'));
