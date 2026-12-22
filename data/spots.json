@@ -1331,7 +1331,8 @@
    "Zerrikanian Fire Scorpion"
   ],
   "dlc": "Blood and Wine",
-  "note": "Blood and Wine: every Toussaint innkeep (Cockatrice Inn, Barrel and Bung in Flovive, Tourney Grounds, Scarlet Cardinal in Francollarts, the Pheasantry, Foxhollow, Hugo Monnart and others) shares one stock of base-game cards: a second chance at most shop cards from Velen, Novigrad and Skellige, including Sweers, Puttkammer and Cynthia. Foltest: Lord Commander of the North is not in it."
+  "note": "Blood and Wine: every Toussaint innkeep (Cockatrice Inn, Barrel and Bung in Flovive, Tourney Grounds, Scarlet Cardinal in Francollarts, the Pheasantry, Foxhollow, Hugo Monnart and others) shares one stock of base-game cards: a second chance at most shop cards from Velen, Novigrad and Skellige, including Sweers, Puttkammer and Cynthia. Foltest: Lord Commander of the North is not in it.",
+  "unsure": "The stock looks random, so an innkeep may not have every card listed here when you visit."
  },
  {
   "id": "t-ravello",
@@ -1361,6 +1362,7 @@
    "Foltest: The Siegemaster"
   ],
   "note": "Prologue only: play him in the palace garden at Vizima before you leave for Velen. There is no way back to Vizima, so the card is gone after that.",
+  "unsure": "We can't tell for sure from your save whether you've already left Vizima. If you have, this card can no longer be won.",
   "missable": true
  },
  {
