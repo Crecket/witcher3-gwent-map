@@ -789,9 +789,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .tag.gone { background:#5a2a22; color:#f0c4b8; font-weight:700; }
   .tag.moved { background:#2f4a63; color:#cfe6fa; font-weight:700; }
   .needs { list-style:none; margin:4px 0 0; padding:0; }
-  .need { font-size:13px; margin-top:3px; padding-left:14px; text-indent:-14px; color:var(--dim); }
-  .need.ok { color:#8fc78f; }
-  .need.no { color:#e8907a; }
+  li.need { font-size:13px; margin-top:3px; padding-left:14px; text-indent:-14px; color:var(--dim); }
+  li.need.ok { color:#8fc78f; }
+  li.need.no { color:#e8907a; }
   .tag.notyet { background:#3a3127; color:#e8907a; font-weight:700; }
   .tag.unsure { background:#e8b43c; color:#1a1408; font-weight:700; cursor:help; }
   .unsure { color:#e8c46a; font-size:13px; margin-top:6px; }
@@ -808,7 +808,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .gc.have .nm { color:var(--dim); }
   .gc.need .nm, .gc.missable .nm { color:var(--text); }
   .gc.missed .badge { background:#5a2a22; }
-  .gc .badge { position:absolute; top:4px; left:4px; }
+  .gc .badge { position:absolute; top:4px; right:4px; margin:0; }  /* right: the card's strength is top left */
+  .gc .badge ~ .warn { top:30px; }
   .gc.sel img { outline:2px solid var(--gold); }
   .card.sel { background:#2f271d; box-shadow:inset 3px 0 0 var(--gold); }
   #zoom { position:fixed; z-index:2000; display:flex; gap:14px; width:min(500px, calc(100vw - 16px)); padding:14px; border-radius:14px; background:linear-gradient(#2c241b,#1d1813); max-height:calc(100vh - 16px); overflow:auto; border:1px solid #6b5a3a; box-shadow:0 18px 50px rgba(0,0,0,.85), 0 0 0 1px rgba(232,180,60,.15); opacity:0; transform:scale(.35); transition:transform .18s ease-out, opacity .18s ease-out; }
