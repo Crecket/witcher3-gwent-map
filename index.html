@@ -770,14 +770,17 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .card { display:flex; gap:10px; padding:8px 14px; font-size:14px; border-bottom:1px solid #261f18; }
   .card.have { opacity:.85; }
   .card:hover { background:#2a231b; }
-  .card .ok { color:var(--green); font-weight:700; width:14px; flex:none; }
-  .card .no { color:var(--dim); width:14px; flex:none; }
+  .card > .ok { color:var(--green); font-weight:700; width:14px; flex:none; }
+  .card > .no { color:var(--dim); width:14px; flex:none; }
   .card .src { font-size:12.5px; color:var(--dim); }
   .card .src a { color:var(--blue); cursor:pointer; text-decoration:none; }
   .card .src a:hover { text-decoration:underline; }
   .tag { display:inline-block; font-size:11px; font-weight:600; line-height:17px; padding:0 6px; border-radius:4px; margin-left:6px; vertical-align:1px; white-space:nowrap; }
   .tag.miss { background:var(--red); color:#000; font-weight:700; }
-  .tag.dlc { background:#3a3127; color:var(--soft); }
+  .tag.shop { background:#3a3127; color:var(--soft); }
+  /* expansions in the colours of their logos: Hearts of Stone blue, Blood and Wine red */
+  .tag.hos { background:linear-gradient(#2a7fa6,#17516f); color:#fff; box-shadow:inset 0 0 0 1px #7cc6e6; }
+  .tag.bw { background:linear-gradient(#a8232b,#6d1118); color:#fff; box-shadow:inset 0 0 0 1px #e08a8a; }
   .miss { color:var(--red); font-size:11px; font-weight:600; }
   .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(100px, 1fr)); gap:12px 10px; padding:10px 14px 14px; }
   .gc { position:relative; cursor:pointer; text-align:center; }
@@ -792,14 +795,18 @@ svg.leaflet-image-layer.leaflet-interactive path {
   li.need { font-size:13px; margin-top:3px; padding-left:14px; text-indent:-14px; color:var(--dim); }
   li.need.ok { color:#8fc78f; }
   li.need.no { color:#e8907a; }
+  .needs.hos li.need.no { color:#7cc6e6; }
+  .needs.bw li.need.no { color:#f58a8f; }
   .tag.notyet { background:#3a3127; color:#e8907a; font-weight:700; }
+  .tag.notyet.hos { background:#0f2e3f; color:#8fd3f0; }
+  .tag.notyet.bw { background:#430c11; color:#ffa3a7; }
   .tag.unsure { background:#e8b43c; color:#1a1408; font-weight:700; cursor:help; }
   .unsure { color:#e8c46a; font-size:13px; margin-top:6px; }
   .gc .warn { position:absolute; top:4px; right:4px; width:20px; height:20px; border-radius:50%; background:#e8b43c; color:#1a1408; font-size:12px; font-weight:800; line-height:20px; box-shadow:0 0 0 2px #16130f; }
   .item .note.lost { color:#d9a090; }
   .item .note.moved { color:#9cc8ef; }
   .card.missed { opacity:.85; }
-  .card.missed .no { color:var(--red); }
+  .card.missed > .no { color:var(--red); }
   .gc img, .pcards img, #zoom img { aspect-ratio:auto 200/374; }  /* keep the space while a picture loads */
   .gc img.broken, .pcards img.broken { visibility:hidden; }
   .gc .nm { font-size:12px; line-height:1.3; margin-top:5px; color:var(--dim); }
@@ -1260,7 +1267,10 @@ function linkify(text) {
 }
 const placeHtml = p => esc(p).split(', ').map(x => WIKI[x] ? wk(x) : x).join(', ');
 const nice = n => n.replace(/_/g, ' ');  // the game's own name for one card is Crach_an_Craite
-const dlcTag = s => s.dlc ? `<span class="tag dlc" title="Not needed for Collect 'Em All">${s.dlc === true ? 'Hearts of Stone' : esc(s.dlc)}</span>` : '';
+// expansion of a place (dlc) or card (d), and its colour class
+const dlcOf = x => { const d = x.dlc ?? x.d; return d === true ? 'Hearts of Stone' : d || ''; };
+const dlcClass = x => ({ 'Hearts of Stone': ' hos', 'Blood and Wine': ' bw' }[dlcOf(x)] || '');
+const dlcTag = x => dlcOf(x) ? `<span class="tag${dlcClass(x)}" title="Not needed for Collect 'Em All">${esc(dlcOf(x))}</span>` : '';
 const title = s => s.t.replace(/ \((?:buy|HoS)\)/g, '');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // browser storage; a broken stored value reads as null, and a full or blocked storage only means nothing is remembered
@@ -1566,7 +1576,7 @@ function showZoom(c) {
   const { src, text } = cardSources(c), own = hasCard(c.n), st = cardStatus(c);
   const z = document.createElement('div'); z.id = 'zoom'; z.tabIndex = -1; z.setAttribute('role', 'dialog'); z.setAttribute('aria-label', nice(c.n));
   z.innerHTML = `<img src="${esc(c.a)}" alt=""><div class="zi"><div class="t">${wk(nice(c.n), 'card:' + c.n)}</div>`
-    + `<span class="own ${own ? 'y' : 'n'}">${own ? '✔ Owned' : st === 'missed' ? 'Missed: can no longer be won' : 'Missing'}</span>${own || st === 'missed' ? '' : statusTag(st)}${cardLocked(c) ? notYetTag : ''}${c.d ? `<span class="tag dlc">${esc(c.d)}</span>` : ''}`
+    + `<span class="own ${own ? 'y' : 'n'}">${own ? '✔ Owned' : st === 'missed' ? 'Missed: can no longer be won' : 'Missing'}</span>${own || st === 'missed' ? '' : statusTag(st)}${cardLocked(c) ? notYetTag(c) : ''}${dlcTag(c)}`
     + `<div class="src">${src.length ? src.map((s, i) => `<${MAPS[s.m] ? 'a href="#"' : 'span'} class="zs" data-i="${i}">${how(s)}: ${esc(title(s))}, ${esc(s.place)}</${MAPS[s.m] ? 'a' : 'span'}>${needsHtml(s, c.n)}${spotNote(s) ? `<div class="zn">${linkify(spotNote(s))}</div>` : ''}${unsureNote(s)}`).join('') : esc(text)}</div>`
     + `<label class="zt"><input type="checkbox" ${own ? 'checked' : ''}> I have this card</label></div>`;
   document.body.appendChild(z);
@@ -1653,7 +1663,7 @@ function cardTile(c, spot) {
   const st = cardStatus(c), locked = cardLocked(c, spot), el = document.createElement('div');
   el.className = 'gc ' + st + (selCard === c.n ? ' sel' : ''); el.dataset.n = c.n; asButton(el);
   el.title = c.n + { have: ' (owned)', missed: ' (missed: can no longer be won)', missable: ' (missing, missable)', need: ' (missing)' }[st] + (locked ? '\nNot yet at its listed place:\n' + cardReasons(c, spot).map(x => '✗ ' + x).join('\n') : '');
-  el.innerHTML = `<img src="${esc(c.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="">${!spot && (st === 'missed' || st === 'missable') ? statusTag(st).replace('class="tag', 'class="badge tag') : locked ? notYetTag.replace('class="tag', 'class="badge tag') : ''}${st !== 'have' && cardUnsure(c) ? '<span class="warn" title="Unconfirmed source: see where to get it">⚠</span>' : ''}<div class="nm">${esc(nice(c.n))}</div>`;
+  el.innerHTML = `<img src="${esc(c.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="">${!spot && (st === 'missed' || st === 'missable') ? statusTag(st).replace('class="tag', 'class="badge tag') : locked ? notYetTag(spot || c).replace('class="tag', 'class="badge tag') : ''}${st !== 'have' && cardUnsure(c) ? '<span class="warn" title="Unconfirmed source: see where to get it">⚠</span>' : ''}<div class="nm">${esc(nice(c.n))}</div>`;
   el.onclick = e => { e.stopPropagation(); selectCard(c); };
   return el;
 }
@@ -1686,7 +1696,7 @@ function renderSpots() {
     if (hideDone && isDone) continue;
     const row = document.createElement('div');
     row.className = 'item' + (isDone ? ' done' : ''); row.tabIndex = 0; row.dataset.id = s.id;
-    const head = `<div class="t">${wk(title(s), s.t.replace(/ \(buy\)$/, ''))}${spotTag(s)}${s.kind === 'shop' ? '<span class="tag dlc">Shop</span>' : ''}${dlcTag(s)}</div><div class="p">${placeHtml(s.place)}</div>`;
+    const head = `<div class="t">${wk(title(s), s.t.replace(/ \(buy\)$/, ''))}${spotTag(s)}${s.kind === 'shop' ? '<span class="tag shop">Shop</span>' : ''}${dlcTag(s)}</div><div class="p">${placeHtml(s.place)}</div>`;
     if (mode === 'grid') {
       row.className += ' spotcards';
       row.innerHTML = `${doneBox(s)} aria-label="Done: ${esc(title(s))}"><div style="flex:1">${head}${needsHtml(s)}${spotNote(s) ? `<div class="note${spotState(s) && !spotDone(s) ? ' ' + spotState(s) : ''}">${linkify(spotNote(s))}</div>` : ''}${unsureNote(s)}<div class="grid mini"></div></div>`;
@@ -1696,7 +1706,7 @@ function renderSpots() {
         if (c && c.a) g.appendChild(cardTile(c, s));
         else { const x = document.createElement('div'); x.className = 'gc txt'; x.textContent = name; g.appendChild(x); }
       }
-    } else row.innerHTML = `${doneBox(s)} aria-label="Done: ${esc(title(s))}"><div>${head}<div class="c">${s.cards.map(cardHtml).join(' · ')}</div>${spotDone(s) ? '' : lockedHtml(blockers(s))}</div>`;
+    } else row.innerHTML = `${doneBox(s)} aria-label="Done: ${esc(title(s))}"><div>${head}<div class="c">${s.cards.map(cardHtml).join(' · ')}</div>${spotDone(s) ? '' : lockedHtml(blockers(s), s)}</div>`;
     row.querySelector('input').onclick = e => { e.stopPropagation(); if (e.target.checked) done[s.id] = true; else delete done[s.id]; store('gwentDone', done); render(); };
     row.onclick = () => goTo(s);
     list.appendChild(row);
@@ -1722,7 +1732,7 @@ function cardStatus(c) {
   return src.some(s => s.missable && spotState(s) !== 'lost') ? 'missable' : 'need';
 }
 const statusTag = st => st === 'missed' ? '<span class="tag gone">Missed</span>' : st === 'missable' ? '<span class="tag miss">Missable</span>' : '';
-const spotTag = s => { const st = spotState(s); return (spotDone(s) ? '' : st === 'lost' ? '<span class="tag gone">Missed</span>' : st === 'moved' ? '<span class="tag moved">Moved</span>' : s.missable ? '<span class="tag miss">Missable</span>' : '') + (spotLocked(s) && !spotDone(s) ? notYetTag : '') + unsureTag(s); };
+const spotTag = s => { const st = spotState(s); return (spotDone(s) ? '' : st === 'lost' ? '<span class="tag gone">Missed</span>' : st === 'moved' ? '<span class="tag moved">Moved</span>' : s.missable ? '<span class="tag miss">Missable</span>' : '') + (spotLocked(s) && !spotDone(s) ? notYetTag(s) : '') + unsureTag(s); };
 // sources we couldn't confirm from the game files (GitHub issue #1): s.unsure says what is in doubt
 const unsureTag = s => s.unsure ? `<span class="tag unsure" title="${esc(s.unsure)}">⚠ Unconfirmed</span>` : '';
 const unsureNote = s => s.unsure ? `<div class="unsure">⚠ Unconfirmed: ${esc(s.unsure)}</div>` : '';
@@ -1743,9 +1753,9 @@ function needMet(n) {
 const needsOf = (s, card) => (s.needs || []).filter(n => n.region ? needMet(n) === false : !n.for || (card ? n.for.some(x => key(x) === key(cardName(card))) : !n.for.every(x => hasCard(x))));
 // a card's own list leaves out the "Eithné: " in front of a need that names its cards
 const needText = (n, card) => card && n.for ? n.t.replace(/^.*?: /, '') : n.t;
-const needsList = rows => rows.length ? `<ul class="needs">${rows.join('')}</ul>` : '';
+const needsList = (rows, cls = '') => rows.length ? `<ul class="needs${cls}">${rows.join('')}</ul>` : '';
 const needRow = (text, m) => `<li class="need ${m === true ? 'ok' : m === false ? 'no' : 'unk'}" title="${m === null ? 'Load your save to check this' : m ? 'Done' : 'Not done yet'}">${m === true ? '✔' : m === false ? '✗' : '○'} ${esc(text)}</li>`;
-const needsHtml = (s, card) => needsList(needsOf(s, card).map(n => needRow(needText(n, card), needMet(n))));
+const needsHtml = (s, card) => needsList(needsOf(s, card).map(n => needRow(needText(n, card), needMet(n))), dlcClass(s));
 // what still blocks a spot, or one card of it
 const blockers = (s, card) => needsOf(s, card).filter(n => needMet(n) === false).map(n => needText(n, card));
 // why a card can't be had yet. Any one place is enough, so only the shortest ways count: one way is a list,
@@ -1757,13 +1767,13 @@ function cardReasons(c, spot) {
     .filter((w, k, all) => !all.slice(0, k).some(o => o.every(x => w.includes(x))));
   return ways.length === 1 ? ways[0] : [ways.map(w => w.join(' + ')).join(', or ')];
 }
-const lockedHtml = reasons => needsList(reasons.map(x => needRow(x, false)));
+const lockedHtml = (reasons, x) => needsList(reasons.map(t => needRow(t, false)), dlcClass(x));
 const sourceLocked = (s, card) => !spotState(s) && needsOf(s, card).some(n => needMet(n) === false);
 // a spot is locked when none of the cards still missing there can be had yet
 const spotLocked = s => { const left = s.cards.filter(c => !hasCard(c)); return left.length ? left.every(c => needsOf(s, c).some(n => needMet(n) === false)) : needsOf(s).some(n => needMet(n) === false); };
 // a missing card is locked when every place that can still give it is (in a spot's own list: when that spot is)
 const cardLocked = (c, spot) => { if (hasCard(c.n)) return false; const src = spot ? [spot] : activeSources(c).filter(s => spotState(s) !== 'lost'); return src.length > 0 && src.every(s => sourceLocked(s, c.n)); };
-const notYetTag = '<span class="tag notyet">Not yet</span>';
+const notYetTag = x => `<span class="tag notyet${dlcClass(x)}">Not yet</span>`;  // x: the place or card, for its expansion's colour
 const spotNote = s => spotState(s) === 'moved' ? RULES[s.id].note : spotState(s) === 'lost' && !spotDone(s) ? 'No longer available in your game. ' + (s.note || '') : (s.note || '');
 
 function cardSources(c) {
@@ -1794,7 +1804,7 @@ function renderCards() {
       if (mode === 'list') {
         const { src, text } = cardSources(c);
         el.className = 'card' + (own ? ' have' : st === 'missed' ? ' missed' : '');
-        el.innerHTML = `<span class="${own ? 'ok' : 'no'}">${own ? '✔' : st === 'missed' ? '✕' : '○'}</span><div><div>${esc(nice(c.n))}${statusTag(st)}${cardLocked(c) ? notYetTag : ''}${c.d ? `<span class="tag dlc">${esc(c.d)}</span>` : ''}</div><div class="src">${src.length ? src.map(s => `${how(s)}: ${esc(title(s))}, ${esc(s.place)}${s.unsure ? ` <span class="unsure" title="${esc(s.unsure)}">⚠</span>` : ''}`).join(' · ') : esc(text)}</div>${lockedHtml(cardReasons(c))}</div>`;
+        el.innerHTML = `<span class="${own ? 'ok' : 'no'}">${own ? '✔' : st === 'missed' ? '✕' : '○'}</span><div><div>${esc(nice(c.n))}${statusTag(st)}${cardLocked(c) ? notYetTag(c) : ''}${dlcTag(c)}</div><div class="src">${src.length ? src.map(s => `${how(s)}: ${esc(title(s))}, ${esc(s.place)}${s.unsure ? ` <span class="unsure" title="${esc(s.unsure)}">⚠</span>` : ''}`).join(' · ') : esc(text)}</div>${lockedHtml(cardReasons(c), c)}</div>`;
         el.style.cursor = 'pointer'; el.dataset.n = c.n; asButton(el); if (selCard === c.n) el.classList.add('sel');
         el.onclick = () => selectCard(c);
         grid.appendChild(el); continue;
