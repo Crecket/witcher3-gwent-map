@@ -589,6 +589,7 @@ The `needs` in `spots.json` and `region-needs.json` come from the quest graphs a
 - High Stakes: the notice goes up after the first Novigrad cutscene, `q301_burn_doppler` (`sq306_maverick`). The scribe also starts the quest without the notice (`sq306_start_quest`).
 - Vegelbud party: Triss asks for help after `q303_completed` (`sq301_triss`).
 - Claywich trader: `lw_cp13_cage_door_opened` or `lw_cp13_completed`. Not seen set in a save yet.
+- Lambert: `cg300_lambert_unlocked` only means Old Pals points at him. He is in Novigrad once Following the Thread is started (`sq106_ekimma_contract_taken`, or `sq106_met_lambert` without the notice) and the ekimma is dead (`sq106_killed_ekimma`, `sq106_killbill`); at Kaer Morhen from `q401_reached_kaer_morhen`. The graph removes him from Novigrad at `q401_gotten_uma`, so between fetching Uma and reaching Kaer Morhen the map can show him as available when he is not.
 - Hammond: `sq106_vienne_ended` (`sq106_killbill`), then Skellige.
 - Olgierd: `q601_done`, set together with `olgierd_dd_start` (`q601_escape`). Shani: `shani_dd_start` after the wedding (`q602_romance`); `q603_done` is a later fallback. Robert Hilbert: from `q603_auction_start_talked_to` until `q603_auction_done`.
 - No start condition was found for Shock Therapy, Freya's chest, the shops, Dulla, the circus merchant or the Toussaint merchants beyond reaching their region.

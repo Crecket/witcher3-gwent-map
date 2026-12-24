@@ -423,6 +423,21 @@
     "facts": [
      "cg300_lambert_unlocked"
     ]
+   },
+   {
+    "t": "Following the Thread started (take 'Contract: Monster in the Bits' from the Hierarch Square notice board), or Kaer Morhen reached in Ugly Baby",
+    "facts": [
+     "sq106_ekimma_contract_taken",
+     "sq106_met_lambert",
+     "q401_reached_kaer_morhen"
+    ]
+   },
+   {
+    "t": "Ekimma killed with Lambert in Following the Thread, or Kaer Morhen reached in Ugly Baby",
+    "facts": [
+     "sq106_killed_ekimma",
+     "q401_reached_kaer_morhen"
+    ]
    }
   ]
  },
