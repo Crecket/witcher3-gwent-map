@@ -18,7 +18,7 @@ npm run build
 npm run serve
 ```
 
-Then open http://localhost:8000. Use the server instead of opening `index.html` from disk, or the card pictures won't load.
+Then open http://localhost:8000. Use the server instead of opening `index.html` from disk, so offline use works too.
 
 ### Map tiles
 

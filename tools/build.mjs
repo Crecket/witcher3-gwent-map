@@ -1,9 +1,10 @@
 // Builds index.html (one self-contained page) from src/template.html, the data/ files, src/gwent-save.js,
 // src/game-coords.js, src/icons.js and vendor/leaflet, then sw.js from src/sw-template.js.
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { cardFile } from './card-files.mjs';
 import { loadSpots } from './spot-needs.mjs';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..');  // project root
@@ -26,12 +27,12 @@ for (const x of rj('data/witcher3map-markers.json')) {
 }
 
 // --- one entry per card type: name, faction (or Leader), expansion, art, and the collection indices that count ---
-const art = rj('data/card-art.json'); // wiki card-face thumbnails (the in-game card look)
+const art = (name) => existsSync(join(here, cardFile(name))) ? cardFile(name) : ''; // card pictures, from tools/fetch-card-art.mjs
 const starter = rj('data/starter-cards.json'); // cards that come with a deck: name -> where from
 const types = new Map();
 for (const c of rj('data/cards.json')) {
   if (c.dlc === 'bonus') continue;
-  if (!types.has(c.name)) types.set(c.name, { n: c.name, f: c.leader ? 'Leader' : c.faction, d: c.dlc, a: art[c.name] || '', s: starter[c.name], i: [] });
+  if (!types.has(c.name)) types.set(c.name, { n: c.name, f: c.leader ? 'Leader' : c.faction, d: c.dlc, a: art(c.name), s: starter[c.name], i: [] });
   types.get(c.name).i.push(c.index);
 }
 

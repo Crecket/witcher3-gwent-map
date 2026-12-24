@@ -470,9 +470,8 @@ function saveInfo() {
   const p = playerPos();
   const geralt = p && p.manual ? `<div class="savefile">Geralt placed by you${savePos() ? ' · <a href="#" data-act="geralt">back to the save position</a>' : ' · <a href="#" data-act="geralt">remove</a>'}</div>`
     : '';
-  const hint = location.protocol === 'file:' ? '<span class="err">Card pictures only load when the page is served over http: run <b>npm run serve</b> in the project folder, then open localhost:8000.</span><br>' : '';
   $('clearBtn').disabled = !(SAVE || manualPos || Object.keys(done).length || Object.keys(ticks).length);
-  $('saveInfo').innerHTML = hint + `<div class="prog"><span class="num">${got}</span><span class="of">of ${list.length} cards${showDlc ? '' : ' (base game)'}</span></div><div class="bar"><div style="width:${100*got/list.length}%"></div></div>` + head + folder + geralt;
+  $('saveInfo').innerHTML = `<div class="prog"><span class="num">${got}</span><span class="of">of ${list.length} cards${showDlc ? '' : ' (base game)'}</span></div><div class="bar"><div style="width:${100*got/list.length}%"></div></div>` + head + folder + geralt;
 }
 
 // ---- views ----
@@ -567,7 +566,7 @@ if (canOffline) {
   navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(async () => {
     offlineStatus();
     // card pictures are small (about 5 MB total), so keep them all for offline use
-    await cacheUrls('gwent-art-2', CARDS.filter(c => c.a).map(c => c.a));
+    await cacheUrls('gwent-art-3', CARDS.filter(c => c.a).map(c => c.a));
     await offlineStatus();
   }).catch(() => { $('offline').innerHTML = ''; });  // no offline support here: hide the button
 }

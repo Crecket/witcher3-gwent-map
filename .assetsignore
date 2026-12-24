@@ -3,6 +3,8 @@
 !index.html
 !sw.js
 !manifest.webmanifest
+!cards/
+!cards/*
 !icons/
 !icons/*
 icons/icon.svg

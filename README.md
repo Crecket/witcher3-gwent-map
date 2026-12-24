@@ -38,8 +38,8 @@ Then open http://localhost:8000. The map background stays empty until you have t
 
 ## Credits
 
-Map tiles and marker data come from [witcher3map.com](https://witcher3map.com/) (CC BY-NC-SA). Card pictures and links come from [The Witcher Wiki](https://witcher.fandom.com/). The map uses [Leaflet](https://leafletjs.com/). The Witcher 3 is by CD PROJEKT RED; this is an unofficial fan project.
+Map tiles and marker data come from [witcher3map.com](https://witcher3map.com/) (CC BY-NC-SA). The card pictures in `cards/` and the links come from [The Witcher Wiki](https://witcher.fandom.com/). The map uses [Leaflet](https://leafletjs.com/). The Witcher 3 is by CD PROJEKT RED; this is an unofficial fan project.
 
 ## Licence
 
-The code is under the [MIT License](LICENSE). It does not cover work by others: the map tiles and `data/witcher3map-markers.json` (also built into `index.html`) are CC BY-NC-SA, the card pictures belong to CD PROJEKT RED, and Leaflet has its own [BSD licence](vendor/leaflet/LICENSE).
+The code is under the [MIT License](LICENSE). It does not cover work by others: the map tiles and `data/witcher3map-markers.json` (also built into `index.html`) are CC BY-NC-SA, the card pictures in `cards/` belong to CD PROJEKT RED, and Leaflet has its own [BSD licence](vendor/leaflet/LICENSE).

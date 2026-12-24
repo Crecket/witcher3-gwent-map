@@ -1,7 +1,7 @@
 // Service worker: keeps the app usable offline. build.mjs writes sw.js from this file with a fresh VERSION.
-const VERSION = 'b2ff644c5c';
+const VERSION = '9ebc79aa25';
 const APP = 'gwent-app-' + VERSION;       // the page itself, replaced on every build
-const ART = 'gwent-art-2';                 // wiki card pictures (kept across versions)
+const ART = 'gwent-art-3';                // card pictures (kept across versions; raise the number when a picture changes)
 const TILES = 'gwent-tiles';              // witcher3map tiles (kept across versions)
 // './' and never 'index.html': Cloudflare redirects /index.html to /, and a cached redirect can't answer a page load.
 const SHELL = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon.svg'];
@@ -12,7 +12,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => (k.startsWith('gwent-app-') && k !== APP) || k === 'gwent-art')  // gwent-art: older versions could store failed pictures in it
+    .then(keys => Promise.all(keys.filter(k => (k.startsWith('gwent-app-') && k !== APP) || k === 'gwent-art' || k === 'gwent-art-2')  // the last two: pictures from the wiki, used by older versions
       .map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
@@ -33,6 +33,8 @@ self.addEventListener('fetch', e => {
   if (url.origin === location.origin) {
     if (url.pathname.includes('/tiles/'))
       return e.respondWith(cacheFirst(TILES, req).catch(() => new Response('', { status: 504 })));
+    if (url.pathname.includes('/cards/'))
+      return e.respondWith(cacheFirst(ART, req).catch(() => new Response('', { status: 504 })));
     if (url.pathname.endsWith('/missing.js'))  // local save summary from tools/check-save.mjs; optional
       return e.respondWith(fetch(req).catch(() => new Response('', { headers: { 'Content-Type': 'text/javascript' } })));
     if (req.mode === 'navigate')
@@ -45,6 +47,4 @@ self.addEventListener('fetch', e => {
       }).catch(() => caches.match('./')));  // network first for the page, so updates show at once; cache when offline
     return e.respondWith(caches.match(req, { ignoreSearch: true }).then(r => r || fetch(req)));
   }
-  // asked for with CORS, so a failed picture is recognised and not stored, and stored ones count at their real size
-  if (url.hostname === 'static.wikia.nocookie.net') return e.respondWith(cacheFirst(ART, new Request(req.url, { mode: 'cors', credentials: 'omit' })));
 });
