@@ -788,7 +788,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .gc.missed .nm { color:#a98a82; text-decoration:line-through; }
   .tag.gone { background:#5a2a22; color:#f0c4b8; font-weight:700; }
   .tag.moved { background:#2f4a63; color:#cfe6fa; font-weight:700; }
-  .need { font-size:13px; margin-top:4px; color:var(--dim); }
+  .needs { list-style:none; margin:4px 0 0; padding:0; }
+  .need { font-size:13px; margin-top:3px; padding-left:14px; text-indent:-14px; color:var(--dim); }
   .need.ok { color:#8fc78f; }
   .need.no { color:#e8907a; }
   .tag.notyet { background:#3a3127; color:#e8907a; font-weight:700; }
@@ -1648,7 +1649,7 @@ $('list').addEventListener('keydown', e => {
 function cardTile(c, spot) {
   const st = cardStatus(c), locked = cardLocked(c, spot), el = document.createElement('div');
   el.className = 'gc ' + st + (selCard === c.n ? ' sel' : ''); el.dataset.n = c.n; asButton(el);
-  el.title = c.n + { have: ' (owned)', missed: ' (missed: can no longer be won)', missable: ' (missing, missable)', need: ' (missing)' }[st] + (locked ? ' (not yet available at its listed place)' : '');
+  el.title = c.n + { have: ' (owned)', missed: ' (missed: can no longer be won)', missable: ' (missing, missable)', need: ' (missing)' }[st] + (locked ? '\nNot yet at its listed place:\n' + cardReasons(c, spot).map(x => '✗ ' + x).join('\n') : '');
   el.innerHTML = `<img src="${esc(c.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="">${!spot && (st === 'missed' || st === 'missable') ? statusTag(st).replace('class="tag', 'class="badge tag') : locked ? notYetTag.replace('class="tag', 'class="badge tag') : ''}${st !== 'have' && cardUnsure(c) ? '<span class="warn" title="Unconfirmed source: see where to get it">⚠</span>' : ''}<div class="nm">${esc(nice(c.n))}</div>`;
   el.onclick = e => { e.stopPropagation(); selectCard(c); };
   return el;
@@ -1692,7 +1693,7 @@ function renderSpots() {
         if (c && c.a) g.appendChild(cardTile(c, s));
         else { const x = document.createElement('div'); x.className = 'gc txt'; x.textContent = name; g.appendChild(x); }
       }
-    } else row.innerHTML = `${doneBox(s)} aria-label="Done: ${esc(title(s))}"><div>${head}<div class="c">${s.cards.map(cardHtml).join(' · ')}</div></div>`;
+    } else row.innerHTML = `${doneBox(s)} aria-label="Done: ${esc(title(s))}"><div>${head}<div class="c">${s.cards.map(cardHtml).join(' · ')}</div>${spotDone(s) ? '' : lockedHtml(blockers(s))}</div>`;
     row.querySelector('input').onclick = e => { e.stopPropagation(); if (e.target.checked) done[s.id] = true; else delete done[s.id]; store('gwentDone', done); render(); };
     row.onclick = () => goTo(s);
     list.appendChild(row);
@@ -1737,8 +1738,23 @@ function needMet(n) {
 }
 // a need with `for` only holds back those cards; it is dropped once they are all owned. A region need only counts while it is not met.
 const needsOf = (s, card) => (s.needs || []).filter(n => n.region ? needMet(n) === false : !n.for || (card ? n.for.some(x => key(x) === key(cardName(card))) : !n.for.every(x => hasCard(x))));
-const needsHtml = (s, card) => needsOf(s, card).map(n => { const m = needMet(n);
-  return `<div class="need ${m === true ? 'ok' : m === false ? 'no' : 'unk'}" title="${m === null ? 'Load your save to check this' : m ? 'Done' : 'Not done yet'}">${m === true ? '✔' : m === false ? '✗' : '○'} ${esc(n.t)}</div>`; }).join('');
+// a card's own list leaves out the "Eithné: " in front of a need that names its cards
+const needText = (n, card) => card && n.for ? n.t.replace(/^.*?: /, '') : n.t;
+const needsList = rows => rows.length ? `<ul class="needs">${rows.join('')}</ul>` : '';
+const needRow = (text, m) => `<li class="need ${m === true ? 'ok' : m === false ? 'no' : 'unk'}" title="${m === null ? 'Load your save to check this' : m ? 'Done' : 'Not done yet'}">${m === true ? '✔' : m === false ? '✗' : '○'} ${esc(text)}</li>`;
+const needsHtml = (s, card) => needsList(needsOf(s, card).map(n => needRow(needText(n, card), needMet(n))));
+// what still blocks a spot, or one card of it
+const blockers = (s, card) => needsOf(s, card).filter(n => needMet(n) === false).map(n => needText(n, card));
+// why a card can't be had yet. Any one place is enough, so only the shortest ways count: one way is a list,
+// several become a single "this, or that" line
+function cardReasons(c, spot) {
+  if (!cardLocked(c, spot)) return [];
+  const src = spot ? [spot] : activeSources(c).filter(s => spotState(s) !== 'lost');
+  const ways = src.map(s => blockers(s, c.n)).sort((a, b) => a.length - b.length)
+    .filter((w, k, all) => !all.slice(0, k).some(o => o.every(x => w.includes(x))));
+  return ways.length === 1 ? ways[0] : [ways.map(w => w.join(' + ')).join(', or ')];
+}
+const lockedHtml = reasons => needsList(reasons.map(x => needRow(x, false)));
 const sourceLocked = (s, card) => !spotState(s) && needsOf(s, card).some(n => needMet(n) === false);
 // a spot is locked when none of the cards still missing there can be had yet
 const spotLocked = s => { const left = s.cards.filter(c => !hasCard(c)); return left.length ? left.every(c => needsOf(s, c).some(n => needMet(n) === false)) : needsOf(s).some(n => needMet(n) === false); };
@@ -1775,7 +1791,7 @@ function renderCards() {
       if (mode === 'list') {
         const { src, text } = cardSources(c);
         el.className = 'card' + (own ? ' have' : st === 'missed' ? ' missed' : '');
-        el.innerHTML = `<span class="${own ? 'ok' : 'no'}">${own ? '✔' : st === 'missed' ? '✕' : '○'}</span><div><div>${esc(nice(c.n))}${statusTag(st)}${cardLocked(c) ? notYetTag : ''}${c.d ? `<span class="tag dlc">${esc(c.d)}</span>` : ''}</div><div class="src">${src.length ? src.map(s => `${how(s)}: ${esc(title(s))}, ${esc(s.place)}${s.unsure ? ` <span class="unsure" title="${esc(s.unsure)}">⚠</span>` : ''}`).join(' · ') : esc(text)}</div></div>`;
+        el.innerHTML = `<span class="${own ? 'ok' : 'no'}">${own ? '✔' : st === 'missed' ? '✕' : '○'}</span><div><div>${esc(nice(c.n))}${statusTag(st)}${cardLocked(c) ? notYetTag : ''}${c.d ? `<span class="tag dlc">${esc(c.d)}</span>` : ''}</div><div class="src">${src.length ? src.map(s => `${how(s)}: ${esc(title(s))}, ${esc(s.place)}${s.unsure ? ` <span class="unsure" title="${esc(s.unsure)}">⚠</span>` : ''}`).join(' · ') : esc(text)}</div>${lockedHtml(cardReasons(c))}</div>`;
         el.style.cursor = 'pointer'; el.dataset.n = c.n; asButton(el); if (selCard === c.n) el.classList.add('sel');
         el.onclick = () => selectCard(c);
         grid.appendChild(el); continue;
