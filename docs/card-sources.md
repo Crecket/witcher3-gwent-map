@@ -92,7 +92,7 @@ Bonus card (`dlc: bonus` in `cards.json`), not part of any collection quest; ign
 Won from Haddy (Hadko), a boy in Midcopse, Gwent: Velen Players. Game: `cg100_no_mans_land` phase "Prodigy" unlocks (`cg100_prodigy_unlocked`) after you beat the Boatwright or the Old Sage, which in turn unlock after the Baron phase. No loss condition. Wiki agrees.
 
 ### John Natalis
-Reward from Zoltan in A Dangerous Game (Rosemary and Thyme, Novigrad) if you take the cards (`sq310_fdb_cards_taken`; reward `sq310_gwint_cards` = Fringilla, Natalis, Isengrim) instead of the crowns (`sq310_coins`). Game: `sq310_dangerous_game`. Backup: in The Great Escape the Prison Warden (`q310_wh_officer`) is given every one of the three you lack (`q310_pregeels_new`), so you loot them from his body. Wiki agrees. Not missable, since The Great Escape is a required main quest.
+Reward from Zoltan in A Dangerous Game (Rosemary and Thyme, Novigrad) if you take the cards (`sq310_fdb_cards_taken`; reward `sq310_gwint_cards` = Fringilla, Natalis, Isengrim) instead of the crowns (`sq310_coins`). It starts after A Poet Under Pressure: `q305_despawn_manin_npcs_after_end` brings Zoltan back for it (`q305_completed`). Game: `sq310_dangerous_game`. Backup: in The Great Escape the Prison Warden (`q310_wh_officer`) is given every one of the three you lack (`q310_pregeels_new`), so you loot them from his body. Wiki agrees. Not missable, since The Great Escape is a required main quest.
 
 ### Esterad Thyssen
 Won from Dijkstra at his bathhouse, Gwent: Big City Players, after Vivaldi and Serenity and once `dijkstra_met` is set. Game: `cg300_novigrad` phase "Dijkstra". If Dijkstra dies (`mq3035_fdb_dijkstra_dead`), Roche and Thaler die (`mq3035_fdb_roche_talar_dead`), Dijkstra is crippled (`q310_dijkstras_other_leg`) or the game ends (`witcher3_game_finished`), the failsafe gives Esterad Thyssen and Francesca: The Beautiful automatically once the Dijkstra step is reached. Never lost. Wiki: won from Dijkstra.
@@ -170,7 +170,7 @@ Leader of the starter deck.
 Bought from Elsa (`Innkeeperess_Prologue`) at the White Orchard inn or from Bram (`Griffon_merchant`) in White Orchard village. Neither exists after the prologue, and no other shop stocks it (not even the Toussaint innkeeps). Lost for good when you leave White Orchard (`q002_prologue_point_of_no_return`). Wiki agrees.
 
 ### Foltest: The Siegemaster
-Won from the Nilfgaardian nobleman in the Royal Palace garden at Vizima during the prologue (game: `persistent_content` gives `foltest_silver` on the first win; wiki agrees). Lost once you leave Vizima; `missables.json` has no fact rule for it yet, so it stays "missable" after that and spot `x-siegemaster` is marked `unsure`. Candidate fact: `q101_spoke_with_survivor` (early Velen, set in 88 of 91 checked saves from after the prologue; not traced in the quest graph).
+Won from the Nilfgaardian nobleman in the Royal Palace garden at Vizima during the prologue (game: `persistent_content` gives `foltest_silver` on the first win; wiki agrees). Lost once you arrive in Velen: `chapter1_reached_nml`, added at the start of `q101` when Geralt comes from Vizima, and set in every checked save from after the prologue and in none from before it.
 
 ### Foltest: The Steel-Forged
 Won from Bernard Tulle, the first opponent in High Stakes at the Passiflora (reward `sq306_01`). Precondition: the High Stakes notice, which appears after Pyres of Novigrad; 1000 crowns entry. Game: `sq306_maverick`. Each opponent you beat gives his card; a loss knocks you out (if you did not hear Sasha out, a loss fails the quest). `sq306_completed` is set on every ending, after which no card can be won. The wiki adds that leaving the Passiflora mid-tournament fails it, and that Blindingly Obvious can fail it.
@@ -285,7 +285,7 @@ Bought from the circus camp merchant. Not missable.
 ## Scoia'tael
 
 ### Eithné
-Won from Zoltan at Rosemary and Thyme, the first opponent of Gwent: Old Pals. Game: `cg_card_minigame_meta` "Zoltan"; no loss condition. Wiki agrees.
+Won from Zoltan at Rosemary and Thyme, the first opponent of Gwent: Old Pals. Game: `cg_card_minigame_meta` "Zoltan"; no loss condition and no start condition of its own, so he is playable once `q304_dandelion` (Broken Flowers) ends and puts him there for good (`q304_completed`, `zoltan_dd_start`). He is away while `zoltan_dd_stop` is set (during The Play's the Thing and A Poet Under Pressure). Wiki agrees.
 
 ### Saesenthessis
 Won from Vernon Roche at the Temerian Partisan Hideout, Gwent: Old Pals, after Zoltan. Game: `gwint_card_saskia`. If Roche dies in Reason of State (`mq3035_fdb_roche_talar_dead`), layer `cg300_roches_card_stash` shows his notes (`cg300_roches_list`) with the card at the hideout. Never lost.
@@ -580,6 +580,18 @@ Won from the Ducal Camerlengo (`shop_cammerlengo`) and given for winning Gwent: 
 
 ### Crach_an_Craite
 Leader of the Skellige starter deck (comes with the deck unlock).
+
+## When opponents and regions open
+
+The `needs` in `spots.json` and `region-needs.json` come from the quest graphs and were checked against saves from three playthroughs where those got that far.
+
+- Velen: `chapter1_reached_nml`. Skellige: `q201_landed_on_skellige` (`q201_skellige`). Toussaint: `q701_hook_done` (`q701_nml_hook`; the quest is offered after `q305_completed`).
+- High Stakes: the notice goes up after the first Novigrad cutscene, `q301_burn_doppler` (`sq306_maverick`). The scribe also starts the quest without the notice (`sq306_start_quest`).
+- Vegelbud party: Triss asks for help after `q303_completed` (`sq301_triss`).
+- Claywich trader: `lw_cp13_cage_door_opened` or `lw_cp13_completed`. Not seen set in a save yet.
+- Hammond: `sq106_vienne_ended` (`sq106_killbill`), then Skellige.
+- Olgierd: `q601_done`, set together with `olgierd_dd_start` (`q601_escape`). Shani: `shani_dd_start` after the wedding (`q602_romance`); `q603_done` is a later fallback. Robert Hilbert: from `q603_auction_start_talked_to` until `q603_auction_done`.
+- No start condition was found for Shock Therapy, Freya's chest, the shops, Dulla, the circus merchant or the Toussaint merchants beyond reaching their region.
 
 ## Open points
 

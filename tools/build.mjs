@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadSpots } from './spot-needs.mjs';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..');  // project root
 // read as text with \n line endings
@@ -11,7 +12,7 @@ const rd = (n) => readFileSync(join(here, n), 'utf8').replace(/\r\n?/g, '\n');
 const rj = (n) => JSON.parse(rd(n));
 
 // --- generic gwent player markers from witcher3map, minus the ones a spot already covers ---
-const spots = rj('data/spots.json');
+const spots = loadSpots();
 const mapkey = { hos_velen: 'v', skellige: 's', white_orchard: 'w', toussaint: 't' };
 const generic = Object.fromEntries(Object.values(mapkey).map((k) => [k, []]));
 for (const x of rj('data/witcher3map-markers.json')) {

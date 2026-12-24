@@ -266,7 +266,17 @@
    "Eredin: Bringer of Death"
   ],
   "note": "High Stakes: notice in Novigrad after Pyres of Novigrad; 1000 crowns entry. Each opponent you beat gives his leader: Bernard Tulle (Foltest: The Steel-Forged), Sasha (Emhyr: The Relentless), Finneas (Francesca: Queen of Dol Blathanna), Count Tybalt (Eredin: Bringer of Death). A loss knocks you out (hear Sasha out first, or a loss fails the quest), and any leader not yet won is gone for good. Ends for good when the quest ends on any path; also fails if you leave the Passiflora mid-tournament or if Blindingly Obvious starts first.",
-  "missable": true
+  "missable": true,
+  "needs": [
+   {
+    "t": "High Stakes notice is up (after the burning scene in Novigrad, Pyres of Novigrad)",
+    "facts": [
+     "q301_burn_doppler",
+     "cg_notice_sq306_maverick_discovered",
+     "sq306_start_quest"
+    ]
+   }
+  ]
  },
  {
   "id": "v-dijkstra",
@@ -343,8 +353,30 @@
    "John Natalis",
    "Fringilla Vigo"
   ],
-  "note": "Eithné: Gwent: Old Pals (after Zoltan's part in the Dandelion questline); Zoltan is always the first Old Pals opponent and is never lost. Isengrim, John Natalis and Fringilla Vigo: A Dangerous Game here; take the cards, not the crowns. If you took the crowns or skipped the quest, all three drop from the Prison Warden in The Great Escape (main quest), so they are not missable.",
-  "missable": false
+  "note": "Eithné: Gwent: Old Pals, playable once Broken Flowers is finished; Zoltan is always the first Old Pals opponent and is never lost. Isengrim, John Natalis and Fringilla Vigo: A Dangerous Game, which Zoltan offers here after A Poet Under Pressure; take the cards, not the crowns. If you took the crowns or skipped the quest, all three drop from the Prison Warden in The Great Escape (main quest), so they are not missable.",
+  "missable": false,
+  "needs": [
+   {
+    "t": "Eithné: Broken Flowers finished",
+    "for": [
+     "Eithné"
+    ],
+    "facts": [
+     "q304_completed"
+    ]
+   },
+   {
+    "t": "Isengrim, John Natalis and Fringilla Vigo: A Poet Under Pressure finished",
+    "for": [
+     "Isengrim Faoiltiarna",
+     "John Natalis",
+     "Fringilla Vigo"
+    ],
+    "facts": [
+     "q305_completed"
+    ]
+   }
+  ]
  },
  {
   "id": "v-roche",
@@ -435,7 +467,16 @@
   ],
   "note": "Side quest A Matter of Life and Death, at the Vegelbud masquerade with Triss. The card master plays three games in order: Nilfgaard (Milva), Scoia'tael (Vampire: Bruxa), Monsters (Dandelion); a loss lets you retry. Lost for good when you leave the estate, or when the quest ends or fails. Bruxa is also a Blood and Wine reward and Dandelion has no other source.",
   "missable": true,
-  "unsure": "The party games may already stop once the fireworks start (Triss heads for the maze); play him before that."
+  "unsure": "The party games may already stop once the fireworks start (Triss heads for the maze); play him before that.",
+  "needs": [
+   {
+    "t": "Count Reuven's Treasure finished (then talk to Triss)",
+    "facts": [
+     "q303_completed",
+     "sq301_started"
+    ]
+   }
+  ]
  },
  {
   "id": "v-cunny",
@@ -565,7 +606,16 @@
    "Crinfrid Reavers Dragon Hunter"
   ],
   "note": "The trader caged by deserters southeast of Boatmakers' Hut moves to Claywich once you open the cage, and sells Etolian Auxiliary Archers, Black Infantry Archer, Crinfrid Reavers Dragon Hunter, Puttkammer, Sweers. No story event removes him, but the encounter can bug before he arrives: save before opening the cage. Every Blood and Wine innkeep in Toussaint also sells Sweers and Puttkammer.",
-  "missable": true
+  "missable": true,
+  "needs": [
+   {
+    "t": "Trader freed from his cage southeast of Boatmakers' Hut",
+    "facts": [
+     "lw_cp13_cage_door_opened",
+     "lw_cp13_completed"
+    ]
+   }
+  ]
  },
  {
   "id": "v-sevencats-shop",
@@ -615,7 +665,16 @@
    "Gaunter O'Dimm"
   ],
   "note": "Hearts of Stone, Open Sesame!: Robert Hilbert (the gambler at the Borsodi auction banquet) plays for Gaunter O'Dimm. If you never got it, the circus camp merchant sells the card after the auction.",
-  "dlc": true
+  "dlc": true,
+  "needs": [
+   {
+    "t": "Open Sesame!: at the Borsodi auction",
+    "facts": [
+     "q603_auction_start_talked_to",
+     "q603_auction_done"
+    ]
+   }
+  ]
  },
  {
   "id": "v-shani",
@@ -631,7 +690,17 @@
    "Olgierd von Everec"
   ],
   "note": "Hearts of Stone: Shani plays gwent and gives Olgierd von Everec. If you finish Hearts of Stone without it, the card appears here.",
-  "dlc": true
+  "dlc": true,
+  "needs": [
+   {
+    "t": "Dead Man's Party finished",
+    "facts": [
+     "shani_dd_start",
+     "q602_shani_romance_completed",
+     "q603_done"
+    ]
+   }
+  ]
  },
  {
   "id": "v-olgierd",
@@ -647,7 +716,15 @@
    "Toad"
   ],
   "dlc": true,
-  "note": "Hearts of Stone: Olgierd plays gwent between the main quests and gives Toad. If you finish Hearts of Stone without it, the card lies on a table in The Alchemy."
+  "note": "Hearts of Stone: Olgierd plays gwent between the main quests and gives Toad. If you finish Hearts of Stone without it, the card lies on a table in The Alchemy.",
+  "needs": [
+   {
+    "t": "Evil's Soft First Touches finished",
+    "facts": [
+     "q601_done"
+    ]
+   }
+  ]
  },
  {
   "id": "v-dulla",
@@ -1362,7 +1439,6 @@
    "Foltest: The Siegemaster"
   ],
   "note": "Prologue only: play him in the palace garden at Vizima before you leave for Velen. There is no way back to Vizima, so the card is gone after that.",
-  "unsure": "We can't tell for sure from your save whether you've already left Vizima. If you have, this card can no longer be won.",
   "missable": true
  },
  {
@@ -1377,7 +1453,8 @@
   ],
   "note": "Blood and Wine backup for the Vegelbud card: the reward for removing Louis' urn in Till Death Do You Part (you get Barclay Els or Bruxa, whichever you're missing).",
   "dlc": "Blood and Wine",
-  "missable": false
+  "missable": false,
+  "region": "t"
  },
  {
   "id": "s-freya-chest",
@@ -1407,6 +1484,15 @@
   "cards": [
    "Nekker"
   ],
-  "note": "Following the Thread: Hammond carries a Nekker; loot it from his body. Harviken sells it too."
+  "note": "Following the Thread: Hammond carries a Nekker; loot it from his body. Harviken sells it too.",
+  "needs": [
+   {
+    "t": "Following the Thread: Vienne scene done in Novigrad",
+    "facts": [
+     "sq106_vienne_ended",
+     "sq106_hammond_slayed"
+    ]
+   }
+  ]
  }
 ]

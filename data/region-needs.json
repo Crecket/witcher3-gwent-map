@@ -1,0 +1,15 @@
+{
+  "_about": "What has to happen before a whole region can be reached, per map key of data/spots.json (a spot that is not on the map can name its region with `region`). tools/spot-needs.mjs puts it in front of every spot's own needs; it is only shown while it is not met. Any one fact is enough. standalone_ep1 / standalone_ep2 are set when an expansion was started on its own.",
+  "v": {
+    "t": "Reach Velen (after White Orchard and Vizima)",
+    "facts": ["chapter1_reached_nml", "standalone_ep1", "standalone_ep2"]
+  },
+  "s": {
+    "t": "Reach Skellige (Destination: Skellige)",
+    "facts": ["q201_landed_on_skellige", "standalone_ep1", "standalone_ep2"]
+  },
+  "t": {
+    "t": "Reach Toussaint (Envoys, Wineboys, offered after A Poet Under Pressure)",
+    "facts": ["q701_hook_done", "q701_opening_done", "q701_done", "standalone_ep2"]
+  }
+}

@@ -10,6 +10,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { newestSave } from './w3lib.mjs';
+import { loadSpots } from './spot-needs.mjs';
 
 const require = createRequire(import.meta.url);
 const { readCollection, readFacts, readPlayerPosition } = require('../src/gwent-save.js');
@@ -23,7 +24,7 @@ const argv = process.argv.slice(2);
 const args = argv.filter(a => !a.startsWith('--'));
 const showDlc = argv.includes('--dlc');
 const rules = JSON.parse(fs.readFileSync(path.join(HERE, 'data', 'missables.json'), 'utf8'));
-const spots = JSON.parse(fs.readFileSync(path.join(HERE, 'data', 'spots.json'), 'utf8'));
+const spots = loadSpots();
 const starter = JSON.parse(fs.readFileSync(path.join(HERE, 'data', 'starter-cards.json'), 'utf8'));
 const ruleFacts = [...new Set([...Object.values(rules).flatMap(r => [...(r.lost || []), ...(r.moved || [])]), ...spots.flatMap(s => (s.needs || []).flatMap(n => n.facts || []))])];
 let file, owned, facts, pos = null;
@@ -45,6 +46,9 @@ const spotState = s => { const r = rules[s.id]; if (!r) return null; if ((r.lost
 const srcStates = new Map();
 const where = new Map();
 const addWhere = (k, v) => { if (!where.has(k)) where.set(k, []); where.get(k).push(v); };
+const ownedNorm = new Set(cards.filter(c => owned[c.index]).map(c => norm(c.name)));
+// what still has to happen before this card can be had here
+const unmet = (s, c) => (s.needs || []).filter(n => (!n.for || n.for.some(x => norm(x) === norm(c))) && !(n.cards || []).some(x => ownedNorm.has(norm(x))) && !(n.facts || []).some(x => facts[x])).map(n => n.for ? n.t.replace(/^.*?: /, '') : n.t);
 for (const s of spots) {
   if (s.dlc && !showDlc) continue;
   for (const c of s.cards) {
@@ -53,7 +57,7 @@ for (const s of spots) {
     if (!srcStates.has(norm(c))) srcStates.set(norm(c), []);
     srcStates.get(norm(c)).push(st);
     const missTag = st === 'lost' ? ' (MISSED)' : st === 'moved' ? ` (MOVED: ${rules[s.id].note})` : s.missable ? ' (MISSABLE)' : '';
-    addWhere(norm(c), `${how}: ${s.t.replaceAll(' (buy)', '')}, ${s.place}${missTag}${s.unsure ? ` (UNCONFIRMED: ${s.unsure})` : ''}`);
+    addWhere(norm(c), `${how}: ${s.t.replaceAll(' (buy)', '')}, ${s.place}${missTag}${!st && unmet(s, c).length ? ` (NOT YET, needs: ${unmet(s, c).join('; ')})` : ''}${s.unsure ? ` (UNCONFIRMED: ${s.unsure})` : ''}`);
   }
 }
 

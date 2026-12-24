@@ -1,5 +1,5 @@
 {
-  "_about": "When a missable opponent stops being available, from the game's own quest graphs (cg100_no_mans_land, cg200_skellige, cg300_novigrad, cg_card_minigame_meta, sq301_dawn_estate, sq306_maverick and quest_npcs_default_dialogues .w2phase in content0/bundles/startup.bundle). lost: any of these save facts set means the spot's cards can no longer be won there or anywhere else from this source. moved: the opponent is gone but the game puts the card somewhere else or gives it automatically (note says where). why: the trigger in words. Full write-up per card: docs/card-sources.md.",
+  "_about": "When a missable opponent stops being available, from the game's own quest graphs (cg100_no_mans_land, cg200_skellige, cg300_novigrad, cg_card_minigame_meta, sq301_dawn_estate, sq306_maverick, q101 and quest_npcs_default_dialogues .w2phase in content0/bundles/startup.bundle; Hearts of Stone in ep1.bundle). lost: any of these save facts set means the spot's cards can no longer be won there or anywhere else from this source. moved: the opponent is gone but the game puts the card somewhere else or gives it automatically (note says where). why: the trigger in words. Full write-up per card: docs/card-sources.md.",
   "wo-aldert": {
     "moved": [
       "q002_prologue_point_of_no_return"
@@ -94,5 +94,18 @@
     ],
     "why": "Set during Battle Preparations (quest file q210_precanaris), where Madman Lugos dies unless Svanrige is king.",
     "note": "Madman Lugos is dead. His Katakan card is in a locker at Kaer Muire."
+  },
+  "x-siegemaster": {
+    "lost": [
+      "chapter1_reached_nml"
+    ],
+    "why": "Added at the start of q101 (quests/part_1), when Geralt arrives in Velen from Vizima. There is no way back to the palace."
+  },
+  "v-hilbert": {
+    "moved": [
+      "q603_auction_done"
+    ],
+    "why": "Set when the Borsodi auction in Open Sesame! is over. ep1_bugfixes then unlocks the replacement card (q603_gamblers_card_failsafe_unlocked) if you have none.",
+    "note": "The auction is over and Robert Hilbert is gone. The circus camp merchant now has his Gaunter O'Dimm card."
   }
 }
