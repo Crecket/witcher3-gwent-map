@@ -9,4 +9,4 @@ description: Check the user's latest Witcher 3 save for missing gwent cards and 
 4. Summarise the "random reward" cards as a count by faction; they come from beating ordinary players for the first time or from merchant stock.
 5. Tell the user the local map (`npm run serve`) crosses out owned cards after a reload, unless a newer save was uploaded there. The live site doesn't get this result; they load the save there themselves.
 
-If the script fails on a new save or after a game patch, see "How the save is read" in CLAUDE.md. Rebuild `data/cards.json` with `node tools/build-card-catalog.mjs` first.
+If the script fails on a new save or after a game patch, see "How the save is read" in AGENTS.md. Rebuild `data/cards.json` with `node tools/build-card-catalog.mjs` first.

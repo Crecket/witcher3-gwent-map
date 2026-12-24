@@ -1,56 +1,41 @@
 # Witcher 3 Gwent card map
 
-A map of where to get every gwent card in The Witcher 3 (base game, Hearts of Stone and Blood and Wine), with a save checker that ticks off the cards you own.
+A map of where to get every gwent card in The Witcher 3, Hearts of Stone and Blood and Wine. Load your save and it shows which cards you own, which you can get now and which you have missed.
 
-Live: https://witcher3-gwent-map.crecketgaming.workers.dev/
+**Open the map: https://witcher3-gwent-map.crecketgaming.workers.dev/**
 
 ## Features
 
-- Maps of White Orchard, Velen/Novigrad, Skellige and Toussaint with every quest opponent, tournament and shop that gives a specific card.
-- Load a `.sav` in the browser (nothing is uploaded): owned cards are ticked, cards you can no longer win are marked Missed, and opponents that left are marked Moved with where the card went.
-- Geralt's position from the save on the map, with places sorted nearest first.
-- Card pictures or a compact list, per region or all cards by faction.
-- Links to the Witcher wiki (witcher.fandom.com) for cards, quests, people and places.
-- Installable and works offline; "Save map for offline use" stores every map tile.
+- **Maps** of White Orchard, Velen and Novigrad, Skellige and Toussaint, with every quest opponent, tournament and shop that gives a specific card.
+- **Your save, read in the browser.** Nothing is uploaded. Owned cards are ticked, and Geralt's position sorts places nearest first.
+- **What you can get now.** Cards you can't get yet are marked Not yet, with the quests or regions still in the way. Missable cards are flagged, and cards that are gone or have moved say so.
+- **Card pictures or a compact list**, per region or for all cards by faction, with links to the [Witcher wiki](https://witcher.fandom.com/).
+- **Works offline.** Install it as an app and use "Save map for offline use" to store every map tile.
 
-Saves are in `Documents\The Witcher 3\gamesaves`.
+## Load your save
 
-## Develop
+Choose "Load save" and pick a `.sav` file from `Documents\The Witcher 3\gamesaves`.
 
-Node only, no dependencies.
+## Run it locally
+
+You need Node.js; there is nothing to install.
 
 ```bash
 npm run build
 ```
 
 ```bash
-npm run fetch-tiles
-```
-
-```bash
 npm run serve
 ```
 
-Then open http://localhost:8000. `npm run build` writes `index.html` and `sw.js` from `src/` and `data/`; `fetch-tiles` downloads the map tiles from R2 once (needs wrangler logged in).
+Then open http://localhost:8000. The map background stays empty until you have the map tiles; see [CONTRIBUTING.md](CONTRIBUTING.md#map-tiles).
 
-Check the newest save from the command line:
+## More
 
-```bash
-npm run check -- --dlc
-```
-
-## Layout
-
-- `src/`: page template, save reader (`gwent-save.js`), game-to-map coordinates, service worker template, the Cloudflare Worker.
-- `data/`: card sources (`spots.json`), card catalog, card art, missable rules, wiki links, witcher3map markers.
-- `tools/`: build, local server, save checker, catalog and wiki-link builders, tile sync.
-- `docs/card-sources.md`: how to get every card and when it can be missed, with sources.
-- `index.html`, `sw.js`, `manifest.webmanifest`, `icons/`: the built site.
-
-## Deploy
-
-Pushing to `master` deploys the Cloudflare Worker (`wrangler.jsonc`), which runs `npm run build` itself. Map tiles are served from the R2 bucket `witcher3-gwent-tiles`.
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to correct a card or change the page.
+- [docs/card-sources.md](docs/card-sources.md): where every card comes from and when it can be missed, with sources.
+- [AGENTS.md](AGENTS.md): technical notes on the files, the save format and deploying, also used by coding agents.
 
 ## Credits
 
-Map tiles and marker data: [witcher3map.com](https://witcher3map.com/) (CC BY-NC-SA). Card pictures and links: [The Witcher Wiki](https://witcher.fandom.com/). The Witcher 3 is by CD PROJEKT RED; this is a fan project.
+Map tiles and marker data come from [witcher3map.com](https://witcher3map.com/) (CC BY-NC-SA). Card pictures and links come from [The Witcher Wiki](https://witcher.fandom.com/). The map uses [Leaflet](https://leafletjs.com/). The Witcher 3 is by CD PROJEKT RED; this is an unofficial fan project.

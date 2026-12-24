@@ -1,15 +1,25 @@
 // Readers for Witcher 3 files: bundles (xml.bundle) and string tables (.w3strings, v164).
 // Save games are read by ../src/gwent-save.js. Formats were worked out against the current next-gen PC build (w3strings version 164).
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 
-export const WIN_HOME = '/mnt/c/Users/creck';
-export const SAVE_DIR = `${WIN_HOME}/Documents/The Witcher 3/gamesaves`;
-export const GAME_DIRS = [
-  '/mnt/c/Program Files (x86)/Steam/steamapps/common/The Witcher 3',
-  '/mnt/d/SteamLibrary/steamapps/common/The Witcher 3',
-];
+const isDir = p => { try { return fs.statSync(p).isDirectory(); } catch { return false; } };
+
+// Home folders that can hold the saves: this user's, Proton's, and from WSL every Windows user's.
+function homes() {
+  const steam = path.join(os.homedir(), '.local/share/Steam/steamapps/compatdata/292030/pfx/drive_c/users/steamuser');
+  let win = [];
+  try { win = fs.readdirSync('/mnt/c/Users').map(u => `/mnt/c/Users/${u}`); } catch {}
+  return [os.homedir(), steam, ...win];
+}
+// W3_SAVES and W3_GAME override the places searched here.
+const saveDirs = () => process.env.W3_SAVES ? [process.env.W3_SAVES]
+  : homes().flatMap(h => ['Documents', 'OneDrive/Documents'].map(d => path.join(h, d, 'The Witcher 3/gamesaves')));
+const GAME = 'steamapps/common/The Witcher 3';
+const gameDirs = () => process.env.W3_GAME ? [process.env.W3_GAME]
+  : [...['C:', '/mnt/c'].map(c => `${c}/Program Files (x86)/Steam/${GAME}`), ...['D:', '/mnt/d'].map(d => `${d}/SteamLibrary/${GAME}`), path.join(os.homedir(), '.local/share/Steam', GAME)];
 
 function fail(msg) {
   console.error(msg);
@@ -17,11 +27,11 @@ function fail(msg) {
 }
 
 export function gameDir() {
-  for (const g of GAME_DIRS) if (fs.statSync(g, { throwIfNoEntry: false })?.isDirectory()) return g;
-  fail('Witcher 3 install not found; add its path to GAME_DIRS in tools/w3lib.mjs');
+  return gameDirs().find(isDir) ?? fail('Witcher 3 install not found; set W3_GAME to its folder');
 }
 
-export function newestSave(folder = SAVE_DIR) {
+export function newestSave() {
+  const folder = saveDirs().find(isDir) ?? fail('Save folder not found; set W3_SAVES to it, or pass the path of a .sav file');
   const saves = fs.readdirSync(folder).filter(f => f.endsWith('.sav')).map(f => path.join(folder, f));
   if (!saves.length) fail(`no saves in ${folder}`);
   let best = saves[0], bestT = fs.statSync(best).mtimeMs;

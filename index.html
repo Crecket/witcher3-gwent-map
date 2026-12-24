@@ -899,6 +899,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <h3>Consoles</h3>
   <p>Xbox, PlayStation and Switch saves can't be copied to a computer, so they can't be loaded here. Tick your cards by hand instead.</p>
   <p>Tip: paste a path into the file dialog's address bar to jump straight there. In Chrome or Edge, pick the folder once with "Choose your saves folder" and Load save will always take the newest save.</p>
+  <h3>Credits</h3>
+  <p>Map tiles and markers: witcher3map.com, CC BY-NC-SA. Card pictures: The Witcher Wiki. An unofficial fan project, not affiliated with CD PROJEKT RED.</p>
 </dialog>
 <main id="app">
   <section id="side" aria-label="Cards and places">
@@ -932,7 +934,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <div id="map" role="region" aria-label="Map"></div>
 </main>
 <script>// Reads the gwent card collection from a Witcher 3 .sav file, in the browser or in Node.
-// Same format notes as CLAUDE.md: SNFHFZLC header + LZ4 chunks, MANU name table at the end,
+// Same format notes as AGENTS.md: SNFHFZLC header + LZ4 chunks, MANU name table at the end,
 // collection = CR4GwintManager > SBCollectionCard / SBLeaderCollectionCard { cardIndex, numCopies }.
 (function (root) {
   function lz4Block(src, s, e, dst, o) {
@@ -1518,7 +1520,7 @@ function ensureMap(k) {
   map.on('dblclick', e => setGeralt(e.latlng));  // move Geralt by hand (drives Nearest)
   const T = L.TileLayer.extend({ getTileUrl: c => tileUrl(M, c.x, c.y, c.z) });
   new T('', { bounds, crossOrigin:true, noWrap:true, maxNativeZoom:NATIVE, errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACw=' }).addTo(map);
-  L.control.attribution({ position: 'bottomleft', prefix: false }).addAttribution('Map: <a href="https://witcher3map.com/" target="_blank" rel="noopener">witcher3map.com</a>').addTo(map);
+  L.control.attribution({ position: 'bottomleft', prefix: false }).addAttribution('Map: <a href="https://witcher3map.com/" target="_blank" rel="noopener">witcher3map.com</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA</a>)').addTo(map);
   map.setView(M.center, M.zoom);
   map.on('popupopen', e => {
     const box = e.popup.getElement(), cb = box.querySelector('input[data-id]'), content = box.querySelector('.leaflet-popup-content');
