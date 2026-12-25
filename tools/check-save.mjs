@@ -77,7 +77,8 @@ const when = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${
 const byName = (a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
 console.log(`Save: ${save} (${when})`);
 console.log(`Have ${have.length} of ${types.size} ${showDlc ? 'card types' : 'base-game card types'}; missing ${miss.length}${missed.length ? `, missed for good ${missed.length}` : ''}.`);
-const ordinary = players.filter(p => !p.spot || p.random);
+// one per fact: a few players share one in the game
+const ordinary = [...new Map(players.filter(p => !p.spot || p.random).map(p => [p.facts[0], p])).values()];
 console.log(`Ordinary players beaten: ${ordinary.filter(p => p.facts.some(f => facts[f])).length} of the ${ordinary.length} the save can tell apart (each gives one random card).\n`);
 for (const f of ['Leader', 'Neutral', 'Northern Realms', 'Nilfgaard', "Scoia'tael", 'Monsters', 'Skellige']) {
   const group = miss.filter(t => t.faction === f).sort(byName);

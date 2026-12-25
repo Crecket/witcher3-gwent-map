@@ -700,7 +700,7 @@ function drawMarkers() {
     if (hideDone && beaten) continue;
     const name = p.map(x => x.n).join(' / ') || 'Gwent player';
     marker(g.c, 'player', null, beaten).bindPopup(`<h2>${esc(name)}</h2><div class="pp">Gwent player</div><div class="pn">One random card the first time you win.</div>`
-      + needsList(p.map(x => beatenRow(x, p.length > 1 ? x.n + ': ' : ''))) + (p.length || !SAVE ? '' : '<div class="pn">We can\'t tell from your save if you have beaten this player.</div>'))
+      + needsList(p.map(x => beatenRow(x, p.length > 1 ? x.n + ': ' : ''))) + p.map(sharedNote).join('') + (p.length || !SAVE ? '' : '<div class="pn">We can\'t tell from your save if you have beaten this player.</div>'))
       .addTo(layer).getElement().setAttribute('aria-label', name + (beaten ? ', beaten' : ''));
   }
   for (const s of SPOTS.filter(s => s.m === curMap && (showDlc || !s.dlc))) {
@@ -816,13 +816,16 @@ const needText = (n, card) => card && n.for ? n.t.replace(/^.*?: /, '') : n.t;
 const needsList = (rows, cls = '') => rows.length ? `<ul class="needs${cls}">${rows.join('')}</ul>` : '';
 const needRow = (text, m) => `<li class="need ${m === true ? 'ok' : m === false ? 'no' : 'unk'}" title="${m === null ? 'Load your save to check this' : m ? 'Done' : 'Not done yet'}">${m === true ? '✔' : m === false ? '✗' : '○'} ${esc(text)}</li>`;
 // ordinary players: the save remembers the first win against each of them
-const beatenRow = (p, who = '') => { const m = needMet(p); return needRow(who + (m === true ? 'beaten, card won' : m === false ? 'not beaten yet' : 'load your save to see if you have beaten them').replace(/^./, c => who ? c : c.toUpperCase()), m); };
-const playerHtml = s => s.player ? (s.player.random ? '<div class="pn">Also plays gwent: one random card the first time you win.</div>' : '') + needsList([beatenRow(s.player)]) : '';
+const beatenRow = (p, who = '') => { const m = needMet(p); return needRow(who + (m === true ? (p.shared ? 'no card left here' : 'beaten, card won') : m === false ? 'not beaten yet' : 'load your save to see if you have beaten them').replace(/^./, c => who ? c : c.toUpperCase()), m); };
+// a slip in the game: these three set the same fact, so the first win counts for all of them
+const sharedNote = p => p.shared ? '<div class="pn">The game counts the Crow\'s Perch quartermaster and the smiths in Larvik and Fyresdal as one player: only the first of them you beat gives a card.</div>' : '';
+const playerHtml = s => s.player ? (s.player.random ? '<div class="pn">Also plays gwent: one random card the first time you win.</div>' : '') + needsList([beatenRow(s.player)]) + sharedNote(s.player) : '';
 // every listed card is owned, but the first win here still gives a random card and some of those are missing
 const randomWaits = s => !done[s.id] && !!s.player && s.player.random && needMet(s.player) === false && CARDS.some(c => !c.d && !c.s && !hasCard(c.n) && !sources[key(c.n)]);
 // line under a region's list: how many of its ordinary players are beaten
 function beatenCount(m) {
-  const p = [...(GENERIC[m] || []).flatMap(g => g.p || []), ...SPOTS.filter(s => s.m === m && s.player && s.player.random).map(s => s.player)];
+  const all = [...(GENERIC[m] || []).flatMap(g => g.p || []), ...SPOTS.filter(s => s.m === m && s.player && s.player.random).map(s => s.player)];
+  const p = [...new Map(all.map(x => [x.facts[0], x])).values()];  // players that share a fact count once
   if (!p.length || p.some(x => needMet(x) === null)) return '';
   const rest = (GENERIC[m] || []).filter(g => !g.p).length;
   return ` You have beaten <b>${p.filter(needMet).length} of ${p.length}</b>${rest ? ` (your save can't tell us about ${rest} more)` : ''}.`;

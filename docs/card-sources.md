@@ -599,9 +599,11 @@ The `needs` in `spots.json` and `region-needs.json` come from the quest graphs a
 
 ## Ordinary players
 
-`data/players.json` lists the gwent players a save can tell apart. `t` holds the merchant tags the game passes to `GiveMerchantRandomGwintCardToPlayerQuest` or `GiveSpecificGwentCardViaMerchantQuest` (from `nml_`, `novigrad_` and `skellige_shops_and_craftsmen`, `cg700_gwent_players`, `ep1_additional_game_elements`, `bob_shops_and_craftsmen` .w2phase); the first win sets `merchant_card_<tag>_card_already_given`. Positions come from the `CachedShopkeeperDataTag` / `CachedShopkeeperDataPosition` pairs in saves, which list every shopkeeper of a region once you have been there. Matched witcher3map markers were 2 to 12 m away; players without a marker got one from that position.
+`data/players.json` lists the gwent players a save can tell apart. `t` holds the merchant tags the game passes to `GiveMerchantRandomGwintCardToPlayerQuest` or `GiveSpecificGwentCardViaMerchantQuest` (from `nml_`, `novigrad_` and `skellige_shops_and_craftsmen`, `cg700_gwent_players`, `ep1_additional_game_elements`, `bob_shops_and_craftsmen` .w2phase); the first win sets `merchant_card_<tag>_card_already_given`. Positions come from two places that agree within a few metres: the layer the game has for each shopkeeper (`levels\<world>\gameplay\...\<tag>.w2l` in `world_<world>_startup.bundle`, first entity's `transform`), and the `CachedShopkeeperDataTag` / `CachedShopkeeperDataPosition` pairs in saves. Most witcher3map markers were 2 to 13 m away (the citizens' district smith 17 m, the Larvik innkeep 19 m, from a save only); players without a marker got one from that position.
 
-Not matched, because no save had their position: the Novigrad crematory alchemist, the regular smith in the citizens' district (two markers close by) and most Skellige players (Fyresdal, Holmstein, Blandare, Rannvaig, the Harviken trader and smith, the Kaer Muire and Urialla smiths and armorers, the Larvik inn). Their markers stay without a beaten check.
+`shared`: the wins against the smiths in Larvik and Fyresdal call the reward with the tag `baron_quartermaster_01` (`skellige_shops_and_craftsmen`), as does `barons_keep_armorer_01` at Crow's Perch (`nml_shops_and_craftsmen`). They all set the Crow's Perch quartermaster's fact, so only the first of them gives a card.
+
+Toussaint has no random players: `GiveMerchantRandomGwintCardToPlayerQuest` is never called in `bob.bundle`. None is known in White Orchard either.
 
 ## Open points
 
