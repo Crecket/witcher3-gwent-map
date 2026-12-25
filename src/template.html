@@ -379,7 +379,7 @@ const CARDS = /*CARDS*/[];
 const WIKI = /*WIKI*/{};    // wiki.json: term -> witcher.fandom.com page title
 const RULES = /*RULES*/{};  // missables.json: save facts that end (lost) or relocate (moved) a missable opponent
 // save facts to read: missable rules plus spot requirements (needs)
-const RULE_FACTS = [...new Set([...Object.values(RULES).flatMap(r => [...(r.lost || []), ...(r.moved || [])]), ...SPOTS.flatMap(s => (s.needs || []).flatMap(n => n.facts || [])),
+const RULE_FACTS = [...new Set([...Object.values(RULES).flatMap(r => [...(r.lost || []), ...(r.unless || []), ...(r.moved || [])]), ...SPOTS.flatMap(s => (s.needs || []).flatMap(n => n.facts || [])),
   ...[...SPOTS.filter(s => s.player).map(s => s.player), ...Object.values(GENERIC).flat().flatMap(g => g.p || [])].flatMap(p => p.facts)])];  // and ordinary players already beaten
 // map tiles (zoom 0-4) from witcher3map's tile repo (CC BY-NC-SA, untamed0 and contributors): R2 via src/worker.mjs, or tiles/ locally
 const TILE = 'tiles/';
@@ -921,7 +921,7 @@ function renderSpots() {
 function spotState(s) {
   const r = RULES[s.id], f = (SAVE && SAVE.facts) || {};
   if (!r) return null;
-  if ((r.lost || []).some(x => f[x])) return 'lost';
+  if ((r.lost || []).some(x => f[x]) && !(r.unless || []).some(x => f[x])) return 'lost';
   if ((r.moved || []).some(x => f[x])) return 'moved';
   return null;
 }
@@ -1042,7 +1042,7 @@ const lossDlg = $('lossDlg'), LOSS = ['missed', 'missable'];
 const lossCards = kind => CARDS.filter(c => ($('optDlc').checked || !c.d) && cardStatus(c) === kind);
 let lossTab = 'missed';
 // a place that keeps the card within reach when its opponent leaves, or that never closes
-const keepsCard = s => spotState(s) !== 'lost' && (!s.missable || !!RULES[s.id].moved);
+const keepsCard = s => { const st = spotState(s), r = RULES[s.id]; return st !== 'lost' && (!s.missable || st === 'moved' || (!!r.moved && (!r.lost || (r.unless || []).some(x => SAVE && SAVE.facts && SAVE.facts[x])))); };
 function lossBlock(kind, places, cards) {
   const src = s => `<div class="src"><div class="row"><div><div class="nm">${how(s)}: ${esc(title(s))}${kind === 'missable' && spotLocked(s) ? notYetTag(s) : ''}${dlcTag(s)}</div><div class="pl">${esc(s.place)}</div></div>${MAPS[s.m] ? `<button class="btn" data-go="${s.id}" aria-label="Show ${esc(title(s))} on the map">Show on map</button>` : ''}</div>`
     + `<div class="why">${ICO[kind]}<span>${esc(RULES[s.id][kind === 'missed' ? 'gone' : 'until'])}</span></div></div>`;

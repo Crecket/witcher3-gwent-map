@@ -26,7 +26,7 @@ const showDlc = argv.includes('--dlc');
 const rules = readData('missables.json');
 const spots = loadSpots(), players = loadPlayers();
 const starter = readData('starter-cards.json');
-const ruleFacts = [...new Set([...Object.values(rules).flatMap(r => [...(r.lost || []), ...(r.moved || [])]), ...spots.flatMap(s => (s.needs || []).flatMap(n => n.facts || [])), ...players.flatMap(p => p.facts)])];
+const ruleFacts = [...new Set([...Object.values(rules).flatMap(r => [...(r.lost || []), ...(r.unless || []), ...(r.moved || [])]), ...spots.flatMap(s => (s.needs || []).flatMap(n => n.facts || [])), ...players.flatMap(p => p.facts)])];
 let file, owned, facts, pos = null;
 try {
   file = args[0] ?? newestSave();
@@ -42,7 +42,7 @@ try {
 
 const cards = readData('cards.json');
 // lost: that opponent can no longer be played in this save; moved: gone, but the card is elsewhere
-const spotState = s => { const r = rules[s.id]; if (!r) return null; if ((r.lost || []).some(x => facts[x])) return 'lost'; if ((r.moved || []).some(x => facts[x])) return 'moved'; return null; };
+const spotState = s => { const r = rules[s.id]; if (!r) return null; if ((r.lost || []).some(x => facts[x]) && !(r.unless || []).some(x => facts[x])) return 'lost'; if ((r.moved || []).some(x => facts[x])) return 'moved'; return null; };
 const srcStates = new Map();
 const where = new Map();
 const addWhere = (k, v) => { if (!where.has(k)) where.set(k, []); where.get(k).push(v); };

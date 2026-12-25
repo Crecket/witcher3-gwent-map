@@ -1,20 +1,20 @@
 {
-  "_about": "When a missable opponent stops being available, from the game's own quest graphs (cg100_no_mans_land, cg200_skellige, cg300_novigrad, cg_card_minigame_meta, sq301_dawn_estate, sq306_maverick, q101 and quest_npcs_default_dialogues .w2phase in content0/bundles/startup.bundle; Hearts of Stone in ep1.bundle). lost: any of these save facts set means the spot's cards can no longer be won there or anywhere else from this source. moved: the opponent is gone but the game puts the card somewhere else or gives it automatically (note says where). why: the trigger in words. Shown to players: until (how long there is still time) and gone (why a lost card is lost). Full write-up per card: docs/card-sources.md.",
+  "_about": "When a missable opponent stops being available, from the game's own quest graphs (cg100_no_mans_land, cg200_skellige, cg300_novigrad, cg_card_minigame_meta, sq301_dawn_estate, sq306_maverick, q101 and quest_npcs_default_dialogues .w2phase in content0/bundles/startup.bundle; Hearts of Stone in ep1.bundle). lost: any of these save facts set means the spot's cards can no longer be won there or anywhere else from this source. unless: with any of these set, lost does not count. moved: the opponent is gone but the game puts the card somewhere else or gives it automatically (note says where). why: the trigger in words. Shown to players: until (how long there is still time) and gone (why a lost card is lost). Full write-up per card: docs/card-sources.md.",
   "wo-aldert": {
+    "moved": [
+      "q002_inn_brawl_started"
+    ],
+    "why": "q002_emhyr: after the griffin reward the game removes the scholar's spawnset (q001_academic) and sets q002_inn_brawl_started.",
+    "note": "Aldert is gone. His Zoltan card is with his unfinished book at the Hanged Man's Tree in Velen. If only the book is there, update the game: patch 5.02 fixed that.",
+    "until": "Before you collect the griffin reward from the Nilfgaardian commander"
+  },
+  "wo-elsa": {
     "moved": [
       "q002_prologue_point_of_no_return"
     ],
-    "why": "Set when you leave White Orchard for Vizima. Aldert Geert does not come with you.",
-    "note": "Aldert is gone. His Zoltan card is in the container with his unfinished book under his body at the Hanged Man's Tree in Velen.",
-    "until": "Before you leave White Orchard for Vizima"
-  },
-  "wo-elsa": {
-    "lost": [
-      "q002_prologue_point_of_no_return"
-    ],
-    "why": "Set when you leave White Orchard for Vizima. Elsa and Bram are prologue-only shops; Foltest: Lord Commander of the North is sold nowhere else.",
-    "until": "Before you leave White Orchard for Vizima",
-    "gone": "You left White Orchard. Elsa and Bram only trade there during the prologue."
+    "why": "Set when you leave White Orchard for Vizima. Elsa is a prologue-only shop. Bram (prologue_griffon_merchant_01) has no check on this fact and players bought from him afterwards.",
+    "note": "Elsa is gone. Bram, the merchant in White Orchard village, still sells the same cards except Decoy, which other shops sell.",
+    "until": "Elsa only trades until you leave White Orchard for Vizima; Bram stays"
   },
   "v-baron": {
     "moved": [
@@ -25,23 +25,30 @@
     ],
     "why": "cg100_no_mans_land waits for Return to Crookback Bog to end (q107_complete or q107_failed) or for the story to move past it (q402_escort_completed, set when you sail to the Isle of Mists). If you promised to help the children (q105_will_help_children) it waits further for the hanging (q107_baron_hanged). Family Matters alone does not end it.",
     "note": "The Baron is gone. His card appears in a locker with his notes in his rooms at Crow's Perch; on the help-the-children path only after you learn he hanged himself.",
-    "until": "Before Return to Crookback Bog ends"
+    "until": "Before Family Matters ends to be safe; the card moves once Return to Crookback Bog ends"
   },
   "v-olivier": {
     "moved": [
       "q309_saw_olivier_dead"
     ],
     "why": "Set when Olivier dies in Now or Never and Geralt sees the body.",
-    "note": "Olivier is dead. His Tibor card is in a stash in the room next to the bar at the Kingfisher. A replacement innkeep later plays ordinary games there for random rewards.",
-    "until": "Before Now or Never, where he can die"
+    "note": "Olivier is dead. His Tibor card is in a small box on a cabinet in the room next to the bar at the Kingfisher. His replacement plays for a random card but sells no gwent cards; other shops sell the ones Olivier had.",
+    "until": "Before Now or Never, where he dies if you help the two mages"
   },
   "v-thaler": {
+    "lost": [
+      "q402_escort_completed"
+    ],
+    "unless": [
+      "sq315_fdb_quest_complete"
+    ],
     "moved": [
       "mq3035_fdb_roche_talar_dead"
     ],
-    "why": "Set in Reason of State when Roche and Thaler are killed (siding with Dijkstra). cg300_talar_omitted only means Roche was beaten before A Deadly Plot; Thaler then gets his own quest (Gwent: Playing Thaler) and is still playable.",
+    "why": "Set in Reason of State when Roche and Thaler are killed (siding with Dijkstra). cg300_talar_omitted only means Roche was beaten before A Deadly Plot; Thaler then gets his own quest (Gwent: Playing Thaler) and is still playable. Lost: q402_escort_completed (sailing to the Isle of Mists) fails sq315_talar, and both Thaler phases wait for sq315_fdb_quest_complete. Traced through the graph links, not only strings.",
     "note": "Thaler is dead. His Geralt card is in a locker at the Seven Cats Inn. In the Old Pals branch the objective then waits for the wrong card and never ticks off; that is a game bug, the card itself is fine.",
-    "until": "Before Reason of State, where he can die"
+    "until": "Finish A Deadly Plot before you sail to the Isle of Mists. After that he stays, unless he dies in Reason of State",
+    "gone": "You sailed to the Isle of Mists without finishing A Deadly Plot, so Thaler never plays."
   },
   "v-roche": {
     "moved": [
@@ -58,9 +65,9 @@
       "q310_dijkstras_other_leg",
       "witcher3_game_finished"
     ],
-    "why": "cg300_novigrad gives Esterad Thyssen automatically (a failsafe, together with Francesca: The Beautiful) when Dijkstra dies, when Roche and Thaler die, when Dijkstra is crippled in The Great Escape, or at the end of the game, once Vivaldi and Serenity are already beaten.",
+    "why": "cg300_novigrad gives Esterad Thyssen automatically (a failsafe, together with Francesca: The Beautiful) when Dijkstra dies, when Roche and Thaler die, when Dijkstra is crippled in Blindingly Obvious, or at the end of the game, once Vivaldi and Serenity are already beaten.",
     "note": "Dijkstra can no longer be played. Beat Vimme Vivaldi and Marquise Serenity and the game hands you Esterad Thyssen (and Francesca: The Beautiful) automatically.",
-    "until": "Before The Great Escape and Reason of State"
+    "until": "Before Final Preparations; Blindingly Obvious or Reason of State can then remove him for good"
   },
   "v-lambert": {
     "moved": [
@@ -69,47 +76,48 @@
       "witcher3_game_finished"
     ],
     "why": "cg_card_minigame_meta moves Lambert's card when he dies in The Battle of Kaer Morhen, when Keira saved him there and the battle is over, or when the game ends.",
-    "note": "Lambert can no longer be played. His Triss card is in a locker in the Kaer Morhen keep.",
-    "until": "Before The Battle of Kaer Morhen"
+    "note": "Lambert can no longer be played. His Triss card is in a small chest by the beds in the main hall of Kaer Morhen.",
+    "until": "Safest before The Battle of Kaer Morhen, where he can die"
   },
   "v-highstakes": {
     "lost": [
       "sq306_completed"
     ],
-    "why": "sq306_completed is set at the end of High Stakes on every path: win, lose or give up. The four leaders are only won there; the quest also fails if you leave the Passiflora mid-tournament or if Blindingly Obvious starts first.",
-    "until": "Win all four before High Stakes ends, and play it before Blindingly Obvious",
+    "why": "sq306_completed is set at the end of High Stakes on every path: win, lose or give up. The four leaders are only won there; the quest also fails if you leave the Passiflora mid-tournament. Guides say an active Blindingly Obvious can break it; sq306_maverick has no such check.",
+    "until": "Win all four before High Stakes ends, and don't play it while Blindingly Obvious is active",
     "gone": "High Stakes is over, and its leaders could only be won in that tournament."
   },
   "v-vegelbud": {
     "lost": [
       "sq301_completed",
       "sq301_failed",
-      "sq301_tr_left_dawn_for_good"
+      "sq301_tr_left_dawn_for_good",
+      "q402_escort_completed"
     ],
-    "why": "The three games are only played during the Vegelbud party in A Matter of Life and Death (sq301_cards_won1..3). Leaving the estate for good (sq301_tr_left_dawn_for_good) despawns the card master with the rest of the party (sq301_events_after); sq301_completed is set when the party phase ends and sq301_failed if the quest fails; there is no failsafe or locker.",
-    "until": "Before you leave the masquerade in A Matter of Life and Death",
-    "gone": "The Vegelbud masquerade is over, and its card master left with the party."
+    "why": "The three games are only played during the Vegelbud party in A Matter of Life and Death (sq301_cards_won1..3). Leaving the estate for good (sq301_tr_left_dawn_for_good) despawns the card master with the rest of the party (sq301_events_after); sq301_completed is set when the party phase ends and sq301_failed if the quest fails; there is no failsafe or locker. q402_escort_completed (sailing to the Isle of Mists) fails the quest if it is unfinished.",
+    "until": "Before you sit on the bench with Triss at the masquerade, and before you sail to the Isle of Mists",
+    "gone": "The Vegelbud masquerade is over, or the quest failed when you sailed to the Isle of Mists."
   },
   "v-claywich": {
     "lost": [],
     "why": "No game fact ends this shop. The trader becomes the Claywich merchant after you open his cage (lw_cp13_cage_door_opened) or the encounter completes, and stays. The risk is only the encounter bug before he arrives. Sweers and Puttkammer are also sold by every Blood and Wine innkeep in Toussaint.",
-    "until": "No deadline, but his rescue can bug: save before you open the cage"
+    "until": "No deadline, but his rescue can bug: save before you go to the bandit camp"
   },
   "s-crach": {
     "moved": [
       "q502_fdb_patrol_1_start"
     ],
-    "why": "Set when the battle at Kaer Trolde starts in On Thin Ice (Crach leaves for good).",
-    "note": "Crach is gone. The game gives you Draug automatically at that point.",
-    "until": "Before the battle at Kaer Trolde in On Thin Ice"
+    "why": "Set early in Tedd Deireadh, The Final Age (q502_avallach). Crach dies just before, in On Thin Ice.",
+    "note": "Crach is gone. The game gives you Draug automatically once you have beaten Ermion.",
+    "until": "Before the battle on Undvik in On Thin Ice"
   },
   "s-lugos": {
     "moved": [
       "q210_lugos_dead"
     ],
-    "why": "Set during Battle Preparations (quest file q210_precanaris), where Madman Lugos dies unless Svanrige is king.",
-    "note": "Madman Lugos is dead. His Katakan card is in a locker at Kaer Muire.",
-    "until": "Before Battle Preparations, where he can die"
+    "why": "Set during The Sunstone (quest file q210_precanaris), where Madman Lugos dies unless Svanrige is king.",
+    "note": "Madman Lugos is dead. His Katakan card is in a small chest in his bedroom at Kaer Muire.",
+    "until": "Before Battle Preparations. He dies in The Sunstone unless Svanrige is king"
   },
   "v-hilbert": {
     "moved": [

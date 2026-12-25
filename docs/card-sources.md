@@ -10,7 +10,7 @@ One section per card name in `cards.json`, grouped by faction as in the game, le
 
 **Skellige starter deck (Blood and Wine).** Game: `UnlockSkelligeGwentDeck` in `quest_function.ws` gives Mardroeme, Hjalmar, Holger Blackhand, Madman Lugos, Donar an Hindar, Udalryk, Birna Bran, Blueboy Lugos, Svanrige, Berserker, Young Berserker, three Clan an Craite Warriors, Clan Tordarroch Armorsmith, Clan Heymaey Skald, two Light Longships, two War Longships, two Clan Brokvar Archers and a Clan Drummond Shield Maiden, sets `skel_gwint_base_deck_given` and unlocks the deck (leader Crach an Craite). `cg700_card_game` calls it once you hold the item `cg700_base_deck`, which Count Martin Monnier hands over (scene `cg700_01_meeting_monnier`). Wiki (Gwent: Never Fear, Skellige's Here): also when you first win a Skellige card from a random player.
 
-**Toussaint innkeeps (Blood and Wine).** Every innkeep in Toussaint uses one shop, `_EP2_store__Innkeeper` (game: bob `def_loot_shops.xml`; entities shop_02_crossing, shop_18_cocatrice_inn, shop_19_rafstmen_village, shop_25_tournament_meadows, shop_31_trappers_village, shop_37_city_west, shop_53_foxhollow and Hugo Monnart in mq7021). Unconfirmed: its stock looks random (about 90 entries whose chances add up to 100, 60-70 picks, 0.27 per gwent card; base-game shops use `chance="-1"`), so one innkeep may not have every card at once. The spot is marked `unsure`. It can stock most base-game shop cards, and the ones it never has (such as Catapult, Decoy and Scorch) are sold by shops that don't go away, so with Blood and Wine installed no base-game shop card can be missed except Foltest: Lord Commander of the North.
+**Toussaint innkeeps (Blood and Wine).** Every innkeep in Toussaint uses one shop, `_EP2_store__Innkeeper` (game: bob `def_loot_shops.xml`; entities shop_02_crossing, shop_18_cocatrice_inn, shop_19_rafstmen_village, shop_25_tournament_meadows, shop_31_trappers_village, shop_37_city_west, shop_53_foxhollow and Hugo Monnart in mq7021). Unconfirmed: its stock looks random (about 90 entries whose chances add up to 100, 60-70 picks, 0.27 per gwent card; base-game shops use `chance="-1"`), so one innkeep may not have every card at once. The spot is marked `unsure`. It can stock most base-game shop cards, and the ones it never has (such as Catapult, Decoy and Scorch) are sold by shops that don't go away, so with Blood and Wine installed no base-game shop card can be missed. The one they lack, Foltest: Lord Commander of the North, stays with Bram in White Orchard.
 
 ## Neutral
 
@@ -36,7 +36,7 @@ Two in the starter deck, one from the random pool. Same sources as Biting Frost.
 Two in the starter deck, one from the random pool. Same sources as Biting Frost. Not missable.
 
 ### Geralt of Rivia
-Won from Thaler at the Seven Cats Inn, Novigrad. Precondition: A Deadly Plot finished (`sq315_fdb_quest_complete`). If you beat Roche first, the game sets `cg300_talar_omitted` and Thaler becomes his own quest, Gwent: Playing Thaler; otherwise he is part of Gwent: Old Pals after Roche. Game: `cg_card_minigame_meta`, phases "Talar" and "Talar Standalone". When Thaler dies in Reason of State (`mq3035_fdb_roche_talar_dead`), the gwent dialog is cut and layer `cg100_talar_card_locker` shows the card in a locker at the Seven Cats Inn, so the card is never lost. Bug: in the Old Pals branch the objective then waits for `gwint_card_barclay` instead of the Geralt card and never completes (game graph; the wiki also reports the objective not resolving). `cg300_talar_omitted` does not make Thaler unavailable. Wiki: Thaler during Gwent: Old Pals or Gwent: Playing Thaler. Two indices (7 and 26) share this name; 26 is a leftover duplicate and the save only needs one.
+Won from Thaler at the Seven Cats Inn, Novigrad. Precondition: A Deadly Plot finished (`sq315_fdb_quest_complete`). If you beat Roche first, the game sets `cg300_talar_omitted` and Thaler becomes his own quest, Gwent: Playing Thaler; otherwise he is part of Gwent: Old Pals after Roche. Game: `cg_card_minigame_meta`, phases "Talar" and "Talar Standalone". When Thaler dies in Reason of State (`mq3035_fdb_roche_talar_dead`), the gwent dialog is cut and layer `cg100_talar_card_locker` shows the card in a locker at the Seven Cats Inn. A Deadly Plot fails when you sail to the Isle of Mists without finishing it (`q402_escort_completed`, checked in `sq315_talar`; guides agree). Both Thaler phases wait for `sq315_fdb_quest_complete`, and Reason of State needs that quest too, so the card is then lost. The waits and the failure were traced through the graph links; no player report was found. Bug: in the Old Pals branch the objective then waits for `gwint_card_barclay` instead of the Geralt card and never completes (game graph; the wiki also reports the objective not resolving). `cg300_talar_omitted` does not make Thaler unavailable. Wiki: Thaler during Gwent: Old Pals or Gwent: Playing Thaler. Two indices (7 and 26) share this name; 26 is a leftover duplicate and the save only needs one.
 
 ### Vesemir
 Won from Vimme Vivaldi at the Vivaldi bank, Hierarch Square, Novigrad: the first opponent of Gwent: Big City Players (unlocks on `cg_vimme_vivaldi_discovered`). Game: `cg300_novigrad` phase "Vimme Vivaldi". Wiki agrees. Not missable.
@@ -48,13 +48,13 @@ Won from Stjepan, innkeep of The Alchemy in Oxenfurt, Gwent: Playing Innkeeps. U
 Won from the Scoia'tael merchant camped in the woods west of Novigrad during Gwent: Big City Players. Game: `cg300_novigrad` phase "Scoia'teal Trader" runs independently of Dijkstra; if the quest is no longer active or the game has ended (`witcher3_game_finished`) the game still hands you Ciri after the win. Wiki agrees. Not missable. Two indices (10 and 27) share this name; one is enough.
 
 ### Triss Merigold
-Won from Lambert, Gwent: Old Pals (after Roche, and after Thaler when A Deadly Plot was done). Wiki and the spot note: Lambert is in Novigrad only during Following the Thread (Seven Cats Inn until the Vienne scene, then the Nowhere Inn until Ugly Baby), otherwise at Kaer Morhen. Game: `cg_card_minigame_meta` phase "Lambert": a gwent win against him during No Place Like Home (`q401_lambert_defeated_in_gwint`) also gives Triss. When he dies in The Battle of Kaer Morhen (`q403_lambert_dead`), when Keira saved him and the battle is over (`q403_completed` with `q403_keira_saved_lambert`), or when the game ends (`witcher3_game_finished`), layer `cg300_lamberts_card_locker` shows the card in a locker in the Kaer Morhen keep. Never lost.
+Won from Lambert, Gwent: Old Pals (after Roche, and after Thaler when A Deadly Plot was done). Wiki and the spot note: Lambert is in Novigrad only during Following the Thread (Seven Cats Inn until the Vienne scene, then the Nowhere Inn until Ugly Baby), otherwise at Kaer Morhen. Game: `cg_card_minigame_meta` phase "Lambert": a gwent win against him during No Place Like Home (`q401_lambert_defeated_in_gwint`) also gives Triss. When he dies in The Battle of Kaer Morhen (`q403_lambert_dead`), when Keira saved him and the battle is over (`q403_completed` with `q403_keira_saved_lambert`), or when the game ends (`witcher3_game_finished`), layer `cg300_lamberts_card_locker` shows the card in the Kaer Morhen keep: a small chest by the beds in the main hall (gamerguides.com). If he survives, gwentchecklist.com says he can still be talked to at the funeral; whether he plays there was not confirmed first-hand. Never lost.
 
 ### Dandelion
-Won at the Vegelbud masquerade in A Matter of Life and Death: the third of three games against the card master (Monsters deck). Game: `sq301_dawn_estate`: NilfNormal then ScoiaNormal then NMLNormal, facts `sq301_cards_won1..3`; a loss allows a retry. Lost for good when you leave the estate (`sq301_tr_left_dawn_for_good`: `sq301_events_after` despawns the card master with the rest of the party), when the party phase ends (`sq301_completed`) or the quest fails (`sq301_failed`); no failsafe exists, and `cg_card_minigame_meta` treats it as missed. No other source. Wiki agrees.
+Won at the Vegelbud masquerade in A Matter of Life and Death: the third of three games against the card master (Monsters deck). Game: `sq301_dawn_estate`: NilfNormal then ScoiaNormal then NMLNormal, facts `sq301_cards_won1..3`; a loss allows a retry. Lost for good when you leave the estate (`sq301_tr_left_dawn_for_good`: `sq301_events_after` despawns the card master with the rest of the party), when the party phase ends (`sq301_completed`) or the quest fails (`sq301_failed`), which also happens when you sail to the Isle of Mists first (`q402_escort_completed`; guides agree); no failsafe exists, and `cg_card_minigame_meta` treats it as missed. No other source. Wiki agrees.
 
 ### Zoltan Chivay
-Won from Aldert Geert at the White Orchard inn, the gwent tutorial; he also gives the Gwent Almanac (game: reward `cg_academic`). He is gone once you leave White Orchard for Vizima (`q002_prologue_point_of_no_return`). Game: `quest_npcs_default_dialogues` bugfix phase "Missing Zoltan Card" puts the card into container `q001_academic_book_container` if you have none. Wiki: found under the Hanged Man's Tree in Velen, with Aldert's body and book. So the card moves, never lost.
+Won from Aldert Geert at the White Orchard inn, the gwent tutorial; he also gives the Gwent Almanac (game: reward `cg_academic`). He is gone once you collect the griffin reward: `q002_emhyr` then removes `q001_academic.w2comm` and sets `q002_inn_brawl_started`, which stays set in later saves. Game: `bugfixing_phase` "Missing Zoltan Card" puts the card into container `q001_academic_book_container` if you have none. Wiki: found under the Hanged Man's Tree in Velen, with Aldert's body and book. Patch 5.02 (26 November 2026) fixed the card not appearing there. So the card moves, never lost.
 
 ### Emiel Regis Rohellec Terzieff
 Random pool only (game). Wiki agrees. Added in a patch; not part of the 120 counted by Collect 'Em All. Not missable.
@@ -95,7 +95,7 @@ Won from Haddy (Hadko), a boy in Midcopse, Gwent: Velen Players. Game: `cg100_no
 Reward from Zoltan in A Dangerous Game (Rosemary and Thyme, Novigrad) if you take the cards (`sq310_fdb_cards_taken`; reward `sq310_gwint_cards` = Fringilla, Natalis, Isengrim) instead of the crowns (`sq310_coins`). It starts after A Poet Under Pressure: `q305_despawn_manin_npcs_after_end` brings Zoltan back for it (`q305_completed`). Game: `sq310_dangerous_game`. Backup: in The Great Escape the Prison Warden (`q310_wh_officer`) is given every one of the three you lack (`q310_pregeels_new`), so you loot them from his body. Wiki agrees. Not missable, since The Great Escape is a required main quest.
 
 ### Esterad Thyssen
-Won from Dijkstra at his bathhouse, Gwent: Big City Players, after Vivaldi and Serenity and once `dijkstra_met` is set. Game: `cg300_novigrad` phase "Dijkstra". If Dijkstra dies (`mq3035_fdb_dijkstra_dead`), Roche and Thaler die (`mq3035_fdb_roche_talar_dead`), Dijkstra is crippled (`q310_dijkstras_other_leg`) or the game ends (`witcher3_game_finished`), the failsafe gives Esterad Thyssen and Francesca: The Beautiful automatically once the Dijkstra step is reached. Never lost. Wiki: won from Dijkstra.
+Won from Dijkstra at his bathhouse, Gwent: Big City Players, after Vivaldi and Serenity and once `dijkstra_met` is set. Game: `cg300_novigrad` phase "Dijkstra". If Dijkstra dies (`mq3035_fdb_dijkstra_dead`), Roche and Thaler die (`mq3035_fdb_roche_talar_dead`), Dijkstra's leg is broken in Blindingly Obvious (`q310_dijkstras_other_leg`) or the game ends (`witcher3_game_finished`), the failsafe gives Esterad Thyssen and Francesca: The Beautiful automatically once the Dijkstra step is reached. Never lost. Guides: he is away from Final Preparations on. Patch 1.04 notes mention the failsafe. Wiki: won from Dijkstra.
 
 ### Philippa Eilhart
 Random pool only (game). Wiki agrees. Not missable.
@@ -113,7 +113,7 @@ Starter deck.
 Given on a new game together with the starter deck (game: added alongside the starter in the new-game setup; wiki "part of the base deck").
 
 ### Sigismund Dijkstra
-Won from the Bloody Baron at Crow's Perch, the first opponent of Gwent: Velen Players. Precondition: `cg_baron_discovered`. Game: `cg100_no_mans_land` phase "Baron". He stays until Return to Crookback Bog ends (`q107_complete` or `q107_failed`) or the story moves past it (`q402_escort_completed`, set in the "fail story sidequests" step when you leave for the Isle of Mists). If you promised to help the children (`q105_will_help_children`) the game waits further until the hanging is reported (`q107_baron_hanged`) or the quest fails. Family Matters alone does not end it. Then the gwent dialog is cut and layer `cg100_barons_card_locker` shows his notes (`cg100_barons_notes`) with the card in his office; picking them up gives the card and unlocks the other Velen players. Never lost. Wiki agrees (note on patch 1.20).
+Won from the Bloody Baron at Crow's Perch, the first opponent of Gwent: Velen Players. Precondition: `cg_baron_discovered`. Game: `cg100_no_mans_land` phase "Baron". He stays until Return to Crookback Bog ends (`q107_complete` or `q107_failed`) or the story moves past it (`q402_escort_completed`, set in the "fail story sidequests" step when you leave for the Isle of Mists). If you promised to help the children (`q105_will_help_children`) the game waits further until the hanging is reported (`q107_baron_hanged`) or the quest fails. Family Matters alone does not end it, but he then leaves Crow's Perch for Downwarren (gamerguides.com); whether he plays there is unconfirmed (`q107_swamps` has `baron_dd_start`, which suggests yes). Then the gwent dialog is cut and layer `cg100_barons_card_locker` shows his notes (`cg100_barons_notes`) with the card in his office; picking them up gives the card and unlocks the other Velen players. Never lost. Wiki agrees (note on patch 1.20).
 
 ### Keira Metz
 Starter deck.
@@ -140,13 +140,13 @@ Two copies (indices 120, 121), both in the starter deck.
 Starter deck (two in the deck list), plus bought from the Midcopse merchant (`Mouths_Shopkeeper`) and the Lindenvale merchant (`Midcotts_trader`). Game; the wiki agrees on the merchants. Not missable. Note: the game's store names are swapped relative to the villages: `Mouths_Shopkeeper` is Midcopse (its notice board is `mouths_notice_board`) and `Midcotts_trader` is Lindenvale; the wiki's per-village lists match this.
 
 ### Crinfrid Reavers Dragon Hunter
-Bought from Elsa or Bram in White Orchard (prologue only), the Midcopse merchant and the Claywich merchant (`Glinsks_Trader`). Game and wiki agree. Not missable.
+Bought from Elsa (prologue only) or Bram in White Orchard, the Midcopse merchant and the Claywich merchant (`Glinsks_Trader`). Game and wiki agree. Not missable.
 
 ### Redanian Foot Soldier
 Starter deck, plus the extra one given on a new game.
 
 ### Catapult
-Bought from Elsa or Bram (prologue), Marquise Serenity at the Passiflora, the circus merchant (Hearts of Stone). Not missable.
+Bought from Elsa (prologue only) or Bram, Marquise Serenity at the Passiflora, the circus merchant (Hearts of Stone). Not missable.
 
 ### Ballista
 Two copies, both in the starter deck.
@@ -155,7 +155,7 @@ Two copies, both in the starter deck.
 Three in the starter deck. Sold by nobody: the old spot entry listing it at the Inn at the Crossroads was wrong (the Crossroads sells Siege Engineer).
 
 ### Blue Stripes Commando
-Two in the starter deck; also sold by Elsa or Bram (prologue), the Crow's Perch quartermaster and the Midcopse merchant. Not missable.
+Two in the starter deck; also sold by Elsa (prologue only) or Bram, the Crow's Perch quartermaster and the Midcopse merchant. Not missable.
 
 ### Siege Tower
 Random pool only (game). Wiki agrees.
@@ -167,13 +167,13 @@ Starter deck.
 Leader of the starter deck.
 
 ### Foltest: Lord Commander of the North
-Bought from Elsa (`Innkeeperess_Prologue`) at the White Orchard inn or from Bram (`Griffon_merchant`) in White Orchard village. Neither exists after the prologue, and no other shop stocks it (not even the Toussaint innkeeps). Lost for good when you leave White Orchard (`q002_prologue_point_of_no_return`). Wiki agrees.
+Bought from Elsa (`Innkeeperess_Prologue`) at the White Orchard inn or from Bram (`Griffon_merchant`) in White Orchard village. No other shop stocks it (not even the Toussaint innkeeps). Elsa is gone once you leave White Orchard (`q002_prologue_point_of_no_return`). Bram stays: his shop phase in `prologue_shops_and_craftsmen` only checks `prologue_griffon_merchant_activate`, and players (gosunoob.com comments, 2015, added in patch 1.04) and guides report buying the card from him after the prologue. A few 2015 comments saw no cards at him, so it is marked `unsure`. Not lost.
 
 ### Foltest: The Siegemaster
 Won from the Nilfgaardian nobleman in the Royal Palace garden at Vizima during the prologue (game: `persistent_content` gives `foltest_silver` on the first win; wiki agrees). Not lost on arrival in Velen: his match is in `persistent_content`, outside the prologue quest `q002_emhyr`, and no cutoff was found there. The story returns to the palace in `q401_konsylium` (Ugly Baby) and `q110_postbattle` (Blood on the Battlefield, if Ciri is taken to Emhyr). game-checklists.com says he can be beaten on the Ugly Baby visit; gamingpromax.com says fast travel works and that he leaves later in the story, without naming a quest. Fast travel and the end point are unconfirmed.
 
 ### Foltest: The Steel-Forged
-Won from Bernard Tulle, the first opponent in High Stakes at the Passiflora (reward `sq306_01`). Precondition: the High Stakes notice, which appears after Pyres of Novigrad; 1000 crowns entry. Game: `sq306_maverick`. Each opponent you beat gives his card; a loss knocks you out (if you did not hear Sasha out, a loss fails the quest). `sq306_completed` is set on every ending, after which no card can be won. The wiki adds that leaving the Passiflora mid-tournament fails it, and that Blindingly Obvious can fail it.
+Won from Bernard Tulle, the first opponent in High Stakes at the Passiflora (reward `sq306_01`). Precondition: the High Stakes notice, which appears after Pyres of Novigrad; 1000 crowns entry. Game: `sq306_maverick`. Each opponent you beat gives his card; a loss knocks you out (if you did not agree to Sasha's plan, a loss fails the quest). `sq306_completed` is set on every ending, after which no card can be won. The wiki adds that leaving the Passiflora mid-tournament fails it, and that Blindingly Obvious can fail it. Guides say this happens when that quest is active and Triss is met outside the Passiflora; `sq306_maverick` has no such check and no first-hand report was found.
 
 ### Foltest: Son of Medell (Hearts of Stone)
 Bought from the circus camp merchant near Carsten (`Circus_camp_merchant`). Game and wiki agree. Not missable.
@@ -190,7 +190,7 @@ Won from the Inn at the Crossroads innkeep, Gwent: Playing Innkeeps. Game: `cg_c
 Won from Marquise Serenity at the Passiflora, Gwent: Big City Players, after Vivaldi. Game: `cg300_novigrad` "Serenity" (`gwint_card_moorvran`). No loss condition. Wiki agrees.
 
 ### Tibor Eggebracht
-Won from Olivier, innkeep of the Kingfisher, Gwent: Playing Innkeeps. Game: `cg_card_minigame_meta` "Olivier". If Olivier dies in Now or Never and Geralt sees it (`q309_saw_olivier_dead`), layer `cg300_oliviers_card_stash` shows the card in the room next to the bar; a replacement innkeep then plays ordinary games (random rewards). Never lost. Wiki agrees.
+Won from Olivier, innkeep of the Kingfisher, Gwent: Playing Innkeeps. Game: `cg_card_minigame_meta` "Olivier". Olivier dies in Now or Never if you help the two mages and lives if you don't (gamebanshee.com, almarsguides.com). If Geralt sees it (`q309_saw_olivier_dead`), layer `cg300_oliviers_card_stash` shows the card in the room next to the bar; a replacement innkeep then plays ordinary games (random rewards) and sells no gwent cards (`_store__Kingfisher_replacement`). Players in 2015 reported no box; nothing later was found. Never lost. Wiki agrees.
 
 ### Albrich
 Bought from the Crow's Perch merchant (`Barons_Village_Trader`); also the Devil's Pit merchant (game: `mq1060_merchant` uses `Barons_Village_Trader`). Also every Toussaint innkeep. Not missable.
@@ -223,7 +223,7 @@ Random pool only.
 Random pool only.
 
 ### Sweers
-Bought from the Claywich merchant (`Glinsks_Trader`): a trader caged by deserters southeast of Boatmakers' Hut (encounter `lw_cp13_renegade_encampment`). Open the cage (`lw_cp13_cage_door_opened`); he walks to Claywich and his shop opens when he arrives or when `lw_cp13_completed` is set. No story event removes him, so there is no lost fact; the risk is the encounter bugging before he arrives (wiki). Every Toussaint innkeep also sells Sweers.
+Bought from the Claywich merchant (`Glinsks_Trader`): a trader caged by deserters southeast of Boatmakers' Hut (encounter `lw_cp13_renegade_encampment`). Open the cage (`lw_cp13_cage_door_opened`); he walks to Claywich and his shop opens when he arrives or when `lw_cp13_completed` is set. No story event removes him, so there is no lost fact; the risk is the encounter bugging: the cage key can fail, or he never arrives or won't talk (player reports, 2015 to 2019). Every Toussaint innkeep also sells Sweers.
 
 ### Vanhemar
 Random pool only.
@@ -288,7 +288,7 @@ Bought from the circus camp merchant. Not missable.
 Won from Zoltan at Rosemary and Thyme, the first opponent of Gwent: Old Pals. Game: `cg_card_minigame_meta` "Zoltan"; no loss condition and no start condition of its own, so he is playable once `q304_dandelion` (Broken Flowers) ends and puts him there for good (`q304_completed`, `zoltan_dd_start`). He is away while `zoltan_dd_stop` is set (during The Play's the Thing and A Poet Under Pressure). Wiki agrees.
 
 ### Saesenthessis
-Won from Vernon Roche at the Temerian Partisan Hideout, Gwent: Old Pals, after Zoltan. Game: `gwint_card_saskia`. If Roche dies in Reason of State (`mq3035_fdb_roche_talar_dead`), layer `cg300_roches_card_stash` shows his notes (`cg300_roches_list`) with the card at the hideout. Never lost.
+Won from Vernon Roche at the Temerian Partisan Hideout, Gwent: Old Pals, after Zoltan. Game: `gwint_card_saskia`. If Roche dies in Reason of State (`mq3035_fdb_roche_talar_dead`), layer `cg300_roches_card_stash` shows his notes (`cg300_roches_list`) with the card at the hideout. Never lost. He is away during parts of An Eye for an Eye and A Deadly Plot (gamebanshee.com).
 
 ### Isengrim Faoiltiarna
 A Dangerous Game reward, or looted from the Prison Warden in The Great Escape; see John Natalis.
@@ -371,7 +371,7 @@ Bought from Dulla kh'Amanni at Upper Mill (`Ofir_merchant`). Not missable as far
 ## Monsters
 
 ### Draug
-Won from Crach an Craite at Kaer Trolde, Gwent: Skellige Style, after Ermion. Game: `cg200_skellige` "Crach". When the battle at Kaer Trolde starts in On Thin Ice (`q502_fdb_patrol_1_start`), Crach is gone and the game gives Draug automatically and moves the quest on to Sjusta. Never lost.
+Won from Crach an Craite at Kaer Trolde, Gwent: Skellige Style, after Ermion. Game: `cg200_skellige` "Crach". Crach dies in the battle on Undvik in On Thin Ice. Early in the next quest, Tedd Deireadh, The Final Age (`q502_fdb_patrol_1_start`, set in `q502_avallach`), the game gives Draug automatically and moves the quest on to Sjusta. Never lost.
 
 ### Kayran
 Random pool only.
@@ -458,7 +458,7 @@ Random pool only.
 Won at the Vegelbud masquerade, second game, Scoia'tael deck (`sq301_cards_won2`); lost with `sq301_completed` or `sq301_failed` like Milva and Dandelion. Blood and Wine backup: Margot's stash in Till Death Do You Part, after moving Louis' urn (`mq7001_louis_moved`). Game: `mq7001_margots_stash.w2ent` holds both `gwint_card_bruxa` and `gwint_card_barclay`, and the "Margot reward" phase of `mq7001_rest_in_peace` waits until you have both. Moving Margot's urn (`mq7001_margot_moved`) loses it. That source is spot `x-bruxa-bw` (no map position).
 
 ### Vampire: Katakan
-Won from Madman Lugos at Kaer Muire, Gwent: Skellige Style, after Gremist. If Lugos dies in Battle Preparations (`q210_lugos_dead`, set in `q210_precanaris`; wiki: unless Svanrige is king), layer `cg200_lugos_the_mad_card_locker` shows the card in a locker at Kaer Muire. Never lost.
+Won from Madman Lugos at Kaer Muire, Gwent: Skellige Style, after Gremist. Lugos dies in The Sunstone unless Svanrige is king (`q210_lugos_dead`, set in `q210_precanaris`; gamerguides.com). Layer `cg200_lugos_the_mad_card_locker` then shows the card in a small chest in his bedroom at Kaer Muire. Never lost.
 
 ### Ghoul
 Three copies: two from the random pool, one bought at Harviken; also Toussaint innkeeps. Not missable.
@@ -610,4 +610,8 @@ Toussaint has no random players: `GiveMerchantRandomGwintCardToPlayerQuest` is n
 - Hearts of Stone and Blood and Wine opponents were checked in the graphs only as far as above; none of them has a loss condition that was found.
 - Gremist needing Practicum in Advanced Alchemy (wiki) is not in the game files; the map follows the game.
 - Whether the Pheasantry innkeep plays gwent again after the tournament was not traced.
-- The Vegelbud games may already stop once the fireworks start (`sq301_fireworks_started`, a crowd despawn in `sq301_dawn_estate`); only leaving the estate is certain.
+- Vegelbud: the crowd despawn at the fireworks (`sq301_fireworks_started`) does not include the card master, and the card phase has no check on it. Guides say you are locked in once you return to Triss; whether you can still walk back to him was not tested.
+- The Baron: whether he plays gwent in Downwarren after Family Matters.
+- Lambert: whether he plays at the funeral after The Battle of Kaer Morhen.
+- High Stakes: whether an active Blindingly Obvious really breaks it.
+- Bram: his stock after the prologue on the current version (2015 reports only).
