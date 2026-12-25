@@ -942,7 +942,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <nav class="tabs" id="views" aria-label="Region"></nav>
       <div class="opts">
         <div class="orow">
-          <label class="sw"><input type="checkbox" id="optGeneric" aria-describedby="optGenericTip"><i></i><b>Track random cards</b></label><span class="swtip" id="optGenericTip" role="tooltip">Many cards have no fixed place: you only get them as a random reward, one for each ordinary player you beat for the first time. This shows those players on the map as grey markers. Load your save to see who you've already beaten.</span>
+          <label class="sw"><input type="checkbox" id="optGeneric" aria-describedby="optGenericTip"><i></i><b>Track random cards</b></label><span class="swtip" id="optGenericTip" role="tooltip">Many cards have no fixed place: you only get them as a random reward, one for each ordinary player you beat for the first time. This shows those players on the map as grey markers, and marks the shopkeepers and innkeepers who also play for one. Load your save to see who you've already beaten.</span>
           <label class="sw"><input type="checkbox" id="optDlc" aria-describedby="optDlcTip" checked><i></i><b>Expansions</b></label><span class="swtip" id="optDlcTip" role="tooltip">Shows cards and places from Hearts of Stone and Blood and Wine. You don't need them for Collect 'Em All.</span>
           <label class="sw"><input type="checkbox" id="optHideDone" aria-describedby="optHideDoneTip"><i></i><b>Hide owned</b></label><span class="swtip" id="optHideDoneTip" role="tooltip">Hides cards you own, places you've finished and players with no card left for you, so only what you still need is shown.</span>
         </div>
@@ -1788,11 +1788,13 @@ const needRow = (text, m) => `<li class="need ${m === true ? 'ok' : m === false 
 const beatenRow = (p, who = '') => { const m = needMet(p); return needRow(who + (m === true ? (p.shared ? 'no card left here' : 'beaten, card won') : m === false ? 'not beaten yet' : 'load your save to see if you have beaten them').replace(/^./, c => who ? c : c.toUpperCase()), m); };
 // a slip in the game: these four set the same fact, so the first win counts for all of them
 const sharedNote = p => p.shared ? '<div class="pn">The game counts the Crow\'s Perch quartermaster, the armorer at Pete\'s Landing and the smiths in Larvik and Fyresdal as one player: only the first of them you beat gives a card.</div>' : '';
-const playerHtml = s => s.player ? (s.player.random ? '<div class="pn">Also plays gwent: one random card the first time you win.</div>' : '') + needsList([beatenRow(s.player)]) + sharedNote(s.player) : '';
+// a random card is only mentioned while "Track random cards" is on; Toussaint's players give a listed card, so theirs always shows
+const playerHtml = s => s.player && (!s.player.random || $('optGeneric').checked) ? (s.player.random ? '<div class="pn">Also plays gwent: one random card the first time you win.</div>' : '') + needsList([beatenRow(s.player)]) + sharedNote(s.player) : '';
 // every listed card is owned, but the first win here still gives a random card and some of those are missing
-const randomWaits = s => !done[s.id] && !!s.player && s.player.random && needMet(s.player) === false && CARDS.some(c => !c.d && !c.s && !hasCard(c.n) && !sources[key(c.n)]);
+const randomWaits = s => $('optGeneric').checked && !done[s.id] && !!s.player && s.player.random && needMet(s.player) === false && CARDS.some(c => !c.d && !c.s && !hasCard(c.n) && !sources[key(c.n)]);
 // line under a region's list: how many of its ordinary players are beaten
 function beatenCount(m) {
+  if (!$('optGeneric').checked) return '';
   const all = [...(GENERIC[m] || []).flatMap(g => g.p || []), ...SPOTS.filter(s => s.m === m && s.player && s.player.random).map(s => s.player)];
   const p = [...new Map(all.map(x => [x.facts[0], x])).values()];  // players that share a fact count once
   if (!p.length || p.some(x => needMet(x) === null)) return '';
