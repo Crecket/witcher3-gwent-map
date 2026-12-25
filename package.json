@@ -3,7 +3,7 @@
   "private": true,
   "license": "MIT",
   "description": "Map of where to get every gwent card in The Witcher 3, with a save checker",
-  "homepage": "https://witcher3-gwent-map.crecketgaming.workers.dev/",
+  "homepage": "https://gwentm.app/",
   "repository": "github:Crecket/witcher3-gwent-map",
   "engines": { "node": ">=20" },
   "scripts": {

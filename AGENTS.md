@@ -44,4 +44,6 @@ Collect 'Em All counts the base game only. The catalog has 143 base card types a
 
 ## Deploying
 
+The site is at https://gwentm.app/, set as a custom domain in `wrangler.jsonc`. The old workers.dev address stays on, because saves and offline maps are stored in the browser per address. The page names its address only in the canonical link in `src/template.html`.
+
 `_headers` sets the security headers (CSP) for the static files; a new outside host for pictures or requests must be added there. The site deploys as a Cloudflare Worker from `wrangler.jsonc` (static assets, plus `src/worker.mjs` for `/tiles/*` with the R2 binding `TILES`); only `index.html`, `sw.js`, the manifest, `cards/` and `icons/` are served as assets (see `.assetsignore`). Deploys run `npm run build` themselves; still commit the built `index.html` so the repo stays usable.
