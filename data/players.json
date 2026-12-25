@@ -55,6 +55,7 @@
  {"n":"Fish trader, Rannvaig","t":["rannvaig_fish_trader_01"],"m":"s","c":[-29.713,-27.912]},
  {"n":"Trader, Harviken","t":["dimun_trader_01"],"m":"s","c":[-76.883,50.332]},
  {"n":"Herbalist","t":["herbalist_community_herbalist_01"],"m":"s","c":[-39.374,-7.291]},
+ {"n":"Armorer, Pete's Landing (once rescued)","t":["baron_quartermaster_01"],"m":"v","c":[129.922,118.688],"shared":true},
  {"n":"Smith, Larvik","t":["baron_quartermaster_01"],"m":"s","c":[-28.513,102.658],"shared":true},
  {"n":"Smith, Fyresdal","t":["baron_quartermaster_01"],"m":"s","c":[-56.845,-15.313],"shared":true},
  {"spot":"v-claywich","t":["glinsk_general_store_01"],"random":true},
