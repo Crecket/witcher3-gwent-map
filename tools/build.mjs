@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cardFile } from './card-files.mjs';
-import { loadSpots } from './spot-needs.mjs';
+import { loadPlayers, loadSpots } from './spot-needs.mjs';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..');  // project root
 // read as text with \n line endings
@@ -24,6 +24,12 @@ for (const x of rj('data/witcher3map-markers.json')) {
     const near = spots.some((s) => s.m === k && Math.hypot(s.c[0] - c[0], s.c[1] - c[1]) < 1.2);
     if (!near) generic[k].push({ c, who });
   }
+}
+// --- players the save can tell apart (data/players.json): on a witcher3map marker, or a marker of their own ---
+for (const { m, c, n, facts } of loadPlayers().filter((p) => !p.spot)) {
+  let g = generic[m].find((x) => x.c[0] === c[0] && x.c[1] === c[1]);
+  if (!g) generic[m].push(g = { c });
+  (g.p ??= []).push({ n, facts });
 }
 
 // --- one entry per card type: name, faction (or Leader), expansion, art, and the collection indices that count ---

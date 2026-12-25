@@ -10,7 +10,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { newestSave } from './w3lib.mjs';
-import { loadSpots } from './spot-needs.mjs';
+import { loadPlayers, loadSpots } from './spot-needs.mjs';
 
 const require = createRequire(import.meta.url);
 const { readCollection, readFacts, readPlayerPosition } = require('../src/gwent-save.js');
@@ -24,9 +24,9 @@ const argv = process.argv.slice(2);
 const args = argv.filter(a => !a.startsWith('--'));
 const showDlc = argv.includes('--dlc');
 const rules = JSON.parse(fs.readFileSync(path.join(HERE, 'data', 'missables.json'), 'utf8'));
-const spots = loadSpots();
+const spots = loadSpots(), players = loadPlayers();
 const starter = JSON.parse(fs.readFileSync(path.join(HERE, 'data', 'starter-cards.json'), 'utf8'));
-const ruleFacts = [...new Set([...Object.values(rules).flatMap(r => [...(r.lost || []), ...(r.moved || [])]), ...spots.flatMap(s => (s.needs || []).flatMap(n => n.facts || []))])];
+const ruleFacts = [...new Set([...Object.values(rules).flatMap(r => [...(r.lost || []), ...(r.moved || [])]), ...spots.flatMap(s => (s.needs || []).flatMap(n => n.facts || [])), ...players.flatMap(p => p.facts)])];
 let file, owned, facts, pos = null;
 try {
   file = args[0] ?? newestSave();
@@ -76,7 +76,9 @@ const d = new Date(fs.statSync(file).mtimeMs);
 const when = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const byName = (a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
 console.log(`Save: ${save} (${when})`);
-console.log(`Have ${have.length} of ${types.size} ${showDlc ? 'card types' : 'base-game card types'}; missing ${miss.length}${missed.length ? `, missed for good ${missed.length}` : ''}.\n`);
+console.log(`Have ${have.length} of ${types.size} ${showDlc ? 'card types' : 'base-game card types'}; missing ${miss.length}${missed.length ? `, missed for good ${missed.length}` : ''}.`);
+const ordinary = players.filter(p => !p.spot || p.random);
+console.log(`Ordinary players beaten: ${ordinary.filter(p => p.facts.some(f => facts[f])).length} of the ${ordinary.length} the save can tell apart (each gives one random card).\n`);
 for (const f of ['Leader', 'Neutral', 'Northern Realms', 'Nilfgaard', "Scoia'tael", 'Monsters', 'Skellige']) {
   const group = miss.filter(t => t.faction === f).sort(byName);
   if (!group.length) continue;

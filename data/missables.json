@@ -107,5 +107,11 @@
     ],
     "why": "Set when the Borsodi auction in Open Sesame! is over. ep1_bugfixes then unlocks the replacement card (q603_gamblers_card_failsafe_unlocked) if you have none.",
     "note": "The auction is over and Robert Hilbert is gone. The circus camp merchant now has his Gaunter O'Dimm card."
+  },
+  "x-bruxa-bw": {
+    "lost": [
+      "mq7001_margot_moved"
+    ],
+    "why": "mq7001_rest_in_peace runs its \"Margot reward\" phase (the stash with Bruxa and Barclay Els) for Margot, who only stays when Louis' urn is moved. Moving hers sets mq7001_margot_moved."
   }
 }

@@ -93,15 +93,14 @@
   }
 
   // Returns { factName: value } for the wanted quest facts that are set in the save (value = sum of its entries).
-  // A fact is stored as [0x80 | name length][name][u16 0][u16 entry count] then per entry [i16 value][f32 time][f32 expiry].
+  // A fact is stored as [0x80 | name length][name] (64 characters or more: [0xC0 | length & 63][length >> 6][name])[u16 0][u16 entry count] then per entry [i16 value][f32 time][f32 expiry].
   function readFacts(buf, wanted) {
     const body = buf instanceof Uint8Array && buf[0] === 0x53 && buf[1] === 0x41 ? buf : decompress(buf);
     const v = new DataView(body.buffer, body.byteOffset, body.byteLength);
     const out = {};
     for (const name of wanted) {
-      const pat = new Uint8Array(name.length + 1);
-      pat[0] = 0x80 | name.length;
-      for (let i = 0; i < name.length; i++) pat[i + 1] = name.charCodeAt(i);
+      const n = name.length, head = n < 64 ? [0x80 | n] : [0xc0 | (n & 63), n >> 6];
+      const pat = new Uint8Array([...head, ...Array.from(name, c => c.charCodeAt(0))]);
       for (let at = indexOf(body, pat, 0); at >= 0; at = indexOf(body, pat, at + 1)) {
         const q = at + pat.length;
         if (q + 4 > body.length || v.getUint16(q, true) !== 0) continue;

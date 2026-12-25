@@ -286,7 +286,8 @@ const CARDS = /*CARDS*/[];
 const WIKI = /*WIKI*/{};    // wiki.json: term -> witcher.fandom.com page title
 const RULES = /*RULES*/{};  // missables.json: save facts that end (lost) or relocate (moved) a missable opponent
 // save facts to read: missable rules plus spot requirements (needs)
-const RULE_FACTS = [...new Set([...Object.values(RULES).flatMap(r => [...(r.lost || []), ...(r.moved || [])]), ...SPOTS.flatMap(s => (s.needs || []).flatMap(n => n.facts || []))])];
+const RULE_FACTS = [...new Set([...Object.values(RULES).flatMap(r => [...(r.lost || []), ...(r.moved || [])]), ...SPOTS.flatMap(s => (s.needs || []).flatMap(n => n.facts || [])),
+  ...[...SPOTS.filter(s => s.player).map(s => s.player), ...Object.values(GENERIC).flat().flatMap(g => g.p || [])].flatMap(p => p.facts)])];  // and ordinary players already beaten
 // map tiles (zoom 0-4) from witcher3map's tile repo (CC BY-NC-SA, untamed0 and contributors): R2 via src/worker.mjs, or tiles/ locally
 const TILE = 'tiles/';
 const NATIVE = 4;  // highest zoom stored in R2; deeper zooms upscale these tiles
@@ -496,7 +497,7 @@ const marker = (c, kind, s, isDone) => L.marker(c, { icon: GwentIcons[kind]({ mi
 const cardHtml = c => hasCard(c) ? `<s style="opacity:.85">${esc(nice(c))}</s>` : esc(nice(c));
 function popupHtml(s) {
   const imgs = s.cards.map(c => { const k = byName[key(cardName(c))]; return k && k.a ? `<figure class="${hasCard(c) ? 'have' : ''}"><img src="${esc(k.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="">${esc(nice(c))}</figure>` : `<figure>${cardHtml(c)}</figure>`; }).join('');
-  return `<h2>${wk(title(s), s.t.replace(/ \(buy\)$/, ''))}${spotTag(s)}${dlcTag(s)}</h2><div class="pp">${placeHtml(s.place)}</div><div class="pcards">${imgs}</div>` + needsHtml(s)
+  return `<h2>${wk(title(s), s.t.replace(/ \(buy\)$/, ''))}${spotTag(s)}${dlcTag(s)}</h2><div class="pp">${placeHtml(s.place)}</div><div class="pcards">${imgs}</div>` + needsHtml(s) + playerHtml(s)
     + (spotNote(s) ? `<div class="pn">${linkify(spotNote(s))}</div>` : '') + unsureNote(s)
     + `<label>${doneBox(s)}> ${ownsAll(s) ? 'Done: you own every card here' : 'Done'}</label>`;
 }
@@ -694,12 +695,18 @@ function drawMarkers() {
     g.on('dragend', () => setGeralt(g.getLatLng()));
   }
   const showDlc = $('optDlc').checked, hideDone = $('optHideDone').checked;
-  if ($('optGeneric').checked) for (const g of (GENERIC[curMap] || []))
-    marker(g.c, 'player', null, false).bindPopup(`<h2>Gwent player</h2><div class="pp">${esc(g.who)}</div><div class="pn">One random card the first time you win.</div>`).addTo(layer).getElement().setAttribute('aria-label', 'Gwent player');
+  if ($('optGeneric').checked) for (const g of (GENERIC[curMap] || [])) {
+    const p = g.p || [], beaten = p.length > 0 && p.every(x => needMet(x) === true);
+    if (hideDone && beaten) continue;
+    const name = p.map(x => x.n).join(' / ') || 'Gwent player';
+    marker(g.c, 'player', null, beaten).bindPopup(`<h2>${esc(name)}</h2><div class="pp">Gwent player</div><div class="pn">One random card the first time you win.</div>`
+      + needsList(p.map(x => beatenRow(x, p.length > 1 ? x.n + ': ' : ''))) + (p.length || !SAVE ? '' : '<div class="pn">We can\'t tell from your save if you have beaten this player.</div>'))
+      .addTo(layer).getElement().setAttribute('aria-label', name + (beaten ? ', beaten' : ''));
+  }
   for (const s of SPOTS.filter(s => s.m === curMap && (showDlc || !s.dlc))) {
     const isDone = spotDone(s), hl = selCard && s.cards.some(x => key(cardName(x)) === key(selCard));
     if (hl) L.marker(s.c, { icon: L.divIcon({ className: 'hl', html: '<div></div>', iconSize: [64, 64] }), interactive: false, keyboard: false, zIndexOffset: -1000 }).addTo(layer).isHl = true;
-    if (hideDone && isDone && !hl) continue;
+    if (hideDone && isDone && !hl && !randomWaits(s)) continue;
     const m = marker(s.c, s.kind === 'shop' ? 'shop' : 'quest', s, isDone || spotState(s) === 'lost').bindTooltip(esc(s.t)).bindPopup(() => popupHtml(s)).addTo(layer);
     m.spotId = s.id; m.getElement().setAttribute('aria-label', title(s) + ', ' + s.place);
   }
@@ -746,13 +753,13 @@ function renderSpots() {
     .sort(byDist ? (a, b) => distTo(a, pos) - distTo(b, pos) : (a, b) => name(a).localeCompare(name(b)));
   for (const s of list2) {
     const isDone = spotDone(s);
-    if (hideDone && isDone) continue;
+    if (hideDone && isDone && !randomWaits(s)) continue;
     const row = document.createElement('div');
     row.className = 'item' + (isDone ? ' done' : ''); row.tabIndex = 0; row.dataset.id = s.id;
     const head = `<div class="t">${wk(title(s), s.t.replace(/ \(buy\)$/, ''))}${spotTag(s)}${s.kind === 'shop' ? '<span class="tag shop">Shop</span>' : ''}${dlcTag(s)}</div><div class="p">${placeHtml(s.place)}</div>`;
     if (mode === 'grid') {
       row.className += ' spotcards';
-      row.innerHTML = `${doneBox(s)} aria-label="Done: ${esc(title(s))}"><div style="flex:1">${head}${needsHtml(s)}${spotNote(s) ? `<div class="note${spotState(s) && !spotDone(s) ? ' ' + spotState(s) : ''}">${linkify(spotNote(s))}</div>` : ''}${unsureNote(s)}<div class="grid mini"></div></div>`;
+      row.innerHTML = `${doneBox(s)} aria-label="Done: ${esc(title(s))}"><div style="flex:1">${head}${needsHtml(s)}${spotNote(s) ? `<div class="note${spotState(s) && !spotDone(s) ? ' ' + spotState(s) : ''}">${linkify(spotNote(s))}</div>` : ''}${unsureNote(s)}${playerHtml(s)}<div class="grid mini"></div></div>`;
       const g = row.querySelector('.grid');
       for (const name of s.cards) {
         const c = byName[key(cardName(name))];
@@ -808,6 +815,18 @@ const needsOf = (s, card) => (s.needs || []).filter(n => n.region ? needMet(n) =
 const needText = (n, card) => card && n.for ? n.t.replace(/^.*?: /, '') : n.t;
 const needsList = (rows, cls = '') => rows.length ? `<ul class="needs${cls}">${rows.join('')}</ul>` : '';
 const needRow = (text, m) => `<li class="need ${m === true ? 'ok' : m === false ? 'no' : 'unk'}" title="${m === null ? 'Load your save to check this' : m ? 'Done' : 'Not done yet'}">${m === true ? '✔' : m === false ? '✗' : '○'} ${esc(text)}</li>`;
+// ordinary players: the save remembers the first win against each of them
+const beatenRow = (p, who = '') => { const m = needMet(p); return needRow(who + (m === true ? 'beaten, card won' : m === false ? 'not beaten yet' : 'load your save to see if you have beaten them').replace(/^./, c => who ? c : c.toUpperCase()), m); };
+const playerHtml = s => s.player ? (s.player.random ? '<div class="pn">Also plays gwent: one random card the first time you win.</div>' : '') + needsList([beatenRow(s.player)]) : '';
+// every listed card is owned, but the first win here still gives a random card and some of those are missing
+const randomWaits = s => !done[s.id] && !!s.player && s.player.random && needMet(s.player) === false && CARDS.some(c => !c.d && !c.s && !hasCard(c.n) && !sources[key(c.n)]);
+// line under a region's list: how many of its ordinary players are beaten
+function beatenCount(m) {
+  const p = [...(GENERIC[m] || []).flatMap(g => g.p || []), ...SPOTS.filter(s => s.m === m && s.player && s.player.random).map(s => s.player)];
+  if (!p.length || p.some(x => needMet(x) === null)) return '';
+  const rest = (GENERIC[m] || []).filter(g => !g.p).length;
+  return ` You have beaten <b>${p.filter(needMet).length} of ${p.length}</b>${rest ? ` (your save can't tell us about ${rest} more)` : ''}.`;
+}
 const needsHtml = (s, card) => needsList(needsOf(s, card).map(n => needRow(needText(n, card), needMet(n))), dlcClass(s));
 // what still blocks a spot, or one card of it
 const blockers = (s, card) => needsOf(s, card).filter(n => needMet(n) === false).map(n => needText(n, card));
@@ -888,7 +907,7 @@ function render() {
   saveInfo();
   drawMarkers();
   if (view === 'cards') renderCards(); else renderSpots();
-  $('offmap').innerHTML = OFFMAP[view] || '';
+  $('offmap').innerHTML = (OFFMAP[view] || '') + beatenCount(view);
   if (focused && focused.trim()) { const el = $('list').querySelector(focused); if (el) el.focus({ preventScroll: true }); }
 }
 render();

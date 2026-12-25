@@ -1060,7 +1060,24 @@
   ],
   "note": "Count Monnier gives the Skellige starter deck when the tournament quest starts. Winning Gwent: To Everything - Turn, Turn, Tournament! gives King Bran; the Ducal Camerlengo also gives him.",
   "missable": false,
-  "dlc": "Blood and Wine"
+  "dlc": "Blood and Wine",
+  "needs": [
+   {
+    "t": "Tournament notice or poster found in Beauclair",
+    "facts": [
+     "cg700_noticeboard_found",
+     "cg700_active",
+     "cg700_qualification_started",
+     "skel_gwint_base_deck_given"
+    ]
+   },
+   {
+    "t": "Skellige deck received from Count Monnier",
+    "facts": [
+     "skel_gwint_base_deck_given"
+    ]
+   }
+  ]
  },
  {
   "id": "t-monnier",
@@ -1095,7 +1112,18 @@
   ],
   "note": "Blood and Wine: the Skellige starter deck (UnlockSkelligeGwentDeck: Crach an Craite leader plus 18 card types) is given when you meet Count Monnier for Gwent: To Everything - Turn, Turn, Tournament!; per the wiki also when you first win a Skellige card.",
   "dlc": "Blood and Wine",
-  "missable": false
+  "missable": false,
+  "needs": [
+   {
+    "t": "Tournament notice or poster found in Beauclair",
+    "facts": [
+     "cg700_noticeboard_found",
+     "cg700_active",
+     "cg700_qualification_started",
+     "skel_gwint_base_deck_given"
+    ]
+   }
+  ]
  },
  {
   "id": "t-perfumery",
@@ -1170,7 +1198,7 @@
   ],
   "kind": "quest",
   "t": "Sommelier, The Adder and Jewels",
-  "place": "The Adder and Jewels Winery, Lolivier Square, Beauclair (position approximate)",
+  "place": "The Adder and Jewels Winery, Lolivier Square, Beauclair",
   "cards": [
    "Olaf"
   ],
@@ -1186,7 +1214,7 @@
   ],
   "kind": "quest",
   "t": "Ducal Camerlengo",
-  "place": "The Ducal Camerlengo, near the Gran'place, Beauclair (position approximate)",
+  "place": "The Ducal Camerlengo, near the Gran'place, Beauclair",
   "cards": [
    "King Bran"
   ],
@@ -1214,12 +1242,12 @@
   "id": "t-belles",
   "m": "t",
   "c": [
-   58.328,
-   72
+   58.592,
+   72.736
   ],
   "kind": "quest",
   "t": "Madame, The Belles of Beauclair",
-  "place": "House of Pleasure, Beauclair Port (position approximate)",
+  "place": "House of Pleasure, Beauclair Port",
   "cards": [
    "Mardroeme"
   ],
@@ -1230,12 +1258,12 @@
   "id": "t-butcher",
   "m": "t",
   "c": [
-   58.359,
-   72.672
+   58.528,
+   72
   ],
   "kind": "quest",
   "t": "Butcher",
-  "place": "Butcher's Shop, Beauclair Port, next to the Belles of Beauclair (position approximate)",
+  "place": "Butcher's Shop, Beauclair Port, next to the Belles of Beauclair",
   "cards": [
    "Skellige Storm"
   ],
@@ -1464,12 +1492,27 @@
   "t": "Till Death Do You Part",
   "place": "Toussaint, Blood and Wine quest (not on the map)",
   "cards": [
-   "Vampire: Bruxa"
+   "Vampire: Bruxa",
+   "Barclay Els"
   ],
-  "note": "Blood and Wine backup for the Vegelbud card: the reward for removing Louis' urn in Till Death Do You Part (you get Barclay Els or Bruxa, whichever you're missing).",
+  "note": "Blood and Wine backup for the Vegelbud card. In Till Death Do You Part, move Louis' urn out of the tomb: Margot then sends you to her stash, which holds both Bruxa and Barclay Els. If you move Margot's urn instead, you never get the stash.",
   "dlc": "Blood and Wine",
-  "missable": false,
-  "region": "t"
+  "missable": true,
+  "region": "t",
+  "needs": [
+   {
+    "t": "Till Death Do You Part started",
+    "facts": [
+     "mq7001_quest_started"
+    ]
+   },
+   {
+    "t": "Louis' urn moved",
+    "facts": [
+     "mq7001_louis_moved"
+    ]
+   }
+  ]
  },
  {
   "id": "s-freya-chest",
