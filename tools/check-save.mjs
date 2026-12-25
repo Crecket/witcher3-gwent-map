@@ -10,10 +10,10 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { newestSave } from './w3lib.mjs';
-import { loadPlayers, loadSpots } from './spot-needs.mjs';
+import { loadPlayers, loadSpots, readData } from './spot-needs.mjs';
 
 const require = createRequire(import.meta.url);
-const { readCollection, readFacts, readPlayerPosition } = require('../src/gwent-save.js');
+const { decompress, readCollection, readFacts, readPlayerPosition } = require('../src/gwent-save.js');
 const { toMap } = require('../src/game-coords.js');
 const HERE = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
@@ -23,24 +23,24 @@ const pad = n => String(n).padStart(2, '0');
 const argv = process.argv.slice(2);
 const args = argv.filter(a => !a.startsWith('--'));
 const showDlc = argv.includes('--dlc');
-const rules = JSON.parse(fs.readFileSync(path.join(HERE, 'data', 'missables.json'), 'utf8'));
+const rules = readData('missables.json');
 const spots = loadSpots(), players = loadPlayers();
-const starter = JSON.parse(fs.readFileSync(path.join(HERE, 'data', 'starter-cards.json'), 'utf8'));
+const starter = readData('starter-cards.json');
 const ruleFacts = [...new Set([...Object.values(rules).flatMap(r => [...(r.lost || []), ...(r.moved || [])]), ...spots.flatMap(s => (s.needs || []).flatMap(n => n.facts || [])), ...players.flatMap(p => p.facts)])];
 let file, owned, facts, pos = null;
 try {
   file = args[0] ?? newestSave();
-  const buf = fs.readFileSync(file);
-  owned = readCollection(buf);
-  facts = readFacts(buf, ruleFacts);
-  const p = readPlayerPosition(buf);
+  const body = decompress(fs.readFileSync(file));
+  owned = readCollection(body);
+  facts = readFacts(body, ruleFacts);
+  const p = readPlayerPosition(body);
   pos = p && toMap(p.world, p.x, p.y);
 } catch (e) {
   console.error(e.message);
   process.exit(1);
 }
 
-const cards = JSON.parse(fs.readFileSync(path.join(HERE, 'data', 'cards.json'), 'utf8'));
+const cards = readData('cards.json');
 // lost: that opponent can no longer be played in this save; moved: gone, but the card is elsewhere
 const spotState = s => { const r = rules[s.id]; if (!r) return null; if ((r.lost || []).some(x => facts[x])) return 'lost'; if ((r.moved || []).some(x => facts[x])) return 'moved'; return null; };
 const srcStates = new Map();

@@ -680,7 +680,7 @@
    "Gaunter O'Dimm"
   ],
   "note": "Hearts of Stone, Open Sesame!: Robert Hilbert (the gambler at the Borsodi auction banquet) plays for Gaunter O'Dimm. If you never got it, the circus camp merchant sells the card after the auction.",
-  "dlc": true,
+  "dlc": "Hearts of Stone",
   "needs": [
    {
     "t": "Open Sesame!: at the Borsodi auction",
@@ -705,7 +705,7 @@
    "Olgierd von Everec"
   ],
   "note": "Hearts of Stone: Shani plays gwent and gives Olgierd von Everec. If you finish Hearts of Stone without it, the card appears here.",
-  "dlc": true,
+  "dlc": "Hearts of Stone",
   "needs": [
    {
     "t": "Dead Man's Party finished",
@@ -730,7 +730,7 @@
   "cards": [
    "Toad"
   ],
-  "dlc": true,
+  "dlc": "Hearts of Stone",
   "note": "Hearts of Stone: Olgierd plays gwent between the main quests and gives Toad. If you finish Hearts of Stone without it, the card lies on a table in The Alchemy.",
   "needs": [
    {
@@ -756,7 +756,7 @@
    "Eredin Bréacc Glas: The Treacherous",
    "Gaunter O'Dimm: Darkness"
   ],
-  "dlc": true,
+  "dlc": "Hearts of Stone",
   "note": "Hearts of Stone: the Ofieri merchant at Upper Mill sells Hope of the Aen Seidhe, Eredin Bréacc Glas: The Treacherous and one Gaunter O'Dimm: Darkness."
  },
  {
@@ -772,7 +772,7 @@
   "cards": [
    "Cow"
   ],
-  "dlc": true,
+  "dlc": "Hearts of Stone",
   "note": "Hearts of Stone: lying on a box on the upper floor of the barn in Brunwich (left after the ladder), easiest during Dead Man's Party but there at any time."
  },
  {
@@ -802,7 +802,7 @@
    "(buy) Havekar Healer"
   ],
   "note": "Hearts of Stone: the circus troupe merchant wins you Schirrú on the first win and sells Emhyr: Invader of the North, Foltest: Son of Medell, two Gaunter O'Dimm: Darkness and a batch of base cards (Mahakaman Defender, Commander's Horn, Catapult, Dol Blathanna Archer, Siege Technician, Barclay Els, Dol Blathanna Scout, Havekar Smuggler, Vrihedd Brigade Veteran, Havekar Healer).",
-  "dlc": true
+  "dlc": "Hearts of Stone"
  },
  {
   "id": "s-ermion",

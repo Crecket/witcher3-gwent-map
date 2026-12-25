@@ -1,7 +1,7 @@
 // Service worker: keeps the app usable offline. build.mjs writes sw.js from this file with a fresh VERSION.
-const VERSION = '53715531bf';
+const VERSION = 'dde59e84a5';
 const APP = 'gwent-app-' + VERSION;       // the page itself, replaced on every build
-const ART = 'gwent-art-3';                // card pictures (kept across versions; raise the number when a picture changes)
+const ART = 'gwent-art-4';                // card pictures (kept across versions; the page removes replaced ones)
 const TILES = 'gwent-tiles';              // witcher3map tiles (kept across versions)
 // './' and never 'index.html': Cloudflare redirects /index.html to /, and a cached redirect can't answer a page load.
 const SHELL = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon.svg'];
@@ -12,8 +12,9 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => (k.startsWith('gwent-app-') && k !== APP) || k === 'gwent-art' || k === 'gwent-art-2')  // the last two: pictures from the wiki, used by older versions
+    .then(keys => Promise.all(keys.filter(k => (k.startsWith('gwent-app-') && k !== APP) || (k.startsWith('gwent-art') && k !== ART))
       .map(k => caches.delete(k))))
+    .then(() => self.registration.navigationPreload?.enable())  // the page request doesn't wait for this worker to start
     .then(() => self.clients.claim()));
 });
 
@@ -38,7 +39,7 @@ self.addEventListener('fetch', e => {
     if (url.pathname.endsWith('/missing.js'))  // local save summary from tools/check-save.mjs; optional
       return e.respondWith(fetch(req).catch(() => new Response('', { headers: { 'Content-Type': 'text/javascript' } })));
     if (req.mode === 'navigate')
-      return e.respondWith(fetch(req).then(r => {
+      return e.respondWith(Promise.resolve(e.preloadResponse).then(r => r || fetch(req)).then(r => {
         if (r.ok && !r.redirected && req.url.split(/[?#]/)[0] === self.registration.scope) {  // only the page itself, not an icon opened in a tab
           const copy = r.clone();  // before the browser reads r
           e.waitUntil(caches.open(APP).then(c => c.put('./', copy)));

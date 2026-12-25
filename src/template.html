@@ -67,7 +67,7 @@
   .tabs button.on { background:var(--gold); color:#16130f; font-weight:600; }
   /* options: "Show" switches, then "Sort" and "View" segmented controls */
   .opts { display:flex; flex-direction:column; gap:10px; padding:10px 12px; background:#16130f; border:1px solid var(--line); border-radius:8px; }
-  .orow { display:flex; align-items:center; gap:8px 18px; flex-wrap:wrap; }
+  .orow { position:relative; display:flex; align-items:center; gap:8px 18px; flex-wrap:wrap; }
   .olab { font-size:12px; color:var(--dim); flex:none; }
   .ogrp { display:flex; align-items:center; gap:8px; }
   .sw { display:inline-flex; align-items:center; gap:7px; font-size:13px; color:var(--soft); cursor:pointer; user-select:none; position:relative; }
@@ -78,7 +78,6 @@
   .sw input:checked + i::after { transform:translateX(14px); background:var(--gold); }
   .sw input:checked ~ b { color:var(--text); }
   .sw b { font-weight:400; }
-  .orow { position:relative; }
   .swtip { position:absolute; z-index:20; top:calc(100% + 6px); left:0; right:0; padding:9px 12px; background:#1d1813; color:var(--text); border:1px solid #6b5a3a; border-radius:6px; box-shadow:0 4px 12px rgba(0,0,0,.6); font-size:13px; line-height:1.45; visibility:hidden; opacity:0; pointer-events:none; }
   .sw:has(:focus-visible) + .swtip { visibility:visible; opacity:1; }
   @media (hover:hover) { .sw:hover + .swtip { visibility:visible; opacity:1; transition:opacity .12s .2s, visibility 0s .2s; } }
@@ -143,7 +142,6 @@
   /* expansions in the colours of their logos: Hearts of Stone blue, Blood and Wine red */
   .tag.hos { background:linear-gradient(#2a7fa6,#17516f); color:#fff; box-shadow:inset 0 0 0 1px #7cc6e6; }
   .tag.bw { background:linear-gradient(#a8232b,#6d1118); color:#fff; box-shadow:inset 0 0 0 1px #e08a8a; }
-  .miss { color:var(--red); font-size:11px; font-weight:600; }
   .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(100px, 1fr)); gap:12px 10px; padding:10px 14px 14px; }
   .gc { position:relative; cursor:pointer; text-align:center; }
   .gc img { width:100%; height:auto; min-height:60px; border-radius:6px; display:block; background:#2b241c; box-shadow:0 2px 6px rgba(0,0,0,.6); border:2px solid transparent; }
@@ -175,7 +173,6 @@
   .gc .nm { font-size:12px; line-height:1.3; margin-top:5px; color:var(--dim); }
   .gc.have img { filter:grayscale(.85) brightness(.45); }
   .gc.have::after { content:'✔'; position:absolute; top:6px; right:6px; width:22px; height:22px; border-radius:50%; background:var(--green); color:#0c1a0c; font-size:14px; font-weight:800; line-height:22px; box-shadow:0 0 0 2px #16130f; }
-  .gc.have .nm { color:var(--dim); }
   .gc.need .nm, .gc.missable .nm { color:var(--text); }
   .gc.missed .badge { background:#5a2a22; }
   .gc .badge { position:absolute; top:4px; right:4px; margin:0; }  /* right: the card's strength is top left */
@@ -201,8 +198,7 @@
   @keyframes pulse { 0% { transform:scale(.6); opacity:1; } 100% { transform:scale(1.6); opacity:0; } }
   .pcards { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 2px; }
   .pcards figure { margin:0; width:72px; text-align:center; font-size:11px; line-height:1.25; color:var(--dim); }
-  .pcards img { box-shadow:0 2px 6px rgba(0,0,0,.6); margin-bottom:3px; }
-  .pcards img { width:72px; height:auto; border-radius:4px; display:block; }
+  .pcards img { box-shadow:0 2px 6px rgba(0,0,0,.6); margin-bottom:3px; width:72px; height:auto; border-radius:4px; display:block; }
   .pcards .have img { filter:grayscale(.7) brightness(.55); }
   .pcards .have { color:var(--dim); text-decoration:line-through; }
   .offmap { padding:9px 14px 0; font-size:13px; color:var(--dim); }
@@ -308,7 +304,10 @@
 </main>
 <script>/*SAVEJS*/</script>
 <script>/*COORDSJS*/</script>
-<script src="missing.js"></script>
+<script>
+// written by tools/check-save.mjs, so it only exists locally: the live site doesn't wait for a file that isn't there
+if (location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) document.write('<script src="missing.js"><\/script>');
+</script>
 <script>/*ICONSJS*/</script>
 <script>
 const SPOTS = /*SPOTS*/[];
@@ -355,13 +354,15 @@ function linkify(text) {
 const placeHtml = p => esc(p).split(', ').map(x => WIKI[x] ? wk(x) : x).join(', ');
 const nice = n => n.replace(/_/g, ' ');  // the game's own name for one card is Crach_an_Craite
 // expansion of a place (dlc) or card (d), and its colour class
-const dlcOf = x => { const d = x.dlc ?? x.d; return d === true ? 'Hearts of Stone' : d || ''; };
+const dlcOf = x => x.dlc || x.d || '';
 const dlcClass = x => ({ 'Hearts of Stone': ' hos', 'Blood and Wine': ' bw' }[dlcOf(x)] || '');
 const dlcTag = x => dlcOf(x) ? `<span class="tag${dlcClass(x)}" title="Not needed for Collect 'Em All">${esc(dlcOf(x))}</span>` : '';
+const fullName = s => s.t.replace(/ \(buy\)$/, '');  // as wiki.json knows it: keeps "(HoS)"
 const title = s => s.t.replace(/ \((?:buy|HoS)\)/g, '');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // browser storage; a broken stored value reads as null, and a full or blocked storage only means nothing is remembered
 const store = (k, v) => { try { return v === undefined ? JSON.parse(localStorage.getItem(k) || 'null') : localStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
+const empty = o => { for (const k of Object.keys(o)) delete o[k]; };
 
 // ---- state ----
 const done = store('gwentDone') || {};          // spot id -> manually ticked
@@ -374,7 +375,7 @@ if (SAVE && !Array.isArray(SAVE.have)) SAVE = null;
   if (G && Array.isArray(G.have) && store('gwentCleared') !== G.save + G.date && (!SAVE || (SAVE.time && G.time > SAVE.time))) {
     const newer = !!SAVE;
     SAVE = { save: G.save, date: G.date, time: G.time, have: G.have, facts: G.facts || {}, factList: G.factList, pos: G.pos || null };
-    if (newer) { for (const k of Object.keys(ticks)) delete ticks[k]; store('gwentCardTicks', ticks); store('gwentSave', SAVE); }
+    if (newer) { empty(ticks); store('gwentCardTicks', ticks); store('gwentSave', SAVE); }
   }
 }
 const SHORT = { w:'White Orchard', v:'Velen', s:'Skellige', t:'Toussaint', cards:'All cards' };
@@ -390,7 +391,6 @@ const knownCard = new Set(CARDS.map(c => key(c.n)));
 const byName = Object.fromEntries(CARDS.map(c => [key(c.n), c]));
 let selCard = null;
 const collapsed = {};   // faction name -> true when its group is closed; not stored, so every visit starts with all open
-localStorage.removeItem('gwentCollapsed');
 const ownsAll = s => {
   const known = s.cards.filter(c => knownCard.has(key(cardName(c))));
   return known.length > 0 && known.every(hasCard);
@@ -455,7 +455,7 @@ document.addEventListener('click', e => {
 $('clearBtn').onclick = () => { $('clearDlg').returnValue = ''; $('clearDlg').showModal(); };
 $('clearDlg').onclose = () => {
   if ($('clearDlg').returnValue !== 'yes') return;
-  for (const o of [done, ticks]) for (const k of Object.keys(o)) delete o[k];
+  empty(done); empty(ticks);
   SAVE = null; manualPos = null; selCard = null;
   for (const k of ['gwentSave', 'gwentDone', 'gwentCardTicks', 'gwentGeralt']) localStorage.removeItem(k);
   if (window.GWENT_SAVE) store('gwentCleared', GWENT_SAVE.save + GWENT_SAVE.date);
@@ -472,19 +472,19 @@ addEventListener('dragover', e => e.preventDefault());
 addEventListener('drop', e => { e.preventDefault(); dragDepth = 0; document.body.classList.remove('dragging'); const f = e.dataTransfer.files[0]; if (f) loadSave(f); });
 
 // where Geralt was when the save was made, as { m, c } on one of our maps, or null (Kaer Morhen, Fables...)
-function playerFromSave(buf) {
-  try { const p = GwentSave.readPlayerPosition(buf); return p && GameCoords.toMap(p.world, p.x, p.y); } catch (e) { return null; }
+function playerFromSave(body) {
+  try { const p = GwentSave.readPlayerPosition(body); return p && GameCoords.toMap(p.world, p.x, p.y); } catch { return null; }
 }
 async function loadSave(file) {
   $('saveInfo').innerHTML = 'Reading ' + esc(file.name) + '…';
   try {
-    const buf = await file.arrayBuffer(), owned = GwentSave.readCollection(buf);
+    const body = GwentSave.decompress(await file.arrayBuffer()), owned = GwentSave.readCollection(body);
     const have = [...new Set(CARDS.filter(c => c.i.some(i => owned[i])).map(c => c.n))];
     // a save without cards the last one had is another playthrough (or an earlier point): its places aren't done
-    if (SAVE && SAVE.have.some(n => !have.includes(n))) { for (const k of Object.keys(done)) delete done[k]; store('gwentDone', done); }
-    SAVE = { save: file.name, date: new Date(file.lastModified).toLocaleString(), time: file.lastModified, have, facts: GwentSave.readFacts(buf, RULE_FACTS), factList: RULE_FACTS, pos: playerFromSave(buf) };
+    if (SAVE && SAVE.have.some(n => !have.includes(n))) { empty(done); store('gwentDone', done); }
+    SAVE = { save: file.name, date: new Date(file.lastModified).toLocaleString(), time: file.lastModified, have, facts: GwentSave.readFacts(body, RULE_FACTS), factList: RULE_FACTS, pos: playerFromSave(body) };
     store('gwentSave', SAVE);
-    for (const k of Object.keys(ticks)) delete ticks[k];  // a fresh save replaces manual overrides
+    empty(ticks);  // a fresh save replaces manual overrides
     store('gwentCardTicks', ticks);
     recompute(); render();
   } catch (err) {
@@ -517,7 +517,7 @@ for (const [k, label] of Object.entries(SHORT)) {
   b.onclick = () => { const same = view === k; view = k; store('gwentView', k); render(); if (!same) $('list').scrollTop = 0; }; views.appendChild(b);
 }
 // region list order: 'az' by name, or 'near' by distance from Geralt (falls back to A–Z without a position)
-let sortBy = store('gwentSort') || (store('optNearest') ? 'near' : 'az');
+let sortBy = store('gwentSort') || 'az';
 document.querySelectorAll('input[name=sort]').forEach(r => { r.checked = r.value === sortBy; r.onchange = () => { sortBy = r.value; store('gwentSort', sortBy); render(); }; });
 ['optGeneric','optDlc','optHideDone'].forEach(id => {
   const v = store(id); if (v !== null) $(id).checked = v;
@@ -529,7 +529,7 @@ const marker = (c, kind, s, isDone) => L.marker(c, { icon: GwentIcons[kind]({ mi
 const cardHtml = c => hasCard(c) ? `<s style="opacity:.85">${esc(nice(c))}</s>` : esc(nice(c));
 function popupHtml(s) {
   const imgs = s.cards.map(c => { const k = byName[key(cardName(c))]; return k && k.a ? `<figure class="${hasCard(c) ? 'have' : ''}"><img src="${esc(k.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="">${esc(nice(c))}</figure>` : `<figure>${cardHtml(c)}</figure>`; }).join('');
-  return `<h2>${wk(title(s), s.t.replace(/ \(buy\)$/, ''))}${spotTag(s)}${dlcTag(s)}</h2><div class="pp">${placeHtml(s.place)}</div><div class="pcards">${imgs}</div>` + needsHtml(s) + playerHtml(s)
+  return `<h2>${wk(title(s), fullName(s))}${spotTag(s)}${dlcTag(s)}</h2><div class="pp">${placeHtml(s.place)}</div><div class="pcards">${imgs}</div>` + needsHtml(s) + playerHtml(s)
     + (spotNote(s) ? `<div class="pn">${linkify(spotNote(s))}</div>` : '') + unsureNote(s)
     + `<label>${doneBox(s)}> ${ownsAll(s) ? 'Done: you own every card here' : 'Done'}</label>`;
 }
@@ -539,11 +539,11 @@ function tileUrl(M, x, y, z) {
   const ty = M.simple ? (-y - 1) : ((1 << z) - 1 - y);
   return `${TILE}${M.path}/${z}/${x}/${ty}.png`;
 }
-function allTiles(maxZoom) {
+function allTiles() {
   const urls = [];
   for (const M of Object.values(MAPS)) {
     const crs = M.simple ? L.CRS.Simple : L.CRS.EPSG3857;
-    for (let z = 2; z <= Math.min(maxZoom, NATIVE); z++) {
+    for (let z = 2; z <= NATIVE; z++) {
       const a = crs.latLngToPoint(L.latLng(M.sw), z), b = crs.latLngToPoint(L.latLng(M.ne), z);
       const x0 = Math.floor(Math.min(a.x, b.x) / 256), x1 = Math.ceil(Math.max(a.x, b.x) / 256) - 1;
       const y0 = Math.floor(Math.min(a.y, b.y) / 256), y1 = Math.ceil(Math.max(a.y, b.y) / 256) - 1;
@@ -560,15 +560,19 @@ function allTiles(maxZoom) {
 // ---- offline (service worker + caches) ----
 const canOffline = 'serviceWorker' in navigator && location.protocol !== 'file:';
 let savingMap = false, saveFailed = false;
+const TILE_CACHE = 'gwent-tiles', ART_CACHE = 'gwent-art-4';  // same names as in sw-template.js
+const absolute = u => new URL(u, location.href).href;
+const cachedUrls = async cache => new Set((await cache.keys()).map(r => r.url));
+// stores the files that aren't in the cache yet; returns how many failed
 async function cacheUrls(cacheName, urls, onStep) {
-  const cache = await caches.open(cacheName);
+  const cache = await caches.open(cacheName), have = await cachedUrls(cache);
   let doneN = 0, failed = 0, i = 0;
   async function worker() {
     while (i < urls.length) {
       const u = urls[i++];
       try {
-        if (!(await cache.match(u, { ignoreVary: true }))) {
-          const res = await fetch(u, { mode: 'cors' });
+        if (!have.has(absolute(u))) {
+          const res = await fetch(u);
           if (res.ok) await cache.put(u, res); else failed++;
         }
       } catch { failed++; }
@@ -581,16 +585,16 @@ async function cacheUrls(cacheName, urls, onStep) {
 async function offlineStatus() {
   const el = $('offline');
   if (!canOffline || savingMap) return;
-  const urls = allTiles(NATIVE), have = new Set((await (await caches.open('gwent-tiles')).keys()).map(r => r.url));
+  const urls = allTiles(), have = await cachedUrls(await caches.open(TILE_CACHE));
   if (savingMap) return;
-  if (urls.every(u => have.has(new URL(u, location.href).href))) { el.textContent = '✔ Map saved for offline use'; return; }
+  if (urls.every(u => have.has(absolute(u)))) { el.textContent = '✔ Map saved for offline use'; return; }
   el.innerHTML = `<button id="dlTiles">Save map for offline use</button> <span>${saveFailed ? "Some parts didn't save. Try again." : 'About 60 MB'}</span>`;
   $('dlTiles').onclick = async () => {
     savingMap = true;
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
     $('dlTiles').disabled = true; $('dlTiles').textContent = 'Saving map…';
     const pct = el.lastElementChild; pct.textContent = '0%';
-    try { saveFailed = !!(await cacheUrls('gwent-tiles', urls, d => { pct.textContent = Math.floor(100 * d / urls.length) + '%'; })); }
+    try { saveFailed = !!(await cacheUrls(TILE_CACHE, urls, d => { pct.textContent = Math.floor(100 * d / urls.length) + '%'; })); }
     catch { saveFailed = true; }
     savingMap = false;
     offlineStatus();
@@ -600,8 +604,11 @@ if (canOffline) {
   navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(async () => {
     offlineStatus();
     // card pictures are small (about 5 MB total), so keep them all for offline use
-    await cacheUrls('gwent-art-3', CARDS.filter(c => c.a).map(c => c.a));
-    await offlineStatus();
+    const art = CARDS.filter(c => c.a).map(c => c.a);
+    if (await cacheUrls(ART_CACHE, art)) return;
+    // everything is there: drop older versions of changed pictures
+    const cache = await caches.open(ART_CACHE), current = new Set(art.map(absolute));
+    for (const u of await cachedUrls(cache)) if (!current.has(u)) await cache.delete(u);
   }).catch(() => { $('offline').innerHTML = ''; });  // no offline support here: hide the button
 }
 
@@ -615,7 +622,7 @@ function ensureMap(k) {
   L.control.zoom({ position: 'bottomright' }).addTo(map);
   map.on('dblclick', e => setGeralt(e.latlng));  // move Geralt by hand (drives Nearest)
   const T = L.TileLayer.extend({ getTileUrl: c => tileUrl(M, c.x, c.y, c.z) });
-  new T('', { bounds, crossOrigin:true, noWrap:true, maxNativeZoom:NATIVE, errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACw=' }).addTo(map);
+  new T('', { bounds, noWrap:true, maxNativeZoom:NATIVE, errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACw=' }).addTo(map);
   L.control.attribution({ position: 'bottomleft', prefix: false }).addAttribution('Map: <a href="https://witcher3map.com/" target="_blank" rel="noopener">witcher3map.com</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA</a>)').addTo(map);
   map.setView(M.center, M.zoom);
   map.on('popupopen', e => {
@@ -750,12 +757,13 @@ $('list').addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role=button], .item')) { e.preventDefault(); e.target.click(); }
 });
 
+const badge = tag => tag.replace('class="tag', 'class="badge tag');  // a tag placed on the picture's corner
 // one card picture tile: grey with a green tick when owned, red frame when missing and missable
 function cardTile(c, spot) {
   const st = cardStatus(c), locked = cardLocked(c, spot), el = document.createElement('div');
   el.className = 'gc ' + st + (selCard === c.n ? ' sel' : ''); el.dataset.n = c.n; asButton(el);
   el.title = c.n + { have: ' (owned)', missed: ' (missed: can no longer be won)', missable: ' (missing, missable)', need: ' (missing)' }[st] + (locked ? '\nNot yet at its listed place:\n' + cardReasons(c, spot).map(x => '✗ ' + x).join('\n') : '');
-  el.innerHTML = `<img src="${esc(c.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="">${!spot && (st === 'missed' || st === 'missable') ? statusTag(st).replace('class="tag', 'class="badge tag') : locked ? notYetTag(spot || c).replace('class="tag', 'class="badge tag') : spot ? '' : randomTag(c).replace('class="tag', 'class="badge tag')}${st !== 'have' && cardUnsure(c) ? '<span class="warn" title="Unconfirmed source: see where to get it">⚠</span>' : ''}<div class="nm">${esc(nice(c.n))}</div>`;
+  el.innerHTML = `<img src="${esc(c.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="">${badge(!spot && statusTag(st) || (locked ? notYetTag(spot || c) : spot ? '' : randomTag(c)))}${st !== 'have' && cardUnsure(c) ? '<span class="warn" title="Unconfirmed source: see where to get it">⚠</span>' : ''}<div class="nm">${esc(nice(c.n))}</div>`;
   el.onclick = e => { e.stopPropagation(); selectCard(c); };
   return el;
 }
@@ -790,7 +798,7 @@ function playerRow(g, tag) {
 // heading that opens and closes the group under it
 function groupHead(id, label, count) {
   const shut = !!collapsed[id], h = document.createElement('div');
-  h.className = 'grp toggle' + (shut ? ' shut' : ''); h.dataset.f = id;
+  h.className = 'grp toggle'; h.dataset.f = id;
   h.innerHTML = `<i>${shut ? '▸' : '▾'}</i> ${esc(label)} <span>${count}</span>`;
   asButton(h); h.setAttribute('aria-expanded', !shut);
   h.onclick = () => { if (shut) delete collapsed[id]; else collapsed[id] = true; render(); };
@@ -802,8 +810,7 @@ function renderSpots() {
   const top = list.scrollTop;
   list.innerHTML = '';
   const pos = playerPos(), byDist = sortBy === 'near' && pos && pos.m === curMap;
-  const name = s => s.t.replace(/ \(buy\)$/, '');
-  const order = byDist ? (a, b) => distTo(a, pos) - distTo(b, pos) : (a, b) => name(a).localeCompare(name(b));
+  const order = byDist ? (a, b) => distTo(a, pos) - distTo(b, pos) : (a, b) => fullName(a).localeCompare(fullName(b));
   const players = $('optGeneric').checked ? (GENERIC[curMap] || []).filter(g => !hideDone || !allBeaten(g)) : [];
   // by distance the random card players sit between the places; by name they get a group of their own at the end
   const list2 = [...SPOTS.filter(s => s.m === curMap && (showDlc || !s.dlc)), ...(byDist ? players : [])].sort(order);
@@ -813,7 +820,7 @@ function renderSpots() {
     if (hideDone && spotOver(s)) continue;
     const row = document.createElement('div');
     row.className = 'item' + (isDone ? ' done' : ''); row.tabIndex = 0; row.dataset.id = s.id;
-    const head = `<div class="t">${wk(title(s), s.t.replace(/ \(buy\)$/, ''))}${spotTag(s)}${s.kind === 'shop' ? '<span class="tag shop">Shop</span>' : ''}${dlcTag(s)}</div><div class="p">${placeHtml(s.place)}</div>`;
+    const head = `<div class="t">${wk(title(s), fullName(s))}${spotTag(s)}${s.kind === 'shop' ? '<span class="tag shop">Shop</span>' : ''}${dlcTag(s)}</div><div class="p">${placeHtml(s.place)}</div>`;
     if (mode === 'grid') {
       row.className += ' spotcards';
       row.innerHTML = `${doneBox(s)} aria-label="Done: ${esc(title(s))}"><div style="flex:1">${head}${needsHtml(s)}${spotNote(s) ? `<div class="note${spotState(s) && !spotDone(s) ? ' ' + spotState(s) : ''}">${linkify(spotNote(s))}</div>` : ''}${unsureNote(s)}${playerHtml(s)}<div class="grid mini"></div></div>`;
@@ -911,11 +918,11 @@ function cardReasons(c, spot) {
   return ways.length === 1 ? ways[0] : [ways.map(w => w.join(' + ')).join(', or ')];
 }
 const lockedHtml = (reasons, x) => needsList(reasons.map(t => needRow(t, false)), dlcClass(x));
-const sourceLocked = (s, card) => !spotState(s) && needsOf(s, card).some(n => needMet(n) === false);
+const isBlocked = (s, card) => needsOf(s, card).some(n => needMet(n) === false);
 // a spot is locked when none of the cards still missing there can be had yet
-const spotLocked = s => { const left = s.cards.filter(c => !hasCard(c)); return left.length ? left.every(c => needsOf(s, c).some(n => needMet(n) === false)) : needsOf(s).some(n => needMet(n) === false); };
+const spotLocked = s => { const left = s.cards.filter(c => !hasCard(c)); return left.length ? left.every(c => isBlocked(s, c)) : isBlocked(s); };
 // a missing card is locked when every place that can still give it is (in a spot's own list: when that spot is)
-const cardLocked = (c, spot) => { if (hasCard(c.n)) return false; const src = spot ? [spot] : activeSources(c).filter(s => spotState(s) !== 'lost'); return src.length > 0 && src.every(s => sourceLocked(s, c.n)); };
+const cardLocked = (c, spot) => { if (hasCard(c.n)) return false; const src = spot ? [spot] : activeSources(c).filter(s => spotState(s) !== 'lost'); return src.length > 0 && src.every(s => !spotState(s) && isBlocked(s, c.n)); };
 const notYetTag = x => `<span class="tag notyet${dlcClass(x)}">Not yet</span>`;  // x: the place or card, for its expansion's colour
 const spotNote = s => spotState(s) === 'moved' ? RULES[s.id].note : spotState(s) === 'lost' && !spotDone(s) ? 'No longer available in your game. ' + (s.note || '') : (s.note || '');
 

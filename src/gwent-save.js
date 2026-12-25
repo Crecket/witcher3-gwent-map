@@ -68,9 +68,12 @@
     return { list, table: p };
   }
 
+  // The readers below take a .sav file, or its decompress() result to read several things without unpacking it each time.
+  const bodyOf = buf => buf instanceof Uint8Array && buf[0] === 0x53 && buf[1] === 0x41 ? buf : decompress(buf);  // decompressed data starts with "SA", a file with "SN"
+
   // Returns { cardIndex: numCopies } for every card in the save's collection.
   function readCollection(buf) {
-    const body = decompress(buf);
+    const body = bodyOf(buf);
     const { list, table } = names(body);
     const ix = name => list.indexOf(name);
     const iCard = ix('cardIndex'), iNum = ix('numCopies');
@@ -95,35 +98,42 @@
   // Returns { factName: value } for the wanted quest facts that are set in the save (value = sum of its entries).
   // A fact is stored as [0x80 | name length][name] (64 characters or more: [0xC0 | length & 63][length >> 6][name])[u16 0][u16 entry count] then per entry [i16 value][f32 time][f32 expiry].
   function readFacts(buf, wanted) {
-    const body = buf instanceof Uint8Array && buf[0] === 0x53 && buf[1] === 0x41 ? buf : decompress(buf);
+    const body = bodyOf(buf);
     const v = new DataView(body.buffer, body.byteOffset, body.byteLength);
-    const out = {};
-    for (const name of wanted) {
+    const byHead = Array(256).fill(null);  // first byte -> the wanted facts that start with it
+    for (const name of new Set(wanted)) {
       const n = name.length, head = n < 64 ? [0x80 | n] : [0xc0 | (n & 63), n >> 6];
-      const pat = new Uint8Array([...head, ...Array.from(name, c => c.charCodeAt(0))]);
-      for (let at = indexOf(body, pat, 0); at >= 0; at = indexOf(body, pat, at + 1)) {
-        const q = at + pat.length;
-        if (q + 4 > body.length || v.getUint16(q, true) !== 0) continue;
-        const n = v.getUint16(q + 2, true);
-        if (n > 1000 || q + 4 + n * 10 > body.length) continue;
-        let sum = 0, ok = true;
-        for (let e = 0; e < n; e++) {
-          const ex = v.getFloat32(q + 4 + e * 10 + 6, true);
-          if (!(ex === -1 || ex === -2 || ex > 0)) { ok = false; break; }
-          sum += v.getInt16(q + 4 + e * 10, true);
-        }
-        if (ok) { if (sum) out[name] = sum; break; }
-      }
+      (byHead[head[0]] ??= []).push({ name, pat: Uint8Array.from([...head, ...Array.from(name, c => c.charCodeAt(0))]) });
+    }
+    const out = {};
+    for (let i = 0; i < body.length; i++) {
+      const facts = byHead[body[i]];
+      if (!facts) continue;
+      const k = facts.findIndex(f => startsAt(body, f.pat, i));
+      if (k < 0) continue;
+      const sum = factValue(body, v, i + facts[k].pat.length);
+      if (sum === null) continue;  // the name on its own, not a fact record
+      if (sum) out[facts[k].name] = sum;
+      facts.splice(k, 1);
     }
     return out;
   }
-  function indexOf(hay, pat, from) {
-    const first = pat[0];
-    outer: for (let i = hay.indexOf(first, from); i >= 0 && i <= hay.length - pat.length; i = hay.indexOf(first, i + 1)) {
-      for (let j = 1; j < pat.length; j++) if (hay[i + j] !== pat[j]) continue outer;
-      return i;
+  function startsAt(b, pat, i) {
+    for (let j = 1; j < pat.length; j++) if (b[i + j] !== pat[j]) return false;  // the caller matched the first byte
+    return true;
+  }
+  // sum of the entries of the fact record at q, or null when there is no valid record
+  function factValue(body, v, q) {
+    if (q + 4 > body.length || v.getUint16(q, true) !== 0) return null;
+    const n = v.getUint16(q + 2, true);
+    if (n > 1000 || q + 4 + n * 10 > body.length) return null;
+    let sum = 0;
+    for (let e = q + 4; e < q + 4 + n * 10; e += 10) {
+      const expiry = v.getFloat32(e + 6, true);
+      if (!(expiry === -1 || expiry === -2 || expiry > 0)) return null;
+      sum += v.getInt16(e, true);
     }
-    return -1;
+    return sum;
   }
 
   // Returns { world, x, y, z } for Geralt (or Ciri) at the moment of saving, or null.
@@ -132,7 +142,7 @@
   // Layout: BS worldInfo > VL world String [0x80|len]path, and later BS universe > BS Player > VL id IdTag ...
   // then VL position Vector [u8 0] + 4 x [u16 name X/Y/Z/W][u16 Float][f32]. Units are game metres.
   function readPlayerPosition(buf) {
-    const body = buf instanceof Uint8Array && buf[0] === 0x53 && buf[1] === 0x41 ? buf : decompress(buf);
+    const body = bodyOf(buf);
     const { list, table } = names(body);
     const ix = name => list.indexOf(name);
     const v = new DataView(body.buffer, body.byteOffset, body.byteLength);

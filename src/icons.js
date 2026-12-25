@@ -24,10 +24,9 @@
   }
 
   function make(w, h, body, opts, anchorY) {
-    opts = opts || {};
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + body(opts) + '</svg>';
     return L.divIcon({
-      className: 'gw-icon' + (opts.done ? ' gw-done' : '') + (opts.missable ? ' gw-missable' : ''),
+      className: 'gw-icon' + (opts.done ? ' gw-done' : ''),
       html: svg,
       iconSize: [w, h],
       iconAnchor: [w / 2, anchorY],
@@ -66,10 +65,9 @@
 
     // Ordinary player (random card): small grey card back.
     player: function (opts) {
-      return make(14, 18, function (o) {
+      return make(14, 18, function () {
         return '<rect x="1.5" y="1.5" width="11" height="15" rx="1.5" fill="#9a9087" stroke="#e8dfcf" stroke-width="1.2"/>' +
-          '<path d="M7 5 L10 9 L7 13 L4 9 Z" fill="#e8dfcf" fill-opacity=".35" stroke="#f4efe6" stroke-width=".9"/>' +
-          (o.missable ? badge(12, 2.5, 3) : '');
+          '<path d="M7 5 L10 9 L7 13 L4 9 Z" fill="#e8dfcf" fill-opacity=".35" stroke="#f4efe6" stroke-width=".9"/>';
       }, opts, 17);
     }
   };

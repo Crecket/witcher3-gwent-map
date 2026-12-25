@@ -33,7 +33,12 @@ for (const { m, c, n, facts, shared } of loadPlayers().filter((p) => !p.spot)) {
 }
 
 // --- one entry per card type: name, faction (or Leader), expansion, art, and the collection indices that count ---
-const art = (name) => existsSync(join(here, cardFile(name))) ? cardFile(name) : ''; // card pictures, from tools/fetch-card-art.mjs
+// card pictures, from tools/fetch-card-art.mjs. The hash gives a changed picture a new address, so browsers can keep each one forever (_headers, sw.js)
+const art = (name) => {
+  const file = cardFile(name);
+  if (!existsSync(join(here, file))) return '';
+  return `${file}?v=${createHash('sha1').update(readFileSync(join(here, file))).digest('hex').slice(0, 8)}`;
+};
 const starter = rj('data/starter-cards.json'); // cards that come with a deck: name -> where from
 const types = new Map();
 for (const c of rj('data/cards.json')) {
