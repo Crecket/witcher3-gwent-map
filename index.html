@@ -768,8 +768,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
   a.wk { color:inherit; text-decoration:underline dotted rgba(232,223,207,.45) 1px; text-underline-offset:3px; }
   a.wk:hover { color:var(--gold); text-decoration-color:var(--gold); }
   .item .t a.wk, .item .p a.wk { display:inline-block; padding:3px 0; }  /* big enough to tap */
-  .bar { height:4px; background:#2b241c; border-radius:2px; margin-top:4px; overflow:hidden; }
+  .bar { height:4px; background:#2b241c; border-radius:2px; margin-top:4px; overflow:hidden; display:flex; }
   .bar > div { height:100%; background:var(--gold); }
+  .bar > .lost { background:#e0402c; min-width:3px; }
+  .prog .lost { color:var(--red); }
   #list { overflow:auto; flex:1; padding:4px 0; }
   .item { display:flex; align-items:flex-start; gap:10px; padding:9px 14px; cursor:pointer; border-bottom:1px solid #2a231b; }
   .item:hover { background:#2a231b; }
@@ -950,7 +952,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <div class="orow">
           <label class="sw"><input type="checkbox" id="optGeneric" aria-describedby="optGenericTip"><i></i><b>Track random cards</b></label><span class="swtip" id="optGenericTip" role="tooltip">Many cards have no fixed place: you only get them as a random reward, one for each ordinary player you beat for the first time. This shows those players in the list and as grey markers on the map, and marks the shopkeepers and innkeepers who also play for one. Load your save to see who you've already beaten.</span>
           <label class="sw"><input type="checkbox" id="optDlc" aria-describedby="optDlcTip" checked><i></i><b>Expansions</b></label><span class="swtip" id="optDlcTip" role="tooltip">Shows cards and places from Hearts of Stone and Blood and Wine. You don't need them for Collect 'Em All.</span>
-          <label class="sw"><input type="checkbox" id="optHideDone" aria-describedby="optHideDoneTip"><i></i><b>Hide owned</b></label><span class="swtip" id="optHideDoneTip" role="tooltip">Hides cards you own, places you've finished and players with no card left for you, so only what you still need is shown.</span>
+          <label class="sw"><input type="checkbox" id="optHideDone" aria-describedby="optHideDoneTip"><i></i><b>Hide owned/missed</b></label><span class="swtip" id="optHideDoneTip" role="tooltip">Hides cards you own or can no longer get, places that are finished or gone, and players with no card left for you, so only what you can still get is shown.</span>
         </div>
         <div class="orow">
           <span class="ogrp" id="viewGrp"><span class="olab">View</span><span class="seg" id="mode" role="group" aria-label="View"><button data-m="grid" title="Card pictures">▦ Cards</button><button data-m="list" title="Compact list">☰ List</button></span></span>
@@ -1439,7 +1441,7 @@ async function loadSave(file) {
 function saveInfo() {
   const showDlc = $('optDlc').checked;
   const list = CARDS.filter(c => showDlc || !c.d);
-  const got = list.filter(c => hasCard(c.n)).length;
+  const got = list.filter(c => hasCard(c.n)).length, lost = list.filter(c => cardStatus(c) === 'missed').length;
   const head = SAVE ? `<div class="savefile" title="${esc(SAVE.save)}">From ${esc(SAVE.save)} · ${esc(SAVE.date)}</div>` :
     '<div class="savefile" style="white-space:normal">The easiest way to collect every Gwent card: load your save, or drop it on the page, to see what you\'re missing and where to get it. Your save is never uploaded.</div>';
   const folder = !FS ? '' : saveDir
@@ -1449,7 +1451,7 @@ function saveInfo() {
   const geralt = p && p.manual ? `<div class="savefile">Geralt placed by you${savePos() ? ' · <a href="#" data-act="geralt">back to the save position</a>' : ' · <a href="#" data-act="geralt">remove</a>'}</div>`
     : '';
   $('clearBtn').disabled = !(SAVE || manualPos || Object.keys(done).length || Object.keys(ticks).length);
-  $('saveInfo').innerHTML = `<div class="prog"><span class="num">${got}</span><span class="of">of ${list.length} cards${showDlc ? '' : ' (base game)'}</span></div><div class="bar"><div style="width:${100*got/list.length}%"></div></div>` + head + folder + geralt;
+  $('saveInfo').innerHTML = `<div class="prog"><span class="num">${got}</span><span class="of">of ${list.length} cards${showDlc ? '' : ' (base game)'}</span>${lost ? `<span class="lost" title="Can no longer be won in this playthrough">${lost} missed</span>` : ''}</div><div class="bar"><div style="width:${100*got/list.length}%"></div>${lost ? `<div class="lost" style="width:${100*lost/list.length}%"></div>` : ''}</div>` + head + folder + geralt;
 }
 
 // ---- views ----
@@ -1682,7 +1684,7 @@ function drawMarkers() {
   for (const s of SPOTS.filter(s => s.m === curMap && (showDlc || !s.dlc))) {
     const isDone = spotDone(s), hl = selCard && s.cards.some(x => key(cardName(x)) === key(selCard));
     if (hl) L.marker(s.c, { icon: L.divIcon({ className: 'hl', html: '<div></div>', iconSize: [64, 64] }), interactive: false, keyboard: false, zIndexOffset: -1000 }).addTo(layer).isHl = true;
-    if (hideDone && isDone && !hl && !randomWaits(s)) continue;
+    if (hideDone && !hl && spotOver(s)) continue;
     const m = marker(s.c, s.kind === 'shop' ? 'shop' : 'quest', s, isDone || spotState(s) === 'lost').bindTooltip(esc(s.t)).bindPopup(() => popupHtml(s)).addTo(layer);
     m.spotId = s.id; m.getElement().setAttribute('aria-label', title(s) + ', ' + s.place);
   }
@@ -1754,7 +1756,7 @@ function renderSpots() {
   for (const s of list2) {
     if (isPlayer(s)) { list.appendChild(playerRow(s, true)); continue; }
     const isDone = spotDone(s);
-    if (hideDone && isDone && !randomWaits(s)) continue;
+    if (hideDone && spotOver(s)) continue;
     const row = document.createElement('div');
     row.className = 'item' + (isDone ? ' done' : ''); row.tabIndex = 0; row.dataset.id = s.id;
     const head = `<div class="t">${wk(title(s), s.t.replace(/ \(buy\)$/, ''))}${spotTag(s)}${s.kind === 'shop' ? '<span class="tag shop">Shop</span>' : ''}${dlcTag(s)}</div><div class="p">${placeHtml(s.place)}</div>`;
@@ -1831,6 +1833,8 @@ const sharedNote = p => p.shared ? '<div class="pn">The game counts the Crow\'s 
 const playerHtml = s => s.player && (!s.player.random || $('optGeneric').checked) ? (s.player.random ? '<div class="pn">Also plays gwent: one random card the first time you win.</div>' : '') + needsList([beatenRow(s.player)]) + sharedNote(s.player) : '';
 // every listed card is owned, but the first win here still gives a random card and some of those are missing
 const randomWaits = s => $('optGeneric').checked && !done[s.id] && !!s.player && s.player.random && needMet(s.player) === false && CARDS.some(c => !c.d && isRandom(c) && !hasCard(c.n));
+// nothing left to get at a place: its opponent is gone, or it is done and has no random card waiting
+const spotOver = s => spotState(s) === 'lost' || (spotDone(s) && !randomWaits(s));
 // line under a region's list: how many of its ordinary players are beaten
 function beatenCount(m) {
   if (!$('optGeneric').checked) return '';
@@ -1880,8 +1884,8 @@ function renderCards() {
     const grid = document.createElement('div'); grid.className = mode === 'list' ? '' : 'grid'; list.appendChild(grid);
     for (const c of group) {
       const own = hasCard(c.n);
-      if (hideDone && own) continue;
       const st = cardStatus(c);
+      if (hideDone && (own || st === 'missed')) continue;
       const el = document.createElement('div');
       if (mode === 'list') {
         const { src, text } = cardSources(c);
