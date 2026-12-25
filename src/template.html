@@ -117,6 +117,11 @@
   .item .t { font-size:15px; font-weight:600; line-height:1.35; }
   .item .p { color:var(--dim); font-size:13px; }
   .item .c { font-size:13px; color:var(--soft); }
+  .item.rp { align-items:center; padding:8px 14px; }  /* random card player: one slim line */
+  .item.rp .t { flex:1; min-width:0; font-size:14px; font-weight:400; }
+  .item.rp .st { flex:none; font-size:12.5px; color:var(--dim); }
+  .item.rp .st.ok { color:#8fc78f; }
+  .rpi { flex:none; width:11px; height:15px; margin:0 6px 0 6px; border-radius:2px; background:#6f6f6f; border:1px solid #b5b5b5; }
   .grp { padding:10px 14px 7px; z-index:2; font-size:13px; font-weight:700; color:var(--gold); text-transform:uppercase; letter-spacing:.04em; position:sticky; top:0; background:var(--panel); border-bottom:1px solid var(--line); }
   .grp.toggle { cursor:pointer; user-select:none; }
   .grp.toggle:hover { color:#f0c75a; }
@@ -155,6 +160,7 @@
   .tag.notyet { background:#3a3127; color:#e8907a; font-weight:700; }
   .tag.notyet.hos { background:#0f2e3f; color:#8fd3f0; }
   .tag.notyet.bw { background:#430c11; color:#ffa3a7; }
+  .tag.rand { background:#4a4a4a; color:#f0f0f0; }
   .tag.unsure { background:#e8b43c; color:#1a1408; font-weight:700; cursor:help; }
   .unsure { color:#e8c46a; font-size:13px; margin-top:6px; }
   .gc .warn { position:absolute; top:4px; right:4px; width:20px; height:20px; border-radius:50%; background:#e8b43c; color:#1a1408; font-size:12px; font-weight:800; line-height:20px; box-shadow:0 0 0 2px #16130f; }
@@ -276,7 +282,7 @@
       <nav class="tabs" id="views" aria-label="Region"></nav>
       <div class="opts">
         <div class="orow">
-          <label class="sw"><input type="checkbox" id="optGeneric" aria-describedby="optGenericTip"><i></i><b>Track random cards</b></label><span class="swtip" id="optGenericTip" role="tooltip">Many cards have no fixed place: you only get them as a random reward, one for each ordinary player you beat for the first time. This shows those players on the map as grey markers, and marks the shopkeepers and innkeepers who also play for one. Load your save to see who you've already beaten.</span>
+          <label class="sw"><input type="checkbox" id="optGeneric" aria-describedby="optGenericTip"><i></i><b>Track random cards</b></label><span class="swtip" id="optGenericTip" role="tooltip">Many cards have no fixed place: you only get them as a random reward, one for each ordinary player you beat for the first time. This shows those players in the list and as grey markers on the map, and marks the shopkeepers and innkeepers who also play for one. Load your save to see who you've already beaten.</span>
           <label class="sw"><input type="checkbox" id="optDlc" aria-describedby="optDlcTip" checked><i></i><b>Expansions</b></label><span class="swtip" id="optDlcTip" role="tooltip">Shows cards and places from Hearts of Stone and Blood and Wine. You don't need them for Collect 'Em All.</span>
           <label class="sw"><input type="checkbox" id="optHideDone" aria-describedby="optHideDoneTip"><i></i><b>Hide owned</b></label><span class="swtip" id="optHideDoneTip" role="tooltip">Hides cards you own, places you've finished and players with no card left for you, so only what you still need is shown.</span>
         </div>
@@ -305,6 +311,7 @@
 <script>
 const SPOTS = /*SPOTS*/[];
 const GENERIC = /*GENERIC*/{};
+for (const [m, all] of Object.entries(GENERIC)) all.forEach((g, i) => Object.assign(g, { m, id: `rp-${m}-${i}`, t: (g.p || []).map(p => p.n).join(' / ') || 'Gwent player' }));
 const CARDS = /*CARDS*/[];
 const WIKI = /*WIKI*/{};    // wiki.json: term -> witcher.fandom.com page title
 const RULES = /*RULES*/{};  // missables.json: save facts that end (lost) or relocate (moved) a missable opponent
@@ -325,7 +332,7 @@ const OFFMAP = {
   v: '<b>Random cards:</b> every grey marker gives one random card the first time you beat that player. Beat most of them (about 80%) to get all non-unique cards.',
   s: '<b>Random cards:</b> grey markers give one random card on first win.',
   t: 'Grey markers give Skellige deck cards on first win. Nothing here is needed for Collect \'Em All.',
-  cards: 'Red frame: can be missed. Crossed out: can no longer be won. Click a card for where to get it or to tick it. Cards without a listed place are random rewards or come with a deck.',
+  cards: 'Red frame: can be missed. Crossed out: can no longer be won. Click a card for where to get it or to tick it. Cards tagged Random come from beating ordinary players for the first time.',
 };
 const FACTION_ORDER = ['Leader','Neutral','Northern Realms','Nilfgaard',"Scoia'tael",'Monsters','Skellige'];
 const $ = id => document.getElementById(id);
@@ -719,12 +726,12 @@ function drawMarkers() {
   }
   const showDlc = $('optDlc').checked, hideDone = $('optHideDone').checked;
   if ($('optGeneric').checked) for (const g of (GENERIC[curMap] || [])) {
-    const p = g.p || [], beaten = p.length > 0 && p.every(x => needMet(x) === true);
+    const p = g.p || [], beaten = allBeaten(g), name = g.t;
     if (hideDone && beaten) continue;
-    const name = p.map(x => x.n).join(' / ') || 'Gwent player';
-    marker(g.c, 'player', null, beaten).bindPopup(`<h2>${esc(name)}</h2>${p.length ? '<div class="pp">Gwent player</div>' : ''}<div class="pn">One random card the first time you win.</div>`
+    const mk = marker(g.c, 'player', null, beaten).bindPopup(`<h2>${esc(name)}</h2>${p.length ? '<div class="pp">Gwent player</div>' : ''}<div class="pn">One random card the first time you win.</div>`
       + needsList(p.map(x => beatenRow(x, p.length > 1 ? x.n + ': ' : ''))) + p.map(sharedNote).join('') + (p.length || !SAVE ? '' : '<div class="pn">We can\'t tell from your save if you have beaten this player.</div>'))
-      .addTo(layer).getElement().setAttribute('aria-label', name + (beaten ? ', beaten' : ''));
+      .addTo(layer);
+    mk.spotId = g.id; mk.getElement().setAttribute('aria-label', name + (beaten ? ', beaten' : ''));
   }
   for (const s of SPOTS.filter(s => s.m === curMap && (showDlc || !s.dlc))) {
     const isDone = spotDone(s), hl = selCard && s.cards.some(x => key(cardName(x)) === key(selCard));
@@ -746,7 +753,7 @@ function cardTile(c, spot) {
   const st = cardStatus(c), locked = cardLocked(c, spot), el = document.createElement('div');
   el.className = 'gc ' + st + (selCard === c.n ? ' sel' : ''); el.dataset.n = c.n; asButton(el);
   el.title = c.n + { have: ' (owned)', missed: ' (missed: can no longer be won)', missable: ' (missing, missable)', need: ' (missing)' }[st] + (locked ? '\nNot yet at its listed place:\n' + cardReasons(c, spot).map(x => '✗ ' + x).join('\n') : '');
-  el.innerHTML = `<img src="${esc(c.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="">${!spot && (st === 'missed' || st === 'missable') ? statusTag(st).replace('class="tag', 'class="badge tag') : locked ? notYetTag(spot || c).replace('class="tag', 'class="badge tag') : ''}${st !== 'have' && cardUnsure(c) ? '<span class="warn" title="Unconfirmed source: see where to get it">⚠</span>' : ''}<div class="nm">${esc(nice(c.n))}</div>`;
+  el.innerHTML = `<img src="${esc(c.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="">${!spot && (st === 'missed' || st === 'missable') ? statusTag(st).replace('class="tag', 'class="badge tag') : locked ? notYetTag(spot || c).replace('class="tag', 'class="badge tag') : spot ? '' : randomTag(c).replace('class="tag', 'class="badge tag')}${st !== 'have' && cardUnsure(c) ? '<span class="warn" title="Unconfirmed source: see where to get it">⚠</span>' : ''}<div class="nm">${esc(nice(c.n))}</div>`;
   el.onclick = e => { e.stopPropagation(); selectCard(c); };
   return el;
 }
@@ -766,15 +773,40 @@ function resetGeralt() { manualPos = null; store('gwentGeralt', null); render();
 // distance on the drawn map: plain lat/lng is stretched on the Mercator maps (White Orchard, Skellige)
 const distTo = (s, p) => map.project(s.c, 0).distanceTo(map.project(p.c, 0));
 
+// a grey marker's players: beaten when the save has a first win against each of them
+const isPlayer = s => s.id.startsWith('rp-');
+const allBeaten = g => !!g.p && g.p.every(x => needMet(x) === true);
+function playerRow(g, tag) {
+  const p = g.p || [], n = p.filter(x => needMet(x) === true).length, known = p.length > 0 && p.every(x => needMet(x) !== null);
+  const row = document.createElement('div');
+  row.className = 'item rp' + (allBeaten(g) ? ' done' : ''); row.tabIndex = 0; row.dataset.id = g.id;
+  const st = !known ? '' : n === p.length ? (p.some(x => x.shared) ? '✔ No card left' : '✔ Beaten') : n ? `${n} of ${p.length} beaten` : 'Not beaten yet';
+  row.innerHTML = `<i class="rpi"></i><div class="t">${esc(g.t)}${tag ? '<span class="tag rand" title="Gives one random card the first time you win">Random</span>' : ''}</div>${st ? `<div class="st${allBeaten(g) ? ' ok' : ''}">${st}</div>` : ''}`;
+  row.onclick = () => goTo(g);
+  return row;
+}
+// heading that opens and closes the group under it
+function groupHead(id, label, count) {
+  const shut = !!collapsed[id], h = document.createElement('div');
+  h.className = 'grp toggle' + (shut ? ' shut' : ''); h.dataset.f = id;
+  h.innerHTML = `<i>${shut ? '▸' : '▾'}</i> ${esc(label)} <span>${count}</span>`;
+  asButton(h); h.setAttribute('aria-expanded', !shut);
+  h.onclick = () => { if (shut) delete collapsed[id]; else collapsed[id] = true; render(); };
+  return h;
+}
+
 function renderSpots() {
   const showDlc = $('optDlc').checked, hideDone = $('optHideDone').checked, list = $('list');
   const top = list.scrollTop;
   list.innerHTML = '';
   const pos = playerPos(), byDist = sortBy === 'near' && pos && pos.m === curMap;
   const name = s => s.t.replace(/ \(buy\)$/, '');
-  const list2 = SPOTS.filter(s => s.m === curMap && (showDlc || !s.dlc))
-    .sort(byDist ? (a, b) => distTo(a, pos) - distTo(b, pos) : (a, b) => name(a).localeCompare(name(b)));
+  const order = byDist ? (a, b) => distTo(a, pos) - distTo(b, pos) : (a, b) => name(a).localeCompare(name(b));
+  const players = $('optGeneric').checked ? (GENERIC[curMap] || []).filter(g => !hideDone || !allBeaten(g)) : [];
+  // by distance the random card players sit between the places; by name they get a group of their own at the end
+  const list2 = [...SPOTS.filter(s => s.m === curMap && (showDlc || !s.dlc)), ...(byDist ? players : [])].sort(order);
   for (const s of list2) {
+    if (isPlayer(s)) { list.appendChild(playerRow(s, true)); continue; }
     const isDone = spotDone(s);
     if (hideDone && isDone && !randomWaits(s)) continue;
     const row = document.createElement('div');
@@ -793,6 +825,10 @@ function renderSpots() {
     row.querySelector('input').onclick = e => { e.stopPropagation(); if (e.target.checked) done[s.id] = true; else delete done[s.id]; store('gwentDone', done); render(); };
     row.onclick = () => goTo(s);
     list.appendChild(row);
+  }
+  if (!byDist && players.length) {
+    list.appendChild(groupHead('random', 'Random card players', players.length));
+    if (!collapsed.random) players.sort(order).forEach(g => list.appendChild(playerRow(g)));
   }
   list.scrollTop = top;
 }
@@ -814,6 +850,9 @@ function cardStatus(c) {
   if (src.length && src.every(s => spotState(s) === 'lost')) return 'missed';
   return src.some(s => s.missable && spotState(s) !== 'lost') ? 'missable' : 'need';
 }
+// no listed place: only the first win against ordinary players gives it
+const isRandom = c => !c.s && !sources[key(c.n)];
+const randomTag = c => isRandom(c) && !hasCard(c.n) ? '<span class="tag rand" title="Random reward: beat any ordinary gwent player for the first time">Random</span>' : '';
 const statusTag = st => st === 'missed' ? '<span class="tag gone">Missed</span>' : st === 'missable' ? '<span class="tag miss">Missable</span>' : '';
 const spotTag = s => { const st = spotState(s); return (spotDone(s) ? '' : st === 'lost' ? '<span class="tag gone">Missed</span>' : st === 'moved' ? '<span class="tag moved">Moved</span>' : s.missable ? '<span class="tag miss">Missable</span>' : '') + (spotLocked(s) && !spotDone(s) ? notYetTag(s) : '') + unsureTag(s); };
 // sources we couldn't confirm from the game files (GitHub issue #1): s.unsure says what is in doubt
@@ -845,7 +884,7 @@ const sharedNote = p => p.shared ? '<div class="pn">The game counts the Crow\'s 
 // a random card is only mentioned while "Track random cards" is on; Toussaint's players give a listed card, so theirs always shows
 const playerHtml = s => s.player && (!s.player.random || $('optGeneric').checked) ? (s.player.random ? '<div class="pn">Also plays gwent: one random card the first time you win.</div>' : '') + needsList([beatenRow(s.player)]) + sharedNote(s.player) : '';
 // every listed card is owned, but the first win here still gives a random card and some of those are missing
-const randomWaits = s => $('optGeneric').checked && !done[s.id] && !!s.player && s.player.random && needMet(s.player) === false && CARDS.some(c => !c.d && !c.s && !hasCard(c.n) && !sources[key(c.n)]);
+const randomWaits = s => $('optGeneric').checked && !done[s.id] && !!s.player && s.player.random && needMet(s.player) === false && CARDS.some(c => !c.d && isRandom(c) && !hasCard(c.n));
 // line under a region's list: how many of its ordinary players are beaten
 function beatenCount(m) {
   if (!$('optGeneric').checked) return '';
@@ -878,7 +917,7 @@ const spotNote = s => spotState(s) === 'moved' ? RULES[s.id].note : spotState(s)
 
 function cardSources(c) {
   const src = activeSources(c);
-  return { src, text: src.length ? null : c.s || 'Random reward from gwent players or merchant stock' };
+  return { src, text: src.length ? null : c.s || 'Random reward: beat any ordinary gwent player for the first time' };
 }
 
 function renderCards() {
@@ -890,10 +929,7 @@ function renderCards() {
     if (!group.length) continue;
     const have = group.filter(c => hasCard(c.n)).length;
     const shut = !!collapsed[f];
-    const h = document.createElement('div'); h.className = 'grp toggle' + (shut ? ' shut' : ''); h.dataset.f = f;
-    h.innerHTML = `<i>${shut ? '▸' : '▾'}</i> ${esc(f)} <span>${have} / ${group.length}</span>`; list.appendChild(h);
-    asButton(h); h.setAttribute('aria-expanded', !shut);
-    h.onclick = () => { if (shut) delete collapsed[f]; else collapsed[f] = true; render(); };
+    list.appendChild(groupHead(f, f, `${have} / ${group.length}`));
     if (shut) continue;
     const grid = document.createElement('div'); grid.className = mode === 'list' ? '' : 'grid'; list.appendChild(grid);
     for (const c of group) {
@@ -904,7 +940,7 @@ function renderCards() {
       if (mode === 'list') {
         const { src, text } = cardSources(c);
         el.className = 'card' + (own ? ' have' : st === 'missed' ? ' missed' : '');
-        el.innerHTML = `<span class="${own ? 'ok' : 'no'}">${own ? '✔' : st === 'missed' ? '✕' : '○'}</span><div><div>${esc(nice(c.n))}${statusTag(st)}${cardLocked(c) ? notYetTag(c) : ''}${dlcTag(c)}</div><div class="src">${src.length ? src.map(s => `${how(s)}: ${esc(title(s))}, ${esc(s.place)}${s.unsure ? ` <span class="unsure" title="${esc(s.unsure)}">⚠</span>` : ''}`).join(' · ') : esc(text)}</div>${lockedHtml(cardReasons(c), c)}</div>`;
+        el.innerHTML = `<span class="${own ? 'ok' : 'no'}">${own ? '✔' : st === 'missed' ? '✕' : '○'}</span><div><div>${esc(nice(c.n))}${statusTag(st)}${randomTag(c)}${cardLocked(c) ? notYetTag(c) : ''}${dlcTag(c)}</div><div class="src">${src.length ? src.map(s => `${how(s)}: ${esc(title(s))}, ${esc(s.place)}${s.unsure ? ` <span class="unsure" title="${esc(s.unsure)}">⚠</span>` : ''}`).join(' · ') : esc(text)}</div>${lockedHtml(cardReasons(c), c)}</div>`;
         el.style.cursor = 'pointer'; el.dataset.n = c.n; asButton(el); if (selCard === c.n) el.classList.add('sel');
         el.onclick = () => selectCard(c);
         grid.appendChild(el); continue;

@@ -87,7 +87,7 @@ for (const f of ['Leader', 'Neutral', 'Northern Realms', 'Nilfgaard', "Scoia'tae
   for (const t of group) {
     const src = [...new Set(where.get(norm(t.name)) ?? [])];
     const tag = t.dlc ? ` [${t.dlc}]` : '';
-    console.log(`  - ${t.name}${tag}: ${src.length ? src.join('; ') : starter[t.name] ?? 'random reward from gwent players or merchant stock'}`);
+    console.log(`  - ${t.name}${tag}: ${src.length ? src.join('; ') : starter[t.name] ?? 'random reward: beat any ordinary gwent player for the first time'}`);
   }
   console.log();
 }
