@@ -3,6 +3,8 @@
 !index.html
 !sw.js
 !manifest.webmanifest
+!robots.txt
+!sitemap.xml
 !cards/
 !cards/*
 !icons/
