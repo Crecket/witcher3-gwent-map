@@ -1,7 +1,7 @@
 {
   "name": "Witcher 3 Gwent card map",
   "short_name": "Gwent map",
-  "description": "Where to get every Gwent card in The Witcher 3, with a checklist read from your save file.",
+  "description": "The easiest way to find and collect every Gwent card in The Witcher 3, with a checklist read from your save file.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

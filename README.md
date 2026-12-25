@@ -1,6 +1,6 @@
 # Witcher 3 Gwent card map
 
-A map of where to get every gwent card in The Witcher 3, Hearts of Stone and Blood and Wine. Load your save and it shows which cards you own, which you can get now and which you have missed.
+The easiest way to find and collect every gwent card in The Witcher 3, Hearts of Stone and Blood and Wine. The map shows where to get each card. Load your save and it shows which cards you own, which you can get now and which you have missed.
 
 **Open the map: https://gwentm.app/**
 
