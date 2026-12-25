@@ -47,6 +47,11 @@ for (const c of rj('data/cards.json')) {
   types.get(c.name).i.push(c.index);
 }
 
+// only what the page uses: `why` is for maintainers
+const rules = Object.fromEntries(Object.entries(rj('data/missables.json')).filter(([id]) => id !== '_about').map(([id, { why, ...rule }]) => [id, rule]));
+for (const id of spots.filter((s) => s.missable).map((s) => s.id)) if (!rules[id]?.until) throw new Error(`missables.json: missable spot "${id}" needs an "until"`);
+for (const [id, x] of Object.entries(rules)) if (x.lost?.length && !x.gone) throw new Error(`missables.json: "${id}" can be lost, so it needs a "gone"`);
+
 const json = (x) => JSON.stringify(x).replaceAll('<', '\\u003c');  // no "</script>" from data can end the script early
 const js = (s) => s.replaceAll('</script', '<\\/script');
 const sub = (t, a, b) => t.replaceAll(a, () => b);
@@ -55,7 +60,7 @@ t = sub(t, '/*SPOTS*/[]', json(spots));
 t = sub(t, '/*GENERIC*/{}', json(generic));
 t = sub(t, '/*CARDS*/[]', json([...types.values()]));
 t = sub(t, '/*WIKI*/{}', json(rj('data/wiki.json')));
-t = sub(t, '/*RULES*/{}', json(rj('data/missables.json')));
+t = sub(t, '/*RULES*/{}', json(rules));
 t = sub(t, '/*SAVEJS*/', js(rd('src/gwent-save.js')));
 t = sub(t, '/*COORDSJS*/', js(rd('src/game-coords.js')));
 t = sub(t, '/*ICONSJS*/', js(rd('src/icons.js')));

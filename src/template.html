@@ -24,7 +24,7 @@
 <style>/*LEAFLETCSS*/</style>
 <script>/*LEAFLETJS*/</script>
 <style>
-  :root { color-scheme:dark; --bg:#16130f; --panel:#201b15; --line:#3a3127; --text:#e8dfcf; --dim:#b5a892; --soft:#d0c5b2; --gold:#e0b13a; --blue:#5aa9e6; --grey:#8a8a8a; --red:#e07a5f; --green:#7cc576; }
+  :root { color-scheme:dark; --bg:#16130f; --panel:#201b15; --line:#3a3127; --text:#e8dfcf; --dim:#b5a892; --soft:#d0c5b2; --gold:#e0b13a; --blue:#5aa9e6; --grey:#8a8a8a; --red:#e07a5f; --green:#7cc576; --missed:#ff5c53; --missable:#ffa63d; }
   * { box-sizing:border-box; }
   html,body { margin:0; height:100%; background:var(--bg); color:var(--text); font:14px/1.5 system-ui, sans-serif; }
   #app { display:flex; height:100%; }
@@ -103,8 +103,60 @@
   .item .t a.wk, .item .p a.wk { display:inline-block; padding:3px 0; }  /* big enough to tap */
   .bar { height:4px; background:#2b241c; border-radius:2px; margin-top:4px; overflow:hidden; display:flex; }
   .bar > div { height:100%; background:var(--gold); }
-  .bar > .lost { background:#e0402c; min-width:3px; }
-  .prog .lost { color:var(--red); }
+  .bar > .lost { background:var(--missed); min-width:3px; }
+  .ico { width:1em; height:1em; flex:none; vertical-align:-.125em; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .pills { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 8px; }
+  .pill { --c:var(--missable); display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 9px 0 10px; border:1px solid color-mix(in srgb, var(--c) 50%, transparent); border-radius:999px; background:color-mix(in srgb, var(--c) 12%, transparent); color:var(--c); font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap; transition:background .12s, border-color .12s; }
+  .pill.missed { --c:var(--missed); }
+  .pill:hover, .pill[aria-expanded=true] { background:color-mix(in srgb, var(--c) 24%, transparent); border-color:var(--c); }
+  .pill .chev { opacity:.7; font-size:11px; }
+  /* missed and missable cards: opens under its button, or from the bottom on a phone */
+  #lossDlg { position:fixed; left:var(--x,16px); top:var(--y,120px); margin:0; padding:0; width:min(460px, calc(100vw - 32px)); max-width:none; max-height:min(680px, calc(100vh - var(--y,120px) - 16px)); overflow:hidden; flex-direction:column; border-radius:14px; }
+  #lossDlg[open] { display:flex; animation:drop .16s ease-out; }
+  #lossDlg::backdrop { background:rgba(8,6,4,.5); animation:fade .16s ease-out; }
+  @keyframes drop { from { opacity:0; transform:translateY(-8px); } }
+  @keyframes rise { from { transform:translateY(100%); } }
+  @keyframes fade { from { opacity:0; } }
+  .lhead { flex:none; display:flex; align-items:center; gap:8px; padding:10px; border-bottom:1px solid var(--line); }
+  .ltabs { flex:1; display:flex; gap:4px; }
+  .ltabs button { --c:var(--missable); flex:1; display:flex; align-items:center; justify-content:center; gap:7px; height:38px; border:1px solid transparent; border-radius:9px; background:none; color:var(--dim); font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap; }
+  .ltabs button.missed { --c:var(--missed); }
+  .ltabs button .ico { color:var(--c); }
+  .ltabs button:hover { color:var(--text); background:rgba(255,255,255,.04); }
+  .ltabs button[aria-selected=true] { color:var(--c); background:color-mix(in srgb, var(--c) 14%, transparent); border-color:color-mix(in srgb, var(--c) 45%, transparent); }
+  .lclose { flex:none; width:38px; height:38px; display:grid; place-items:center; border:0; border-radius:9px; background:none; color:var(--dim); font-size:16px; cursor:pointer; }
+  .lclose:hover { color:var(--text); background:rgba(255,255,255,.07); }
+  .lbody { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; padding:14px; }
+  .lbody:focus { outline:none; }
+  .lintro { margin:0 0 12px !important; font-size:13px; }
+  .lgrp { margin:20px 0 2px !important; font-size:14px; color:var(--text); }
+  .lgrp + p { margin:0 0 10px; font-size:13px; color:var(--dim); }
+  .loss { --c:var(--missable); margin-bottom:10px; border:1px solid var(--line); border-left:3px solid var(--c); border-radius:10px; background:rgba(0,0,0,.22); overflow:hidden; }
+  .loss.missed { --c:var(--missed); }
+  .loss .src { padding:11px 12px 10px; }
+  .loss .src + .src { border-top:1px dashed var(--line); }
+  .loss .row { display:flex; align-items:flex-start; gap:10px; }
+  .loss .row > div { flex:1; min-width:0; }
+  .loss .nm { font-size:15px; font-weight:600; line-height:1.35; }
+  .loss .pl { font-size:13px; color:var(--dim); }
+  .loss .why { display:flex; gap:7px; margin-top:7px; font-size:13px; line-height:1.4; color:var(--c); }
+  .loss .why .ico { margin-top:2px; font-size:14px; }
+  .loss .tip { margin-top:6px; font-size:13px; color:var(--soft); }
+  .loss .cards { margin:0; padding:0; list-style:none; border-top:1px solid var(--line); }
+  .loss .cards li + li { border-top:1px solid rgba(58,49,39,.6); }
+  .loss .cards label { display:flex; align-items:center; gap:12px; min-height:62px; padding:7px 12px; cursor:pointer; }
+  .loss .cards label:hover { background:rgba(255,255,255,.035); }
+  .loss .cards img { width:34px; height:auto; aspect-ratio:auto 200/374; border-radius:4px; box-shadow:0 2px 5px rgba(0,0,0,.6); flex:none; }
+  .loss.missed .cards img { filter:grayscale(.6); }
+  .loss .cards .n { flex:1; min-width:0; font-size:14px; line-height:1.35; }
+  .loss .cards .n small { display:block; font-size:12px; color:var(--dim); }
+  .loss .cards .own { display:inline-flex; align-items:center; gap:7px; font-size:12.5px; color:var(--dim); white-space:nowrap; }
+  .loss .cards label:has(:checked) .own { color:var(--green); }
+  .loss .cards label:has(:checked) img { filter:none; }
+  .lnote { margin:12px 2px 2px !important; font-size:13px; color:var(--dim) !important; }
+  .lempty { padding:26px 16px 30px; text-align:center; color:var(--soft); }
+  .lempty .ico { display:block; margin:0 auto 10px; font-size:30px; color:var(--green); }
+  .lempty b { display:block; font-size:15px; color:var(--text); }
   #list { overflow:auto; flex:1; padding:4px 0; }
   .item { display:flex; align-items:flex-start; gap:10px; padding:9px 14px; cursor:pointer; border-bottom:1px solid #2a231b; }
   .item:hover { background:#2a231b; }
@@ -137,7 +189,7 @@
   .card .src a { color:var(--blue); cursor:pointer; text-decoration:none; }
   .card .src a:hover { text-decoration:underline; }
   .tag { display:inline-block; font-size:11px; font-weight:600; line-height:17px; padding:0 6px; border-radius:4px; margin-left:6px; vertical-align:1px; white-space:nowrap; }
-  .tag.miss { background:var(--red); color:#000; font-weight:700; }
+  .tag.miss { background:var(--missable); color:#1d1002; font-weight:700; }
   .tag.shop { background:#3a3127; color:var(--soft); }
   /* expansions in the colours of their logos: Hearts of Stone blue, Blood and Wine red */
   .tag.hos { background:linear-gradient(#2a7fa6,#17516f); color:#fff; box-shadow:inset 0 0 0 1px #7cc6e6; }
@@ -146,35 +198,35 @@
   .gc { position:relative; cursor:pointer; text-align:center; }
   .gc img { width:100%; height:auto; min-height:60px; border-radius:6px; display:block; background:#2b241c; box-shadow:0 2px 6px rgba(0,0,0,.6); border:2px solid transparent; }
   .gc.need img { border-color:#6b5a3a; }
-  .gc.missable img { border-color:var(--red); }
-  .gc.missed img { filter:grayscale(1) brightness(.35); border-color:#5a2a22; }
-  .gc.missed .nm { color:#a98a82; text-decoration:line-through; }
-  .tag.gone { background:#5a2a22; color:#f0c4b8; font-weight:700; }
+  .gc.missable img { border-color:var(--missable); }
+  .gc.missed .pic { border-radius:6px; background:#000; box-shadow:0 0 0 2px var(--missed); }
+  .gc.missed img { filter:grayscale(1); opacity:.35; }
+  .gc.missed .nm { color:#ff9a94; text-decoration:line-through; }
+  .tag.gone { background:var(--missed); color:#1d0504; font-weight:700; }
   .tag.moved { background:#2f4a63; color:#cfe6fa; font-weight:700; }
   .needs { list-style:none; margin:4px 0 0; padding:0; }
   li.need { font-size:13px; margin-top:3px; padding-left:14px; text-indent:-14px; color:var(--dim); }
   li.need.ok { color:#8fc78f; }
-  li.need.no { color:#e8907a; }
+  li.need.no { color:var(--soft); }
   .needs.hos li.need.no { color:#7cc6e6; }
   .needs.bw li.need.no { color:#f58a8f; }
-  .tag.notyet { background:#3a3127; color:#e8907a; font-weight:700; }
+  .tag.notyet { background:#3a3127; color:var(--soft); font-weight:700; }
   .tag.notyet.hos { background:#0f2e3f; color:#8fd3f0; }
   .tag.notyet.bw { background:#430c11; color:#ffa3a7; }
   .tag.rand { background:#4a4a4a; color:#f0f0f0; }
-  .tag.unsure { background:#e8b43c; color:#1a1408; font-weight:700; cursor:help; }
-  .unsure { color:#e8c46a; font-size:13px; margin-top:6px; }
-  .gc .warn { position:absolute; top:4px; right:4px; width:20px; height:20px; border-radius:50%; background:#e8b43c; color:#1a1408; font-size:12px; font-weight:800; line-height:20px; box-shadow:0 0 0 2px #16130f; }
-  .item .note.lost { color:#d9a090; }
+  .tag.unsure { background:none; box-shadow:inset 0 0 0 1px #6f6352; color:var(--soft); cursor:help; }
+  .unsure { color:var(--dim); font-size:13px; margin-top:6px; }
+  .gc .warn { position:absolute; top:4px; right:4px; width:20px; height:20px; border-radius:50%; background:#3a3127; color:#e8dfcf; font-size:12px; line-height:20px; box-shadow:0 0 0 2px #16130f; }
+  .item .note.lost { color:#ff9a94; }
   .item .note.moved { color:#9cc8ef; }
   .card.missed { opacity:.85; }
-  .card.missed > .no { color:var(--red); }
+  .card.missed > .no { color:var(--missed); font-weight:700; }
   .gc img, .pcards img, #zoom img { aspect-ratio:auto 200/374; }  /* keep the space while a picture loads */
   .gc img.broken, .pcards img.broken { visibility:hidden; }
   .gc .nm { font-size:12px; line-height:1.3; margin-top:5px; color:var(--dim); }
   .gc.have img { filter:grayscale(.85) brightness(.45); }
   .gc.have::after { content:'✔'; position:absolute; top:6px; right:6px; width:22px; height:22px; border-radius:50%; background:var(--green); color:#0c1a0c; font-size:14px; font-weight:800; line-height:22px; box-shadow:0 0 0 2px #16130f; }
   .gc.need .nm, .gc.missable .nm { color:var(--text); }
-  .gc.missed .badge { background:#5a2a22; }
   .gc .badge { position:absolute; top:4px; right:4px; margin:0; }  /* right: the card's strength is top left */
   .gc .badge ~ .warn { top:30px; }
   .gc.sel img { outline:2px solid var(--gold); }
@@ -187,6 +239,7 @@
   #zoom .own { display:inline-block; font-size:12px; font-weight:700; padding:2px 8px; border-radius:999px; margin-bottom:8px; }
   #zoom .own.y { background:var(--green); color:#0c1a0c; }
   #zoom .own.n { background:#3a3127; color:var(--text); }
+  #zoom .own.x { background:var(--missed); color:#1d0504; }
   #zoom .src { font-size:13px; color:var(--dim); }
   #zoom .src .zs { display:block; margin-top:8px; font-size:14px; font-weight:600; color:var(--text); }
   #zoom .src a.zs { display:block; color:#7dbcf0; cursor:pointer; font-size:14px; margin-top:8px; }
@@ -239,6 +292,11 @@
     .pcards figure:not(:last-child)::after { content:' ·'; }
     .savefile { white-space:normal; overflow-wrap:anywhere; }
     #zoom img { max-width:40%; }
+    #lossDlg { inset:auto 0 0; width:100%; max-height:85vh; max-height:85dvh; border-width:1px 0 0; border-radius:16px 16px 0 0; }
+    #lossDlg[open] { animation-name:rise; }
+    .lbody { padding-bottom:max(18px, env(safe-area-inset-bottom)); }
+    .ltabs button, .lclose { height:44px; }
+    .pill { height:36px; padding:0 12px; }
   }
   @media (max-width:420px) { h1 img { display:none; } .btn.load { padding:0 10px; } }
   #zoom:focus, .leaflet-popup-content:focus { outline:none; }
@@ -267,6 +325,10 @@
   <p>Tip: paste a path into the file dialog's address bar to jump straight there. In Chrome or Edge, pick the folder once with "Choose your saves folder" and Load save will always take the newest save.</p>
   <h3>Credits</h3>
   <p>Map tiles and markers: witcher3map.com, CC BY-NC-SA. Card pictures: The Witcher Wiki. An unofficial fan project, not affiliated with CD PROJEKT RED.</p>
+</dialog>
+<dialog id="lossDlg" class="dlg" aria-label="Missed and missable cards">
+  <div class="lhead"><div class="ltabs" role="tablist"></div><button class="lclose" aria-label="Close" title="Close (Esc)"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
+  <div class="lbody" id="lossBody" role="tabpanel" tabindex="-1"></div>
 </dialog>
 <main id="app">
   <section id="side" aria-label="Cards and places">
@@ -333,7 +395,7 @@ const OFFMAP = {
   v: '<b>Random cards:</b> every grey marker gives one random card the first time you beat that player. Beat most of them (about 80%) to get all non-unique cards.',
   s: '<b>Random cards:</b> grey markers give one random card on first win.',
   t: 'Grey markers give Skellige deck cards on first win. Nothing here is needed for Collect \'Em All.',
-  cards: 'Red frame: can be missed. Crossed out: can no longer be won. Click a card for where to get it or to tick it. Cards tagged Random come from beating ordinary players for the first time.',
+  cards: 'Orange frame: missable, still time to get it. Red and crossed out: missed. Click a card for where to get it or to tick it. Cards tagged Random come from beating ordinary players for the first time.',
 };
 const FACTION_ORDER = ['Leader','Neutral','Northern Realms','Nilfgaard',"Scoia'tael",'Monsters','Skellige'];
 const $ = id => document.getElementById(id);
@@ -364,6 +426,14 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const store = (k, v) => { try { return v === undefined ? JSON.parse(localStorage.getItem(k) || 'null') : localStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
 const empty = o => { for (const k of Object.keys(o)) delete o[k]; };
 
+// missed = red cross, missable = orange clock, everywhere on the page (map markers: icons.js)
+const ICO = Object.fromEntries(Object.entries({ missed: '<path d="M3 3l10 10M13 3L3 13"/>', missable: '<circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.5"/>', ok: '<path d="M2.5 8.5l3.5 3.5 7.5-8"/>' })
+  .map(([k, d]) => [k, `<svg class="ico" viewBox="0 0 16 16" aria-hidden="true">${d}</svg>`]));
+const TAG = {
+  missed: `<span class="tag gone" title="Can no longer be won in this playthrough">${ICO.missed} Missed</span>`,
+  missable: `<span class="tag miss" title="You can still get this, but not forever">${ICO.missable} Missable</span>`,
+};
+
 // ---- state ----
 const done = store('gwentDone') || {};          // spot id -> manually ticked
 const ticks = store('gwentCardTicks') || {};    // card name -> manual override (true/false)
@@ -381,6 +451,7 @@ if (SAVE && !Array.isArray(SAVE.have)) SAVE = null;
 const SHORT = { w:'White Orchard', v:'Velen', s:'Skellige', t:'Toussaint', cards:'All cards' };
 let view = [new URLSearchParams(location.search).get('m'), store('gwentView')].find(k => k && Object.hasOwn(SHORT, k)) || 'v';
 let map, layer, curMap = null;
+let shownSpot = null;  // a place opened from the missed cards panel: on the map even while "Hide owned/missed" is on
 
 const cardName = c => c.replace(/^\(buy\) /, '');
 const key = n => n.toLowerCase();
@@ -446,6 +517,7 @@ $('loadBtn').onclick = async () => {
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-act]'); if (!a) return;
   e.preventDefault();
+  if (a.dataset.act === 'missed' || a.dataset.act === 'missable') return openLoss(a.dataset.act);
   if (a.dataset.act === 'folder') pickFolder();
   if (a.dataset.act === 'geralt') resetGeralt();
   if (a.dataset.act === 'forget') { saveDir = null; setDir(null).catch(() => {}); saveInfo(); }
@@ -495,7 +567,8 @@ async function loadSave(file) {
 function saveInfo() {
   const showDlc = $('optDlc').checked;
   const list = CARDS.filter(c => showDlc || !c.d);
-  const got = list.filter(c => hasCard(c.n)).length, lost = list.filter(c => cardStatus(c) === 'missed').length;
+  const got = list.filter(c => hasCard(c.n)).length, lost = lossCards('missed').length, risk = lossCards('missable').length;
+  const pill = (k, n, tip) => n ? `<button class="pill ${k}" data-act="${k}" aria-haspopup="dialog" title="${tip}">${ICO[k]}${n} ${k}<span class="chev" aria-hidden="true">▾</span></button>` : '';
   const head = SAVE ? `<div class="savefile" title="${esc(SAVE.save)}">From ${esc(SAVE.save)} · ${esc(SAVE.date)}</div>` :
     '<div class="savefile" style="white-space:normal">The easiest way to collect every Gwent card: load your save, or drop it on the page, to see what you\'re missing and where to get it. Your save is never uploaded.</div>';
   const folder = !FS ? '' : saveDir
@@ -505,7 +578,8 @@ function saveInfo() {
   const geralt = p && p.manual ? `<div class="savefile">Geralt placed by you${savePos() ? ' · <a href="#" data-act="geralt">back to the save position</a>' : ' · <a href="#" data-act="geralt">remove</a>'}</div>`
     : '';
   $('clearBtn').disabled = !(SAVE || manualPos || Object.keys(done).length || Object.keys(ticks).length);
-  $('saveInfo').innerHTML = `<div class="prog"><span class="num">${got}</span><span class="of">of ${list.length} cards${showDlc ? '' : ' (base game)'}</span>${lost ? `<span class="lost" title="Can no longer be won in this playthrough">${lost} missed</span>` : ''}</div><div class="bar"><div style="width:${100*got/list.length}%"></div>${lost ? `<div class="lost" style="width:${100*lost/list.length}%"></div>` : ''}</div>` + head + folder + geralt;
+  $('saveInfo').innerHTML = `<div class="prog"><span class="num">${got}</span><span class="of">of ${list.length} cards${showDlc ? '' : ' (base game)'}</span></div><div class="bar"><div style="width:${100*got/list.length}%"></div>${lost ? `<div class="lost" style="width:${100*lost/list.length}%"></div>` : ''}</div>`
+    + (lost || risk ? `<div class="pills">${pill('missed', lost, 'Cards you can no longer win: see which and why')}${pill('missable', risk, 'Cards you can still get, but not forever: see how long you have')}</div>` : '') + head + folder + geralt;
 }
 
 // ---- views ----
@@ -524,7 +598,7 @@ document.querySelectorAll('input[name=sort]').forEach(r => { r.checked = r.value
   $(id).onchange = () => { store(id, $(id).checked); render(); };
 });
 
-const marker = (c, kind, s, isDone) => L.marker(c, { icon: GwentIcons[kind]({ missable: !!(s && s.missable), unsure: !!(s && s.unsure), done: isDone }) });
+const marker = (c, kind, s, isDone) => { const st = s && !isDone && spotState(s); return L.marker(c, { icon: GwentIcons[kind]({ missable: !!s && !isDone && !st && !!s.missable, lost: st === 'lost', unsure: !!(s && s.unsure), done: isDone }) }); };
 
 const cardHtml = c => hasCard(c) ? `<s style="opacity:.85">${esc(nice(c))}</s>` : esc(nice(c));
 function popupHtml(s) {
@@ -633,6 +707,7 @@ function ensureMap(k) {
   });
   map.on('popupclose', e => {  // keyboard: back to the marker it belongs to
     const m = e.popup._source, el = e.popup.getElement();
+    if (m && m.spotId === shownSpot) shownSpot = null;
     if (el && el.contains(document.activeElement) && m && m.getElement()) m.getElement().focus({ preventScroll: true });
   });
   $('map').onkeydown = e => {
@@ -669,7 +744,7 @@ function showZoom(c) {
   const { src, text } = cardSources(c), own = hasCard(c.n), st = cardStatus(c);
   const z = document.createElement('div'); z.id = 'zoom'; z.tabIndex = -1; z.setAttribute('role', 'dialog'); z.setAttribute('aria-label', nice(c.n));
   z.innerHTML = `<img src="${esc(c.a)}" alt=""><div class="zi"><div class="t">${wk(nice(c.n), 'card:' + c.n)}</div>`
-    + `<span class="own ${own ? 'y' : 'n'}">${own ? '✔ Owned' : st === 'missed' ? 'Missed: can no longer be won' : 'Missing'}</span>${own || st === 'missed' ? '' : statusTag(st)}${cardLocked(c) ? notYetTag(c) : ''}${dlcTag(c)}`
+    + `<span class="own ${own ? 'y' : st === 'missed' ? 'x' : 'n'}">${own ? '✔ Owned' : st === 'missed' ? ICO.missed + ' Missed' : 'Missing'}</span>${own || st === 'missed' ? '' : statusTag(st)}${cardLocked(c) ? notYetTag(c) : ''}${dlcTag(c)}`
     + `<div class="src">${src.length ? src.map((s, i) => `<${MAPS[s.m] ? 'a href="#"' : 'span'} class="zs" data-i="${i}">${how(s)}: ${esc(title(s))}, ${esc(s.place)}</${MAPS[s.m] ? 'a' : 'span'}>${needsHtml(s, c.n)}${spotNote(s) ? `<div class="zn">${linkify(spotNote(s))}</div>` : ''}${unsureNote(s)}`).join('') : esc(text)}</div>`
     + `<label class="zt"><input type="checkbox" ${own ? 'checked' : ''}> I have this card</label></div>`;
   document.body.appendChild(z);
@@ -745,9 +820,9 @@ function drawMarkers() {
   for (const s of SPOTS.filter(s => s.m === curMap && (showDlc || !s.dlc))) {
     const isDone = spotDone(s), hl = selCard && s.cards.some(x => key(cardName(x)) === key(selCard));
     if (hl) L.marker(s.c, { icon: L.divIcon({ className: 'hl', html: '<div></div>', iconSize: [64, 64] }), interactive: false, keyboard: false, zIndexOffset: -1000 }).addTo(layer).isHl = true;
-    if (hideDone && !hl && spotOver(s)) continue;
-    const m = marker(s.c, s.kind === 'shop' ? 'shop' : 'quest', s, isDone || spotState(s) === 'lost').bindTooltip(esc(s.t)).bindPopup(() => popupHtml(s)).addTo(layer);
-    m.spotId = s.id; m.getElement().setAttribute('aria-label', title(s) + ', ' + s.place);
+    if (hideDone && !hl && s.id !== shownSpot && spotOver(s)) continue;
+    const m = marker(s.c, s.kind === 'shop' ? 'shop' : 'quest', s, isDone).bindTooltip(esc(s.t)).bindPopup(() => popupHtml(s)).addTo(layer);
+    m.spotId = s.id; m.getElement().setAttribute('aria-label', title(s) + ', ' + s.place + (isDone ? '' : spotState(s) === 'lost' ? ', missed' : s.missable && !spotState(s) ? ', missable' : ''));
   }
 }
 
@@ -763,7 +838,7 @@ function cardTile(c, spot) {
   const st = cardStatus(c), locked = cardLocked(c, spot), el = document.createElement('div');
   el.className = 'gc ' + st + (selCard === c.n ? ' sel' : ''); el.dataset.n = c.n; asButton(el);
   el.title = c.n + { have: ' (owned)', missed: ' (missed: can no longer be won)', missable: ' (missing, missable)', need: ' (missing)' }[st] + (locked ? '\nNot yet at its listed place:\n' + cardReasons(c, spot).map(x => '✗ ' + x).join('\n') : '');
-  el.innerHTML = `<img src="${esc(c.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="">${badge(!spot && statusTag(st) || (locked ? notYetTag(spot || c) : spot ? '' : randomTag(c)))}${st !== 'have' && cardUnsure(c) ? '<span class="warn" title="Unconfirmed source: see where to get it">⚠</span>' : ''}<div class="nm">${esc(nice(c.n))}</div>`;
+  el.innerHTML = `<div class="pic"><img src="${esc(c.a)}" loading="lazy" onerror="this.classList.add('broken')" alt=""></div>${badge((!spot || st === 'missed') && statusTag(st) || (locked ? notYetTag(spot || c) : spot ? '' : randomTag(c)))}${st !== 'have' && st !== 'missed' && cardUnsure(c) ? '<span class="warn" title="Unconfirmed source: see where to get it">⚠</span>' : ''}<div class="nm">${esc(nice(c.n))}</div>`;
   el.onclick = e => { e.stopPropagation(); selectCard(c); };
   return el;
 }
@@ -857,16 +932,16 @@ function cardStatus(c) {
   if (hasCard(c.n)) return 'have';
   const src = activeSources(c);
   if (src.length && src.every(s => spotState(s) === 'lost')) return 'missed';
-  return src.some(s => s.missable && spotState(s) !== 'lost') ? 'missable' : 'need';
+  return src.some(s => s.missable && !spotState(s)) ? 'missable' : 'need';  // once moved, the card stays where it went
 }
 // no listed place: only the first win against ordinary players gives it
 const isRandom = c => !c.s && !sources[key(c.n)];
 const randomTag = c => isRandom(c) && !hasCard(c.n) ? '<span class="tag rand" title="Random reward: beat any ordinary gwent player for the first time">Random</span>' : '';
-const statusTag = st => st === 'missed' ? '<span class="tag gone">Missed</span>' : st === 'missable' ? '<span class="tag miss">Missable</span>' : '';
-const spotTag = s => { const st = spotState(s); return (spotDone(s) ? '' : st === 'lost' ? '<span class="tag gone">Missed</span>' : st === 'moved' ? '<span class="tag moved">Moved</span>' : s.missable ? '<span class="tag miss">Missable</span>' : '') + (spotLocked(s) && !spotDone(s) ? notYetTag(s) : '') + unsureTag(s); };
+const statusTag = st => TAG[st] || '';
+const spotTag = s => { const st = spotState(s); return (spotDone(s) ? '' : st === 'lost' ? TAG.missed : st === 'moved' ? '<span class="tag moved">Moved</span>' : s.missable ? TAG.missable : '') + (spotLocked(s) && !spotDone(s) ? notYetTag(s) : '') + unsureTag(s); };
 // sources we couldn't confirm from the game files (GitHub issue #1): s.unsure says what is in doubt
-const unsureTag = s => s.unsure ? `<span class="tag unsure" title="${esc(s.unsure)}">⚠ Unconfirmed</span>` : '';
-const unsureNote = s => s.unsure ? `<div class="unsure">⚠ Unconfirmed: ${esc(s.unsure)}</div>` : '';
+const unsureTag = s => s.unsure && spotState(s) !== 'lost' ? `<span class="tag unsure" title="${esc(s.unsure)}">⚠ Unconfirmed</span>` : '';
+const unsureNote = s => s.unsure && spotState(s) !== 'lost' ? `<div class="unsure">⚠ Unconfirmed: ${esc(s.unsure)}</div>` : '';
 // a card whose every known source has an open question
 const cardUnsure = c => { const src = activeSources(c); return src.length > 0 && src.every(s => s.unsure); };
 const how = s => s.kind === 'shop' ? 'Buy' : s.kind === 'loot' ? 'Find' : 'Win';
@@ -924,7 +999,7 @@ const spotLocked = s => { const left = s.cards.filter(c => !hasCard(c)); return 
 // a missing card is locked when every place that can still give it is (in a spot's own list: when that spot is)
 const cardLocked = (c, spot) => { if (hasCard(c.n)) return false; const src = spot ? [spot] : activeSources(c).filter(s => spotState(s) !== 'lost'); return src.length > 0 && src.every(s => !spotState(s) && isBlocked(s, c.n)); };
 const notYetTag = x => `<span class="tag notyet${dlcClass(x)}">Not yet</span>`;  // x: the place or card, for its expansion's colour
-const spotNote = s => spotState(s) === 'moved' ? RULES[s.id].note : spotState(s) === 'lost' && !spotDone(s) ? 'No longer available in your game. ' + (s.note || '') : (s.note || '');
+const spotNote = s => spotState(s) === 'moved' ? RULES[s.id].note : spotState(s) === 'lost' && !spotDone(s) ? RULES[s.id].gone : (s.note || '');
 
 function cardSources(c) {
   const src = activeSources(c);
@@ -961,6 +1036,84 @@ function renderCards() {
   }
   list.scrollTop = top;
 }
+
+// ---- missed and missable cards: one panel with two tabs, opened from the buttons under the progress bar ----
+const lossDlg = $('lossDlg'), LOSS = ['missed', 'missable'];
+const lossCards = kind => CARDS.filter(c => ($('optDlc').checked || !c.d) && cardStatus(c) === kind);
+let lossTab = 'missed';
+// a place that keeps the card within reach when its opponent leaves, or that never closes
+const keepsCard = s => spotState(s) !== 'lost' && (!s.missable || !!RULES[s.id].moved);
+function lossBlock(kind, places, cards) {
+  const src = s => `<div class="src"><div class="row"><div><div class="nm">${how(s)}: ${esc(title(s))}${kind === 'missable' && spotLocked(s) ? notYetTag(s) : ''}${dlcTag(s)}</div><div class="pl">${esc(s.place)}</div></div>${MAPS[s.m] ? `<button class="btn" data-go="${s.id}" aria-label="Show ${esc(title(s))} on the map">Show on map</button>` : ''}</div>`
+    + `<div class="why">${ICO[kind]}<span>${esc(RULES[s.id][kind === 'missed' ? 'gone' : 'until'])}</span></div></div>`;
+  const card = c => {
+    // with Expansions off, a place there can still have it
+    const other = kind === 'missed' && (sources[key(c.n)] || []).find(s => s.dlc && spotState(s) !== 'lost');
+    return `<li><label><img src="${esc(c.a)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span class="n">${esc(nice(c.n))}${dlcTag(c)}<small>${esc(c.f)}</small>${other ? `<small>Still available in ${esc(dlcOf(other))}: switch on Expansions.</small>` : ''}</span><span class="own">I have it <input type="checkbox" data-card="${esc(c.n)}"></span></label></li>`;
+  };
+  return `<section class="loss ${kind}">${places.map(src).join('')}<ul class="cards">${cards.map(card).join('')}</ul></section>`;
+}
+// cards that share their places go in one block, in the order of the game
+function lossBlocks(kind, cards) {
+  const blocks = new Map();
+  for (const c of cards) {
+    const places = activeSources(c).filter(s => kind === 'missed' || (s.missable && !spotState(s))), id = places.map(s => s.id).join();
+    if (!blocks.has(id)) blocks.set(id, { places, cards: [] });
+    blocks.get(id).cards.push(c);
+  }
+  return [...blocks.values()].sort((a, b) => SPOTS.indexOf(a.places[0]) - SPOTS.indexOf(b.places[0])).map(b => lossBlock(kind, b.places, b.cards)).join('');
+}
+function lossTabs() {
+  document.querySelector('.ltabs').innerHTML = LOSS.map(k => `<button role="tab" class="${k}" data-tab="${k}" aria-selected="${k === lossTab}" aria-controls="lossBody" tabindex="${k === lossTab ? 0 : -1}">${ICO[k]}${k === 'missed' ? 'Missed' : 'Missable'} ${lossCards(k).length}</button>`).join('');
+}
+function drawLoss() {
+  lossTabs();
+  const cards = lossCards(lossTab), body = $('lossBody');
+  if (!cards.length) body.innerHTML = `<div class="lempty">${ICO.ok}<b>${lossTab === 'missed' ? 'Nothing missed' : 'Nothing left to miss'}</b>${lossTab === 'missed' && !SAVE ? 'Load your save to check your own game.' : lossTab === 'missed' ? 'Every card you still need can be found.' : 'None of the cards you still need can run out.'}</div>`;
+  else if (lossTab === 'missed') body.innerHTML = '<p class="lintro">Gone for this playthrough. Here is what happened.</p>' + lossBlocks('missed', cards) + '<p class="lnote">The only way back is an older save from before it happened.</p>';
+  else {
+    const safe = cards.filter(c => activeSources(c).some(keepsCard)), risk = cards.filter(c => !safe.includes(c));
+    body.innerHTML = '<p class="lintro">You still have time for all of these.</p>'
+      + (risk.length ? '<h3 class="lgrp">Get these in time</h3><p>Miss them and they are gone for good.</p>' + lossBlocks('missable', risk) : '')
+      + (safe.length ? '<h3 class="lgrp">Easier to get now</h3><p>The opponent or shop can disappear, but the card can still be found elsewhere.</p>' + lossBlocks('missable', safe) : '');
+  }
+  body.scrollTop = 0;
+}
+function placeLoss() {
+  const b = document.querySelector(`.pill.${lossTab}`) || document.querySelector('.prog'), r = b.getBoundingClientRect();
+  lossDlg.style.setProperty('--x', Math.max(16, Math.min(r.left, innerWidth - 476)) + 'px');
+  lossDlg.style.setProperty('--y', Math.max(16, Math.min(r.bottom + 8, innerHeight - 420)) + 'px');  // on a low window it covers its button instead of getting tiny
+}
+function openLoss(kind) {
+  lossTab = kind; drawLoss(); placeLoss();
+  document.querySelectorAll('.pill').forEach(b => b.setAttribute('aria-expanded', b.dataset.act === kind));
+  lossDlg.showModal(); $('lossBody').focus({ preventScroll: true });
+}
+lossDlg.onclose = () => {
+  document.querySelectorAll('.pill').forEach(b => b.removeAttribute('aria-expanded'));
+  const back = document.querySelector(`.pill.${lossTab}`) || document.querySelector('.pill') || $('loadBtn');  // the header is redrawn when a card is ticked
+  if (!lossDlg.dataset.go) back.focus({ preventScroll: true });
+  delete lossDlg.dataset.go;
+};
+// a press outside closes it; dragging out of the panel doesn't
+let pressedOutside = false;
+lossDlg.addEventListener('pointerdown', e => { pressedOutside = e.target === lossDlg; });
+lossDlg.addEventListener('click', e => {
+  if ((e.target === lossDlg && pressedOutside) || e.target.closest('.lclose')) return lossDlg.close();
+  const tab = e.target.closest('[data-tab]'), go = e.target.closest('[data-go]');
+  if (tab) { lossTab = tab.dataset.tab; drawLoss(); document.querySelector(`[data-tab=${lossTab}]`).focus(); }
+  if (go) { lossDlg.dataset.go = 1; lossDlg.close(); shownSpot = go.dataset.go; goTo(SPOTS.find(s => s.id === shownSpot)); }
+});
+lossDlg.addEventListener('keydown', e => {
+  if (!e.target.matches('[data-tab]') || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  e.preventDefault(); document.querySelector('.ltabs [aria-selected=false]').click();
+});
+// a ticked card stays in the panel until it closes, so a wrong tick is easy to undo
+$('lossBody').addEventListener('change', e => {
+  ticks[e.target.dataset.card] = e.target.checked; store('gwentCardTicks', ticks);
+  render(); lossTabs();
+});
+addEventListener('resize', () => { if (lossDlg.open) placeLoss(); });
 
 // the list is rebuilt on every change: find the focused thing again afterwards, so the keyboard keeps its place
 function listFocus() {
