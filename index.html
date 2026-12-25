@@ -1344,10 +1344,10 @@ const RULE_FACTS = [...new Set([...Object.values(RULES).flatMap(r => [...(r.lost
 const TILE = 'tiles/';
 const NATIVE = 4;  // highest zoom stored in R2; deeper zooms upscale these tiles
 const MAPS = {
-  w: { name:'White Orchard', path:'white_orchard', simple:false, sw:[-85,-180], ne:[0,45], center:[-65,-65], zoom:3 },
-  v: { name:'Velen / Novigrad', path:'hos_velen', simple:true, sw:[0,0], ne:[256,224], center:[128,112], zoom:2 },
-  s: { name:'Skellige', path:'skellige', simple:false, sw:[-85.05,-180], ne:[79.3,135], center:[-35,-10], zoom:3 },
-  t: { name:'Toussaint', path:'toussaint', simple:true, sw:[0,0], ne:[144,144], center:[64,58], zoom:3 },
+  w: { name:'White Orchard', path:'white_orchard', simple:false, sw:[-85,-180], ne:[0,45] },
+  v: { name:'Velen / Novigrad', path:'hos_velen', simple:true, sw:[0,0], ne:[256,224] },
+  s: { name:'Skellige', path:'skellige', simple:false, sw:[-85.05,-180], ne:[79.3,135] },
+  t: { name:'Toussaint', path:'toussaint', simple:true, sw:[0,0], ne:[144,144] },
 };
 const OFFMAP = {
   w: '',
@@ -1645,19 +1645,51 @@ if (canOffline) {
   }).catch(() => { $('offline').innerHTML = ''; });  // no offline support here: hide the button
 }
 
-new ResizeObserver(() => map && map.invalidateSize()).observe($('map'));
+// the furthest zoom-out is the zoom at which the whole region just fits the map area, whatever the screen size
+const GwentMap = L.Map.extend({
+  _limitZoom(z) {  // that zoom is rarely a multiple of zoomSnap: let the map rest on it too
+    const snapped = L.Map.prototype._limitZoom.call(this, z), min = this.getMinZoom();
+    return Math.abs(z - min) < Math.abs(z - snapped) ? min : snapped;
+  },
+});
+// these maps reach the edge of the projection, where Leaflet cuts coordinates off; allow room below them so they can be centred
+const MERCATOR = L.extend({}, L.CRS.EPSG3857, { projection: L.extend({}, L.Projection.SphericalMercator, { MAX_LATITUDE: 89.99 }) });
+const MARKER_ROOM = 40;  // a marker stands this many pixels above its place
+function fitMap(reset) {
+  const box = map.getSize();
+  if (!box.x || !box.y) return;
+  const M = MAPS[curMap], bounds = L.latLngBounds(M.sw, M.ne), whole = reset || map.getZoom() <= map.getMinZoom();
+  const nw = map.project(bounds.getNorthWest(), 0), se = map.project(bounds.getSouthEast(), 0), size = se.subtract(nw);
+  const top = Math.min(...SPOTS.filter(s => s.m === curMap && s.c).map(s => map.project(s.c, 0).y - nw.y));  // the highest place on the map
+  const scale = Math.min(box.x / size.x, box.y / size.y, Math.max(1, box.y - MARKER_ROOM) / (size.y - top));
+  const z = Math.min(map.getMaxZoom(), Math.log2(scale));
+  const above = Math.max(0, MARKER_ROOM - top * scale - Math.max(0, box.y - size.y * scale) / 2);  // move the map down when centring it would cut that marker off
+  const center = map.unproject(nw.add(se).divideBy(2).subtract([0, above / scale]), 0);
+  map.options.minZoom = z;  // not setMinZoom: it would animate there first
+  if (whole || map.getZoom() < z) map.setView(center, z, { animate: false });
+  map.fire('zoomlevelschange');  // updates the - button
+}
+new ResizeObserver(() => { if (map) { map.invalidateSize({ pan: false }); fitMap(); } }).observe($('map'));
 function ensureMap(k) {
   if (curMap === k) return;
   if (map) map.remove();
   curMap = k;
   const M = MAPS[k], bounds = L.latLngBounds(M.sw, M.ne);
-  map = L.map('map', { attributionControl: false, zoomControl: false, crs: M.simple ? L.CRS.Simple : L.CRS.EPSG3857, minZoom:2, maxZoom:NATIVE + 2, maxBounds:bounds.pad(0.5), zoomSnap:0.5, doubleClickZoom:false });
+  map = new GwentMap('map', { attributionControl: false, zoomControl: false, crs: M.simple ? L.CRS.Simple : MERCATOR, maxZoom:NATIVE + 2, maxBounds:bounds.pad(0.5), zoomSnap:0.5, bounceAtZoomLimits:false, doubleClickZoom:false });
   L.control.zoom({ position: 'bottomright' }).addTo(map);
   map.on('dblclick', e => setGeralt(e.latlng));  // move Geralt by hand (drives Nearest)
-  const T = L.TileLayer.extend({ getTileUrl: c => tileUrl(M, c.x, c.y, c.z) });
-  new T('', { bounds, noWrap:true, maxNativeZoom:NATIVE, errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACw=' }).addTo(map);
+  const T = L.TileLayer.extend({
+    getTileUrl: c => tileUrl(M, c.x, c.y, c.z),
+    _initTile(tile) {  // one pixel of overlap, or lines show between the tiles at fractional zooms
+      L.TileLayer.prototype._initTile.call(this, tile);
+      const size = this.getTileSize(); tile.style.width = size.x + 1 + 'px'; tile.style.height = size.y + 1 + 'px'; tile.style.mixBlendMode = 'normal';  // Leaflet's own blending adds overlapping tiles up to a bright line
+    },
+  });
+  new T('', { bounds, noWrap:true, minNativeZoom:2, maxNativeZoom:NATIVE, errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACw=' }).addTo(map);
   L.control.attribution({ position: 'bottomleft', prefix: false }).addAttribution('Map: <a href="https://witcher3map.com/" target="_blank" rel="noopener">witcher3map.com</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA</a>)').addTo(map);
-  map.setView(M.center, M.zoom);
+  map.setView(bounds.getCenter(), 2);
+  fitMap(true);
+  map.on('zoomend', () => { if (map.getZoom() <= map.getMinZoom()) fitMap(true); });  // zoomed all the way out: show the whole map, not a shifted part
   map.on('popupopen', e => {
     const box = e.popup.getElement(), cb = box.querySelector('input[data-id]'), content = box.querySelector('.leaflet-popup-content');
     content.tabIndex = -1; if (document.activeElement && document.activeElement.closest('.leaflet-marker-icon')) content.focus({ preventScroll: true });
@@ -1746,7 +1778,7 @@ function focusSpots(spots, popup) {
   if (!spots.length) return;
   const m = spots[0].m;
   if (curMap !== m) { ensureMap(m); drawMarkers(); }
-  const z = 3.5;  // close enough to see the town, far enough to see the region around it
+  const z = Math.max(3.5, map.getMinZoom());  // close enough to see the town, far enough to see the region around it
   if (spots.length === 1) map.flyTo(spots[0].c, z, { duration: .6 });
   else map.flyToBounds(L.latLngBounds(spots.map(s => s.c)), { padding: [80, 80], maxZoom: z, duration: .6 });
   if (popup) map.once('moveend', () => openSpot(spots[0].id));
