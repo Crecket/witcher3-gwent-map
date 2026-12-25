@@ -111,14 +111,6 @@
     "note": "Madman Lugos is dead. His Katakan card is in a locker at Kaer Muire.",
     "until": "Before Battle Preparations, where he can die"
   },
-  "x-siegemaster": {
-    "lost": [
-      "chapter1_reached_nml"
-    ],
-    "why": "Added at the start of q101 (quests/part_1), when Geralt arrives in Velen from Vizima. There is no way back to the palace.",
-    "until": "Before you leave Vizima for Velen",
-    "gone": "You left Vizima for Velen, and there's no way back to the palace."
-  },
   "v-hilbert": {
     "moved": [
       "q603_auction_done"

@@ -1481,8 +1481,9 @@
   "cards": [
    "Foltest: The Siegemaster"
   ],
-  "note": "Prologue only: play him in the palace garden at Vizima before you leave for Velen. There is no way back to Vizima, so the card is gone after that.",
-  "missable": true
+  "note": "He sits in the palace garden. If you left for Velen without beating him, you can play him when you are back at the palace: the story brings you there during Ugly Baby, and again in Blood on the Battlefield if you take Ciri to Emhyr.",
+  "unsure": "Guides disagree on whether you can also fast travel to the palace, and on how late in the story he is still there, so beating him in the prologue is safest.",
+  "missable": false
  },
  {
   "id": "x-bruxa-bw",
