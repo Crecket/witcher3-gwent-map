@@ -78,6 +78,10 @@
   .sw input:checked + i::after { transform:translateX(14px); background:var(--gold); }
   .sw input:checked ~ b { color:var(--text); }
   .sw b { font-weight:400; }
+  .orow { position:relative; }
+  .swtip { position:absolute; z-index:20; top:calc(100% + 6px); left:0; right:0; padding:9px 12px; background:#1d1813; color:var(--text); border:1px solid #6b5a3a; border-radius:6px; box-shadow:0 4px 12px rgba(0,0,0,.6); font-size:13px; line-height:1.45; visibility:hidden; opacity:0; pointer-events:none; }
+  .sw:has(:focus-visible) + .swtip { visibility:visible; opacity:1; }
+  @media (hover:hover) { .sw:hover + .swtip { visibility:visible; opacity:1; transition:opacity .12s .2s, visibility 0s .2s; } }
   .mini-i { width:24px; height:24px; padding:0; border-radius:50%; border:1px solid #8a7d66; background:none; color:var(--dim); font:700 12px/22px Georgia, serif; cursor:pointer; flex:none; }
   .mini-i:hover, .mini-i[aria-expanded=true] { border-color:var(--gold); color:var(--gold); }
   .otip { font-size:13px; color:var(--soft); border-top:1px solid var(--line); padding-top:7px; }
@@ -272,9 +276,9 @@
       <nav class="tabs" id="views" aria-label="Region"></nav>
       <div class="opts">
         <div class="orow">
-          <label class="sw" title="Show the players who give one random card the first time you beat them, and which of them you have beaten"><input type="checkbox" id="optGeneric"><i></i><b>Track random cards</b></label>
-          <label class="sw" title="Include Hearts of Stone and Blood and Wine cards and places"><input type="checkbox" id="optDlc" checked><i></i><b>Expansions</b></label>
-          <label class="sw" title="Hide cards you own and places you've finished"><input type="checkbox" id="optHideDone"><i></i><b>Hide owned</b></label>
+          <label class="sw"><input type="checkbox" id="optGeneric" aria-describedby="optGenericTip"><i></i><b>Track random cards</b></label><span class="swtip" id="optGenericTip" role="tooltip">Many cards have no fixed place: you only get them as a random reward, one for each ordinary player you beat for the first time. This shows those players on the map as grey markers. Load your save to see who you've already beaten.</span>
+          <label class="sw"><input type="checkbox" id="optDlc" aria-describedby="optDlcTip" checked><i></i><b>Expansions</b></label><span class="swtip" id="optDlcTip" role="tooltip">Shows cards and places from Hearts of Stone and Blood and Wine. You don't need them for Collect 'Em All.</span>
+          <label class="sw"><input type="checkbox" id="optHideDone" aria-describedby="optHideDoneTip"><i></i><b>Hide owned</b></label><span class="swtip" id="optHideDoneTip" role="tooltip">Hides cards you own, places you've finished and players with no card left for you, so only what you still need is shown.</span>
         </div>
         <div class="orow">
           <span class="ogrp" id="viewGrp"><span class="olab">View</span><span class="seg" id="mode" role="group" aria-label="View"><button data-m="grid" title="Card pictures">▦ Cards</button><button data-m="list" title="Compact list">☰ List</button></span></span>
