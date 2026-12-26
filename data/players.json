@@ -27,7 +27,7 @@
  {"n":"Blacksmith, Arinbjorn","t":["arinbjorn_blacksmith_01"],"m":"s","c":[-39.404,-63.487]},
  {"n":"Blacksmith","t":["ferlund_blacksmith_01"],"m":"s","c":[-37.165,-31.814]},
  {"n":"Trader","t":["ferlund_trader_01"],"m":"s","c":[-37.584,-29.837]},
- {"n":"Herbalist, Kaer Trolde Harbor","t":["kaer_trolde_herbalist_01"],"m":"s","c":[-5.997,-34.407]},
+ {"n":"Herbalist, Kaer Trolde Harbor","t":["kaer_trolde_herbalist_01"],"m":"s","c":[-5.997,-34.407],"note":"A man in the village, a little above the docks. From 05:00 to 20:00 he stands talking to two villagers. At night he sits about 10 metres further east, smoking a pipe."},
  {"n":"Village trader","t":["toderas_village_trader_01"],"m":"v","c":[188.308,101.458]},
  {"n":"Shopkeeper","t":["novigrad_citizen_district_shopkeeper_01"],"m":"v","c":[212.156,96.172]},
  {"n":"Quartermaster, Temerian Partisan Hideout","t":["roches_camp_quartermaster_01"],"m":"v","c":[178.098,175.957]},

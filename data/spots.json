@@ -818,12 +818,18 @@
    "Leshen",
    "Emhyr var Emreis: The White Flame"
   ],
-  "note": "Starts Gwent: Skellige Style. Win Leshen. Finishing the quest gives The White Flame: beat Sjusta and Madman Lugos, or get their cards.",
+  "note": "Part of Gwent: Skellige Style. The game shows no marker for him until he can be played. Later main quests take him elsewhere for a while. Win Leshen. Finishing the quest gives The White Flame: beat Sjusta and Madman Lugos, or get their cards.",
   "needs": [
    {
-    "t": "Start Gwent: Skellige Style (after Echoes of the Past)",
+    "t": "Start Gwent: Skellige Style (notice in Kaer Trolde Harbor, or talk to Ermion)",
     "facts": [
      "cg_mousesack_discovered"
+    ]
+   },
+   {
+    "t": "Finish Echoes of the Past in the main story",
+    "facts": [
+     "q203_cataclysm_complete"
     ]
    }
   ]

@@ -1038,7 +1038,7 @@ function drawMarkers() {
     const p = g.p || [], beaten = allBeaten(g), name = g.t;
     if (hideDone && beaten) continue;
     const mk = marker(g.c, 'player', null, beaten).bindPopup(`<h2>${esc(name)}</h2>${p.length ? '<div class="pp">Gwent player</div>' : ''}<div class="pn">One random card the first time you win.</div>`
-      + needsList(p.map(x => beatenRow(x, p.length > 1 ? x.n + ': ' : ''))) + p.map(sharedNote).join('') + (p.length || !SAVE ? '' : '<div class="pn">Your save doesn\'t show if you have beaten this player.</div>'))
+      + needsList(p.map(x => beatenRow(x, p.length > 1 ? x.n + ': ' : ''))) + p.map(sharedNote).join('') + p.filter(x => x.note).map(x => `<div class="pn">${esc(x.note)}</div>`).join('') + (p.length || !SAVE ? '' : '<div class="pn">Your save doesn\'t show if you have beaten this player.</div>'))
       .addTo(layer);
     mk.spotId = g.id; mk.getElement().setAttribute('aria-label', name + (beaten ? ', beaten' : ''));
   }

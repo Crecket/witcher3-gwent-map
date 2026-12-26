@@ -27,10 +27,10 @@ for (const x of rj('data/witcher3map-markers.json')) {
   }
 }
 // --- players the save can tell apart (data/players.json): on a witcher3map marker, or a marker of their own ---
-for (const { m, c, n, facts, shared } of loadPlayers().filter((p) => !p.spot)) {
+for (const { m, c, n, facts, shared, note } of loadPlayers().filter((p) => !p.spot)) {
   let g = generic[m].find((x) => x.c[0] === c[0] && x.c[1] === c[1]);
   if (!g) generic[m].push(g = { c });
-  (g.p ??= []).push({ n, facts, shared });
+  (g.p ??= []).push({ n, facts, shared, note });
 }
 
 // --- one entry per card type: name, faction (or Leader), expansion, art, and the collection indices that count ---

@@ -394,7 +394,7 @@ Random pool only.
 Random pool only.
 
 ### Leshen
-Won from Ermion (Mousesack) at Gedyneith, the first opponent of Gwent: Skellige Style (unlocks on `cg_mousesack_discovered`, after Echoes of the Past per the wiki). No loss condition.
+Won from Ermion (Mousesack) at Gedyneith, the first opponent of Gwent: Skellige Style (started by `cg_mousesack_discovered`, which the notice in Kaer Trolde Harbor also sets, so that fact alone doesn't mean he can be played). He gets his standing place `mousesack_skellige_default` at the end of Echoes of the Past (`q203_cataclysm`, fact `q203_cataclysm_complete`); before that he only appears in story scenes. A save with the first fact and not the second had the objective without a map marker. The marker coming back after Echoes of the Past was not seen in the game. Later main quests move him for a while (story phases in `mousesack.w2comm`). No loss condition.
 
 ### Forktail
 Random pool only.
@@ -625,6 +625,8 @@ The `warn` stages in `missables.json` were checked by replaying the facts of sav
 `data/players.json` lists the gwent players a save can tell apart. `t` holds the merchant tags the game passes to `GiveMerchantRandomGwintCardToPlayerQuest` or `GiveSpecificGwentCardViaMerchantQuest` (from `nml_`, `novigrad_` and `skellige_shops_and_craftsmen`, `cg700_gwent_players`, `ep1_additional_game_elements`, `bob_shops_and_craftsmen` .w2phase); the first win sets `merchant_card_<tag>_card_already_given`. Positions come from two places that agree within a few metres: the layer the game has for each shopkeeper (`levels\<world>\gameplay\...\<tag>.w2l` in `world_<world>_startup.bundle`, first entity's `transform`), and the `CachedShopkeeperDataTag` / `CachedShopkeeperDataPosition` pairs in saves. Most witcher3map markers were 2 to 13 m away (the citizens' district smith 17 m, the Larvik innkeep 19 m, from a save only); players without a marker got one from that position.
 
 `shared`: the wins against the smiths in Larvik and Fyresdal call the reward with the tag `baron_quartermaster_01` (`skellige_shops_and_craftsmen`), as does `barons_keep_armorer_01` (`nml_shops_and_craftsmen`), who despite his name is the rescued armorer at Pete's Landing (action point `barons_keep_armorer_01_ap` in `poppystone_armorer.w2l`, shop `_store__Poppystone_Armorer`). They all set the Crow's Perch quartermaster's fact, so only the first of them gives a card.
+
+The herbalist of Kaer Trolde Harbor (`kaer_trolde_herbalist_01`) comes from `skellige_kaertrolde_village.spawntree`: 05:00 to 20:00 in a scene with two villagers (`kt_village_herbalist`), 20:00 to 05:00 at `kt_village_herbalist_night`, 8 m further east. Neither entry has a condition, and The Nithing (`mq2030`) is about another woman. One player could not find him; why is not known. The optional `note` of an entry is shown in its popup.
 
 Toussaint has no random players: `GiveMerchantRandomGwintCardToPlayerQuest` is never called in `bob.bundle`. None is known in White Orchard either.
 
