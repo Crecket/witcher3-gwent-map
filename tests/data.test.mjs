@@ -37,6 +37,16 @@ test('player tags are used once', () => {
   assert.equal(new Set(tags).size, tags.length);
 });
 
+test("ordinary players' hours cover the day once, and a night place says where it is", () => {
+  for (const p of loadPlayers()) {
+    const [day, night, ...rest] = p.at ?? [], who = p.n ?? p.spot;
+    assert.equal(rest.length, 0, who);
+    if (day?.h) assert.ok(day.h[0] < day.h[1], who);
+    if (night) { assert.deepEqual(night.h, [day.h[1], day.h[0]], who); assert.ok(night.t && night.c && day.c, who); }
+    if (p.away) assert.ok(p.away.c && p.away.label && p.away.t && p.away.unless.length, who);
+  }
+});
+
 test('Thaler: warned before the Isle of Mists until A Deadly Plot is done', () => {
   const r = rules['v-thaler'];
   assert.equal(dueWarning(r, { q401_started: 1 }).now, undefined);

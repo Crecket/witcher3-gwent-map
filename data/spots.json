@@ -76,7 +76,7 @@
   "note": "A boy in Midcopse. Part of Gwent: Velen Players.",
   "needs": [
    {
-    "t": "Beat the Boatwright or the Old Sage",
+    "t": "Beat the Boatwright (in Oreton) or the Old Sage (in Benek) at gwent",
     "cards": [
      "Letho of Gulet",
      "Crone: Weavess"
@@ -100,7 +100,7 @@
   "note": "Part of Gwent: Velen Players.",
   "needs": [
    {
-    "t": "Beat the Bloody Baron (or find his notes)",
+    "t": "Beat the Bloody Baron at gwent in Crow's Perch (or find his notes)",
     "cards": [
      "Sigismund Dijkstra"
     ]
@@ -124,7 +124,7 @@
   "note": "Part of Gwent: Velen Players. Destroyer of Worlds comes once you have beaten him, the Boatwright and Haddy.",
   "needs": [
    {
-    "t": "Beat the Bloody Baron (or find his notes)",
+    "t": "Beat the Bloody Baron at gwent in Crow's Perch (or find his notes)",
     "cards": [
      "Sigismund Dijkstra"
     ]
@@ -171,7 +171,7 @@
   "note": "Part of Gwent: Playing Innkeeps. Win Yennefer and buy the rest.",
   "needs": [
    {
-    "t": "Hear about Stjepan (notice in Whitebridge) or meet him",
+    "t": "Hear about Stjepan (notice in Whitebridge) or meet him at The Alchemy in Oxenfurt",
     "facts": [
      "cg_stjepan_discovered",
      "q001_talked_about_stjepan"
@@ -216,7 +216,7 @@
   "note": "Starts Gwent: Big City Players. Win Vesemir. Finishing the quest gives The Beautiful. If Dijkstra can no longer be played, you get The Beautiful and his card after you beat Marquise Serenity.",
   "needs": [
    {
-    "t": "Start Gwent: Big City Players (notice in the Harbor district, or talk to Vimme)",
+    "t": "Start Gwent: Big City Players (notice in the Harbor district, or talk to Vimme Vivaldi)",
     "facts": [
      "cg_vimme_vivaldi_discovered"
     ]
@@ -243,7 +243,7 @@
   "note": "Part of Gwent: Big City Players. Win Morvran Voorhis and buy the rest.",
   "needs": [
    {
-    "t": "Beat Vimme Vivaldi",
+    "t": "Beat Vimme Vivaldi at gwent, in his bank on Hierarch Square in Novigrad",
     "cards": [
      "Vesemir"
     ]
@@ -297,19 +297,19 @@
   "missable": true,
   "needs": [
    {
-    "t": "Beat Vimme Vivaldi",
+    "t": "Beat Vimme Vivaldi at gwent, in his bank on Hierarch Square in Novigrad",
     "cards": [
      "Vesemir"
     ]
    },
    {
-    "t": "Beat Marquise Serenity",
+    "t": "Beat Marquise Serenity at gwent, at the Passiflora in Novigrad",
     "cards": [
      "Morvran Voorhis"
     ]
    },
    {
-    "t": "Meet Dijkstra in the story",
+    "t": "Meet Sigismund Dijkstra at his bathhouse in Novigrad, in the main story",
     "facts": [
      "dijkstra_met"
     ]
@@ -397,7 +397,7 @@
   "missable": true,
   "needs": [
    {
-    "t": "Beat Zoltan",
+    "t": "Beat Zoltan Chivay at gwent, at Rosemary and Thyme in Novigrad",
     "cards": [
      "Eithné"
     ]
@@ -421,7 +421,7 @@
   "missable": true,
   "needs": [
    {
-    "t": "Beat Roche in Gwent: Old Pals, and Thaler too if you finished A Deadly Plot",
+    "t": "Beat Vernon Roche at gwent (Gwent: Old Pals), and Thaler too if you finished A Deadly Plot",
     "facts": [
      "cg300_lambert_unlocked"
     ]
@@ -487,7 +487,7 @@
   "unsure": "Guides say you can't return to the card master once you go back to Triss. Play all three games before you sit on the bench with her.",
   "needs": [
    {
-    "t": "Finish Count Reuven's Treasure, then talk to Triss",
+    "t": "Finish Count Reuven's Treasure, then talk to Triss Merigold",
     "facts": [
      "q303_completed",
      "sq301_started"
@@ -864,7 +864,7 @@
   "note": "Part of Gwent: Skellige Style.",
   "needs": [
    {
-    "t": "Beat Ermion",
+    "t": "Beat Ermion at gwent, at Gedyneith on Ard Skellig",
     "cards": [
      "Leshen"
     ]
@@ -888,7 +888,7 @@
   "missable": true,
   "needs": [
    {
-    "t": "Beat Ermion",
+    "t": "Beat Ermion at gwent, at Gedyneith on Ard Skellig",
     "cards": [
      "Leshen"
     ]
@@ -911,7 +911,7 @@
   "note": "Part of Gwent: Skellige Style.",
   "needs": [
    {
-    "t": "Beat Crach an Craite (or get Draug when the battle at Kaer Trolde starts)",
+    "t": "Beat Crach an Craite at gwent, at Kaer Trolde (or get Draug when the battle at Kaer Trolde starts)",
     "cards": [
      "Draug"
     ]
@@ -935,7 +935,7 @@
   "missable": true,
   "needs": [
    {
-    "t": "Beat Gremist",
+    "t": "Beat Gremist the druid at gwent, just north of Gedyneith on Ard Skellig",
     "cards": [
      "Mysterious Elf"
     ]

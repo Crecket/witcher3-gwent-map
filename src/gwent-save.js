@@ -179,12 +179,33 @@
     return { world: m ? m[1] : world, path: world, x: pos.x, y: pos.y, z: pos.z };
   }
 
+  // Returns the game clock at the moment of saving in hours (13.5 = 13:30), or null.
+  // Layout: BS timeManger > VL time GameTime [u8 0][u16 name m_seconds][u16 Int32][i32], seconds since the first midnight.
+  function readClock(buf) {
+    const body = bodyOf(buf);
+    const { list, table } = names(body);
+    const iTime = list.indexOf('time'), iType = list.indexOf('GameTime'), iSeconds = list.indexOf('m_seconds');
+    if (iTime <= 0 || iType <= 0 || iSeconds <= 0) return null;
+    const v = new DataView(body.buffer, body.byteOffset, body.byteLength);
+    for (let i = 0; i + 15 <= table; i++) {
+      if (body[i] !== 0x56 || body[i + 1] !== 0x4c || v.getUint16(i + 2, true) !== iTime || v.getUint16(i + 4, true) !== iType || v.getUint16(i + 7, true) !== iSeconds) continue;
+      const s = v.getInt32(i + 11, true);
+      return s < 0 ? null : s % 86400 / 3600;
+    }
+    return null;
+  }
+
+  // An ordinary player who is somewhere else for now (data/players.json `away`): that place, or null.
+  // With `facts` one of them has to be set; none of `unless` may be.
+  const awayNow = (p, facts) => p.away && (!p.away.facts || p.away.facts.some(x => facts[x])) && !(p.away.unless || []).some(x => facts[x]) ? p.away : null;
+  const awayFacts = p => p.away ? [...(p.away.facts || []), ...(p.away.unless || [])] : [];
+
   // What data/missables.json says about a place, given the save's facts.
   // ruleFacts: every fact a rule looks at. dueWarning: the first stage on the way to the deadline that this save has reached ({ t, now }), or null.
   const ruleFacts = r => [...(r.lost || []), ...(r.unless || []), ...(r.moved || []), ...(r.warn || []).flatMap(w => [...w.facts, ...(w.unless || [])])];
   const dueWarning = (r, facts) => (r.warn || []).find(w => w.facts.some(x => facts[x]) && !(w.unless || []).some(x => facts[x])) || null;
 
-  const api = { ruleFacts, dueWarning, readCollection, readFacts, findFact, names, decompress, readPlayerPosition };
+  const api = { ruleFacts, dueWarning, readCollection, readFacts, findFact, names, decompress, readPlayerPosition, readClock, awayNow, awayFacts };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.GwentSave = api;
 })(typeof window !== 'undefined' ? window : globalThis);

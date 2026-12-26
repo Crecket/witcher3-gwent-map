@@ -3,7 +3,7 @@ const u16 = (n) => { const b = Buffer.alloc(2); b.writeUInt16LE(n & 0xffff); ret
 const u32 = (n) => { const b = Buffer.alloc(4); b.writeUInt32LE(n >>> 0); return b; };
 const f32 = (n) => { const b = Buffer.alloc(4); b.writeFloatLE(n); return b; };
 const s = (t) => Buffer.from(t, 'latin1');
-const NAMES = ['cardIndex', 'numCopies', 'SBCollectionCard', 'SBLeaderCollectionCard', 'int', 'worldInfo', 'world', 'String', 'universe', 'Player', 'position', 'Vector', 'Float', 'X', 'Y', 'Z', 'W'];
+const NAMES = ['cardIndex', 'numCopies', 'SBCollectionCard', 'SBLeaderCollectionCard', 'int', 'worldInfo', 'world', 'String', 'universe', 'Player', 'position', 'Vector', 'Float', 'X', 'Y', 'Z', 'W', 'timeManger', 'time', 'GameTime', 'm_seconds', 'Int32'];
 const ix = (name) => u16(NAMES.indexOf(name) + 1);
 const intVar = (name, n) => [s('VL'), ix(name), ix('int'), u32(n)];
 
@@ -15,12 +15,14 @@ const place = ({ world, x, y, z }) => [
   ...[['X', x], ['Y', y], ['Z', z], ['W', 1]].flatMap(([k, n]) => [ix(k), ix('Float'), f32(n)]), Buffer.alloc(32),
 ];
 
+const gameTime = (seconds) => [s('BS'), ix('timeManger'), s('VL'), ix('time'), ix('GameTime'), Buffer.from([0]), ix('m_seconds'), ix('Int32'), u32(seconds)];
+
 // Geralt's inventory: [name, quantity] per stack, 30 bytes each
 const item = ([name, n], names) => Buffer.concat([u16(names.indexOf(name) + 1), Buffer.from([1, 2, 15, 1, 1]), Buffer.alloc(6), u16(1), u16(2), u16(n), Buffer.from('000080bf', 'hex'), Buffer.alloc(7)]);
 
-export function body({ cards = [], facts = {}, at, items = [] } = {}) {
+export function body({ cards = [], facts = {}, at, clock, items = [] } = {}) {
   const names = [...NAMES, ...new Set(items.map(([n]) => n))];
-  return Buffer.concat([s('SAV3'), Buffer.alloc(12), ...cards.flatMap(card), Buffer.alloc(items.length && 2000), ...items.map((x) => item(x, names)), Buffer.alloc(items.length && 2000), ...Object.entries(facts).flatMap(fact), ...(at ? place(at) : []), Buffer.alloc(32),
+  return Buffer.concat([s('SAV3'), Buffer.alloc(12), ...cards.flatMap(card), Buffer.alloc(items.length && 2000), ...items.map((x) => item(x, names)), Buffer.alloc(items.length && 2000), ...Object.entries(facts).flatMap(fact), ...(at ? place(at) : []), ...(clock === undefined ? [] : gameTime(clock)), Buffer.alloc(32),
     s('MANU'), u32(names.length), u32(0), ...names.flatMap((n) => [Buffer.from([n.length]), s(n)])]);
 }
 

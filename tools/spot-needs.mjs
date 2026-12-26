@@ -20,7 +20,7 @@ export function loadSpots() {
   for (const p of players) if (p.spot && !all.some((s) => s.id === p.spot)) throw new Error(`players.json: no spot "${p.spot}"`);
   return all.map((spot) => {
     const p = players.find((x) => x.spot === spot.id);
-    const s = p ? { ...spot, player: { facts: p.facts, random: !!p.random, shared: p.shared } } : spot;
+    const s = p ? { ...spot, player: { facts: p.facts, random: !!p.random, shared: p.shared, at: p.at } } : spot;
     const r = regions[s.region ?? s.m];
     for (const n of s.needs ?? []) for (const c of n.for ?? []) if (!s.cards.includes(c)) throw new Error(`${s.id}: needs.for names "${c}", which is not one of its cards`);
     return r ? { ...s, needs: [{ ...r, region: true }, ...(s.needs ?? [])] } : s;

@@ -13,7 +13,8 @@ const QUESTS = ['Gwent: Velen Players', 'Family Matters', 'Return to Crookback B
   'Shock Therapy', 'Practicum in Advanced Alchemy', 'On Thin Ice', 'Battle Preparations', 'Gwent: To Everything - Turn, Turn, Tournament!',
   "Gwent: Never Fear, Skellige's Here", "Collect 'Em All", 'High Stakes', 'Ladies of the Wood', 'Hearts of Stone', 'Blood and Wine',
   'Gwent: Playing Thaler', 'The Great Escape', 'Pyres of Novigrad', 'Blindingly Obvious', 'The Battle of Kaer Morhen', "Dead Man's Party",
-  'Till Death Do You Part', "In Wolf's Clothing"];
+  'Till Death Do You Part', "In Wolf's Clothing", "Count Reuven's Treasure", 'Broken Flowers', 'A Poet Under Pressure', "Evil's Soft First Touches",
+  'Destination: Skellige', 'Envoys, Wineboys'];
 
 const terms = new Map(); // term -> candidate titles in order
 const add = (term, ...cands) => { term = term.trim(); if (term && !terms.has(term)) terms.set(term, cands.length ? cands : [term]); };
@@ -29,6 +30,7 @@ add('Circus troupe merchant (HoS)', 'Merchant (circus troupe)');
 add("Aldert Geert's body", 'Aldert Geert');
 add('Bloody Baron', 'Phillip Strenger', 'Philip Strenger');
 add('Ermion (Mousesack)', 'Ermion');
+for (const who of ['Ermion', 'Thaler', 'Triss Merigold']) add(who);  // named in steps (`needs`)
 for (const s of spots) {
   const who = s.t.replace(/ \(buy\)$/, '').trim();
   add(who, who, who.replace(/^(Innkeep|Merchant|Armorer|Herbalist|Blacksmith|Tailor|Butcher|Barber|Madame) /, ''));

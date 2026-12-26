@@ -13,7 +13,7 @@ import { newestSave } from './w3lib.mjs';
 import { loadPlayers, loadSpots, readData } from './spot-needs.mjs';
 
 const require = createRequire(import.meta.url);
-const { dueWarning, ruleFacts: factsOf, decompress, readCollection, readFacts, readPlayerPosition } = require('../src/gwent-save.js');
+const { dueWarning, ruleFacts: factsOf, decompress, readCollection, readFacts, readPlayerPosition, readClock, awayNow, awayFacts } = require('../src/gwent-save.js');
 const { toMap } = require('../src/game-coords.js');
 const HERE = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
@@ -26,8 +26,8 @@ const showDlc = argv.includes('--dlc');
 const rules = readData('missables.json');
 const spots = loadSpots(), players = loadPlayers();
 const starter = readData('starter-cards.json');
-const ruleFacts = [...new Set(['gwint_all_cards_collected', ...Object.entries(rules).flatMap(([id, r]) => id === '_about' ? [] : factsOf(r)), ...spots.flatMap(s => (s.needs || []).flatMap(n => n.facts || [])), ...players.flatMap(p => p.facts)])];
-let file, owned, facts, pos = null;
+const ruleFacts = [...new Set(['gwint_all_cards_collected', ...Object.entries(rules).flatMap(([id, r]) => id === '_about' ? [] : factsOf(r)), ...spots.flatMap(s => (s.needs || []).flatMap(n => n.facts || [])), ...players.flatMap(p => p.facts), 'bia_mod_detected', ...players.flatMap(awayFacts)])];
+let file, owned, facts, pos = null, clock = null;
 try {
   file = args[0] ?? newestSave();
   const body = decompress(fs.readFileSync(file));
@@ -35,6 +35,7 @@ try {
   facts = readFacts(body, ruleFacts);
   const p = readPlayerPosition(body);
   pos = p && toMap(p.world, p.x, p.y);
+  clock = readClock(body);
 } catch (e) {
   console.error(e.message);
   process.exit(1);
@@ -80,6 +81,9 @@ console.log(`Have ${have.length} of ${types.size} ${showDlc ? 'card types' : 'ba
 // one per fact: a few players share one in the game
 const ordinary = [...new Map(players.filter(p => !p.spot || p.random).map(p => [p.facts[0], p])).values()];
 console.log(`Ordinary players beaten: ${ordinary.filter(p => p.facts.some(f => facts[f])).length} of the ${ordinary.length} the save can tell apart (each gives one random card).\n`);
+// players who are held somewhere else for now
+const held = players.filter(p => awayNow(p, facts) && !p.facts.some(f => facts[f]));
+if (held.length) console.log('Not at their usual place yet\n' + held.map(p => `  ${p.n}: ${p.away.t}`).join('\n') + '\n');
 // a bug in game version 5.02: docs/card-sources.md, "Collect 'Em All"
 if (!facts.gwint_all_cards_collected && cards.every(c => !c.collect || ownedNorm.has(norm(c.name)))) console.log("Every card for Collect 'Em All is owned. If the quest is still active, that is a bug in game version 5.02, not a missing card; on PC \"Fix my save\" on https://gwentm.app/ repairs a copy of the save, or a mod can fix it (nexusmods.com/witcher3/mods/13133 or nexusmods.com/witcher3/mods/11260).\n");
 // missable places whose deadline this save is close to, most urgent first
@@ -110,5 +114,5 @@ if (missed.length) {
 const js = path.join(HERE, 'public', 'missing.js');
 // expansion cards too, with or without --dlc: the page has its own Expansions switch
 const ownedNames = [...new Set(cards.filter(c => c.dlc !== 'bonus' && owned[c.index]).map(c => c.name))].sort();
-fs.writeFileSync(js, 'window.GWENT_SAVE = ' + JSON.stringify({ save, date: when, time: Math.floor(d.getTime()), have: ownedNames, facts, factList: ruleFacts, pos }) + ';\n');
+fs.writeFileSync(js, 'window.GWENT_SAVE = ' + JSON.stringify({ save, date: when, time: Math.floor(d.getTime()), have: ownedNames, facts, factList: ruleFacts, pos, clock }) + ';\n');
 console.log(`Map data updated: ${js}`);
