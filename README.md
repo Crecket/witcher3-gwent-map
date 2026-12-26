@@ -4,6 +4,8 @@ The easiest way to find and collect every gwent card in The Witcher 3, Hearts of
 
 **Open the map: https://gwentm.app/**
 
+![The Skellige map with a save loaded: 95 of 180 cards owned, gold markers where cards are still missing, and the nearest places listed beside the map](docs/screenshot.webp)
+
 ## Features
 
 - **Maps** of White Orchard, Velen and Novigrad, Skellige and Toussaint, with every quest opponent, tournament and shop that gives a specific card.
@@ -32,7 +34,7 @@ Then open http://localhost:8000. The map background stays empty until you have t
 
 ## More
 
-- [CONTRIBUTING.md](.github/CONTRIBUTING.md): how to correct a card or change the page.
+- [CONTRIBUTING.md](.github/CONTRIBUTING.md): how to correct a card or change the page. [Report a wrong card](https://github.com/Crecket/witcher3-gwent-map/issues/new/choose).
 - [docs/card-sources.md](docs/card-sources.md): where every card comes from and when it can be missed, with sources.
 - [AGENTS.md](AGENTS.md): technical notes on the files, the save format and deploying, also used by coding agents.
 

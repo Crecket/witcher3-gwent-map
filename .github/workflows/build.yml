@@ -16,6 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - run: npm test
       - run: npm run build
       - name: Check that the built files are committed
         run: git diff --exit-code --stat -- public/index.html public/sw.js

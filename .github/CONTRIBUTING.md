@@ -1,6 +1,6 @@
 # Contributing
 
-Corrections to card locations and unlock conditions are as welcome as code. [Open an issue](https://github.com/Crecket/witcher3-gwent-map/issues) or send a pull request.
+Corrections to card locations and unlock conditions are as welcome as code. [Open an issue](https://github.com/Crecket/witcher3-gwent-map/issues/new/choose) or send a pull request.
 
 ## Report a wrong card
 
@@ -28,8 +28,9 @@ The tiles are not in git. `npm run fetch-tiles` downloads them, but only with a 
 
 1. Edit the files in `src/` or `data/`. Never edit `public/index.html` or `public/sw.js`: they are built.
 2. Run `npm run build`.
-3. Look at the result in the browser, with and without a save loaded. There are no automated tests.
-4. Commit the rebuilt `public/index.html` and `public/sw.js` together with your change.
+3. Look at the result in the browser, with and without a save loaded.
+4. Run `npm test`. It checks the save reader and the data files, and needs no save of your own.
+5. Commit the rebuilt `public/index.html` and `public/sw.js` together with your change.
 
 ### Card sources
 

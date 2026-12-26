@@ -1,0 +1,41 @@
+name: Wrong or missing card
+description: A card, place or warning on the map doesn't match your game
+title: "Card: "
+body:
+  - type: input
+    id: card
+    attributes:
+      label: Card and place
+      placeholder: Cow, barn in Brunwich
+    validations:
+      required: true
+  - type: textarea
+    id: map
+    attributes:
+      label: What does the map say?
+    validations:
+      required: true
+  - type: textarea
+    id: game
+    attributes:
+      label: What happened in your game?
+      description: What you saw, and anything that was in the way, such as a closed door or a person who wasn't there.
+    validations:
+      required: true
+  - type: input
+    id: quest
+    attributes:
+      label: Where are you in the story?
+      description: The main quest you are on, and any side quest at that place.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Game version and mods
+      placeholder: PC, 4.04, no mods
+  - type: textarea
+    id: save
+    attributes:
+      label: Save file (optional, but it helps most)
+      description: Zip a .sav from that moment and drop it here. Anyone can download what you attach.

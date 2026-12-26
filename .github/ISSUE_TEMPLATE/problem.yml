@@ -1,0 +1,17 @@
+name: Problem with the site
+description: Something on the page doesn't work or looks wrong
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What went wrong?
+      description: What you did, what you expected and what happened. A screenshot helps.
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Chrome on Windows
+    validations:
+      required: true
