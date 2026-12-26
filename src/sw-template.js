@@ -36,6 +36,7 @@ self.addEventListener('fetch', e => {
       return e.respondWith(cacheFirst(TILES, req).catch(() => new Response('', { status: 504 })));
     if (url.pathname.includes('/cards/'))
       return e.respondWith(cacheFirst(ART, req).catch(() => new Response('', { status: 504 })));
+    if (url.pathname.endsWith('/version.json')) return;  // the page asks for the live version
     if (url.pathname.endsWith('/missing.js'))  // local save summary from tools/check-save.mjs; optional
       return e.respondWith(fetch(req).catch(() => new Response('', { headers: { 'Content-Type': 'text/javascript' } })));
     if (req.mode === 'navigate')

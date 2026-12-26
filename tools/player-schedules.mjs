@@ -94,7 +94,7 @@ function schedules(files) {
         for (let k = c.parent || up[c.i], n = 0; k && n < 30; n++) {
           const a = r.ch[k - 1];
           if (a.cls === 'CSpawnTreeTimetableEntry' && (a.p.begin || a.p.end)) hours.push(`${clock(a.p.begin?.m_seconds ?? 0)}-${clock(a.p.end?.m_seconds ?? 0)}`);
-          for (const q of (a.p.conditions || []).map(at)) if (q) cond.push(q.p.fact ? [q.p.fact, ...(q.p.operator || q.p.compare ? [compare[q.p.operator || q.p.compare] ?? q.p.operator ?? q.p.compare, q.p.factValue ?? q.p.value ?? 0] : ['(comparison left at the default)'])].join(' ') : q.cls);
+          for (const q of (a.p.conditions || []).map(at)) if (q) cond.push(q.p.fact ? [q.p.fact, ...(q.p.operator || q.p.compare ? [compare[q.p.operator || q.p.compare] ?? q.p.operator ?? q.p.compare, q.p.factValue ?? q.p.value ?? 0] : ['=', q.p.factValue ?? q.p.value ?? 0])].join(' ') : q.cls);  // the script's default is EO_Equal and 0 (encounterConditions.ws)
           k = a.parent || up[a.i];
         }
         (out[t] ??= []).push({ file: f, hours: hours.join(' and ') || 'always', ...(cond.length && { if: cond }), points: [...ap] });

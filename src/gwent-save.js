@@ -197,14 +197,16 @@
 
   // An ordinary player who is somewhere else for now (data/players.json `away`): that place, or null once a fact in `unless` is set.
   const awayNow = (p, facts) => p.away && !p.away.unless.some(x => facts[x]) ? p.away : null;
-  const awayFacts = p => p.away ? p.away.unless : [];
+  // One who leaves for good (`leaves`): true once a fact in it is set.
+  const hasLeft = (p, facts) => !!p.leaves && p.leaves.facts.some(x => facts[x]);
+  const awayFacts = p => [...(p.away ? p.away.unless : []), ...(p.leaves ? p.leaves.facts : [])];
 
   // What data/missables.json says about a place, given the save's facts.
   // ruleFacts: every fact a rule looks at. dueWarning: the first stage on the way to the deadline that this save has reached ({ t, now }), or null.
   const ruleFacts = r => [...(r.lost || []), ...(r.unless || []), ...(r.moved || []), ...(r.warn || []).flatMap(w => [...w.facts, ...(w.unless || [])])];
   const dueWarning = (r, facts) => (r.warn || []).find(w => w.facts.some(x => facts[x]) && !(w.unless || []).some(x => facts[x])) || null;
 
-  const api = { ruleFacts, dueWarning, readCollection, readFacts, findFact, names, decompress, readPlayerPosition, readClock, awayNow, awayFacts };
+  const api = { ruleFacts, dueWarning, readCollection, readFacts, findFact, names, decompress, readPlayerPosition, readClock, awayNow, hasLeft, awayFacts };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.GwentSave = api;
 })(typeof window !== 'undefined' ? window : globalThis);

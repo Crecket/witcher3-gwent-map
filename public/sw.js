@@ -1,5 +1,5 @@
 // Service worker: keeps the app usable offline. build.mjs writes sw.js from this file with a fresh VERSION.
-const VERSION = '9a0871188f';
+const VERSION = 'b2c7858d1e';
 const APP = 'gwent-app-' + VERSION;       // the page itself, replaced on every build
 const ART = 'gwent-art-4';                // card pictures (kept across versions; the page removes replaced ones)
 const TILES = 'gwent-tiles';              // witcher3map tiles (kept across versions)
@@ -36,6 +36,7 @@ self.addEventListener('fetch', e => {
       return e.respondWith(cacheFirst(TILES, req).catch(() => new Response('', { status: 504 })));
     if (url.pathname.includes('/cards/'))
       return e.respondWith(cacheFirst(ART, req).catch(() => new Response('', { status: 504 })));
+    if (url.pathname.endsWith('/version.json')) return;  // the page asks for the live version
     if (url.pathname.endsWith('/missing.js'))  // local save summary from tools/check-save.mjs; optional
       return e.respondWith(fetch(req).catch(() => new Response('', { headers: { 'Content-Type': 'text/javascript' } })));
     if (req.mode === 'navigate')

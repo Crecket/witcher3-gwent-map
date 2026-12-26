@@ -10,3 +10,10 @@ test('every script in the built page can be parsed', () => {
   assert.ok(scripts.length >= 5);
   for (const code of scripts) assert.doesNotThrow(() => new vm.Script(code));
 });
+
+test('the page, its service worker and version.json carry the same version', () => {
+  const read = (f) => readFileSync(new URL('../public/' + f, import.meta.url), 'utf8');
+  const { version } = JSON.parse(read('version.json'));
+  assert.match(version, /^[0-9a-f]{10}$/);
+  for (const f of ['index.html', 'sw.js']) assert.ok(read(f).includes(`const VERSION = '${version}'`), f);
+});

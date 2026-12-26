@@ -20,8 +20,8 @@
    {"file":"gameplay/community/community_templates/no_mans_land/villages/crow_perch/nml_barons_castle.spawntree","hours":"21:00-05:00","if":["q107_baron_hanged_community < 1"],"points":["baron_quartermaster_01_ap_night"]}
   ],
   "barons_keep_armorer_01": [
-   {"file":"living_world/custom_events/nml/greyrocks/gr13_ferry_station_3/lw_gr13_villagers.spawntree","hours":"always","if":["lw_gr13_blacksmith_freed (comparison left at the default)"],"points":["barons_keep_armorer_01_ap"]},
    {"file":"living_world/custom_events/nml/greyrocks/gr13_ferry_station_3/lw_gr13_villagers.spawntree","hours":"always","if":["lw_gr13_blacksmith_freed < 1"],"points":["lw_gr13_blacksmith"]},
+   {"file":"living_world/custom_events/nml/greyrocks/gr13_ferry_station_3/lw_gr13_villagers.spawntree","hours":"always","if":["lw_gr13_blacksmith_freed = 1"],"points":["barons_keep_armorer_01_ap"]},
    {"file":"living_world/custom_events/nml/greyrocks/gr13_ferry_station_3/lw_gr13_villagers.spawntree","hours":"always","if":["lw_gr13_blacksmith_freed > 1"],"points":["barons_keep_armorer_01_ap"]}
   ],
   "blandare_merchant_01": [
@@ -45,14 +45,14 @@
    {"file":"dlc/ep1/data/gameplay/community/shops_and_craftsmen/circus_camp_merchant/circus_camp_merchant.w2comm","hours":"set by the quest that uses this spawn set","points":["circus_camp_merchant_ap"]}
   ],
   "dimun_smith_01": [
-   {"file":"gameplay/community/community_templates/skellige/villages/clan_dimun_village/faroe_dimun_village.spawntree","hours":"05:00-19:00","if":["q2038_fighting_gundar (comparison left at the default)"],"points":["dimun_smith_01_ap"]}
+   {"file":"gameplay/community/community_templates/skellige/villages/clan_dimun_village/faroe_dimun_village.spawntree","hours":"05:00-19:00","if":["q2038_fighting_gundar = 0"],"points":["dimun_smith_01_ap"]}
   ],
   "dimun_tavern_barkeep_01": [
    {"file":"gameplay/community/community_templates/skellige/int_unique/dimun_inn/faroe_dimun_inn.spawntree","hours":"05:00-20:00","points":["dimun_tavern_barkeep_01_ap"]},
    {"file":"gameplay/community/community_templates/skellige/int_unique/dimun_inn/faroe_dimun_inn.spawntree","hours":"20:00-05:00","points":["dimun_tavern_barkeep_01_ap_night"]}
   ],
   "dimun_trader_01": [
-   {"file":"gameplay/community/community_templates/skellige/villages/clan_dimun_village/faroe_dimun_village.spawntree","hours":"05:00-19:00","if":["q2038_fighting_gundar (comparison left at the default)"],"points":["dimun_trader_01_ap"]}
+   {"file":"gameplay/community/community_templates/skellige/villages/clan_dimun_village/faroe_dimun_village.spawntree","hours":"05:00-19:00","if":["q2038_fighting_gundar = 0"],"points":["dimun_trader_01_ap"]}
   ],
   "elihal": [
    {"file":"quests/secondary_npcs/community_files/elihal.w2comm","hours":"set by the quest that uses this spawn set","points":["default_elihal","q304_elihal_start"]}
@@ -168,7 +168,7 @@
    {"file":"gameplay/community/community_templates/novigrad/int_unique/pegleg_peggys_brothel/pegleg_peggys_brothel.spawntree","hours":"always","if":["q310_started >= 1"],"points":["novi_brothel_dist_pegleg_peggys_ap"]}
   ],
   "novi_crematory_alchemist_01": [
-   {"file":"gameplay/community/community_templates/novigrad/novigrad/suburbs/novigrad_suburbs_crematorium.spawntree","hours":"05:00-21:00","if":["q310_started (comparison left at the default)"],"points":["novi_crematory_alchemist_01_ap"]},
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/suburbs/novigrad_suburbs_crematorium.spawntree","hours":"05:00-21:00","if":["q310_started = 0"],"points":["novi_crematory_alchemist_01_ap"]},
    {"file":"gameplay/community/community_templates/novigrad/novigrad/suburbs/novigrad_suburbs_crematorium.spawntree","hours":"05:00-21:00","if":["q310_started >= 1"],"points":["novi_crematory_alchemist_01_ap"]}
   ],
   "novi_junk_seller": [
@@ -182,19 +182,21 @@
    {"file":"gameplay/community/community_templates/novigrad/novigrad/poor_district/novigrad_poor_district.spawntree","hours":"21:00-05:00","if":["q310_started >= 1"],"points":["novi_poor_dist_loan_shark_ap"]}
   ],
   "novi_rich_dist_general_store_01": [
-   {"file":"gameplay/community/community_templates/novigrad/novigrad/rich_district/novigrad_rich_district.spawntree","hours":"05:00-21:00","if":["q310_started (comparison left at the default)"],"points":["novi_rich_dist_general_store_01_ap"]},
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/rich_district/novigrad_rich_district.spawntree","hours":"05:00-21:00","if":["q310_started = 0"],"points":["novi_rich_dist_general_store_01_ap"]},
    {"file":"gameplay/community/community_templates/novigrad/novigrad/rich_district/novigrad_rich_district.spawntree","hours":"05:00-21:00","if":["q310_started >= 1"],"points":["novi_rich_dist_general_store_01_ap"]},
-   {"file":"gameplay/community/community_templates/novigrad/novigrad/rich_district/novigrad_rich_district.spawntree","hours":"21:00-05:00","if":["q310_started (comparison left at the default)"],"points":["novi_rich_dist_general_store_01_ap"]},
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/rich_district/novigrad_rich_district.spawntree","hours":"21:00-05:00","if":["q310_started = 0"],"points":["novi_rich_dist_general_store_01_ap"]},
    {"file":"gameplay/community/community_templates/novigrad/novigrad/rich_district/novigrad_rich_district.spawntree","hours":"21:00-05:00","if":["q310_started >= 1"],"points":["novi_rich_dist_general_store_01_ap"]}
   ],
   "novi_temple_dist_alchemist_01": [
-   {"file":"gameplay/community/community_templates/novigrad/novigrad/temple_district/novigrad_temple_district.spawntree","hours":"05:00-21:00","if":["q305_replacer (comparison left at the default)","mq3035_fdb_contact_met (comparison left at the default)","q305_block_for_replacer (comparison left at the default)","mq3035_fdb_contact_met (comparison left at the default)","q310_started (comparison left at the default)"],"points":["novi_temple_dist_alchemist_01_ap"]},
-   {"file":"gameplay/community/community_templates/novigrad/novigrad/temple_district/novigrad_temple_district.spawntree","hours":"05:00-21:00","if":["q305_replacer (comparison left at the default)","mq3035_fdb_contact_met (comparison left at the default)","q305_block_for_replacer (comparison left at the default)","mq3035_fdb_contact_met (comparison left at the default)","q310_started >= 1"],"points":["novi_temple_dist_alchemist_01_ap"]}
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/temple_district/novigrad_temple_district.spawntree","hours":"05:00-21:00","if":["q305_replacer = 0","mq3035_fdb_contact_met = 0","q305_block_for_replacer = 0","mq3035_fdb_contact_met = 0","q310_started = 0"],"points":["novi_temple_dist_alchemist_01_ap"]},
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/temple_district/novigrad_temple_district.spawntree","hours":"05:00-21:00","if":["q305_replacer = 0","mq3035_fdb_contact_met = 0","q305_block_for_replacer = 0","mq3035_fdb_contact_met = 0","q310_started >= 1"],"points":["novi_temple_dist_alchemist_01_ap"]}
   ],
   "novigrad_citizen_district_golden_sturgeon_inkeeper_01": [
-   {"file":"gameplay/community/community_templates/novigrad/int_unique/golden_sturgeon_inn/golden_sturgeon_inn.spawntree","hours":"05:00-21:00","if":["q310_sturgeon_dilemma (comparison left at the default)","q310_started (comparison left at the default)"],"points":["novi_golden_sturgeon_inn_01_ap"]},
+   {"file":"gameplay/community/community_templates/novigrad/int_unique/golden_sturgeon_inn/golden_sturgeon_inn.spawntree","hours":"05:00-21:00","if":["q310_sturgeon_dilemma = 0","q310_started = 0"],"points":["novi_golden_sturgeon_inn_01_ap"]},
+   {"file":"gameplay/community/community_templates/novigrad/int_unique/golden_sturgeon_inn/golden_sturgeon_inn.spawntree","hours":"05:00-21:00","if":["q310_sturgeon_dilemma = 0","q310_started = 1"],"points":["novi_golden_sturgeon_inn_01_ap"]},
    {"file":"gameplay/community/community_templates/novigrad/int_unique/golden_sturgeon_inn/golden_sturgeon_inn.spawntree","hours":"06:00-18:00","if":["q310_sturgeon_dilemma >= 1"],"points":["golden_310_man"]},
-   {"file":"gameplay/community/community_templates/novigrad/int_unique/golden_sturgeon_inn/golden_sturgeon_inn.spawntree","hours":"21:00-05:00","if":["q310_sturgeon_dilemma (comparison left at the default)","q310_started (comparison left at the default)"],"points":["novi_golden_sturgeon_inn_01_ap"]}
+   {"file":"gameplay/community/community_templates/novigrad/int_unique/golden_sturgeon_inn/golden_sturgeon_inn.spawntree","hours":"21:00-05:00","if":["q310_sturgeon_dilemma = 0","q310_started = 0"],"points":["novi_golden_sturgeon_inn_01_ap"]},
+   {"file":"gameplay/community/community_templates/novigrad/int_unique/golden_sturgeon_inn/golden_sturgeon_inn.spawntree","hours":"21:00-05:00","if":["q310_sturgeon_dilemma = 0","q310_started = 1"],"points":["novi_golden_sturgeon_inn_01_ap"]}
   ],
   "novigrad_citizen_district_regular_smith_01": [
    {"file":"gameplay/community/community_templates/novigrad/novigrad/citizen_district/novigrad_citizen_district.spawntree","hours":"05:00-21:00","if":["q310_started < 1"],"points":["novigrad_citizen_district_regular_smith_01_ap"]},
@@ -216,7 +218,7 @@
    {"file":"gameplay/community/community_templates/novigrad/novigrad/market/novigrad_fish_market.spawntree","hours":"05:00-21:00","if":["q310_started >= 1"],"points":["novigrad_market_trader_01_ap"]}
   ],
   "novigrad_market_trader_02": [
-   {"file":"gameplay/community/community_templates/novigrad/novigrad/harbour_district/novigrad_harbour_district.spawntree","hours":"05:00-21:00","if":["q310_started (comparison left at the default)"],"points":["novigrad_market_trader_02_ap"]},
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/harbour_district/novigrad_harbour_district.spawntree","hours":"05:00-21:00","if":["q310_started = 0"],"points":["novigrad_market_trader_02_ap"]},
    {"file":"gameplay/community/community_templates/novigrad/novigrad/harbour_district/novigrad_harbour_district.spawntree","hours":"05:00-21:00","if":["q310_started >= 1"],"points":["novigrad_market_trader_02_ap"]}
   ],
   "novigrad_market_trader_03": [
@@ -304,8 +306,8 @@
    {"file":"dlc/bob/data/quests/minor_quests/quest_files/cg700_card_game/spawnsets/cg700_gwent_players.w2comm","hours":"set by the quest that uses this spawn set","points":["shop_cammerlengo_ap_day","shop_09_ravello_herbalist_day","shop_12_tournament_meadows_armourer_ap","shop_13_tournament_meadows_blacksmith_ap","shop_14_tournament_meadows_barber_ap","shop_18_cocatrice_inn_innkeeper","shop_19_rafstmen_village_innkeeper_day","shop_19_rafstmen_village_innkeeper_night","shop_22_port_butcher_ap","shop_25_tournament_meadows_innkeper_day","trading_post_innkeeper_ap","shop_32_trappers_village_armourer_day","shop_37_city_west_innkeeper","shop_38_city_west_armourer_day","shop_38_city_west_armourer_night","shop_39_city_west_blacksmith_day","shop_39_city_west_blacksmith_night","shop_41_city_west_alchemist","shop_43_city_east_wine_merchant_day","shop_43_city_east_wine_merchant_night","shop_45_city_east_merchant_day","shop_45_city_east_merchant_night","shop_46_city_south_herbalist_day","shop_46_city_south_herbalist_night","shop_47_brothel_mom_ap"]}
   ],
   "snots_blacksmith_01": [
-   {"file":"gameplay/community/community_templates/no_mans_land/villages/crow_perch/nml_snots.spawntree","hours":"05:00-21:00","if":["sq104_fdb_done (comparison left at the default)"],"points":["snots_blacksmith_01_ap"]},
-   {"file":"gameplay/community/community_templates/no_mans_land/villages/crow_perch/nml_snots.spawntree","hours":"21:00-05:00","if":["sq104_fdb_done (comparison left at the default)"],"points":["snots_blacksmith_01_sleep_ap"]},
+   {"file":"gameplay/community/community_templates/no_mans_land/villages/crow_perch/nml_snots.spawntree","hours":"05:00-21:00","if":["sq104_fdb_done = 1"],"points":["snots_blacksmith_01_ap"]},
+   {"file":"gameplay/community/community_templates/no_mans_land/villages/crow_perch/nml_snots.spawntree","hours":"21:00-05:00","if":["sq104_fdb_done = 1"],"points":["snots_blacksmith_01_sleep_ap"]},
    {"file":"quests/sidequests/no_mans_land/quest_files/sq104_werewolf/spawnsets/sq104_villagers_blacksmith.w2comm","hours":"set by the quest that uses this spawn set","points":["sq104_blsmth_village","snots_blacksmith_01_ap_night","snots_blacksmith_01_ap"]}
   ],
   "snots_general_store_01": [
@@ -319,8 +321,8 @@
    {"file":"quests/secondary_npcs/community_files/master_blacksmith.w2comm","hours":"set by the quest that uses this spawn set","points":["sq108_ap_yoana_work","sq108_ap_joana_forge","sq108_ap_joana_armor_test","sq108_ap_joana_sad"]}
   ],
   "toderas_village_trader_01": [
-   {"file":"gameplay/community/community_templates/novigrad/novigrad/suburbs/novigrad_suburbs_housing.spawntree","hours":"05:00-21:00","if":["q310_started (comparison left at the default)"],"points":["toderas_village_trader_01"]},
-   {"file":"gameplay/community/community_templates/novigrad/novigrad/suburbs/novigrad_suburbs_housing.spawntree","hours":"05:00-21:00","if":["q310_started >= 1","q309_completed (comparison left at the default)"],"points":["toderas_village_trader_01"]},
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/suburbs/novigrad_suburbs_housing.spawntree","hours":"05:00-21:00","if":["q310_started = 0"],"points":["toderas_village_trader_01"]},
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/suburbs/novigrad_suburbs_housing.spawntree","hours":"05:00-21:00","if":["q310_started >= 1","q309_completed = 0"],"points":["toderas_village_trader_01"]},
    {"file":"gameplay/community/community_templates/novigrad/novigrad/suburbs/novigrad_suburbs_housing.spawntree","hours":"05:00-21:00","if":["q310_started >= 1","q309_completed >= 1"],"points":["toderas_village_trader_01"]}
   ],
   "tuiseach_armorer_01": [
@@ -335,7 +337,7 @@
    {"file":"gameplay/community/community_templates/skellige/villages/warrior_village/an_skellig_warrior_village.spawntree","hours":"20:00-05:00","points":["tuiseach_smith_01_night_ap"]}
   ],
   "whitebridge_general_store_01": [
-   {"file":"gameplay/community/community_templates/novigrad/oxenfurt/city/oxenfurt_city.spawntree","hours":"05:00-21:00","if":["mq1022_fdb_merchant (comparison left at the default)"],"points":["whitebridge_general_store_01_ap"]},
+   {"file":"gameplay/community/community_templates/novigrad/oxenfurt/city/oxenfurt_city.spawntree","hours":"05:00-21:00","if":["mq1022_fdb_merchant = 0"],"points":["whitebridge_general_store_01_ap"]},
    {"file":"gameplay/community/community_templates/novigrad/oxenfurt/city/oxenfurt_city.spawntree","hours":"05:00-21:00","points":["whitebridge_general_store_01_ap"]},
    {"file":"quests/minor_quests/no_mans_land/quest_files/mq1022_border_troll/spawnsets/mq1022_merchant.w2comm","hours":"set by the quest that uses this spawn set","points":["whitebridge_general_store_01_ap"]}
   ],

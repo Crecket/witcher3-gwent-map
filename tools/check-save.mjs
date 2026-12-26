@@ -13,7 +13,7 @@ import { newestSave } from './w3lib.mjs';
 import { loadPlayers, loadSpots, readData } from './spot-needs.mjs';
 
 const require = createRequire(import.meta.url);
-const { dueWarning, ruleFacts: factsOf, decompress, readCollection, readFacts, readPlayerPosition, readClock, awayNow, awayFacts } = require('../src/gwent-save.js');
+const { dueWarning, ruleFacts: factsOf, decompress, readCollection, readFacts, readPlayerPosition, readClock, awayNow, hasLeft, awayFacts } = require('../src/gwent-save.js');
 const { toMap } = require('../src/game-coords.js');
 const HERE = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
@@ -81,6 +81,8 @@ console.log(`Have ${have.length} of ${types.size} ${showDlc ? 'card types' : 'ba
 // one per fact: a few players share one in the game
 const ordinary = [...new Map(players.filter(p => !p.spot || p.random).map(p => [p.facts[0], p])).values()];
 console.log(`Ordinary players beaten: ${ordinary.filter(p => p.facts.some(f => facts[f])).length} of the ${ordinary.length} the save can tell apart (each gives one random card).\n`);
+const left = ordinary.filter(p => hasLeft(p, facts) && !p.facts.some(f => facts[f]));
+if (left.length) console.log(`Gone for good, never beaten: ${left.map(p => p.n).join(', ')}.\n`);
 // players who are held somewhere else for now
 const held = players.filter(p => awayNow(p, facts) && !p.facts.some(f => facts[f]));
 if (held.length) console.log('Not at their usual place yet\n' + held.map(p => `  ${p.n}: ${p.away.t}`).join('\n') + '\n');

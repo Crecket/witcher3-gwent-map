@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { file, save } from './fake-save.mjs';
 
-const { awayNow, decompress, dueWarning, readCollection, readFacts, readClock, readPlayerPosition } = createRequire(import.meta.url)('../src/gwent-save.js');
+const { awayNow, hasLeft, decompress, dueWarning, readCollection, readFacts, readClock, readPlayerPosition } = createRequire(import.meta.url)('../src/gwent-save.js');
 
 test('reads cards and leaders, and adds up copies', () => {
   const got = readCollection(save({ cards: [{ index: 20 }, { index: 7, copies: 2 }, { index: 7 }, { index: 1001, leader: true }] }));
@@ -32,6 +32,8 @@ test('a player is held elsewhere until the fact that frees them', () => {
   assert.equal(awayNow(p, {}), p.away);
   assert.equal(awayNow(p, { freed: 1 }), null);
   assert.equal(awayNow({}, {}), null);
+  assert.equal(hasLeft({ leaves: { facts: ['a', 'b'] } }, { b: 1 }), true);
+  assert.equal(hasLeft({}, { b: 1 }), false);
 });
 
 test('unpacks LZ4 matches, also when they overlap', () => {
