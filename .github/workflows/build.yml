@@ -18,4 +18,4 @@ jobs:
           node-version: 24
       - run: npm run build
       - name: Check that the built files are committed
-        run: git diff --exit-code --stat -- index.html sw.js
+        run: git diff --exit-code --stat -- public/index.html public/sw.js

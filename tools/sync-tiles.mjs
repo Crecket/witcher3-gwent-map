@@ -1,4 +1,4 @@
-// Uploads tiles/ to the R2 bucket with wrangler (uses your wrangler login). Run fetch-tiles first.
+// Uploads public/tiles/ to the R2 bucket with wrangler (uses your wrangler login). Run fetch-tiles first.
 // Usage: node tools/sync-tiles.mjs [--bucket name]
 import { readdir } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { TILE_BUCKET, TILE_RE } from '../src/tile-source.mjs';
 
 const run = promisify(execFile);
-const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'tiles');
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'tiles');
 const bi = process.argv.indexOf('--bucket'), bucket = bi > 0 ? process.argv[bi + 1] : TILE_BUCKET;
 const files = (await readdir(root, { recursive: true })).map(f => relative(root, join(root, f)).split(sep).join('/')).filter(k => TILE_RE.test(k));
 let done = 0, failed = 0, i = 0;

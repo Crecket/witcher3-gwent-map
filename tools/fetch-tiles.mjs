@@ -1,4 +1,4 @@
-// Downloads the map tiles from the R2 bucket into tiles/ for local use (npm run serve), with your wrangler login.
+// Downloads the map tiles from the R2 bucket into public/tiles/ for local use (npm run serve), with your wrangler login.
 // Skips files that are already there. Usage: node tools/fetch-tiles.mjs [--bucket name]
 import { mkdir, access, rename, rm } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { TILE_BUCKET } from '../src/tile-source.mjs';
 
 const run = promisify(execFile);
-const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'tiles');
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'tiles');
 const bi = process.argv.indexOf('--bucket'), bucket = bi > 0 ? process.argv[bi + 1] : TILE_BUCKET;
 
 // Tile grid per map (zoom: [columns, rows]); keys outside a map's grid don't exist.

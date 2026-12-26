@@ -1,5 +1,5 @@
-// Builds index.html (one self-contained page) from src/template.html, the data/ files, src/gwent-save.js,
-// src/game-coords.js, src/icons.js and vendor/leaflet, then sw.js from src/sw-template.js.
+// Builds public/index.html (one self-contained page) from src/template.html, the data/ files, src/gwent-save.js,
+// src/game-coords.js, src/icons.js and vendor/leaflet, then public/sw.js from src/sw-template.js.
 import { existsSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
@@ -8,6 +8,7 @@ import { cardFile } from './card-files.mjs';
 import { loadPlayers, loadSpots } from './spot-needs.mjs';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..');  // project root
+const pub = join(here, 'public');  // everything the site serves
 // read as text with \n line endings
 const rd = (n) => readFileSync(join(here, n), 'utf8').replace(/\r\n?/g, '\n');
 const rj = (n) => JSON.parse(rd(n));
@@ -36,8 +37,8 @@ for (const { m, c, n, facts, shared } of loadPlayers().filter((p) => !p.spot)) {
 // card pictures, from tools/fetch-card-art.mjs. The hash gives a changed picture a new address, so browsers can keep each one forever (_headers, sw.js)
 const art = (name) => {
   const file = cardFile(name);
-  if (!existsSync(join(here, file))) return '';
-  return `${file}?v=${createHash('sha1').update(readFileSync(join(here, file))).digest('hex').slice(0, 8)}`;
+  if (!existsSync(join(pub, file))) return '';
+  return `${file}?v=${createHash('sha1').update(readFileSync(join(pub, file))).digest('hex').slice(0, 8)}`;
 };
 const starter = rj('data/starter-cards.json'); // cards that come with a deck: name -> where from
 const types = new Map();
@@ -67,11 +68,11 @@ t = sub(t, '/*COORDSJS*/', js(rd('src/game-coords.js')));
 t = sub(t, '/*ICONSJS*/', js(rd('src/icons.js')));
 t = sub(t, '/*LEAFLETCSS*/', rd('vendor/leaflet/leaflet.css'));
 t = sub(t, '/*LEAFLETJS*/', js(rd('vendor/leaflet/leaflet.js')));
-writeFileSync(join(here, 'index.html'), t, 'utf8');
+writeFileSync(join(pub, 'index.html'), t, 'utf8');
 // service worker: a new version whenever the page, manifest or an icon changes, so installed apps pick up the update
-const sw = rd('src/sw-template.js'), hash = createHash('sha1').update(t).update(sw).update(rd('manifest.webmanifest'));
-for (const f of readdirSync(join(here, 'icons')).sort()) hash.update(readFileSync(join(here, 'icons', f)));
+const sw = rd('src/sw-template.js'), hash = createHash('sha1').update(t).update(sw).update(rd('public/manifest.webmanifest'));
+for (const f of readdirSync(join(pub, 'icons')).sort()) hash.update(readFileSync(join(pub, 'icons', f)));
 const ver = hash.digest('hex').slice(0, 10);
-writeFileSync(join(here, 'sw.js'), sub(sw, '__VERSION__', ver), 'utf8');
+writeFileSync(join(pub, 'sw.js'), sub(sw, '__VERSION__', ver), 'utf8');
 const counts = Object.entries(generic).map(([k, v]) => `${k} ${v.length}`).join(', ');
 console.log(`cards: ${types.size}, random-player markers: ${counts}`);

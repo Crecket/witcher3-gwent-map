@@ -26,10 +26,10 @@ The tiles are not in git. `npm run fetch-tiles` downloads them, but only with a 
 
 ## Make a change
 
-1. Edit the files in `src/` or `data/`. Never edit `index.html` or `sw.js`: they are built.
+1. Edit the files in `src/` or `data/`. Never edit `public/index.html` or `public/sw.js`: they are built.
 2. Run `npm run build`.
 3. Look at the result in the browser, with and without a save loaded. There are no automated tests.
-4. Commit the rebuilt `index.html` and `sw.js` together with your change.
+4. Commit the rebuilt `public/index.html` and `public/sw.js` together with your change.
 
 ### Card sources
 
@@ -50,10 +50,10 @@ After adding a place, `node tools/build-wiki-links.mjs` updates the wiki links.
 node tools/check-save.mjs "path/to/save.sav" --dlc
 ```
 
-It lists the missing cards and why some are not available yet. It only reads the save, and writes the result to `missing.js` for the local page. Without a path it uses the newest save in the usual `gamesaves` folder; set `W3_SAVES` if yours is somewhere else.
+It lists the missing cards and why some are not available yet. It only reads the save, and writes the result to `public/missing.js` for the local page. Without a path it uses the newest save in the usual `gamesaves` folder; set `W3_SAVES` if yours is somewhere else.
 
 ## Pull requests
 
 Keep each pull request to one subject, and give commits a short one-line title. Merging to `master` deploys the site.
 
-[AGENTS.md](AGENTS.md) has the full technical notes: every file, the save format and deployment.
+[AGENTS.md](../AGENTS.md) has the full technical notes: every file, the save format and deployment.

@@ -12,10 +12,10 @@
     "command": "npm run build"
   },
   // src/worker.mjs serves map tiles from R2 at /tiles/*, and answers paths that match no static asset (404).
-  // Static assets are limited by .assetsignore to the app files; _headers sets their security headers.
+  // Static assets are everything in public/, except what its .assetsignore lists; public/_headers sets their security headers.
   "main": "src/worker.mjs",
   "assets": {
-    "directory": ".",
+    "directory": "public",
     "binding": "ASSETS",
     "run_worker_first": ["/tiles/*"]
   },

@@ -1,7 +1,7 @@
-missing.js
+public/missing.js
 
 .wrangler/
-tiles/
+public/tiles/
 node_modules/
 .claude/preview/
 .claude/settings.local.json

@@ -1,4 +1,4 @@
-// Downloads card pictures into cards/ from the wiki addresses in data/card-art.json. Existing files are kept; --force replaces them.
+// Downloads card pictures into public/cards/ from the wiki addresses in data/card-art.json. Existing files are kept; --force replaces them.
 // Only needed after adding a card or changing an address: the pictures are in git.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -7,14 +7,15 @@ import { fileURLToPath } from 'node:url';
 import { cardFile } from './card-files.mjs';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..');  // project root
+const pub = join(here, 'public');
 const force = process.argv.includes('--force');
 const art = Object.entries(JSON.parse(readFileSync(join(here, 'data/card-art.json'), 'utf8')));
 if (new Set(art.map(([name]) => cardFile(name))).size !== art.length) throw new Error('Two cards share a file name');
-mkdirSync(join(here, 'cards'), { recursive: true });
+mkdirSync(join(pub, 'cards'), { recursive: true });
 
 let saved = 0;
 for (const [name, url] of art) {
-  const file = join(here, cardFile(name));
+  const file = join(pub, cardFile(name));
   if (existsSync(file) && !force) continue;
   try {
     // curl, because the wiki's picture host turns Node's fetch away; it also refuses requests without a Referer

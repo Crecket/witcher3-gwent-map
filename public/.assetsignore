@@ -1,0 +1,3 @@
+# Local files that must not be uploaded. Everything else in this folder is public.
+missing.js
+tiles

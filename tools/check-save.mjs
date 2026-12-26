@@ -4,7 +4,7 @@
 //     node tools/check-save.mjs path/to.sav  # a specific save
 //     node tools/check-save.mjs --dlc        # also list Hearts of Stone / Blood and Wine cards
 //
-// Also writes missing.js next to index.html, so the map greys out spots where you already have every card.
+// Also writes public/missing.js, next to index.html, so the map greys out spots where you already have every card.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -105,7 +105,7 @@ if (missed.length) {
   console.log();
 }
 
-const js = path.join(HERE, 'missing.js');
+const js = path.join(HERE, 'public', 'missing.js');
 // expansion cards too, with or without --dlc: the page has its own Expansions switch
 const ownedNames = [...new Set(cards.filter(c => c.dlc !== 'bonus' && owned[c.index]).map(c => c.name))].sort();
 fs.writeFileSync(js, 'window.GWENT_SAVE = ' + JSON.stringify({ save, date: when, time: Math.floor(d.getTime()), have: ownedNames, facts, factList: ruleFacts, pos }) + ';\n');
