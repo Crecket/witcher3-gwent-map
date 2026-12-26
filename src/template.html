@@ -383,8 +383,6 @@
     <a href="https://www.nexusmods.com/witcher3/mods/13133" target="_blank" rel="noopener"><b>Missing Gwent Cards Tracker And Trader Remaster ↗</b>Its author says it finishes the quest and unlocks the achievement once you have all 119 cards.</a>
     <a href="https://www.nexusmods.com/witcher3/mods/11260" target="_blank" rel="noopener"><b>Brothers In Arms ↗</b>A mod that changes much more than gwent. It includes a workaround for this bug.</a>
   </div>
-  <h3>On console</h3>
-  <p>We know of no fix yet. Keep collecting and wait for a patch.</p>
   <h3>Got the "wrong" Eredin card?</h3>
   <p>You probably have the right one. The game swaps two names. After Gwent: Velen Players the message may say Bringer of Death, but your deck gets Destroyer of Worlds. After High Stakes it's the other way round.</p>
 </dialog>
@@ -783,17 +781,17 @@ async function drawFix(file = saveFile) {
     if (!all && info.mod) return say(from + '<p>You use Brothers In Arms, which already fixes this. Just keep collecting.</p>' + pick);
     if (!all && !info.need) return say(from + '<p>This save is already fixed. The quest finishes when you get your last card.</p>' + pick);
     if (info.items.length < info.need || (info.need && !info.leader)) return say(from + `<p>We can't fix this save. It needs ${info.need} stacks of crafting items like feathers, twine or iron ore to swap. Collect some, save again and choose that save.</p>` + pick);
-    const list = i => info.items.map((x, k) => `<option value="${x.at}" ${k === i ? 'selected' : ''}>${esc(x.name)} (${x.n})</option>`).join('');
-    say(from + (all ? '<p>You have every card. In the fixed copy, the quest should finish when you pick up any item.</p>' : '<p>You can fix it now. The quest then finishes when you get your last card.</p>')
-      + (info.need ? `<p>The copy loses ${info.need} stacks of crafting items. Choose which:</p>` : '')
-      + Array.from({ length: info.need }, (_, i) => `<label>Item ${i + 1}<select>${list(i)}</select></label>`).join('')
+    // one choice: a set of as many stacks as the fix needs, the cheapest first
+    const sets = Array.from({ length: Math.floor(info.items.length / (info.need || 1)) }, (_, i) => info.items.slice(i * info.need, (i + 1) * info.need));
+    const what = set => set.map(x => `${x.n} ${x.name}`).join(', ');
+    say(from + (info.need ? `<p><b>What the fix does:</b> the quest is ${info.need} cards short, so we add ${info.need} spare copies of a leader card you own. You won't see them in your deck.</p>
+      <p><b>What it costs:</b> we can only safely replace items in a save, not add new ones. So the copies take the place of ${info.need} stacks of cheap crafting items, and you lose those.</p>
+      <label>Stacks to give up<select id="fixSet">${sets.map((s, i) => `<option value="${i}">${esc(what(s))}</option>`).join('')}</select></label>` : '')
+      + (all ? '<p>You have every card, so the quest should finish when you pick up any item.</p>' : '<p>The quest then finishes when you get your last card, so you can do this now.</p>')
       + '<button class="btn load" id="fixGo">Download fixed save</button><div id="fixErr" role="alert"></div>');
-    const picks = [...box.querySelectorAll('select')];
-    const once = () => picks.forEach(a => [...a.options].forEach(o => { o.disabled = picks.some(b => b !== a && b.value === o.value); }));  // each stack only once
-    picks.forEach(a => { a.onchange = once; }); once();
     $('fixGo').onclick = () => {
       try {
-        const out = SaveFix.fix(buf, { give: picks.map(a => +a.value), trigger: all });
+        const out = SaveFix.fix(buf, { give: info.need ? sets[+$('fixSet').value].map(x => x.at) : [], trigger: all });
         const when = new Date(Math.max(Date.now(), file.lastModified + 60000)), name = SaveFix.fileName(file.name, when);  // always later than the save it came from
         const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out], { type: 'application/octet-stream' })); a.download = name; a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 60000);
