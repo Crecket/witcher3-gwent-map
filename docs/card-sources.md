@@ -597,6 +597,15 @@ The `needs` in `spots.json` and `region-needs.json` come from the quest graphs a
 - Circus merchant: a save has his card won before any Hearts of Stone quest fact, so he needs nothing.
 - No start condition was found for Shock Therapy, Freya's chest, the shops, Dulla or the Toussaint merchants beyond reaching their region.
 
+## Deadline warnings
+
+The `warn` stages in `missables.json` were checked by replaying the facts of saves from a finished 2017 playthrough and an unfinished 2026 one in time order: each warning comes before the loss and stops after it.
+
+- Story order in the finished playthrough: `q401_started` and `q401_completed` (Ugly Baby), `q402_escort_completed` (Isle of Mists), `q403_completed` (The Battle of Kaer Morhen), `q310_started` to `q310_completed` (Final Preparations), `q210_quest_start` (Battle Preparations), `q210_ruins_done`, then On Thin Ice and `q502_fdb_patrol_1_start`.
+- Not seen in a save: `mq3035_fdb_contact_met` (Reason of State under way) comes from the quest graphs only. `mq3035_emhyr` waits for `q501_naglfar_arrived` (On Thin Ice), and guides agree that is when the quest fails. That it opens during Final Preparations comes from guides.
+- `sq301_ball_started` is missing from the older playthroughs, so `sq301_started` carries the same warning.
+- High Stakes: the finished playthrough never got `sq306_completed`, only `sq306_candlelight_dinner` (dinner with Sasha, after the tournament), so either one ends it.
+
 ## Ordinary players
 
 `data/players.json` lists the gwent players a save can tell apart. `t` holds the merchant tags the game passes to `GiveMerchantRandomGwintCardToPlayerQuest` or `GiveSpecificGwentCardViaMerchantQuest` (from `nml_`, `novigrad_` and `skellige_shops_and_craftsmen`, `cg700_gwent_players`, `ep1_additional_game_elements`, `bob_shops_and_craftsmen` .w2phase); the first win sets `merchant_card_<tag>_card_already_given`. Positions come from two places that agree within a few metres: the layer the game has for each shopkeeper (`levels\<world>\gameplay\...\<tag>.w2l` in `world_<world>_startup.bundle`, first entity's `transform`), and the `CachedShopkeeperDataTag` / `CachedShopkeeperDataPosition` pairs in saves. Most witcher3map markers were 2 to 13 m away (the citizens' district smith 17 m, the Larvik innkeep 19 m, from a save only); players without a marker got one from that position.

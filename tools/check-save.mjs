@@ -13,7 +13,7 @@ import { newestSave } from './w3lib.mjs';
 import { loadPlayers, loadSpots, readData } from './spot-needs.mjs';
 
 const require = createRequire(import.meta.url);
-const { decompress, readCollection, readFacts, readPlayerPosition } = require('../src/gwent-save.js');
+const { dueWarning, ruleFacts: factsOf, decompress, readCollection, readFacts, readPlayerPosition } = require('../src/gwent-save.js');
 const { toMap } = require('../src/game-coords.js');
 const HERE = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
@@ -26,7 +26,7 @@ const showDlc = argv.includes('--dlc');
 const rules = readData('missables.json');
 const spots = loadSpots(), players = loadPlayers();
 const starter = readData('starter-cards.json');
-const ruleFacts = [...new Set([...Object.values(rules).flatMap(r => [...(r.lost || []), ...(r.unless || []), ...(r.moved || [])]), ...spots.flatMap(s => (s.needs || []).flatMap(n => n.facts || [])), ...players.flatMap(p => p.facts)])];
+const ruleFacts = [...new Set([...Object.entries(rules).flatMap(([id, r]) => id === '_about' ? [] : factsOf(r)), ...spots.flatMap(s => (s.needs || []).flatMap(n => n.facts || [])), ...players.flatMap(p => p.facts)])];
 let file, owned, facts, pos = null;
 try {
   file = args[0] ?? newestSave();
@@ -80,6 +80,13 @@ console.log(`Have ${have.length} of ${types.size} ${showDlc ? 'card types' : 'ba
 // one per fact: a few players share one in the game
 const ordinary = [...new Map(players.filter(p => !p.spot || p.random).map(p => [p.facts[0], p])).values()];
 console.log(`Ordinary players beaten: ${ordinary.filter(p => p.facts.some(f => facts[f])).length} of the ${ordinary.length} the save can tell apart (each gives one random card).\n`);
+// missable places whose deadline this save is close to, most urgent first
+const due = spots.filter(s => s.missable && (showDlc || !s.dlc) && !spotState(s)).map(s => ({ s, w: dueWarning(rules[s.id], facts), left: s.cards.filter(c => !ownedNorm.has(norm(c))) })).filter(x => x.w && x.left.length).sort((a, b) => !!b.w.now - !!a.w.now);
+if (due.length) {
+  console.log('Deadlines close by');
+  for (const { s, w, left } of due) console.log(`  - ${w.now ? 'NOW' : 'SOON'}: ${w.t} (${s.t.replaceAll(' (buy)', '')}: ${left.map(c => c.replace(/^\(buy\) /, '')).join(', ')})${rules[s.id].moved && !rules[s.id].lost ? ' The card can still be had afterwards.' : ''}`);
+  console.log();
+}
 for (const f of ['Leader', 'Neutral', 'Northern Realms', 'Nilfgaard', "Scoia'tael", 'Monsters', 'Skellige']) {
   const group = miss.filter(t => t.faction === f).sort(byName);
   if (!group.length) continue;

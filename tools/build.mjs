@@ -50,6 +50,7 @@ for (const c of rj('data/cards.json')) {
 // only what the page uses: `why` is for maintainers
 const rules = Object.fromEntries(Object.entries(rj('data/missables.json')).filter(([id]) => id !== '_about').map(([id, { why, ...rule }]) => [id, rule]));
 for (const id of spots.filter((s) => s.missable).map((s) => s.id)) if (!rules[id]?.until) throw new Error(`missables.json: missable spot "${id}" needs an "until"`);
+for (const [id, x] of Object.entries(rules)) for (const w of x.warn ?? []) if (!w.t || !w.facts?.length) throw new Error(`missables.json: a "warn" stage of "${id}" needs "facts" and "t"`);
 for (const [id, x] of Object.entries(rules)) if (x.lost?.length && !x.gone) throw new Error(`missables.json: "${id}" can be lost, so it needs a "gone"`);
 
 const json = (x) => JSON.stringify(x).replaceAll('<', '\\u003c');  // no "</script>" from data can end the script early

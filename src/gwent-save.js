@@ -173,7 +173,12 @@
     return { world: m ? m[1] : world, path: world, x: pos.x, y: pos.y, z: pos.z };
   }
 
-  const api = { readCollection, readFacts, decompress, readPlayerPosition };
+  // What data/missables.json says about a place, given the save's facts.
+  // ruleFacts: every fact a rule looks at. dueWarning: the first stage on the way to the deadline that this save has reached ({ t, now }), or null.
+  const ruleFacts = r => [...(r.lost || []), ...(r.unless || []), ...(r.moved || []), ...(r.warn || []).flatMap(w => [...w.facts, ...(w.unless || [])])];
+  const dueWarning = (r, facts) => (r.warn || []).find(w => w.facts.some(x => facts[x]) && !(w.unless || []).some(x => facts[x])) || null;
+
+  const api = { ruleFacts, dueWarning, readCollection, readFacts, decompress, readPlayerPosition };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.GwentSave = api;
 })(typeof window !== 'undefined' ? window : globalThis);
