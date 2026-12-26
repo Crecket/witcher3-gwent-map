@@ -37,7 +37,7 @@
  {"n":"Fergus Graem, Crow's Perch","t":["fergus_graem"],"m":"v","c":[104.786,77.178]},
  {"n":"Yoana, Crow's Perch","t":["sq108_blacksmith_woman"],"m":"v","c":[104.786,77.178]},
  {"n":"Blacksmith, Kaer Trolde citadel","t":["kaer_trolde_castle_blacksmith_01"],"m":"s","c":[3.305,-40.728]},
- {"n":"Armorer, Kaer Trolde citadel","t":["kaer_trolde_castle_armorer_01"],"m":"s","c":[2.968,-40.294]},
+ {"n":"Armorer, Kaer Trolde citadel","t":["kaer_trolde_castle_armorer_01"],"m":"s","c":[2.968,-40.294],"note":"Two people called Armorer stand close together here. Play the one by the workbench."},
  {"n":"Innkeep, The Nowhere Inn","t":["novigrad_poor_district_nowhere_01","novigrad_poor_district_nowhere_01 "],"m":"v","c":[214.072,110.718]},
  {"n":"Smith, Novigrad citizens' district","t":["novigrad_citizen_district_regular_smith_01"],"m":"v","c":[211.859,97.172]},
  {"n":"Alchemist at the crematory, Novigrad","t":["novi_crematory_alchemist_01"],"m":"v","c":[219.125,116.844]},
