@@ -983,6 +983,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .leaflet-container .leaflet-bar a { background:#201b15; color:var(--text); border-color:var(--line); }
   .leaflet-container .leaflet-bar a:hover { background:#2f271d; color:var(--gold); }
   .leaflet-container .leaflet-bar a.leaflet-disabled { background:#201b15; color:#6b5f4e; }
+  .leaflet-container .toGeralt { padding:9px 14px; border:1px solid var(--gold); border-radius:20px; background:rgba(22,19,15,.94); color:var(--gold); font:600 13px system-ui; cursor:pointer; }
+  .leaflet-container .toGeralt:hover { background:#3a2f1c; }
+  .leaflet-container .toGeralt[hidden] { display:none; }
   .leaflet-container .leaflet-control-attribution { background:rgba(22,19,15,.8); color:var(--dim); }
   .leaflet-container .leaflet-control-attribution a { color:var(--soft); }
   /* phones: map on top, everything else scrolls below it */
@@ -1032,7 +1035,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <p>Console saves can't be copied to a computer. Tick your cards by hand instead.</p>
   <h3>Tips</h3>
   <p>Paste a path into the file dialog's address bar to go straight there.</p>
-  <p>In Chrome or Edge, use "Choose your saves folder" once. Load save then takes your newest save, and the page checks for a newer one every minute. Click the timer to turn that off.</p>
+  <p>In Chrome or Edge, use "Choose your saves folder" once. Load save then takes your newest save, and the page looks for a newer one every 10 seconds. Click "Auto-load on" to stop that. New saves never move a map you have moved yourself: use "Go to Geralt" on the map.</p>
   <h3>Credits</h3>
   <p>Map tiles and markers: witcher3map.com, CC BY-NC-SA. Card pictures: The Witcher Wiki. An unofficial fan project, not affiliated with CD PROJEKT RED.</p>
 </dialog>
@@ -1716,16 +1719,16 @@ async function loadSave(file) {
     store('gwentSave', SAVE);
     empty(ticks);  // a fresh save replaces manual overrides
     store('gwentCardTicks', ticks);
-    recompute(); render(); showGeralt(true);
+    recompute(); render(); if (!moved) showGeralt(true);
   } catch (err) {
     showError(err);
   }
 }
 
 // ---- new saves by themselves ----
-// Once a minute, and on coming back to the tab, look for a newer .sav in the remembered folder. Only file times are
+// Every 10 seconds (browsers slow this down in a hidden tab), and on coming back to the tab, look for a newer .sav in the remembered folder. Only file times are
 // compared; a save is read when it is newer than the loaded one and than anything seen before.
-const CHECK_EVERY = 60000;
+const CHECK_EVERY = 10000;
 let autoOn = store('gwentAuto') !== false;  // the visitor's choice, remembered
 let autoState = 'on';                       // 'on', 'wait' (the browser wants a click before it gives access) or 'error' (folder can't be read now)
 let seen = store('gwentSeen') || 0;         // time up to which saves in the folder are dealt with
@@ -1745,7 +1748,7 @@ async function checkFolder() {
     autoState = 'on';
     if (old()) return;
     const age = Date.now() - f.lastModified;
-    if (age >= 0 && age < 3000) return restartTimer(5000);  // the game may still be writing it
+    if (age >= 0 && age < 3000) return restartTimer(3000);  // the game may still be writing it
     const id = f.name + f.lastModified + f.size;
     let s;
     try { s = await readSave(f); }
@@ -1763,10 +1766,10 @@ async function checkFolder() {
     recompute();
     for (const n of Object.keys(ticks)) if (ticks[n] === HAVE.has(key(n))) delete ticks[n];  // ticks the save now agrees with; the others stay
     store('gwentCardTicks', ticks);
-    // move along with Geralt, but never while a place, card or panel is open, or away from what the visitor moved the map to in the same region
-    const busy = $('zoom') || document.querySelector('dialog[open], .leaflet-popup');
+    // move along with Geralt, but never after the visitor moved the map, while a place, card or panel is open, or while the page is being used
+    const busy = moved || Date.now() - usedAt < 15000 || $('zoom') || document.querySelector('dialog[open], .leaflet-popup');
     keepPlace(render);
-    if (!busy && s.pos && (following || geraltAt !== s.pos.m)) showGeralt(true);
+    if (!busy && s.pos) showGeralt(true);
   } catch { if (dir === saveDir) autoState = 'error'; }
   finally { checking = false; drawAuto(); }
 }
@@ -1789,15 +1792,15 @@ function keepPlace(draw) {
   if (act) { const el = document.querySelector(`#saveInfo [data-act=${act}]`); if (el) el.focus({ preventScroll: true }); }
 }
 function drawAuto() {
-  const b = $('autoBtn'), left = Math.max(0, Math.min(60, Math.ceil((nextCheck - Date.now()) / 1000)));
+  const b = $('autoBtn'), left = Math.max(0, Math.min(60, Math.ceil((nextCheck - Date.now()) / 1000) * 60000 / CHECK_EVERY));  // of the ring's 60 parts
   $('auto').hidden = !saveDir;
   if (!saveDir) return;
   const st = autoOn ? autoState : 'off';
   b.className = st; b.setAttribute('aria-pressed', autoOn);
   b.style.setProperty('--left', st === 'on' || st === 'error' ? left : 0);
-  $('autoText').textContent = st === 'off' ? 'Auto-load off' : st === 'wait' ? 'Resume auto-load' : Date.now() - updatedAt < 5000 ? 'Updated' : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
-  const tip = { on: 'Loads your newest save every minute. Click to turn it off.', off: 'Click to load your newest save every minute.',
-    wait: 'Your browser needs your OK to read the saves folder again. Click to allow it.', error: "Can't read the saves folder right now. Trying again every minute. Click to turn it off." }[st];
+  $('autoText').textContent = st === 'off' ? 'Auto-load off' : st === 'wait' ? 'Resume auto-load' : Date.now() - updatedAt < 5000 ? 'Updated' : st === 'error' ? 'Retrying' : 'Auto-load on';
+  const tip = { on: 'Looks for a new save every 10 seconds. Click to turn it off.', off: 'Click to load new saves by themselves.',
+    wait: 'Your browser needs your OK to read the saves folder again. Click to allow it.', error: "Can't read the saves folder right now. Trying again every 10 seconds. Click to turn it off." }[st];
   if ($('autoTip').textContent !== tip) $('autoTip').textContent = tip;
 }
 $('autoBtn').onclick = async () => {
@@ -1906,7 +1909,7 @@ let mode = store('gwentMode') || 'grid';
 document.querySelectorAll('#mode button').forEach(b => b.onclick = () => { mode = b.dataset.m; store('gwentMode', mode); render(); });
 for (const [k, label] of Object.entries(SHORT)) {
   const b = document.createElement('button'); b.textContent = label; b.dataset.k = k;
-  b.onclick = () => { const same = view === k; if (!same && k !== 'cards') following = false; view = k; store('gwentView', k); render(); if (!same) $('list').scrollTop = 0; }; views.appendChild(b);
+  b.onclick = () => { const same = view === k; if (!same && k !== 'cards') setMoved(true); view = k; store('gwentView', k); render(); if (!same) $('list').scrollTop = 0; }; views.appendChild(b);
 }
 // region list order: 'az' by name, or 'near' by distance from Geralt (falls back to A–Z without a position)
 let sortBy = store('gwentSort') || 'az';
@@ -2036,6 +2039,13 @@ function ensureMap(k) {
   const M = MAPS[k], bounds = L.latLngBounds(M.sw, M.ne);
   map = new GwentMap('map', { attributionControl: false, zoomControl: false, crs: M.simple ? L.CRS.Simple : MERCATOR, maxZoom:NATIVE + 2, maxBounds:bounds.pad(0.5), zoomSnap:0.5, bounceAtZoomLimits:false, doubleClickZoom:false });
   L.control.zoom({ position: 'bottomright' }).addTo(map);
+  const back = L.control({ position: 'bottomright' });
+  back.onAdd = () => {
+    const b = L.DomUtil.create('button', 'toGeralt'); b.type = 'button'; b.textContent = 'Go to Geralt';
+    L.DomEvent.disableClickPropagation(b); b.onclick = () => { showGeralt(true); $('map').focus({ preventScroll: true }); };
+    return b;
+  };
+  back.addTo(map); drawToGeralt();
   map.on('dblclick', e => setGeralt(e.latlng));  // move Geralt by hand (drives Nearest)
   const T = L.TileLayer.extend({
     getTileUrl: c => tileUrl(M, c.x, c.y, c.z),
@@ -2067,8 +2077,12 @@ function ensureMap(k) {
 }
 
 // shows the region Geralt is in, a little closer than the whole map; the "All cards" list stays, only its map moves
-let following = false;  // the map still shows what this put there: an automatic load may move it along
-let geraltAt = null;    // the region he was last shown in: a later one is a move to another region
+let moved = false;     // the visitor chose what the map shows: loading a save leaves it alone until "Go to Geralt"
+let geraltAt = '';     // the position last shown
+let usedAt = 0;        // last click, key or scroll anywhere on the page
+function setMoved(v) { moved = v; drawToGeralt(); }
+// the button shows when the map isn't where a save would put it
+function drawToGeralt() { const b = document.querySelector('.toGeralt'), p = playerPos(); if (b) b.hidden = !p || (!moved && geraltAt === p.m + p.c); }
 function showGeralt(animate) {
   const p = playerPos();
   if (!p) return;  // no save, or saved somewhere without a map here (Kaer Morhen, Vizima...)
@@ -2077,9 +2091,12 @@ function showGeralt(animate) {
   else if (other) { ensureMap(p.m); drawMarkers(); }
   const z = Math.min(Math.max(near, map.getMinZoom() + 1), map.getMaxZoom());
   if (other || !animate) map.setView(p.c, z, { animate: false }); else map.flyTo(p.c, z, { duration: .6, animate: !CALM.matches });
-  following = true; geraltAt = p.m;
+  geraltAt = p.m + p.c; setMoved(false);
 }
-for (const e of ['pointerdown', 'wheel', 'keydown']) $('map').addEventListener(e, () => { following = false; }, { passive: true });
+for (const e of ['pointerdown', 'wheel', 'keydown']) {
+  $('map').addEventListener(e, () => setMoved(true), { passive: true });
+  addEventListener(e, () => { usedAt = Date.now(); }, { passive: true, capture: true });
+}
 
 function goTo(s) {
   view = s.m; store('gwentView', view); render();
@@ -2152,7 +2169,7 @@ $('map').addEventListener('wheel', () => hideZoom(), { passive: true });
 const CALM = matchMedia('(prefers-reduced-motion:reduce)');  // then the map jumps instead of flying
 function focusSpots(spots, popup) {
   if (!spots.length) return;
-  following = false;
+  setMoved(true);
   const m = spots[0].m;
   const near = map ? map.getZoom() : 0;
   if (curMap !== m) { ensureMap(m); drawMarkers(); }
@@ -2518,11 +2535,12 @@ function render() {
   saveInfo();
   drawMarkers();
   if (view === 'cards') renderCards(); else renderSpots();
+  drawToGeralt();
   $('offmap').innerHTML = (OFFMAP[view] || '') + beatenCount(view);
   if (focused && focused.trim()) { const el = $('list').querySelector(focused); if (el) el.focus({ preventScroll: true }); }
 }
 render();
-if (!new URLSearchParams(location.search).has('m')) showGeralt(false); else geraltAt = playerPos()?.m;
+if (!new URLSearchParams(location.search).has('m')) showGeralt(false); else setMoved(true);
 </script>
 </body>
 </html>
