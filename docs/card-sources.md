@@ -18,7 +18,9 @@ The quest and the Card Collector achievement count items, not cards: `OnItemAdde
 
 **It can't finish in version 5.02.** The script starts its list with three times each of `gwint_name_emhyr`, `_foltest`, `_francesca` and `_eredin`, because all leaders of a faction shared one key. The three Eredin items now have keys of their own (`gwint_name_eredin_bronze`, `_silver`, `_gold`), so they are added on top: 122 names wanted, 119 obtainable. The author of the mod [Missing Gwent Cards Tracker And Trader Remaster](https://www.nexusmods.com/witcher3/mods/13133) gives the same numbers and says the mod completes both; Brothers in Arms works around it too, by giving those three items the old key during the check. Neither was tested here. The page and `check-save.mjs` say so once a save has all 119 without the fact.
 
-Editing a save was considered and left out: setting the fact could at most finish the quest, because only the script gives the achievement, and saves hold tables of absolute offsets that an inserted fact would shift.
+No card can fill the gap: the three missing names are all `gwint_name_eredin`, which no counted item has any more. Extra stacks could in theory: the script counts the bronze, silver and gold leaders of the four base factions once per inventory stack instead of once per name, so three extra stacks of any of them make 122, and picking up one more counted card would then run the check. Normal play doesn't seem to make such stacks (none among the cards in the saves looked at, though a few alchemy items do have several), and whether more than 20 copies (`stackable="20"`) split into a second stack is not known. Putting them in by editing a save is untested and left out: saves hold tables of absolute offsets that inserted items would shift. Setting the fact in a save could at most finish the quest, not give the achievement.
+
+The PC debug console has `addfact(gwint_all_cards_collected)` for the quest and `achieve(EA_GwintCollector)` for the achievement; player reports on whether they work are mixed.
 
 ## Neutral
 
