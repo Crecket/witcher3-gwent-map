@@ -75,7 +75,9 @@ Won from Robert Hilbert, the gambler at the Borsodi auction banquet in Open Sesa
 Bought: one from Dulla kh'Amanni at Upper Mill (`Ofir_merchant`), two from the circus camp merchant (`Circus_camp_merchant`). Game and wiki agree. Dulla's camp stand (`mq6001_ap_merchant_camp`, layer `mq6001\merchant\actionpoints`) is at map about [239.6, 213.5]. Not missable.
 
 ### Cow (Hearts of Stone)
-Found on a box upstairs in the barn in Brunwich, any time (wiki; easiest during Dead Man's Party). Game: entity `q602_gwent_cow_card` (ep1 `def_loot_quests.xml`), level position map about [246.1, 197.2]. Not missable.
+Found on a box upstairs in the barn in Brunwich, any time (wiki; easiest during Dead Man's Party). Game: container `q602_gwent_cow_card` (ep1 `def_loot_quests.xml`), level position map about [246.1, 197.2], game position [2244.4, 2528.9, 7.2]. Not missable.
+
+Whether it can be had before Dead Man's Party is unconfirmed: on 2026-12-26 a player could not get it. Nothing in the game files explains that. No quest graph names its layer, and `q602_initialization`, which hides the wedding's layers at the start, does not list it. The barn doors (`q602_barn_door_left` and `_right`) have `initiallyOpened`, the ladders (game [2250.6, 2527.5] and [2262, 2536.8]) are in layers that are never hidden, and `q602_planks` is a fence. That player's save near Brunwich, with no `q602` quest started, lists the card's layer as loaded with `isVisible` 1. Not tested in the game; the player uses mods, and none was checked. The 2017 saves are no evidence: they gained nearly every card at once.
 
 ### Bovine Defense Force (Hearts of Stone)
 Not a collectible card: it is summoned when the Cow leaves the battlefield (wiki). It will always show as missing in the save checker.

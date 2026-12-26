@@ -769,14 +769,15 @@
    246.12,
    197.23
   ],
-  "kind": "quest",
+  "kind": "loot",
   "t": "Cow card (HoS)",
   "place": "Barn, Brunwich",
   "cards": [
    "Cow"
   ],
   "dlc": "Hearts of Stone",
-  "note": "Hearts of Stone: lying on a box on the upper floor of the barn in Brunwich (left after the ladder), easiest during Dead Man's Party but there at any time."
+  "note": "Hearts of Stone: lying on a box on the upper floor of the big barn in Brunwich, where the wedding in Dead Man's Party is held. There are two ladders; the western one is right by the card.",
+  "unsure": "The game files have the card there from the start, but a player could not get it before Dead Man's Party. If you can't either, pick it up during the wedding."
  },
  {
   "id": "v-circus",
