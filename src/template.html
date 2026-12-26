@@ -787,7 +787,7 @@ async function drawFix(file = saveFile) {
     say(from + (info.need ? `<p><b>What the fix does:</b> the quest is ${info.need} cards short, so we add ${info.need} spare copies of a leader card you own. You won't see them in your deck.</p>
       <p><b>What it costs:</b> we can only safely replace items in a save, not add new ones. So the copies take the place of ${info.need} stacks of cheap crafting items, and you lose those.</p>
       <label>Stacks to give up<select id="fixSet">${sets.map((s, i) => `<option value="${i}">${esc(what(s))}</option>`).join('')}</select></label>` : '')
-      + (all ? '<p>You have every card, so the quest should finish when you pick up any item.</p>' : '<p>The quest then finishes when you get your last card, so you can do this now.</p>')
+      + (all ? '<p>You have every card, so the quest finishes when you pick up any item.</p>' : '<p>The quest then finishes when you get your last card, so you can do this now.</p>')
       + '<button class="btn load" id="fixGo">Download fixed save</button><div id="fixErr" role="alert"></div>');
     $('fixGo').onclick = () => {
       try {
@@ -806,7 +806,7 @@ function fixed(name, when, all) {
   $('fixBox').innerHTML = `<p tabindex="-1" id="fixDone"><b>Fixed save downloaded.</b> Now do this:</p><ol>
     <li>Move this file from your downloads: <code>${esc(name)}</code> to this folder, without renaming it: <code>Documents\\The Witcher 3\\gamesaves</code></li>
     <li>In the game, open Load Game and choose the newest save: <b>${esc(time)}</b>. It may have no picture.</li>
-    <li>${all ? 'Pick up any item, such as a flower. The quest should finish. If it doesn\'t, buy or win another gwent card.' : 'Play on from this save. The quest finishes when you get your last card.'}</li></ol>
+    <li>${all ? 'Pick up any item, such as a flower. The quest then finishes.' : 'Play on from this save. The quest finishes when you get your last card.'}</li></ol>
     <p>Something wrong? Your old save is still there.</p>`;
   $('fixDone').focus();
 }
