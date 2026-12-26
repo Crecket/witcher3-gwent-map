@@ -780,8 +780,14 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .due { display:flex; gap:7px; margin:7px 0 2px; padding:7px 9px; border:1px solid color-mix(in srgb, var(--missable) 45%, transparent); border-radius:8px; color:var(--text); font-size:13px; line-height:1.4; white-space:normal; }
   .due .ico { margin-top:2px; font-size:14px; color:var(--missable); }
   .due b { color:var(--missable); }
-  .due.note { border-color:var(--line); }
-  .due.note a { color:var(--gold); }
+  .bug { margin:9px 0 4px; padding:10px 12px; border:1px solid var(--gold); border-left-width:4px; border-radius:8px; background:rgba(224,177,58,.1); color:var(--text); line-height:1.45; }
+  #saveInfo .bug b { display:block; font-size:14px; color:var(--gold); }
+  .bug p { margin:4px 0 9px; }
+  .bug .btn { border-color:var(--gold); color:var(--gold); font-weight:600; }
+  .mods { display:grid; gap:8px; margin:6px 0 8px; }
+  .mods a { display:block; padding:9px 12px; border:1px solid var(--line); border-radius:8px; background:#16130f; color:var(--soft); text-decoration:none; }
+  .mods a:hover, .mods a:focus-visible { border-color:var(--gold); }
+  .mods b { display:block; color:var(--gold); }
   .due.now { background:color-mix(in srgb, var(--missable) 16%, transparent); border-color:var(--missable); }
   .fresh { margin-top:4px; color:var(--green); }
   .newer { margin-top:6px; padding:7px 10px; border:1px solid var(--gold); border-radius:6px; color:var(--text); }
@@ -1013,6 +1019,21 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <p>Tip: paste a path into the file dialog's address bar to jump straight there. In Chrome or Edge, pick the folder once with "Choose your saves folder" and Load save will always take the newest save. While the page is open it also looks for a newer save every minute; click the timer to turn that off.</p>
   <h3>Credits</h3>
   <p>Map tiles and markers: witcher3map.com, CC BY-NC-SA. Card pictures: The Witcher Wiki. An unofficial fan project, not affiliated with CD PROJEKT RED.</p>
+</dialog>
+<dialog id="bugDlg" class="dlg" aria-labelledby="bugH">
+  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+  <h2 id="bugH">Collect 'Em All can't finish in game version 5.02</h2>
+  <p>The game waits for 122 cards, but only 119 can be collected. The quest stays active and the Card Collector achievement stays locked, even when you have every card. It's a bug in the game. Your save is fine.</p>
+  <h3>On PC: use a mod</h3>
+  <p>Either of these should fix it. We haven't tested them ourselves, so make a new save first.</p>
+  <div class="mods">
+    <a href="https://www.nexusmods.com/witcher3/mods/13133" target="_blank" rel="noopener"><b>Missing Gwent Cards Tracker And Trader Remaster ↗</b>Its author says it finishes the quest and unlocks the achievement once you have all 119 cards.</a>
+    <a href="https://www.nexusmods.com/witcher3/mods/11260" target="_blank" rel="noopener"><b>Brothers In Arms ↗</b>A mod that changes much more than gwent. It includes a workaround for this bug.</a>
+  </div>
+  <h3>On console</h3>
+  <p>We know of no fix yet. Keep collecting and wait for a patch.</p>
+  <h3>Got the "wrong" Eredin card?</h3>
+  <p>Probably not. The game swaps two names: the reward from Gwent: Velen Players may be called Bringer of Death, but the card in your deck is Destroyer of Worlds. High Stakes has it the other way round.</p>
 </dialog>
 <dialog id="lossDlg" class="dlg" aria-label="Missed and missable cards">
   <div class="lhead"><div class="ltabs" role="tablist"></div><button class="lclose" aria-label="Close" title="Close (Esc)"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
@@ -1509,6 +1530,7 @@ document.addEventListener('click', e => {
   const a = e.target.closest('[data-act]'); if (!a) return;
   e.preventDefault();
   if (a.dataset.act === 'missed' || a.dataset.act === 'missable') return openLoss(a.dataset.act);
+  if (a.dataset.act === 'bug') return $('bugDlg').showModal();
   if (a.dataset.act === 'folder') pickFolder();
   if (a.dataset.act === 'geralt') resetGeralt();
   if (a.dataset.act === 'forget') { saveDir = null; offer = null; setDir(null).catch(() => {}); saveInfo(); drawAuto(); }
@@ -1529,7 +1551,7 @@ $('clearDlg').onclose = () => {
 };
 $('nearInfo').onclick = () => { const tip = $('nearTip'); tip.hidden = !tip.hidden; $('nearInfo').setAttribute('aria-expanded', !tip.hidden); };
 $('helpBtn').onclick = () => $('saveHelp').showModal();
-$('saveHelp').addEventListener('click', e => { if (e.target === $('saveHelp')) $('saveHelp').close(); });  // click outside closes
+for (const id of ['saveHelp', 'bugDlg']) $(id).addEventListener('click', e => { if (e.target === $(id)) $(id).close(); });  // click outside closes
 $('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadSave(f); };  // cleared so the same file can be picked again
 let dragDepth = 0;
 addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; document.body.classList.add('dragging'); });
@@ -1678,11 +1700,14 @@ function saveInfo() {
     + (lost || risk ? `<div class="pills">${pill('missed', lost, 'Cards you can no longer win: see which and why')}${pill('missable', risk, 'Cards you can still get, but not forever: see how long you have')}</div>` : '') + dueHtml() + questBug() + head + news + folder + geralt;
 }
 
-// Collect 'Em All can't finish in game version 5.02: it wants 122 names and only 119 exist (docs/card-sources.md). Only said once a save has them all.
+// Collect 'Em All can't finish in game version 5.02: it wants 122 names and only 119 exist (docs/card-sources.md)
 function questBug() {
   const f = 'gwint_all_cards_collected', need = CARDS.filter(c => c.q);
-  if (!SAVE || !(SAVE.factList || []).includes(f) || SAVE.facts[f] || !need.every(c => SAVE.have.includes(c.n))) return '';
-  return `<div class="due note"><span><b>You have all ${need.length} cards for Collect 'Em All.</b> If the quest is still active, no card is missing: game version 5.02 has a bug that keeps it and the Card Collector achievement from finishing. On PC, the mod <a href="https://www.nexusmods.com/witcher3/mods/13133" target="_blank" rel="noopener">Missing Gwent Cards Tracker And Trader Remaster</a> says it fixes this.</span></div>`;
+  if (!SAVE || !(SAVE.factList || []).includes(f) || SAVE.facts[f]) return '';
+  const got = need.filter(c => SAVE.have.includes(c.n)).length;
+  if (got < need.length) return `<div class="savefile questline">Collect 'Em All: ${got} of ${need.length} · <a href="#" data-act="bug">can't finish in game version 5.02</a></div>`;
+  return `<div class="bug"><b>Collect 'Em All is stuck on a game bug</b><p>You have all ${need.length} cards the quest needs. Nothing is missing. Game version 5.02 stops the quest and the Card Collector achievement from finishing.</p>`
+    + `<button class="btn" data-act="bug">How to fix it</button></div>`;
 }
 
 // ---- views ----
