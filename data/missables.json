@@ -49,7 +49,7 @@
     ],
     "why": "cg100_no_mans_land waits for Return to Crookback Bog to end (q107_complete or q107_failed) or for the story to move past it (q402_escort_completed, set when you sail to the Isle of Mists). If you promised to help the children (q105_will_help_children) it waits further for the hanging (q107_baron_hanged). Family Matters alone does not end it.",
     "note": "The Baron is gone. His card appears in a locker with his notes in his rooms at Crow's Perch; on the help-the-children path only after you learn he hanged himself.",
-    "until": "Before Family Matters ends to be safe; the card moves once Return to Crookback Bog ends",
+    "until": "Before Family Matters ends, to be safe",
     "warn": [
       {
         "facts": [
@@ -71,7 +71,7 @@
       "q309_saw_olivier_dead"
     ],
     "why": "Set when Olivier dies in Now or Never and Geralt sees the body.",
-    "note": "Olivier is dead. His Tibor card is in a small box on a cabinet in the room next to the bar at the Kingfisher. His replacement plays for a random card but sells no gwent cards; other shops sell the ones Olivier had.",
+    "note": "Olivier is dead. His Tibor card is in a small box on a cabinet in the room next to the bar. Other shops sell the cards he had. The new innkeep plays for a random card.",
     "until": "Before Now or Never, where he dies if you help the two mages",
     "warn": [
       {
@@ -106,8 +106,8 @@
       "mq3035_fdb_roche_talar_dead"
     ],
     "why": "Set in Reason of State when Roche and Thaler are killed (siding with Dijkstra). cg300_talar_omitted only means Roche was beaten before A Deadly Plot; Thaler then gets his own quest (Gwent: Playing Thaler) and is still playable. Lost: q402_escort_completed (sailing to the Isle of Mists) fails sq315_talar, and both Thaler phases wait for sq315_fdb_quest_complete. Traced through the graph links, not only strings.",
-    "note": "Thaler is dead. His Geralt card is in a locker at the Seven Cats Inn. In the Old Pals branch the objective then waits for the wrong card and never ticks off; that is a game bug, the card itself is fine.",
-    "until": "Finish A Deadly Plot before you sail to the Isle of Mists. After that he stays, unless he dies in Reason of State",
+    "note": "Thaler is dead. His Geralt card is in a locker at the Seven Cats Inn. Gwent: Old Pals then never ticks off because of a game bug, but the card is fine.",
+    "until": "Finish A Deadly Plot before you sail to the Isle of Mists, then play him before Reason of State",
     "gone": "You sailed to the Isle of Mists without finishing A Deadly Plot, so Thaler never plays.",
     "warn": [
       {

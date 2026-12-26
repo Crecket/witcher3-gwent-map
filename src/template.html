@@ -24,7 +24,7 @@
 <style>/*LEAFLETCSS*/</style>
 <script>/*LEAFLETJS*/</script>
 <style>
-  :root { color-scheme:dark; --bg:#16130f; --panel:#201b15; --line:#3a3127; --text:#e8dfcf; --dim:#b5a892; --soft:#d0c5b2; --gold:#e0b13a; --blue:#5aa9e6; --grey:#8a8a8a; --red:#e07a5f; --green:#7cc576; --missed:#ff5c53; --missable:#ffa63d; }
+  :root { color-scheme:dark; --bg:#16130f; --panel:#201b15; --line:#3a3127; --text:#e8dfcf; --dim:#b5a892; --soft:#d0c5b2; --gold:#e0b13a; --blue:#5aa9e6; --grey:#8a8a8a; --red:#e07a5f; --green:#7cc576; --missed:#ff5c53; --missable:#ffa63d; --wait:#cbbcff; }
   * { box-sizing:border-box; }
   html,body { margin:0; height:100%; background:var(--bg); color:var(--text); font:14px/1.5 system-ui, sans-serif; }
   #app { display:flex; height:100%; }
@@ -53,7 +53,9 @@
   .dlg h3 { margin:16px 0 4px; font-size:14px; }
   .dlg p { margin:0 0 8px; color:var(--soft); }
   .dlg code { display:block; background:#16130f; border:1px solid var(--line); border-radius:6px; padding:5px 8px; margin:3px 0 6px; font-size:12px; color:var(--text); word-break:break-all; user-select:all; }
-  .dlg .close { float:right; background:none; border:none; color:var(--dim); font-size:20px; cursor:pointer; line-height:1; }
+  .dlg .close, #zoom .close { float:right; width:36px; height:36px; margin:-6px -8px 0 6px; background:none; border:none; border-radius:8px; color:var(--dim); font-size:22px; cursor:pointer; line-height:1; }
+  .dlg .close:hover, #zoom .close:hover { color:var(--text); background:rgba(255,255,255,.07); }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   #saveInfo { font-size:13px; color:var(--dim); }
   #saveInfo b { color:var(--text); }
   .prog { display:flex; align-items:baseline; gap:8px; }
@@ -128,7 +130,8 @@
   .newer a { color:var(--gold); }
   a.wk { color:inherit; text-decoration:underline dotted rgba(232,223,207,.45) 1px; text-underline-offset:3px; }
   a.wk:hover { color:var(--gold); text-decoration-color:var(--gold); }
-  .item .t a.wk, .item .p a.wk { display:inline-block; padding:3px 0; }  /* big enough to tap */
+  .item .t a.wk, .item .p a.wk { display:inline-block; padding:3px 0; }
+  .item .p a.wk, .item .note a.wk, .pn a.wk, .zn a.wk { text-decoration-color:rgba(232,223,207,.3); }  /* big enough to tap */
   .bar { height:4px; background:#2b241c; border-radius:2px; margin-top:4px; overflow:hidden; display:flex; }
   .bar > div { height:100%; background:var(--gold); }
   .bar > .lost { background:var(--missed); min-width:3px; }
@@ -137,7 +140,7 @@
   .pill { --c:var(--missable); display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 9px 0 10px; border:1px solid color-mix(in srgb, var(--c) 50%, transparent); border-radius:999px; background:color-mix(in srgb, var(--c) 12%, transparent); color:var(--c); font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap; transition:background .12s, border-color .12s; }
   .pill.missed { --c:var(--missed); }
   .pill:hover, .pill[aria-expanded=true] { background:color-mix(in srgb, var(--c) 24%, transparent); border-color:var(--c); }
-  .pill .chev { opacity:.7; font-size:11px; }
+  .pill .chev { font-size:12px; }
   /* missed and missable cards: opens under its button, or from the bottom on a phone */
   #lossDlg { position:fixed; left:var(--x,16px); top:var(--y,120px); margin:0; padding:0; width:min(460px, calc(100vw - 32px)); max-width:none; max-height:min(680px, calc(100vh - var(--y,120px) - 16px)); overflow:hidden; flex-direction:column; border-radius:14px; }
   #lossDlg[open] { display:flex; animation:drop .16s ease-out; }
@@ -190,17 +193,17 @@
   .item:hover { background:#2a231b; }
   .item.done { opacity:.85; }
   .item.spotcards { padding:14px; }
-  .item .note { font-size:13px; color:var(--soft); margin-top:6px; }
+  .item .note { font-size:14px; color:var(--soft); margin-top:6px; max-width:62ch; }
   .grid.mini { padding:10px 0 2px; grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); }
-  .gc.txt { font-size:11px; color:var(--dim); border:1px dashed var(--line); border-radius:6px; padding:8px; display:flex; align-items:center; justify-content:center; min-height:80px; cursor:default; }
+  .gc.txt { font-size:12px; color:var(--dim); border:1px dashed var(--line); border-radius:6px; padding:8px; display:flex; align-items:center; justify-content:center; min-height:80px; cursor:default; }
   .item input { margin-top:3px; }
   input:disabled { cursor:default; }
-  .item .t { font-size:15px; font-weight:600; line-height:1.35; }
+  .item .t { font-size:16px; font-weight:600; line-height:1.35; }
   .item .p { color:var(--dim); font-size:13px; }
   .item .c { font-size:13px; color:var(--soft); }
   .item.rp { align-items:center; padding:8px 14px; }  /* random card player: one slim line */
   .item.rp .t { flex:1; min-width:0; font-size:14px; font-weight:400; }
-  .item.rp .st { flex:none; font-size:12.5px; color:var(--dim); }
+  .item.rp .st { flex:none; font-size:13px; color:var(--dim); }
   .item.rp .st.ok { color:#8fc78f; }
   .rpi { flex:none; width:11px; height:15px; margin:0 6px 0 6px; border-radius:2px; background:#6f6f6f; border:1px solid #b5b5b5; }
   .grp { padding:10px 14px 7px; z-index:2; font-size:13px; font-weight:700; color:var(--gold); text-transform:uppercase; letter-spacing:.04em; position:sticky; top:0; background:var(--panel); border-bottom:1px solid var(--line); }
@@ -213,14 +216,14 @@
   .card:hover { background:#2a231b; }
   .card > .ok { color:var(--green); font-weight:700; width:14px; flex:none; }
   .card > .no { color:var(--dim); width:14px; flex:none; }
-  .card .src { font-size:12.5px; color:var(--dim); }
+  .card .src { font-size:13px; color:var(--dim); }
   .card .src a { color:var(--blue); cursor:pointer; text-decoration:none; }
   .card .src a:hover { text-decoration:underline; }
-  .tag { display:inline-block; font-size:11px; font-weight:600; line-height:17px; padding:0 6px; border-radius:4px; margin-left:6px; vertical-align:1px; white-space:nowrap; }
+  .tag { display:inline-block; font-size:12px; font-weight:600; line-height:18px; padding:0 6px; border-radius:4px; margin-left:6px; vertical-align:1px; white-space:nowrap; }
   .tag.miss { background:var(--missable); color:#1d1002; font-weight:700; }
   .tag.shop { background:#3a3127; color:var(--soft); }
   /* expansions in the colours of their logos: Hearts of Stone blue, Blood and Wine red */
-  .tag.hos { background:linear-gradient(#2a7fa6,#17516f); color:#fff; box-shadow:inset 0 0 0 1px #7cc6e6; }
+  .tag.hos { background:linear-gradient(#20698b,#17516f); color:#fff; box-shadow:inset 0 0 0 1px #7cc6e6; }
   .tag.bw { background:linear-gradient(#a8232b,#6d1118); color:#fff; box-shadow:inset 0 0 0 1px #e08a8a; }
   .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(100px, 1fr)); gap:12px 10px; padding:10px 14px 14px; }
   .gc { position:relative; cursor:pointer; text-align:center; }
@@ -233,14 +236,16 @@
   .tag.gone { background:var(--missed); color:#1d0504; font-weight:700; }
   .tag.moved { background:#2f4a63; color:#cfe6fa; font-weight:700; }
   .needs { list-style:none; margin:4px 0 0; padding:0; }
-  li.need { font-size:13px; margin-top:3px; padding-left:14px; text-indent:-14px; color:var(--dim); }
+  li.need { font-size:14px; margin-top:3px; padding-left:18px; text-indent:-18px; color:var(--soft); }
   li.need.ok { color:#8fc78f; }
-  li.need.no { color:var(--soft); }
-  .needs.hos li.need.no { color:#7cc6e6; }
-  .needs.bw li.need.no { color:#f58a8f; }
-  .tag.notyet { background:#3a3127; color:var(--soft); font-weight:700; }
-  .tag.notyet.hos { background:#0f2e3f; color:#8fd3f0; }
-  .tag.notyet.bw { background:#430c11; color:#ffa3a7; }
+  /* what still has to happen first: its own colour, box and lock, so it can't be taken for the description under it */
+  .wait { margin:8px 0; padding:8px 11px 9px; border-left:3px solid var(--wait); border-radius:0 8px 8px 0; background:color-mix(in srgb, var(--wait) 13%, transparent); }
+  .wait .wh { display:flex; align-items:center; gap:6px; font-size:13px; font-weight:700; color:var(--wait); }
+  .wait .needs, .leaflet-popup-content .wait .needs, #zoom .wait .needs { margin:2px 0 0; padding:0; }
+  .leaflet-popup-content .wait li.need, #zoom .wait li.need { padding-left:0; text-indent:0; margin-left:0; }
+  .wait li.need { padding-left:0; text-indent:0; color:var(--text); }
+  .wait li.need + li.need { margin-top:5px; padding-top:5px; border-top:1px solid color-mix(in srgb, var(--wait) 22%, transparent); }
+  .tag.notyet { background:#3d3361; color:#e4dbff; font-weight:700; }
   .tag.rand { background:#4a4a4a; color:#f0f0f0; }
   .tag.unsure { background:none; box-shadow:inset 0 0 0 1px #6f6352; color:var(--soft); cursor:help; }
   .unsure { color:var(--dim); font-size:13px; margin-top:6px; }
@@ -251,7 +256,7 @@
   .card.missed > .no { color:var(--missed); font-weight:700; }
   .gc img, .pcards img, #zoom img { aspect-ratio:auto 200/374; }  /* keep the space while a picture loads */
   .gc img.broken, .pcards img.broken { visibility:hidden; }
-  .gc .nm { font-size:12px; line-height:1.3; margin-top:5px; color:var(--dim); }
+  .gc .nm { font-size:13px; line-height:1.3; margin-top:5px; color:var(--dim); }
   .gc.have img { filter:grayscale(.85) brightness(.45); }
   .gc.have::after { content:'✔'; position:absolute; top:6px; right:6px; width:22px; height:22px; border-radius:50%; background:var(--green); color:#0c1a0c; font-size:14px; font-weight:800; line-height:22px; box-shadow:0 0 0 2px #16130f; }
   .gc.need .nm, .gc.missable .nm { color:var(--text); }
@@ -271,14 +276,14 @@
   #zoom .src { font-size:13px; color:var(--dim); }
   #zoom .src .zs { display:block; margin-top:8px; font-size:14px; font-weight:600; color:var(--text); }
   #zoom .src a.zs { display:block; color:#7dbcf0; cursor:pointer; font-size:14px; margin-top:8px; }
-  #zoom .zn { font-size:13px; color:var(--soft); margin-top:4px; }
+  #zoom .zn { font-size:14px; color:var(--soft); margin-top:4px; }
   #zoom .zt { display:flex; align-items:center; gap:8px; margin-top:14px; font-size:13px; cursor:pointer; }
   .geralt div { width:26px; height:26px; border-radius:50%; background:radial-gradient(#f4efe6, #b9b3a8); border:2px solid #16130f; box-shadow:0 0 0 2px var(--gold), 0 2px 8px rgba(0,0,0,.8); color:#16130f; font:800 13px/22px system-ui; text-align:center; }
   .hl { pointer-events:none; }
   .hl div { width:100%; height:100%; border-radius:50%; border:3px solid var(--gold); box-shadow:0 0 14px 5px rgba(224,177,58,.85); animation:pulse 1.4s ease-out infinite; }
   @keyframes pulse { 0% { transform:scale(.6); opacity:1; } 100% { transform:scale(1.6); opacity:0; } }
   .pcards { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 2px; }
-  .pcards figure { margin:0; width:72px; text-align:center; font-size:11px; line-height:1.25; color:var(--dim); }
+  .pcards figure { margin:0; width:72px; text-align:center; font-size:12px; line-height:1.25; color:var(--dim); }
   .pcards img { box-shadow:0 2px 6px rgba(0,0,0,.6); margin-bottom:3px; width:72px; height:auto; border-radius:4px; display:block; }
   .pcards .have img { filter:grayscale(.7) brightness(.55); }
   .pcards .have { color:var(--dim); text-decoration:line-through; }
@@ -289,10 +294,10 @@
   body.dragging #drop { display:flex; }
   .leaflet-popup-content-wrapper { background:linear-gradient(#2c241b,#1d1813); color:var(--text); border:1px solid #6b5a3a; border-radius:12px; box-shadow:0 14px 40px rgba(0,0,0,.8); }
   .leaflet-popup-tip { background:#1d1813; border:1px solid #6b5a3a; box-shadow:none; }
-  .leaflet-popup-content { margin:12px 14px; font:13px/1.5 system-ui, sans-serif; min-width:220px; max-height:min(62vh, 520px); overflow:auto; }
+  .leaflet-popup-content { margin:12px 14px; font:14px/1.5 system-ui, sans-serif; min-width:220px; max-height:min(62vh, 520px); overflow:auto; }
   .leaflet-popup-content h2 { margin:0 0 2px; font-size:15px; font-weight:700; padding-right:14px; }
   .leaflet-popup-content .pp { color:var(--dim); font-size:13px; }
-  .leaflet-popup-content .pn { color:var(--soft); font-size:13px; margin-top:6px; }
+  .leaflet-popup-content .pn { color:var(--soft); font-size:14px; margin-top:6px; }
   .leaflet-popup-content h2 .tag { margin-left:6px; vertical-align:2px; }
   .leaflet-popup-content ul { margin:4px 0; padding-left:18px; }
   .leaflet-popup-content label { display:flex; align-items:center; gap:8px; margin-top:10px; padding-top:10px; border-top:1px solid var(--line); font-size:13px; cursor:pointer; }
@@ -335,13 +340,13 @@
 <div id="drop">Drop your .sav file</div>
 <dialog id="clearDlg" class="dlg" aria-labelledby="clearH">
   <h2 id="clearH">Clear everything?</h2>
-  <p>This removes the loaded save, your ticks and Geralt's placed spot from this browser. Your save files are not touched.</p>
+  <p>This removes your loaded save and all ticks from this page. Your save files stay as they are.</p>
   <form method="dialog" class="acts"><button class="btn" value="no" autofocus>Cancel</button><button class="btn danger" value="yes">Clear</button></form>
 </dialog>
 <dialog id="saveHelp" class="dlg" aria-labelledby="helpH">
   <form method="dialog"><button class="close" aria-label="Close">×</button></form>
   <h2 id="helpH">Where are my saves?</h2>
-  <p>Your save holds your card collection and quest progress. Loading it ticks off the cards you own, marks the ones you can no longer get, and shows where Geralt is. It's read in your browser and never uploaded.</p>
+  <p>Loading a save ticks off the cards you own, marks the ones you missed and shows where Geralt is. It stays on your computer.</p>
   <h3>Windows (Steam, GOG, Epic)</h3>
   <code>%USERPROFILE%\Documents\The Witcher 3\gamesaves</code>
   <p>If OneDrive backs up your Documents folder:</p>
@@ -349,17 +354,19 @@
   <h3>Steam Deck and Linux (Proton)</h3>
   <code>~/.local/share/Steam/steamapps/compatdata/292030/pfx/drive_c/users/steamuser/Documents/The Witcher 3/gamesaves</code>
   <h3>Consoles</h3>
-  <p>Xbox, PlayStation and Switch saves can't be copied to a computer, so they can't be loaded here. Tick your cards by hand instead.</p>
-  <p>Tip: paste a path into the file dialog's address bar to jump straight there. In Chrome or Edge, pick the folder once with "Choose your saves folder" and Load save will always take the newest save. While the page is open it also looks for a newer save every minute; click the timer to turn that off.</p>
+  <p>Console saves can't be copied to a computer. Tick your cards by hand instead.</p>
+  <h3>Tips</h3>
+  <p>Paste a path into the file dialog's address bar to go straight there.</p>
+  <p>In Chrome or Edge, use "Choose your saves folder" once. Load save then takes your newest save, and the page checks for a newer one every minute. Click the timer to turn that off.</p>
   <h3>Credits</h3>
   <p>Map tiles and markers: witcher3map.com, CC BY-NC-SA. Card pictures: The Witcher Wiki. An unofficial fan project, not affiliated with CD PROJEKT RED.</p>
 </dialog>
 <dialog id="bugDlg" class="dlg" aria-labelledby="bugH">
   <form method="dialog"><button class="close" aria-label="Close">×</button></form>
   <h2 id="bugH">Collect 'Em All can't finish in game version 5.02</h2>
-  <p>The game waits for 122 cards, but only 119 can be collected. The quest stays active and the Card Collector achievement stays locked, even when you have every card. It's a bug in the game. Your save is fine.</p>
+  <p>The game waits for 122 cards, but only 119 exist. The quest and the Card Collector achievement can't finish, even with every card. Your save is fine.</p>
   <h3>On PC: use a mod</h3>
-  <p>Either of these should fix it. We haven't tested them ourselves, so make a new save first.</p>
+  <p>Either of these should fix it. We haven't tested them, so make a new save first.</p>
   <div class="mods">
     <a href="https://www.nexusmods.com/witcher3/mods/13133" target="_blank" rel="noopener"><b>Missing Gwent Cards Tracker And Trader Remaster ↗</b>Its author says it finishes the quest and unlocks the achievement once you have all 119 cards.</a>
     <a href="https://www.nexusmods.com/witcher3/mods/11260" target="_blank" rel="noopener"><b>Brothers In Arms ↗</b>A mod that changes much more than gwent. It includes a workaround for this bug.</a>
@@ -367,7 +374,7 @@
   <h3>On console</h3>
   <p>We know of no fix yet. Keep collecting and wait for a patch.</p>
   <h3>Got the "wrong" Eredin card?</h3>
-  <p>Probably not. The game swaps two names: the reward from Gwent: Velen Players may be called Bringer of Death, but the card in your deck is Destroyer of Worlds. High Stakes has it the other way round.</p>
+  <p>You probably have the right one. The game swaps two names. After Gwent: Velen Players the message may say Bringer of Death, but your deck gets Destroyer of Worlds. After High Stakes it's the other way round.</p>
 </dialog>
 <dialog id="lossDlg" class="dlg" aria-label="Missed and missable cards">
   <div class="lhead"><div class="ltabs" role="tablist"></div><button class="lclose" aria-label="Close" title="Close (Esc)"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
@@ -383,20 +390,20 @@
       <input type="file" id="file" accept=".sav" hidden>
       <div><!-- the timer stays outside saveInfo: a live region would read out every second -->
         <span class="auto" id="auto" hidden><button id="autoBtn" aria-label="Load new saves automatically" aria-describedby="autoTip"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><circle class="left" cx="8" cy="8" r="6" pathLength="60"/></svg><span id="autoText"></span></button><span class="swtip" id="autoTip" role="tooltip"></span></span>
-        <div id="saveInfo" aria-live="polite"></div>
+        <div id="saveInfo"></div><div class="sr" id="say" role="status"></div>
       </div>
       <nav class="tabs" id="views" aria-label="Region"></nav>
       <div class="opts">
         <div class="orow">
-          <label class="sw"><input type="checkbox" id="optGeneric" aria-describedby="optGenericTip"><i></i><b>Track random cards</b></label><span class="swtip" id="optGenericTip" role="tooltip">Many cards have no fixed place: you only get them as a random reward, one for each ordinary player you beat for the first time. This shows those players in the list and as grey markers on the map, and marks the shopkeepers and innkeepers who also play for one. Load your save to see who you've already beaten.</span>
-          <label class="sw"><input type="checkbox" id="optDlc" aria-describedby="optDlcTip" checked><i></i><b>Expansions</b></label><span class="swtip" id="optDlcTip" role="tooltip">Shows cards and places from Hearts of Stone and Blood and Wine. You don't need them for Collect 'Em All.</span>
-          <label class="sw"><input type="checkbox" id="optHideDone" aria-describedby="optHideDoneTip"><i></i><b>Hide owned/missed</b></label><span class="swtip" id="optHideDoneTip" role="tooltip">Hides cards you own or can no longer get, places that are finished or gone, and players with no card left for you, so only what you can still get is shown.</span>
+          <label class="sw"><input type="checkbox" id="optGeneric" aria-describedby="optGenericTip"><i></i><b>Track random cards</b></label><span class="swtip" id="optGenericTip" role="tooltip">Shows ordinary gwent players. Each gives one random card the first time you beat them.</span>
+          <label class="sw"><input type="checkbox" id="optDlc" aria-describedby="optDlcTip" checked><i></i><b>Expansions</b></label><span class="swtip" id="optDlcTip" role="tooltip">Shows Hearts of Stone and Blood and Wine. You don't need them for Collect 'Em All.</span>
+          <label class="sw"><input type="checkbox" id="optHideDone" aria-describedby="optHideDoneTip"><i></i><b>Hide owned/missed</b></label><span class="swtip" id="optHideDoneTip" role="tooltip">Shows only what you can still get.</span>
         </div>
         <div class="orow">
           <span class="ogrp" id="viewGrp"><span class="olab">View</span><span class="seg" id="mode" role="group" aria-label="View"><button data-m="grid" title="Card pictures">▦ Cards</button><button data-m="list" title="Compact list">☰ List</button></span></span>
-          <span class="ogrp" id="sortChips"><span class="olab">Sort</span><span class="seg" role="radiogroup" aria-label="Sort"><label title="Sort places by name"><input type="radio" name="sort" value="az"><span>A–Z</span></label><label id="nearChip" title="Sort places by distance from Geralt (from your save, or placed by double-clicking the map)"><input type="radio" name="sort" value="near"><span>Nearest</span></label></span><button class="mini-i" id="nearInfo" aria-expanded="false" title="How Nearest works">i</button></span>
+          <span class="ogrp" id="sortChips"><span class="olab">Sort</span><span class="seg" role="radiogroup" aria-label="Sort"><label title="Sort places by name"><input type="radio" name="sort" value="az"><span>A–Z</span></label><label id="nearChip" title="Sort places by distance from Geralt"><input type="radio" name="sort" value="near"><span>Nearest</span></label></span><button class="mini-i" id="nearInfo" aria-expanded="false" title="How Nearest works">i</button></span>
         </div>
-        <div class="otip" id="nearTip" hidden>Nearest sorts places by distance from Geralt. His spot comes from your save file (where you saved), or you can place him yourself: double-click the map or drag the G marker. On a keyboard, move the map with the arrow keys and press G to put him in the middle. Without a position, or on a map he isn't on, places are sorted A–Z.</div>
+        <div class="otip" id="nearTip" hidden>Sorts places by distance from Geralt, starting where you saved. To move him, drag the G marker or double-click the map. On a keyboard, move the map with the arrow keys and press G.</div>
       </div>
     </header>
     <div id="list"></div>
@@ -438,10 +445,10 @@ const MAPS = {
 };
 const OFFMAP = {
   w: '',
-  v: '<b>Random cards:</b> every grey marker gives one random card the first time you beat that player. Beat most of them (about 80%) to get all non-unique cards.',
-  s: '<b>Random cards:</b> grey markers give one random card on first win.',
-  t: 'Grey markers give Skellige deck cards on first win. Nothing here is needed for Collect \'Em All.',
-  cards: 'Orange frame: missable, still time to get it. Red and crossed out: missed. Click a card for where to get it or to tick it. Cards tagged Random come from beating ordinary players for the first time.',
+  v: '<b>Grey markers:</b> one random card the first time you win. Beat about 80% of them to get every random card.',
+  s: '<b>Grey markers:</b> one random card the first time you win.',
+  t: 'Nothing here is needed for Collect \'Em All.',
+  cards: 'Click a card to see where to get it or to tick it. Orange can still be missed. Red is missed.',
 };
 const FACTION_ORDER = ['Leader','Neutral','Northern Realms','Nilfgaard',"Scoia'tael",'Monsters','Skellige'];
 const $ = id => document.getElementById(id);
@@ -473,7 +480,7 @@ const store = (k, v) => { try { return v === undefined ? JSON.parse(localStorage
 const empty = o => { for (const k of Object.keys(o)) delete o[k]; };
 
 // missed = red cross, missable = orange clock, everywhere on the page (map markers: icons.js)
-const ICO = Object.fromEntries(Object.entries({ missed: '<path d="M3 3l10 10M13 3L3 13"/>', missable: '<circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.5"/>', ok: '<path d="M2.5 8.5l3.5 3.5 7.5-8"/>' })
+const ICO = Object.fromEntries(Object.entries({ missed: '<path d="M3 3l10 10M13 3L3 13"/>', missable: '<circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.5"/>', ok: '<path d="M2.5 8.5l3.5 3.5 7.5-8"/>', lock: '<rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.2 7V4.8a2.8 2.8 0 0 1 5.6 0V7"/>' })
   .map(([k, d]) => [k, `<svg class="ico" viewBox="0 0 16 16" aria-hidden="true">${d}</svg>`]));
 const TAG = {
   missed: `<span class="tag gone" title="Can no longer be won in this playthrough">${ICO.missed} Missed</span>`,
@@ -696,8 +703,8 @@ function drawAuto() {
   b.className = st; b.setAttribute('aria-pressed', autoOn);
   b.style.setProperty('--left', st === 'on' || st === 'error' ? left : 0);
   $('autoText').textContent = st === 'off' ? 'Auto-load off' : st === 'wait' ? 'Resume auto-load' : Date.now() - updatedAt < 5000 ? 'Updated' : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
-  const tip = { on: 'Auto-load is on: this page looks for a newer save every minute and loads it. Click to turn it off.', off: 'Auto-load is off. Click to look for a newer save every minute and load it.',
-    wait: 'Your browser needs your OK to read the saves folder again. Click to continue loading new saves automatically.', error: "Auto-load is on, but the saves folder can't be read right now. It tries again every minute. Click to turn it off." }[st];
+  const tip = { on: 'Loads your newest save every minute. Click to turn it off.', off: 'Click to load your newest save every minute.',
+    wait: 'Your browser needs your OK to read the saves folder again. Click to allow it.', error: "Can't read the saves folder right now. Trying again every minute. Click to turn it off." }[st];
   if ($('autoTip').textContent !== tip) $('autoTip').textContent = tip;
 }
 $('autoBtn').onclick = async () => {
@@ -722,11 +729,11 @@ function saveInfo() {
   const got = list.filter(c => hasCard(c.n)).length, lost = lossCards('missed').length, risk = lossCards('missable').length;
   const pill = (k, n, tip) => n ? `<button class="pill ${k}" data-act="${k}" aria-haspopup="dialog" title="${tip}">${ICO[k]}${n} ${k}<span class="chev" aria-hidden="true">▾</span></button>` : '';
   const head = SAVE ? `<div class="savefile" title="${esc(SAVE.save)}">From ${esc(SAVE.save)} · ${esc(SAVE.date)}</div>` :
-    '<div class="savefile" style="white-space:normal">The easiest way to collect every Gwent card: load your save, or drop it on the page, to see what you\'re missing and where to get it. Your save is never uploaded.</div>';
+    '<div class="savefile" style="white-space:normal">Load your save to see which cards you\'re missing and where to get them. It stays on your computer.</div>';
   const folder = !FS ? '' : saveDir
     ? `<div class="savefile">Load save takes the newest .sav in <b>${esc(saveDir.name)}</b> · <a href="#" data-act="folder">change</a> · <a href="#" data-act="forget">forget</a></div>`
     : '<div class="savefile" style="white-space:normal"><a href="#" data-act="folder">Choose your saves folder</a> to load the newest save in one click.</div>';
-  const news = offer ? `<div class="newer">Newer save found (${esc(offer.s.date)}), but it lacks ${offer.lost} card${offer.lost > 1 ? 's' : ''} you have here. It may be another playthrough. <a href="#" data-act="newer">Load it</a> · <a href="#" data-act="later">Not now</a></div>`
+  const news = offer ? `<div class="newer">There is a newer save (${esc(offer.s.date)}), but it has ${offer.lost} fewer of your cards. Is it another playthrough? <a href="#" data-act="newer">Load it</a> · <a href="#" data-act="later">Not now</a></div>`
     : fresh.length ? `<div class="fresh">${fresh.length} new card${fresh.length > 1 ? 's' : ''}: ${esc(fresh.slice(0, 5).map(nice).join(', '))}${fresh.length > 5 ? ` and ${fresh.length - 5} more` : ''}</div>` : '';
   const p = playerPos();
   const geralt = p && p.manual ? `<div class="savefile">Geralt placed by you${savePos() ? ' · <a href="#" data-act="geralt">back to the save position</a>' : ' · <a href="#" data-act="geralt">remove</a>'}</div>`
@@ -734,6 +741,9 @@ function saveInfo() {
   $('clearBtn').disabled = !(SAVE || manualPos || Object.keys(done).length || Object.keys(ticks).length);
   $('saveInfo').innerHTML = `<div class="prog"><span class="num">${got}</span><span class="of">of ${list.length} cards${showDlc ? '' : ' (base game)'}</span></div><div class="bar"><div style="width:${100*got/list.length}%"></div>${lost ? `<div class="lost" style="width:${100*lost/list.length}%"></div>` : ''}</div>`
     + (lost || risk ? `<div class="pills">${pill('missed', lost, 'Cards you can no longer win: see which and why')}${pill('missable', risk, 'Cards you can still get, but not forever: see how long you have')}</div>` : '') + dueHtml() + questBug() + head + news + folder + geralt;
+  // screen readers hear only what changed, not the whole block
+  const say = `${got} of ${list.length} cards` + (offer || fresh.length ? '. ' + $('saveInfo').querySelector('.newer, .fresh').textContent : '');
+  if ($('say').textContent !== say) $('say').textContent = say;
 }
 
 // Collect 'Em All can't finish in game version 5.02: it wants 122 names and only 119 exist (docs/card-sources.md)
@@ -742,7 +752,7 @@ function questBug() {
   if (!SAVE || !(SAVE.factList || []).includes(f) || SAVE.facts[f]) return '';
   const got = need.filter(c => SAVE.have.includes(c.n)).length;
   if (got < need.length) return `<div class="savefile questline">Collect 'Em All: ${got} of ${need.length} · <a href="#" data-act="bug">can't finish in game version 5.02</a></div>`;
-  return `<div class="bug"><b>Collect 'Em All is stuck on a game bug</b><p>You have all ${need.length} cards the quest needs. Nothing is missing. Game version 5.02 stops the quest and the Card Collector achievement from finishing.</p>`
+  return `<div class="bug"><b>Collect 'Em All is stuck on a game bug</b><p>You have all ${need.length} cards it needs. Game version 5.02 keeps the quest and the Card Collector achievement from finishing.</p>`
     + `<button class="btn" data-act="bug">How to fix it</button></div>`;
 }
 
@@ -769,7 +779,7 @@ function popupHtml(s) {
   const imgs = s.cards.map(c => { const k = byName[key(cardName(c))]; return k && k.a ? `<figure class="${hasCard(c) ? 'have' : ''}"><img src="${esc(k.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="">${esc(nice(c))}</figure>` : `<figure>${cardHtml(c)}</figure>`; }).join('');
   return `<h2>${wk(title(s), fullName(s))}${spotTag(s)}${dlcTag(s)}</h2><div class="pp">${placeHtml(s.place)}</div><div class="pcards">${imgs}</div>` + needsHtml(s) + playerHtml(s)
     + (spotNote(s) ? `<div class="pn">${linkify(spotNote(s))}</div>` : '') + warnHtml(s) + unsureNote(s)
-    + `<label>${doneBox(s)}> ${ownsAll(s) ? 'Done: you own every card here' : 'Done'}</label>`;
+    + `<label>${doneBox(s)}> ${ownsAll(s) ? 'You own every card here' : 'Done'}</label>`;
 }
 
 // witcher3map tiles are TMS; CRS.Simple tiles need y flipped by hand
@@ -922,7 +932,7 @@ function showGeralt(animate) {
   if (view !== 'cards' && view !== p.m) { view = p.m; store('gwentView', view); render(); $('list').scrollTop = 0; }
   else if (other) { ensureMap(p.m); drawMarkers(); }
   const z = Math.min(map.getMinZoom() + 1, map.getMaxZoom());
-  if (other || !animate) map.setView(p.c, z, { animate: false }); else map.flyTo(p.c, z, { duration: .6 });
+  if (other || !animate) map.setView(p.c, z, { animate: false }); else map.flyTo(p.c, z, { duration: .6, animate: !CALM.matches });
   following = true; geraltAt = p.m;
 }
 for (const e of ['pointerdown', 'wheel', 'keydown']) $('map').addEventListener(e, () => { following = false; }, { passive: true });
@@ -954,11 +964,12 @@ function showZoom(c) {
   if (!anchor) return hideZoom();  // its tile was just hidden: drop the selection too
   const { src, text } = cardSources(c), own = hasCard(c.n), st = cardStatus(c);
   const z = document.createElement('div'); z.id = 'zoom'; z.tabIndex = -1; z.setAttribute('role', 'dialog'); z.setAttribute('aria-label', nice(c.n));
-  z.innerHTML = `<img src="${esc(c.a)}" alt=""><div class="zi"><div class="t">${wk(nice(c.n), 'card:' + c.n)}</div>`
-    + `<span class="own ${own ? 'y' : st === 'missed' ? 'x' : 'n'}">${own ? '✔ Owned' : st === 'missed' ? ICO.missed + ' Missed' : 'Missing'}</span>${own || st === 'missed' ? '' : statusTag(st)}${cardLocked(c) ? notYetTag(c) : ''}${dlcTag(c)}`
+  z.innerHTML = `<img src="${esc(c.a)}" alt=""><div class="zi"><button class="close" aria-label="Close">×</button><div class="t">${wk(nice(c.n), 'card:' + c.n)}</div>`
+    + `<span class="own ${own ? 'y' : st === 'missed' ? 'x' : 'n'}">${own ? '✔ Owned' : st === 'missed' ? ICO.missed + ' Missed' : 'Missing'}</span>${own || st === 'missed' ? '' : statusTag(st)}${cardLocked(c) ? NOT_YET : ''}${dlcTag(c)}`
     + `<div class="src">${src.length ? src.map((s, i) => `<${MAPS[s.m] ? 'a href="#"' : 'span'} class="zs" data-i="${i}">${how(s)}: ${esc(title(s))}, ${esc(s.place)}</${MAPS[s.m] ? 'a' : 'span'}>${needsHtml(s, c.n)}${spotNote(s) ? `<div class="zn">${linkify(spotNote(s))}</div>` : ''}${warnHtml(s)}${unsureNote(s)}`).join('') : esc(text)}</div>`
     + `<label class="zt"><input type="checkbox" ${own ? 'checked' : ''}> I have this card</label></div>`;
   document.body.appendChild(z);
+  z.querySelector('.close').onclick = () => hideZoom();
   z.querySelector('input').onchange = e => { ticks[c.n] = e.target.checked; store('gwentCardTicks', ticks); render(); showZoom(c); const box = document.querySelector('#zoom input'); if (box) box.focus({ preventScroll: true }); };
   z.querySelectorAll('a[data-i]').forEach(a => a.onclick = e => {
     e.preventDefault();
@@ -976,7 +987,7 @@ function showZoom(c) {
   z.focus({ preventScroll: true });
   z.onkeydown = e => {  // Tab stays inside; Esc closes it and goes back to the card
     if (e.key !== 'Tab') return;
-    const f = [...z.querySelectorAll('a[href], input')], i = f.indexOf(document.activeElement);
+    const f = [...z.querySelectorAll('button, a[href], input')], i = f.indexOf(document.activeElement);
     if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
   };
 }
@@ -994,15 +1005,17 @@ addEventListener('keydown', e => { if (e.key === 'Escape') hideZoom(); });
 const scrolled = () => $('list').scrollTop + $('side').scrollTop;
 for (const id of ['list', 'side']) $(id).addEventListener('scroll', () => { if ($('zoom') && Math.abs(scrolled() - zoomAt) > 2) hideZoom(); }, { passive: true });
 $('map').addEventListener('wheel', () => hideZoom(), { passive: true });
+const CALM = matchMedia('(prefers-reduced-motion:reduce)');  // then the map jumps instead of flying
 function focusSpots(spots, popup) {
   if (!spots.length) return;
   following = false;
   const m = spots[0].m;
   if (curMap !== m) { ensureMap(m); drawMarkers(); }
   const z = Math.max(3.5, map.getMinZoom());  // close enough to see the town, far enough to see the region around it
-  if (spots.length === 1) map.flyTo(spots[0].c, z, { duration: .6 });
-  else map.flyToBounds(L.latLngBounds(spots.map(s => s.c)), { padding: [80, 80], maxZoom: z, duration: .6 });
   if (popup) map.once('moveend', () => openSpot(spots[0].id));
+  const move = { duration: .6, animate: !CALM.matches };
+  if (spots.length === 1) map.flyTo(spots[0].c, z, move);
+  else map.flyToBounds(L.latLngBounds(spots.map(s => s.c)), { padding: [80, 80], maxZoom: z, ...move });
 }
 // opens a place's popup and returns it (null when the place is hidden)
 function openSpot(id) {
@@ -1016,7 +1029,7 @@ function drawMarkers() {
   const pos = playerPos();
   if (pos && pos.m === curMap) {
     const g = L.marker(pos.c, { icon: L.divIcon({ className: 'geralt', html: '<div>G</div>', iconSize: [26, 26] }), zIndexOffset: 2000, draggable: true })
-      .bindTooltip(pos.manual ? 'Geralt, placed by you. Drag him or double-click the map to move him.' : 'Geralt, where your save was made. Drag him or double-click the map to move him.').addTo(layer);
+      .bindTooltip(pos.manual ? 'Geralt, placed by you. Drag to move.' : 'Geralt, where you saved. Drag to move.').addTo(layer);
     g.getElement().setAttribute('aria-label', 'Geralt');
     g.on('dragend', () => setGeralt(g.getLatLng()));
   }
@@ -1025,7 +1038,7 @@ function drawMarkers() {
     const p = g.p || [], beaten = allBeaten(g), name = g.t;
     if (hideDone && beaten) continue;
     const mk = marker(g.c, 'player', null, beaten).bindPopup(`<h2>${esc(name)}</h2>${p.length ? '<div class="pp">Gwent player</div>' : ''}<div class="pn">One random card the first time you win.</div>`
-      + needsList(p.map(x => beatenRow(x, p.length > 1 ? x.n + ': ' : ''))) + p.map(sharedNote).join('') + (p.length || !SAVE ? '' : '<div class="pn">We can\'t tell from your save if you have beaten this player.</div>'))
+      + needsList(p.map(x => beatenRow(x, p.length > 1 ? x.n + ': ' : ''))) + p.map(sharedNote).join('') + (p.length || !SAVE ? '' : '<div class="pn">Your save doesn\'t show if you have beaten this player.</div>'))
       .addTo(layer);
     mk.spotId = g.id; mk.getElement().setAttribute('aria-label', name + (beaten ? ', beaten' : ''));
   }
@@ -1049,8 +1062,9 @@ const badge = tag => tag.replace('class="tag', 'class="badge tag');  // a tag pl
 function cardTile(c, spot) {
   const st = cardStatus(c), locked = cardLocked(c, spot), el = document.createElement('div');
   el.className = 'gc ' + st + (selCard === c.n ? ' sel' : ''); el.dataset.n = c.n; asButton(el);
-  el.title = c.n + { have: ' (owned)', missed: ' (missed: can no longer be won)', missable: ' (missing, missable)', need: ' (missing)' }[st] + (locked ? '\nNot yet at its listed place:\n' + cardReasons(c, spot).map(x => '✗ ' + x).join('\n') : '');
-  el.innerHTML = `<div class="pic"><img src="${esc(c.a)}" loading="lazy" onerror="this.classList.add('broken')" alt=""></div>${badge((!spot || st === 'missed') && statusTag(st) || (locked ? notYetTag(spot || c) : spot ? '' : randomTag(c)))}${st !== 'have' && st !== 'missed' && cardUnsure(c) ? '<span class="warn" title="Unconfirmed source: see where to get it">⚠</span>' : ''}<div class="nm">${esc(nice(c.n))}</div>`;
+  el.title = c.n + { have: ' (owned)', missed: ' (missed: can no longer be won)', missable: ' (missing, missable)', need: ' (missing)' }[st] + (locked ? '\nFirst: ' + cardReasons(c, spot).join('\n') : '');
+  el.setAttribute('aria-label', el.title.replace(/\n/g, '. '));
+  el.innerHTML = `<div class="pic"><img src="${esc(c.a)}" loading="lazy" onerror="this.classList.add('broken')" alt=""></div>${badge((!spot || st === 'missed') && statusTag(st) || (locked ? NOT_YET : spot ? '' : randomTag(c)))}${st !== 'have' && st !== 'missed' && cardUnsure(c) ? '<span class="warn" title="Unconfirmed source: see where to get it">⚠</span>' : ''}<div class="nm">${esc(nice(c.n))}</div>`;
   el.onclick = e => { e.stopPropagation(); selectCard(c); };
   return el;
 }
@@ -1076,7 +1090,7 @@ const allBeaten = g => !!g.p && g.p.every(x => needMet(x) === true);
 function playerRow(g, tag) {
   const p = g.p || [], n = p.filter(x => needMet(x) === true).length, known = p.length > 0 && p.every(x => needMet(x) !== null);
   const row = document.createElement('div');
-  row.className = 'item rp' + (allBeaten(g) ? ' done' : ''); row.tabIndex = 0; row.dataset.id = g.id;
+  row.className = 'item rp' + (allBeaten(g) ? ' done' : ''); asButton(row); row.dataset.id = g.id;
   const st = !known ? '' : n === p.length ? (p.some(x => x.shared) ? '✔ No card left' : '✔ Beaten') : n ? `${n} of ${p.length} beaten` : 'Not beaten yet';
   row.innerHTML = `<i class="rpi"></i><div class="t">${esc(g.t)}${tag ? '<span class="tag rand" title="Gives one random card the first time you win">Random</span>' : ''}</div>${st ? `<div class="st${allBeaten(g) ? ' ok' : ''}">${st}</div>` : ''}`;
   row.onclick = () => goTo(g);
@@ -1107,7 +1121,8 @@ function renderSpots() {
     if (hideDone && spotOver(s)) continue;
     const row = document.createElement('div');
     row.className = 'item' + (isDone ? ' done' : ''); row.tabIndex = 0; row.dataset.id = s.id;
-    const head = `<div class="t">${wk(title(s), fullName(s))}${spotTag(s)}${s.kind === 'shop' ? '<span class="tag shop">Shop</span>' : ''}${dlcTag(s)}</div><div class="p">${placeHtml(s.place)}</div>`;
+    row.setAttribute('role', 'group'); row.setAttribute('aria-label', `${title(s)}, ${s.place}. Press Enter to show it on the map`);
+    const head = `<div class="t" role="heading" aria-level="2">${wk(title(s), fullName(s))}${spotTag(s)}${mode === 'grid' ? '' : unsureTag(s)}${s.kind === 'shop' ? '<span class="tag shop">Shop</span>' : ''}${dlcTag(s)}</div><div class="p">${placeHtml(s.place)}</div>`;
     if (mode === 'grid') {
       row.className += ' spotcards';
       row.innerHTML = `${doneBox(s)} aria-label="Done: ${esc(title(s))}"><div style="flex:1">${head}${needsHtml(s)}${spotNote(s) ? `<div class="note${spotState(s) && !spotDone(s) ? ' ' + spotState(s) : ''}">${linkify(spotNote(s))}</div>` : ''}${warnHtml(s)}${unsureNote(s)}${playerHtml(s)}<div class="grid mini"></div></div>`;
@@ -1117,7 +1132,7 @@ function renderSpots() {
         if (c && c.a) g.appendChild(cardTile(c, s));
         else { const x = document.createElement('div'); x.className = 'gc txt'; x.textContent = name; g.appendChild(x); }
       }
-    } else row.innerHTML = `${doneBox(s)} aria-label="Done: ${esc(title(s))}"><div>${head}<div class="c">${s.cards.map(cardHtml).join(' · ')}</div>${spotDone(s) ? '' : lockedHtml(blockers(s), s)}</div>`;
+    } else row.innerHTML = `${doneBox(s)} aria-label="Done: ${esc(title(s))}"><div>${head}<div class="c">${s.cards.map(cardHtml).join(' · ')}</div>${spotDone(s) ? '' : lockedHtml(blockers(s))}</div>`;
     row.querySelector('input').onclick = e => { e.stopPropagation(); if (e.target.checked) done[s.id] = true; else delete done[s.id]; store('gwentDone', done); render(); };
     row.onclick = () => goTo(s);
     list.appendChild(row);
@@ -1148,9 +1163,9 @@ function cardStatus(c) {
 }
 // no listed place: only the first win against ordinary players gives it
 const isRandom = c => !c.s && !sources[key(c.n)];
-const randomTag = c => isRandom(c) && !hasCard(c.n) ? '<span class="tag rand" title="Random reward: beat any ordinary gwent player for the first time">Random</span>' : '';
+const randomTag = c => isRandom(c) && !hasCard(c.n) ? '<span class="tag rand" title="Random reward from ordinary gwent players">Random</span>' : '';
 const statusTag = st => TAG[st] || '';
-const spotTag = s => { const st = spotState(s); return (spotDone(s) ? '' : st === 'lost' ? TAG.missed : st === 'moved' ? '<span class="tag moved">Moved</span>' : s.missable ? TAG.missable : '') + (spotLocked(s) && !spotDone(s) ? notYetTag(s) : '') + unsureTag(s); };
+const spotTag = s => { const st = spotState(s); return (spotDone(s) ? '' : st === 'lost' ? TAG.missed : st === 'moved' ? '<span class="tag moved">Moved</span>' : s.missable ? TAG.missable : '') + (spotLocked(s) && !spotDone(s) ? NOT_YET : ''); };
 // sources we couldn't confirm from the game files (GitHub issue #1): s.unsure says what is in doubt
 const unsureTag = s => s.unsure && spotState(s) !== 'lost' ? `<span class="tag unsure" title="${esc(s.unsure)}">⚠ Unconfirmed</span>` : '';
 const unsureNote = s => s.unsure && spotState(s) !== 'lost' ? `<div class="unsure">⚠ Unconfirmed: ${esc(s.unsure)}</div>` : '';
@@ -1171,14 +1186,16 @@ function needMet(n) {
 const needsOf = (s, card) => (s.needs || []).filter(n => n.region ? needMet(n) === false : !n.for || (card ? n.for.some(x => key(x) === key(cardName(card))) : !n.for.every(x => hasCard(x))));
 // a card's own list leaves out the "Eithné: " in front of a need that names its cards
 const needText = (n, card) => card && n.for ? n.t.replace(/^.*?: /, '') : n.t;
-const needsList = (rows, cls = '') => rows.length ? `<ul class="needs${cls}">${rows.join('')}</ul>` : '';
+const needsList = rows => rows.length ? `<ul class="needs">${rows.join('')}</ul>` : '';
+// what still has to happen before a card can be had, in a box of its own
+const waitBox = (texts, head = 'Do this first') => texts.length ? `<div class="wait"><div class="wh">${ICO.lock}${head}</div><ul class="needs">${texts.map(x => `<li class="need">${esc(x)}</li>`).join('')}</ul></div>` : '';
 const needRow = (text, m) => `<li class="need ${m === true ? 'ok' : m === false ? 'no' : 'unk'}" title="${m === null ? 'Load your save to check this' : m ? 'Done' : 'Not done yet'}">${m === true ? '✔' : m === false ? '✗' : '○'} ${esc(text)}</li>`;
 // ordinary players: the save remembers the first win against each of them
 const beatenRow = (p, who = '') => { const m = needMet(p); return needRow(who + (m === true ? (p.shared ? 'no card left here' : 'beaten, card won') : m === false ? 'not beaten yet' : 'load your save to see if you have beaten them').replace(/^./, c => who ? c : c.toUpperCase()), m); };
 // a slip in the game: these four set the same fact, so the first win counts for all of them
-const sharedNote = p => p.shared ? '<div class="pn">The game counts the Crow\'s Perch quartermaster, the armorer at Pete\'s Landing and the smiths in Larvik and Fyresdal as one player: only the first of them you beat gives a card.</div>' : '';
+const sharedNote = p => p.shared ? '<div class="pn">Only one of these four gives a card: the Crow\'s Perch quartermaster, the armorer at Pete\'s Landing, and the smiths in Larvik and Fyresdal.</div>' : '';
 // a random card is only mentioned while "Track random cards" is on; Toussaint's players give a listed card, so theirs always shows
-const playerHtml = s => s.player && (!s.player.random || $('optGeneric').checked) ? (s.player.random ? '<div class="pn">Also plays gwent: one random card the first time you win.</div>' : '') + needsList([beatenRow(s.player)]) + sharedNote(s.player) : '';
+const playerHtml = s => s.player && (!s.player.random || $('optGeneric').checked) ? (s.player.random ? '<div class="pn">Also gives one random card the first time you win.</div>' : '') + needsList([beatenRow(s.player)]) + sharedNote(s.player) : '';
 // every listed card is owned, but the first win here still gives a random card and some of those are missing
 const randomWaits = s => $('optGeneric').checked && !done[s.id] && !!s.player && s.player.random && needMet(s.player) === false && CARDS.some(c => !c.d && isRandom(c) && !hasCard(c.n));
 // nothing left to get at a place: its opponent is gone, or it is done and has no random card waiting
@@ -1192,7 +1209,12 @@ function beatenCount(m) {
   const rest = (GENERIC[m] || []).filter(g => !g.p).length;
   return ` You have beaten <b>${p.filter(needMet).length} of ${p.length}</b>${rest ? ` (your save can't tell us about ${rest} more)` : ''}.`;
 }
-const needsHtml = (s, card) => needsList(needsOf(s, card).map(n => needRow(needText(n, card), needMet(n))), dlcClass(s));
+// steps already done are left out: they no longer matter. Without a save nobody knows, so all of them show.
+function needsHtml(s, card) {
+  if (card ? hasCard(card) : ownsAll(s) || spotDone(s)) return '';
+  const open = needsOf(s, card).filter(n => needMet(n) !== true);
+  return waitBox(open.map(n => needText(n, card)), open.some(n => needMet(n) === false) ? 'Do this first' : 'Needed first');
+}
 // what still blocks a spot, or one card of it
 const blockers = (s, card) => needsOf(s, card).filter(n => needMet(n) === false).map(n => needText(n, card));
 // why a card can't be had yet. Any one place is enough, so only the shortest ways count: one way is a list,
@@ -1204,13 +1226,13 @@ function cardReasons(c, spot) {
     .filter((w, k, all) => !all.slice(0, k).some(o => o.every(x => w.includes(x))));
   return ways.length === 1 ? ways[0] : [ways.map(w => w.join(' + ')).join(', or ')];
 }
-const lockedHtml = (reasons, x) => needsList(reasons.map(t => needRow(t, false)), dlcClass(x));
+const lockedHtml = reasons => waitBox(reasons);
 const isBlocked = (s, card) => needsOf(s, card).some(n => needMet(n) === false);
 // a spot is locked when none of the cards still missing there can be had yet
 const spotLocked = s => { const left = s.cards.filter(c => !hasCard(c)); return left.length ? left.every(c => isBlocked(s, c)) : isBlocked(s); };
 // a missing card is locked when every place that can still give it is (in a spot's own list: when that spot is)
 const cardLocked = (c, spot) => { if (hasCard(c.n)) return false; const src = spot ? [spot] : activeSources(c).filter(s => spotState(s) !== 'lost'); return src.length > 0 && src.every(s => !spotState(s) && isBlocked(s, c.n)); };
-const notYetTag = x => `<span class="tag notyet${dlcClass(x)}">Not yet</span>`;  // x: the place or card, for its expansion's colour
+const NOT_YET = `<span class="tag notyet" title="Something else has to happen first">${ICO.lock} Not yet</span>`;
 // how close the save is to losing this place: { t, now }, or null when nothing is due or nothing is left to get here
 const spotWarn = s => s.missable && SAVE && !spotState(s) && !spotDone(s) && s.cards.some(c => !hasCard(c)) ? GwentSave.dueWarning(RULES[s.id], SAVE.facts || {}) : null;
 const warnHtml = s => { const w = spotWarn(s); return w ? `<div class="due${w.now ? ' now' : ''}">${ICO.missable}<span><b>${w.now ? 'Do this now' : 'Coming up'}:</b> ${esc(w.t)}</span></div>` : ''; };
@@ -1218,7 +1240,7 @@ const spotNote = s => spotState(s) === 'moved' ? RULES[s.id].note : spotState(s)
 
 function cardSources(c) {
   const src = activeSources(c);
-  return { src, text: src.length ? null : c.s || 'Random reward: beat any ordinary gwent player for the first time' };
+  return { src, text: src.length ? null : c.s || 'Random reward from ordinary gwent players' };
 }
 
 function renderCards() {
@@ -1241,7 +1263,7 @@ function renderCards() {
       if (mode === 'list') {
         const { src, text } = cardSources(c);
         el.className = 'card' + (own ? ' have' : st === 'missed' ? ' missed' : '');
-        el.innerHTML = `<span class="${own ? 'ok' : 'no'}">${own ? '✔' : st === 'missed' ? '✕' : '○'}</span><div><div>${esc(nice(c.n))}${statusTag(st)}${randomTag(c)}${cardLocked(c) ? notYetTag(c) : ''}${dlcTag(c)}</div><div class="src">${src.length ? src.map(s => `${how(s)}: ${esc(title(s))}, ${esc(s.place)}${s.unsure ? ` <span class="unsure" title="${esc(s.unsure)}">⚠</span>` : ''}`).join(' · ') : esc(text)}</div>${lockedHtml(cardReasons(c), c)}</div>`;
+        el.innerHTML = `<span class="${own ? 'ok' : 'no'}">${own ? '✔' : st === 'missed' ? '✕' : '○'}</span><div><div>${esc(nice(c.n))}${statusTag(st)}${randomTag(c)}${cardLocked(c) ? NOT_YET : ''}${dlcTag(c)}</div><div class="src">${src.length ? src.map(s => `${how(s)}: ${esc(title(s))}, ${esc(s.place)}${s.unsure ? ` <span class="unsure" title="${esc(s.unsure)}">⚠</span>` : ''}`).join(' · ') : esc(text)}</div>${lockedHtml(cardReasons(c))}</div>`;
         el.style.cursor = 'pointer'; el.dataset.n = c.n; asButton(el); if (selCard === c.n) el.classList.add('sel');
         el.onclick = () => selectCard(c);
         grid.appendChild(el); continue;
@@ -1259,7 +1281,7 @@ let lossTab = 'missed';
 // a place that keeps the card within reach when its opponent leaves, or that never closes
 const keepsCard = s => { const st = spotState(s), r = RULES[s.id]; return st !== 'lost' && (!s.missable || st === 'moved' || (!!r.moved && (!r.lost || (r.unless || []).some(x => SAVE && SAVE.facts && SAVE.facts[x])))); };
 function lossBlock(kind, places, cards) {
-  const src = s => `<div class="src"><div class="row"><div><div class="nm">${how(s)}: ${esc(title(s))}${kind === 'missable' && spotLocked(s) ? notYetTag(s) : ''}${dlcTag(s)}</div><div class="pl">${esc(s.place)}</div></div>${MAPS[s.m] ? `<button class="btn" data-go="${s.id}" aria-label="Show ${esc(title(s))} on the map">Show on map</button>` : ''}</div>`
+  const src = s => `<div class="src"><div class="row"><div><div class="nm">${how(s)}: ${esc(title(s))}${kind === 'missable' && spotLocked(s) ? NOT_YET : ''}${dlcTag(s)}</div><div class="pl">${esc(s.place)}</div></div>${MAPS[s.m] ? `<button class="btn" data-go="${s.id}" aria-label="Show ${esc(title(s))} on the map">Show on map</button>` : ''}</div>`
     + `<div class="why">${ICO[kind]}<span>${esc(RULES[s.id][kind === 'missed' ? 'gone' : 'until'])}</span></div>${kind === 'missable' ? warnHtml(s) : ''}</div>`;
   const card = c => {
     // with Expansions off, a place there can still have it
@@ -1286,12 +1308,12 @@ function drawLoss() {
   lossTabs();
   const cards = lossCards(lossTab), body = $('lossBody');
   if (!cards.length) body.innerHTML = `<div class="lempty">${ICO.ok}<b>${lossTab === 'missed' ? 'Nothing missed' : 'Nothing left to miss'}</b>${lossTab === 'missed' && !SAVE ? 'Load your save to check your own game.' : lossTab === 'missed' ? 'Every card you still need can be found.' : 'None of the cards you still need can run out.'}</div>`;
-  else if (lossTab === 'missed') body.innerHTML = '<p class="lintro">Gone for this playthrough. Here is what happened.</p>' + lossBlocks('missed', cards) + '<p class="lnote">The only way back is an older save from before it happened.</p>';
+  else if (lossTab === 'missed') body.innerHTML = '<p class="lintro">You can\'t get these any more in this playthrough.</p>' + lossBlocks('missed', cards) + '<p class="lnote">To get one back, load an older save.</p>';
   else {
     const safe = cards.filter(c => activeSources(c).some(keepsCard)), risk = cards.filter(c => !safe.includes(c));
-    body.innerHTML = '<p class="lintro">You still have time for all of these.</p>'
-      + (risk.length ? '<h3 class="lgrp">Get these in time</h3><p>Miss them and they are gone for good.</p>' + lossBlocks('missable', risk) : '')
-      + (safe.length ? '<h3 class="lgrp">Easier to get now</h3><p>The opponent or shop can disappear, but the card can still be found elsewhere.</p>' + lossBlocks('missable', safe) : '');
+    body.innerHTML = ''
+      + (risk.length ? '<h3 class="lgrp">Get these in time</h3><p>If you miss these, they are gone.</p>' + lossBlocks('missable', risk) : '')
+      + (safe.length ? '<h3 class="lgrp">Easier to get now</h3><p>You can still find these later in another place.</p>' + lossBlocks('missable', safe) : '');
   }
   body.scrollTop = 0;
 }
