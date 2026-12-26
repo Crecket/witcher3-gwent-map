@@ -119,6 +119,15 @@
   .bug { margin:9px 0 4px; padding:10px 12px; border:1px solid var(--gold); border-left-width:4px; border-radius:8px; background:rgba(224,177,58,.1); color:var(--text); line-height:1.45; }
   #saveInfo .bug b { display:block; font-size:14px; color:var(--gold); }
   .bug p { margin:4px 0 9px; }
+  #fixBox { padding:12px 14px; border:1px solid var(--line); border-radius:8px; background:rgba(0,0,0,.18); }
+  #fixBox > :last-child { margin-bottom:0; }
+  #fixBox label { display:block; margin:0 0 7px; color:var(--dim); font-size:13px; }
+  #fixBox select { display:block; width:100%; height:34px; margin-top:3px; padding:0 8px; border:1px solid #57493a; border-radius:6px; background:#2b241c; color:var(--text); font:inherit; }
+  #fixBox .btn { height:36px; margin:4px 0; }
+  #fixBox ol { margin:8px 0 10px; padding-left:20px; color:var(--text); }
+  #fixBox li { margin-bottom:7px; }
+  #fixBox code { overflow-wrap:anywhere; }
+  #fixDone:focus { outline:none; }  /* only focused so screen readers go on here */
   .bug .btn { border-color:var(--gold); color:var(--gold); font-weight:600; }
   .mods { display:grid; gap:8px; margin:6px 0 8px; }
   .mods a { display:block; padding:9px 12px; border:1px solid var(--line); border-radius:8px; background:#16130f; color:var(--soft); text-decoration:none; }
@@ -363,10 +372,13 @@
 </dialog>
 <dialog id="bugDlg" class="dlg" aria-labelledby="bugH">
   <form method="dialog"><button class="close" aria-label="Close">×</button></form>
-  <h2 id="bugH">Collect 'Em All can't finish in game version 5.02</h2>
-  <p>The game waits for 122 cards, but only 119 exist. The quest and the Card Collector achievement can't finish, even with every card. Your save is fine.</p>
-  <h3>On PC: use a mod</h3>
-  <p>Either of these should fix it. We haven't tested them, so make a new save first.</p>
+  <h2 id="bugH">Fix Collect 'Em All</h2>
+  <p>In game version 5.02 the quest waits for 122 cards, but only 119 exist. So it can't finish, and you don't get the Card Collector achievement.</p>
+  <h3>On PC: fix your save</h3>
+  <div id="fixBox"></div>
+  <input type="file" id="fixFile" accept=".sav" hidden>
+  <h3>Or use a mod</h3>
+  <p>Either of these should fix it too. Make a new save first.</p>
   <div class="mods">
     <a href="https://www.nexusmods.com/witcher3/mods/13133" target="_blank" rel="noopener"><b>Missing Gwent Cards Tracker And Trader Remaster ↗</b>Its author says it finishes the quest and unlocks the achievement once you have all 119 cards.</a>
     <a href="https://www.nexusmods.com/witcher3/mods/11260" target="_blank" rel="noopener"><b>Brothers In Arms ↗</b>A mod that changes much more than gwent. It includes a workaround for this bug.</a>
@@ -573,7 +585,7 @@ document.addEventListener('click', e => {
   const a = e.target.closest('[data-act]'); if (!a) return;
   e.preventDefault();
   if (a.dataset.act === 'missed' || a.dataset.act === 'missable') return openLoss(a.dataset.act);
-  if (a.dataset.act === 'bug') return $('bugDlg').showModal();
+  if (a.dataset.act === 'bug') { drawFix(); return $('bugDlg').showModal(); }
   if (a.dataset.act === 'folder') pickFolder();
   if (a.dataset.act === 'geralt') resetGeralt();
   if (a.dataset.act === 'forget') { saveDir = null; offer = null; setDir(null).catch(() => {}); saveInfo(); drawAuto(); }
@@ -619,7 +631,7 @@ async function loadSave(file) {
   try {
     const s = await readSave(file);
     if (lostCards(s).length) { empty(done); store('gwentDone', done); }  // its places aren't done
-    SAVE = s; offer = null; fresh = [];
+    SAVE = s; offer = null; fresh = []; saveFile = file;
     store('gwentSave', SAVE);
     empty(ticks);  // a fresh save replaces manual overrides
     store('gwentCardTicks', ticks);
@@ -665,7 +677,7 @@ async function checkFolder() {
     const lost = lostCards(s).length;
     if (lost) { offer = { s, lost }; seen = f.lastModified; return keepPlace(saveInfo); }  // not stored: asks again on the next visit
     fresh = SAVE ? s.have.filter(n => !SAVE.have.includes(n)) : [];
-    SAVE = s; offer = null; updatedAt = Date.now();
+    SAVE = s; offer = null; updatedAt = Date.now(); saveFile = f;
     store('gwentSave', SAVE); markSeen(f.lastModified);
     recompute();
     for (const n of Object.keys(ticks)) if (ticks[n] === HAVE.has(key(n))) delete ticks[n];  // ticks the save now agrees with; the others stay
@@ -751,10 +763,61 @@ function questBug() {
   const f = 'gwint_all_cards_collected', need = CARDS.filter(c => c.q);
   if (!SAVE || !(SAVE.factList || []).includes(f) || SAVE.facts[f]) return '';
   const got = need.filter(c => SAVE.have.includes(c.n)).length;
-  if (got < need.length) return `<div class="savefile questline">Collect 'Em All: ${got} of ${need.length} · <a href="#" data-act="bug">can't finish in game version 5.02</a></div>`;
+  if (got < need.length) return `<div class="savefile questline">Collect 'Em All: ${got} of ${need.length} · <a href="#" data-act="bug">needs a fix in game version 5.02</a></div>`;
   return `<div class="bug"><b>Collect 'Em All is stuck on a game bug</b><p>You have all ${need.length} cards it needs. Game version 5.02 keeps the quest and the Card Collector achievement from finishing.</p>`
-    + `<button class="btn" data-act="bug">How to fix it</button></div>`;
+    + `<button class="btn" data-act="bug">Fix my save</button></div>`;
 }
+
+// ---- a copy of the save in which the quest can finish (src/save-fix.js) ----
+let saveFile = null;  // the loaded save as a file; gone after a reload, then the visitor chooses it again
+async function drawFix(file = saveFile) {
+  const box = $('fixBox'), pick = '<button class="btn" id="fixPick">Choose your latest save</button>';
+  const say = html => { box.innerHTML = html; if ($('fixPick')) $('fixPick').onclick = pickFix; };
+  if (!file) return say('<p>We make a repaired copy. Your own save stays as it is and is never uploaded.</p>' + pick);
+  say('<p>Reading ' + esc(file.name) + '…</p>');
+  try {
+    const buf = await file.arrayBuffer(), info = SaveFix.inspect(buf), owned = GwentSave.readCollection(info.body);
+    const need = CARDS.filter(c => c.q), got = need.filter(c => c.i.some(i => owned[i])).length, all = got === need.length, f = 'gwint_all_cards_collected';
+    const from = `<p>From <b>${esc(file.name)}</b>, with ${got} of ${need.length} cards.</p>`;
+    if (GwentSave.readFacts(info.body, [f])[f]) return say(from + '<p>The quest is already finished in this save.</p>' + pick);
+    if (!all && info.mod) return say(from + '<p>You use Brothers In Arms, which already fixes this. Just keep collecting.</p>' + pick);
+    if (!all && !info.need) return say(from + '<p>This save is already fixed. The quest finishes when you get your last card.</p>' + pick);
+    if (info.items.length < info.need || (info.need && !info.leader)) return say(from + `<p>We can't fix this save. It needs ${info.need} stacks of crafting items like feathers, twine or iron ore to swap. Collect some, save again and choose that save.</p>` + pick);
+    const list = i => info.items.map((x, k) => `<option value="${x.at}" ${k === i ? 'selected' : ''}>${esc(x.name)} (${x.n})</option>`).join('');
+    say(from + (all ? '<p>You have every card. In the fixed copy, the quest should finish when you pick up any item.</p>' : '<p>You can fix it now. The quest then finishes when you get your last card.</p>')
+      + (info.need ? `<p>The copy loses ${info.need} stacks of crafting items. Choose which:</p>` : '')
+      + Array.from({ length: info.need }, (_, i) => `<label>Item ${i + 1}<select>${list(i)}</select></label>`).join('')
+      + '<button class="btn load" id="fixGo">Download fixed save</button><div id="fixErr" role="alert"></div>');
+    const picks = [...box.querySelectorAll('select')];
+    const once = () => picks.forEach(a => [...a.options].forEach(o => { o.disabled = picks.some(b => b !== a && b.value === o.value); }));  // each stack only once
+    picks.forEach(a => { a.onchange = once; }); once();
+    $('fixGo').onclick = () => {
+      try {
+        const out = SaveFix.fix(buf, { give: picks.map(a => +a.value), trigger: all });
+        const when = new Date(Math.max(Date.now(), file.lastModified + 60000)), name = SaveFix.fileName(file.name, when);  // always later than the save it came from
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out], { type: 'application/octet-stream' })); a.download = name; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        fixed(name, when, all);
+      } catch (e) { $('fixErr').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+    };
+  } catch (e) { say(`<p class="err">${esc(e.message)}</p>` + pick); }
+}
+// what to do with the download. The time is the one the game shows in its list
+function fixed(name, when, all) {
+  const time = when.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ' ' + when.toLocaleTimeString('en-GB');
+  $('fixBox').innerHTML = `<p tabindex="-1" id="fixDone"><b>Fixed save downloaded.</b> Now do this:</p><ol>
+    <li>Move this file from your downloads: <code>${esc(name)}</code> to this folder, without renaming it: <code>Documents\\The Witcher 3\\gamesaves</code></li>
+    <li>In the game, open Load Game and choose the newest save: <b>${esc(time)}</b>. It may have no picture.</li>
+    <li>${all ? 'Pick up any item, such as a flower. The quest should finish. If it doesn\'t, buy or win another gwent card.' : 'Play on from this save. The quest finishes when you get your last card.'}</li></ol>
+    <p>Something wrong? Your old save is still there.</p>`;
+  $('fixDone').focus();
+}
+async function pickFix() {
+  if (!FS || !saveDir) return $('fixFile').click();
+  try { if (await askRead(saveDir)) return drawFix(await newestIn(saveDir)); } catch { }
+  $('fixFile').click();
+}
+$('fixFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) drawFix(f); };
 
 // ---- views ----
 const views = $('views');
@@ -1188,7 +1251,7 @@ const needsOf = (s, card) => (s.needs || []).filter(n => n.region ? needMet(n) =
 const needText = (n, card) => card && n.for ? n.t.replace(/^.*?: /, '') : n.t;
 const needsList = rows => rows.length ? `<ul class="needs">${rows.join('')}</ul>` : '';
 // what still has to happen before a card can be had, in a box of its own
-const waitBox = (texts, head = 'Do this first') => texts.length ? `<div class="wait"><div class="wh">${ICO.lock}${head}</div><ul class="needs">${texts.map(x => `<li class="need">${esc(x)}</li>`).join('')}</ul></div>` : '';
+const waitBox = (texts, head = 'Locked until you…') => texts.length ? `<div class="wait"><div class="wh">${ICO.lock}${head}</div><ul class="needs">${texts.map(x => `<li class="need">${esc(x)}</li>`).join('')}</ul></div>` : '';
 const needRow = (text, m) => `<li class="need ${m === true ? 'ok' : m === false ? 'no' : 'unk'}" title="${m === null ? 'Load your save to check this' : m ? 'Done' : 'Not done yet'}">${m === true ? '✔' : m === false ? '✗' : '○'} ${esc(text)}</li>`;
 // ordinary players: the save remembers the first win against each of them
 const beatenRow = (p, who = '') => { const m = needMet(p); return needRow(who + (m === true ? (p.shared ? 'no card left here' : 'beaten, card won') : m === false ? 'not beaten yet' : 'load your save to see if you have beaten them').replace(/^./, c => who ? c : c.toUpperCase()), m); };
@@ -1213,7 +1276,7 @@ function beatenCount(m) {
 function needsHtml(s, card) {
   if (card ? hasCard(card) : ownsAll(s) || spotDone(s)) return '';
   const open = needsOf(s, card).filter(n => needMet(n) !== true);
-  return waitBox(open.map(n => needText(n, card)), open.some(n => needMet(n) === false) ? 'Do this first' : 'Needed first');
+  return waitBox(open.map(n => needText(n, card)), open.some(n => needMet(n) === false) ? 'Locked until you…' : 'First you need to…');
 }
 // what still blocks a spot, or one card of it
 const blockers = (s, card) => needsOf(s, card).filter(n => needMet(n) === false).map(n => needText(n, card));

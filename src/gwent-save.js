@@ -118,6 +118,12 @@
     }
     return out;
   }
+  // where the record of one fact starts (its length byte), or -1
+  function findFact(body, name) {
+    const v = new DataView(body.buffer, body.byteOffset, body.byteLength), pat = [0x80 | name.length, ...Array.from(name, c => c.charCodeAt(0))];
+    for (let i = 0; i < body.length; i++) if (body[i] === pat[0] && startsAt(body, pat, i) && factValue(body, v, i + pat.length) !== null) return i;
+    return -1;
+  }
   function startsAt(b, pat, i) {
     for (let j = 1; j < pat.length; j++) if (b[i + j] !== pat[j]) return false;  // the caller matched the first byte
     return true;
@@ -178,7 +184,7 @@
   const ruleFacts = r => [...(r.lost || []), ...(r.unless || []), ...(r.moved || []), ...(r.warn || []).flatMap(w => [...w.facts, ...(w.unless || [])])];
   const dueWarning = (r, facts) => (r.warn || []).find(w => w.facts.some(x => facts[x]) && !(w.unless || []).some(x => facts[x])) || null;
 
-  const api = { ruleFacts, dueWarning, readCollection, readFacts, decompress, readPlayerPosition };
+  const api = { ruleFacts, dueWarning, readCollection, readFacts, findFact, names, decompress, readPlayerPosition };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.GwentSave = api;
 })(typeof window !== 'undefined' ? window : globalThis);

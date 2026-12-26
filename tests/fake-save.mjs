@@ -15,9 +15,13 @@ const place = ({ world, x, y, z }) => [
   ...[['X', x], ['Y', y], ['Z', z], ['W', 1]].flatMap(([k, n]) => [ix(k), ix('Float'), f32(n)]), Buffer.alloc(32),
 ];
 
-export function body({ cards = [], facts = {}, at } = {}) {
-  return Buffer.concat([s('SAV3'), Buffer.alloc(12), ...cards.flatMap(card), ...Object.entries(facts).flatMap(fact), ...(at ? place(at) : []), Buffer.alloc(32),
-    s('MANU'), u32(NAMES.length), u32(0), ...NAMES.flatMap((n) => [Buffer.from([n.length]), s(n)])]);
+// Geralt's inventory: [name, quantity] per stack, 30 bytes each
+const item = ([name, n], names) => Buffer.concat([u16(names.indexOf(name) + 1), Buffer.from([1, 2, 15, 1, 1]), Buffer.alloc(6), u16(1), u16(2), u16(n), Buffer.from('000080bf', 'hex'), Buffer.alloc(7)]);
+
+export function body({ cards = [], facts = {}, at, items = [] } = {}) {
+  const names = [...NAMES, ...new Set(items.map(([n]) => n))];
+  return Buffer.concat([s('SAV3'), Buffer.alloc(12), ...cards.flatMap(card), Buffer.alloc(items.length && 2000), ...items.map((x) => item(x, names)), Buffer.alloc(items.length && 2000), ...Object.entries(facts).flatMap(fact), ...(at ? place(at) : []), Buffer.alloc(32),
+    s('MANU'), u32(names.length), u32(0), ...names.flatMap((n) => [Buffer.from([n.length]), s(n)])]);
 }
 
 // one LZ4 block of literals only
