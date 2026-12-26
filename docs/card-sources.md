@@ -183,7 +183,7 @@ Starter deck.
 Leader of the starter deck.
 
 ### Foltest: Lord Commander of the North
-Bought from Elsa (`Innkeeperess_Prologue`) at the White Orchard inn or from Bram (`Griffon_merchant`) in White Orchard village. No other shop stocks it (not even the Toussaint innkeeps). Elsa is gone once you leave White Orchard (`q002_prologue_point_of_no_return`). Bram stays: his shop phase in `prologue_shops_and_craftsmen` only checks `prologue_griffon_merchant_activate`, and players (gosunoob.com comments, 2015, added in patch 1.04) and guides report buying the card from him after the prologue. A few 2015 comments saw no cards at him, so it is marked `unsure`. Not lost.
+Bought from Elsa (`Innkeeperess_Prologue`) at the White Orchard inn or from Bram (`Griffon_merchant`) in White Orchard village. No other shop stocks it (not even the Toussaint innkeeps). Elsa is gone once you leave White Orchard (`q002_prologue_point_of_no_return`). Bram stays: his shop phase in `prologue_shops_and_craftsmen` only checks `prologue_griffon_merchant_activate`, and saves show his stock after the prologue: in a 5.02 playthrough his last two gwent cards were bought in White Orchard after leaving it, and a 2017 playthrough still had Lord Commander in the same shop at the end of Blood and Wine. Players (gosunoob.com comments, 2015, added in patch 1.04) and guides report buying the card from him after the prologue. A few 2015 comments saw no cards at him. Not lost.
 
 ### Foltest: The Siegemaster
 Won from the Nilfgaardian nobleman in the Royal Palace garden at Vizima during the prologue (game: `persistent_content` gives `foltest_silver` on the first win; wiki agrees). Not lost on arrival in Velen: his match is in `persistent_content`, outside the prologue quest `q002_emhyr`, and no cutoff was found there. The story returns to the palace in `q401_konsylium` (Ugly Baby) and `q110_postbattle` (Blood on the Battlefield, if Ciri is taken to Emhyr). game-checklists.com says he can be beaten on the Ugly Baby visit; gamingpromax.com says fast travel works and that he leaves later in the story, without naming a quest. Fast travel and the end point are unconfirmed.
@@ -641,4 +641,3 @@ Toussaint has no random players: `GiveMerchantRandomGwintCardToPlayerQuest` is n
 - The Baron: whether he plays gwent in Downwarren after Family Matters.
 - Lambert: whether he plays at the funeral after The Battle of Kaer Morhen.
 - High Stakes: whether an active Blindingly Obvious really breaks it.
-- Bram: his stock after the prologue on the current version (2015 reports only).

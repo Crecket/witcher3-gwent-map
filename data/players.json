@@ -58,6 +58,7 @@
  {"n":"Armorer, Pete's Landing (once rescued)","t":["baron_quartermaster_01"],"m":"v","c":[129.922,118.688],"shared":true},
  {"n":"Smith, Larvik","t":["baron_quartermaster_01"],"m":"s","c":[-28.513,102.658],"shared":true},
  {"n":"Smith, Fyresdal","t":["baron_quartermaster_01"],"m":"s","c":[-56.845,-15.313],"shared":true},
+ {"n":"New innkeep, The Kingfisher (if Olivier died)","t":["kingfisher_replacement_01"],"m":"v","c":[209.7,105.1],"note":"Only there if Olivier died in Now or Never."},
  {"spot":"v-claywich","t":["glinsk_general_store_01"],"random":true},
  {"spot":"v-crows-m","t":["baron_keep_village_trader_01"],"random":true},
  {"spot":"v-crows-qm","t":["baron_quartermaster_01"],"random":true,"shared":true},
