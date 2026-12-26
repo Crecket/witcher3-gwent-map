@@ -114,6 +114,8 @@
   .due { display:flex; gap:7px; margin:7px 0 2px; padding:7px 9px; border:1px solid color-mix(in srgb, var(--missable) 45%, transparent); border-radius:8px; color:var(--text); font-size:13px; line-height:1.4; white-space:normal; }
   .due .ico { margin-top:2px; font-size:14px; color:var(--missable); }
   .due b { color:var(--missable); }
+  .due.note { border-color:var(--line); }
+  .due.note a { color:var(--gold); }
   .due.now { background:color-mix(in srgb, var(--missable) 16%, transparent); border-color:var(--missable); }
   .fresh { margin-top:4px; color:var(--green); }
   .newer { margin-top:6px; padding:7px 10px; border:1px solid var(--gold); border-radius:6px; color:var(--text); }
@@ -403,7 +405,7 @@ const WIKI = /*WIKI*/{};    // wiki.json: term -> witcher.fandom.com page title
 const RULES = /*RULES*/{};  // missables.json: save facts that end (lost) or relocate (moved) a missable opponent
 // save facts to read: missable rules plus spot requirements (needs)
 const RULE_FACTS = [...new Set([...Object.values(RULES).flatMap(GwentSave.ruleFacts), ...SPOTS.flatMap(s => (s.needs || []).flatMap(n => n.facts || [])),
-  ...[...SPOTS.filter(s => s.player).map(s => s.player), ...Object.values(GENERIC).flat().flatMap(g => g.p || [])].flatMap(p => p.facts)])];  // and ordinary players already beaten
+  'gwint_all_cards_collected', ...[...SPOTS.filter(s => s.player).map(s => s.player), ...Object.values(GENERIC).flat().flatMap(g => g.p || [])].flatMap(p => p.facts)])];  // and ordinary players already beaten
 // map tiles (zoom 0-4) from witcher3map's tile repo (CC BY-NC-SA, untamed0 and contributors): R2 via src/worker.mjs, or tiles/ locally
 const TILE = 'tiles/';
 const NATIVE = 4;  // highest zoom stored in R2; deeper zooms upscale these tiles
@@ -709,7 +711,14 @@ function saveInfo() {
     : '';
   $('clearBtn').disabled = !(SAVE || manualPos || Object.keys(done).length || Object.keys(ticks).length);
   $('saveInfo').innerHTML = `<div class="prog"><span class="num">${got}</span><span class="of">of ${list.length} cards${showDlc ? '' : ' (base game)'}</span></div><div class="bar"><div style="width:${100*got/list.length}%"></div>${lost ? `<div class="lost" style="width:${100*lost/list.length}%"></div>` : ''}</div>`
-    + (lost || risk ? `<div class="pills">${pill('missed', lost, 'Cards you can no longer win: see which and why')}${pill('missable', risk, 'Cards you can still get, but not forever: see how long you have')}</div>` : '') + dueHtml() + head + news + folder + geralt;
+    + (lost || risk ? `<div class="pills">${pill('missed', lost, 'Cards you can no longer win: see which and why')}${pill('missable', risk, 'Cards you can still get, but not forever: see how long you have')}</div>` : '') + dueHtml() + questBug() + head + news + folder + geralt;
+}
+
+// Collect 'Em All can't finish in game version 5.02: it wants 122 names and only 119 exist (docs/card-sources.md). Only said once a save has them all.
+function questBug() {
+  const f = 'gwint_all_cards_collected', need = CARDS.filter(c => c.q);
+  if (!SAVE || !(SAVE.factList || []).includes(f) || SAVE.facts[f] || !need.every(c => SAVE.have.includes(c.n))) return '';
+  return `<div class="due note"><span><b>You have all ${need.length} cards for Collect 'Em All.</b> If the quest is still active, no card is missing: game version 5.02 has a bug that keeps it and the Card Collector achievement from finishing. On PC, the mod <a href="https://www.nexusmods.com/witcher3/mods/13133" target="_blank" rel="noopener">Missing Gwent Cards Tracker And Trader Remaster</a> says it fixes this.</span></div>`;
 }
 
 // ---- views ----

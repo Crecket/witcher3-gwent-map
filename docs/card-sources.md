@@ -12,6 +12,14 @@ One section per card name in `cards.json`, grouped by faction as in the game, le
 
 **Toussaint innkeeps (Blood and Wine).** Every innkeep in Toussaint uses one shop, `_EP2_store__Innkeeper` (game: bob `def_loot_shops.xml`; entities shop_02_crossing, shop_18_cocatrice_inn, shop_19_rafstmen_village, shop_25_tournament_meadows, shop_31_trappers_village, shop_37_city_west, shop_53_foxhollow and Hugo Monnart in mq7021). Unconfirmed: its stock looks random (about 90 entries whose chances add up to 100, 60-70 picks, 0.27 per gwent card; base-game shops use `chance="-1"`), so one innkeep may not have every card at once. The spot is marked `unsure`. It can stock most base-game shop cards, and the ones it never has (such as Catapult, Decoy and Scorch) are sold by shops that don't go away, so with Blood and Wine installed no base-game shop card can be missed. The one they lack, Foltest: Lord Commander of the North, stays with Bram in White Orchard.
 
+## Collect 'Em All
+
+The quest and the Card Collector achievement count items, not cards: `OnItemAdded` in `inventoryComponent.ws` collects the name keys of every item tagged `GwintCollectorAchievement`. Those are 119 cards (`collect` in `data/cards.json`), all from the base game; the other 24 base cards are the starter decks'. When enough are owned the script gives the achievement and sets `gwint_all_cards_collected`, which the quest (`cg_card_minigame_meta`) waits for.
+
+**It can't finish in version 5.02.** The script starts its list with three times each of `gwint_name_emhyr`, `_foltest`, `_francesca` and `_eredin`, because all leaders of a faction shared one key. The three Eredin items now have keys of their own (`gwint_name_eredin_bronze`, `_silver`, `_gold`), so they are added on top: 122 names wanted, 119 obtainable. The author of the mod [Missing Gwent Cards Tracker And Trader Remaster](https://www.nexusmods.com/witcher3/mods/13133) gives the same numbers and says the mod completes both; Brothers in Arms works around it too, by giving those three items the old key during the check. Neither was tested here. The page and `check-save.mjs` say so once a save has all 119 without the fact.
+
+Editing a save was considered and left out: setting the fact could at most finish the quest, because only the script gives the achievement, and saves hold tables of absolute offsets that an inserted fact would shift.
+
 ## Neutral
 
 ### Decoy
@@ -57,10 +65,10 @@ Won at the Vegelbud masquerade in A Matter of Life and Death: the third of three
 Won from Aldert Geert at the White Orchard inn, the gwent tutorial; he also gives the Gwent Almanac (game: reward `cg_academic`). He is gone once you collect the griffin reward: `q002_emhyr` then removes `q001_academic.w2comm` and sets `q002_inn_brawl_started`, which stays set in later saves. Game: `bugfixing_phase` "Missing Zoltan Card" puts the card into container `q001_academic_book_container` if you have none. Wiki: found under the Hanged Man's Tree in Velen, with Aldert's body and book. Patch 5.02 (26 November 2026) fixed the card not appearing there. So the card moves, never lost.
 
 ### Emiel Regis Rohellec Terzieff
-Random pool only (game). Wiki agrees. Added in a patch; not part of the 120 counted by Collect 'Em All. Not missable.
+Random pool only (game). Wiki agrees. Added in a patch; counted by Collect 'Em All in version 5.02. Not missable.
 
 ### Villentretenmerth
-Random pool only (game). Wiki agrees. Patch card, not counted by Collect 'Em All. Not missable.
+Random pool only (game). Wiki agrees. Patch card, counted by Collect 'Em All in version 5.02. Not missable.
 
 ### Mysterious Elf
 Won from Gremist north of Gedyneith, Gwent: Skellige Style, after Ermion. Game: `cg200_skellige` phase "Gremista" gives `gwint_card_avallach` and sets `cg200_gremista_gwint_unlocked`; winning him unlocks Madman Lugos. The wiki says Gremist only plays after Practicum in Advanced Alchemy (`sq205_alchemist`), but neither the graph nor his default dialogue (`master_alchemist_gremista_default`, gated only on `cg200_gremista_gwint_unlocked`) checks that quest. No loss condition in the game graph. Not missable.
@@ -486,7 +494,7 @@ Starter leader of the Monsters deck. Game: the `nml` collection's leader is `ere
 Bought from Jonas at The New Port (game: `Kaer_Trolde_Inn` sells `eredin_bronze` = index 4002, King of the Wild Hunt); also Toussaint innkeeps. The wiki says Jonas sells Commander of the Red Riders; see above. Not missable.
 
 ### Eredin: Destroyer of Worlds
-Given on finishing Gwent: Velen Players: game `cg100_no_mans_land` gives `gwint_card_eredin_silver` once the Boatwright, the Old Sage and Haddy are all beaten. Never lost.
+Given on finishing Gwent: Velen Players: game `cg100_no_mans_land` gives `gwint_card_eredin_silver` once the Boatwright, the Old Sage and Haddy are all beaten. Never lost. The item `gwint_card_eredin_silver` has the name key `gwint_name_eredin_silver` ("Bringer of Death"), while its card, index 4003, has the title `gwint_name_eredin_gold` ("Destroyer of Worlds"). `eredin_gold` (4004) is the other way round. So the item and the card in the deck have each other's names; the map uses the card's. That the reward message shows the item's name was not checked in the game.
 
 ### Eredin: Bringer of Death
 Won from Count Tybalt in High Stakes (reward `sq306_04`). Lost with `sq306_completed` if not won.

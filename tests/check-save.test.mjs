@@ -72,6 +72,14 @@ test('warns about a deadline while the card is missing', () => {
   assert.doesNotMatch(due([decoy, { index: index('Geralt of Rivia') }]), /Thaler/);
 });
 
+test("says that Collect 'Em All is broken once every card it counts is owned", () => {
+  const all = cards.filter((c) => c.collect), says = (list, facts) => /that is a bug in game version 5\.02/.test(checked({ cards: list, facts }));
+  assert.equal(types(all), 119);
+  assert.equal(says(all), true);
+  assert.equal(says(all.filter((c) => c.name !== 'Eredin: Destroyer of Worlds')), false);
+  assert.equal(says(all, { gwint_all_cards_collected: 1 }), false);
+});
+
 test('lists a lost card as missed, not as missing', () => {
   const out = checked({ cards: [decoy], facts: { sq306_completed: 1 } }), { have, total, missing, missed } = counts(out);
   const lost = readData('spots.json').find((s) => s.id === 'v-highstakes').cards;

@@ -5,7 +5,8 @@
   "name": "Decoy",
   "faction": "Neutral",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 1,
@@ -13,7 +14,8 @@
   "name": "Commander's Horn",
   "faction": "Neutral",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 2,
@@ -21,7 +23,8 @@
   "name": "Scorch",
   "faction": "Neutral",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 3,
@@ -61,7 +64,8 @@
   "name": "Geralt of Rivia",
   "faction": "Neutral",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 8,
@@ -69,7 +73,8 @@
   "name": "Vesemir",
   "faction": "Neutral",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 9,
@@ -77,7 +82,8 @@
   "name": "Yennefer of Vengerberg",
   "faction": "Neutral",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 10,
@@ -85,7 +91,8 @@
   "name": "Cirilla Fiona Elen Riannon",
   "faction": "Neutral",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 11,
@@ -93,7 +100,8 @@
   "name": "Triss Merigold",
   "faction": "Neutral",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 12,
@@ -101,7 +109,8 @@
   "name": "Dandelion",
   "faction": "Neutral",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 13,
@@ -109,7 +118,8 @@
   "name": "Zoltan Chivay",
   "faction": "Neutral",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 14,
@@ -117,7 +127,8 @@
   "name": "Emiel Regis Rohellec Terzieff",
   "faction": "Neutral",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 15,
@@ -125,7 +136,8 @@
   "name": "Villentretenmerth",
   "faction": "Neutral",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 16,
@@ -133,7 +145,8 @@
   "name": "Mysterious Elf",
   "faction": "Neutral",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 17,
@@ -197,7 +210,8 @@
   "name": "Geralt of Rivia",
   "faction": "Neutral",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 27,
@@ -205,7 +219,8 @@
   "name": "Cirilla Fiona Elen Riannon",
   "faction": "Neutral",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 28,
@@ -221,7 +236,8 @@
   "name": "Vernon Roche",
   "faction": "Northern Realms",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 101,
@@ -229,7 +245,8 @@
   "name": "John Natalis",
   "faction": "Northern Realms",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 102,
@@ -237,7 +254,8 @@
   "name": "Esterad Thyssen",
   "faction": "Northern Realms",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 103,
@@ -245,7 +263,8 @@
   "name": "Philippa Eilhart",
   "faction": "Northern Realms",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 105,
@@ -253,7 +272,8 @@
   "name": "Thaler",
   "faction": "Northern Realms",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 106,
@@ -285,7 +305,8 @@
   "name": "Sigismund Dijkstra",
   "faction": "Northern Realms",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 111,
@@ -381,7 +402,8 @@
   "name": "Crinfrid Reavers Dragon Hunter",
   "faction": "Northern Realms",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 131,
@@ -389,7 +411,8 @@
   "name": "Crinfrid Reavers Dragon Hunter",
   "faction": "Northern Realms",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 132,
@@ -397,7 +420,8 @@
   "name": "Crinfrid Reavers Dragon Hunter",
   "faction": "Northern Realms",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 135,
@@ -421,7 +445,8 @@
   "name": "Catapult",
   "faction": "Northern Realms",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 141,
@@ -429,7 +454,8 @@
   "name": "Catapult",
   "faction": "Northern Realms",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 145,
@@ -485,7 +511,8 @@
   "name": "Siege Tower",
   "faction": "Northern Realms",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 175,
@@ -501,7 +528,8 @@
   "name": "Letho of Gulet",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 201,
@@ -509,7 +537,8 @@
   "name": "Menno Coehoorn",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 202,
@@ -517,7 +546,8 @@
   "name": "Morvran Voorhis",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 203,
@@ -525,7 +555,8 @@
   "name": "Tibor Eggebracht",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 205,
@@ -533,7 +564,8 @@
   "name": "Albrich",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 206,
@@ -541,7 +573,8 @@
   "name": "Assire var Anahid",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 207,
@@ -549,7 +582,8 @@
   "name": "Cynthia",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 208,
@@ -557,7 +591,8 @@
   "name": "Fringilla Vigo",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 209,
@@ -565,7 +600,8 @@
   "name": "Morteisen",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 210,
@@ -573,7 +609,8 @@
   "name": "Rainfarn",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 211,
@@ -581,7 +618,8 @@
   "name": "Renuald aep Matsen",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 212,
@@ -589,7 +627,8 @@
   "name": "Rotten Mangonel",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 213,
@@ -597,7 +636,8 @@
   "name": "Shilard Fitz-Oesterlen",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 214,
@@ -605,7 +645,8 @@
   "name": "Stefan Skellen",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 215,
@@ -613,7 +654,8 @@
   "name": "Sweers",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 217,
@@ -621,7 +663,8 @@
   "name": "Vanhemar",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 218,
@@ -629,7 +672,8 @@
   "name": "Vattier de Rideaux",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 219,
@@ -637,7 +681,8 @@
   "name": "Vreemde",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 220,
@@ -645,7 +690,8 @@
   "name": "Cahir Mawr Dyffryn aep Ceallach",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 221,
@@ -653,7 +699,8 @@
   "name": "Puttkammer",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 230,
@@ -661,7 +708,8 @@
   "name": "Etolian Auxiliary Archers",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 231,
@@ -669,7 +717,8 @@
   "name": "Etolian Auxiliary Archers",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 235,
@@ -677,7 +726,8 @@
   "name": "Black Infantry Archer",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 236,
@@ -685,7 +735,8 @@
   "name": "Black Infantry Archer",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 240,
@@ -693,7 +744,8 @@
   "name": "Heavy Zerrikanian Fire Scorpion",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 241,
@@ -701,7 +753,8 @@
   "name": "Zerrikanian Fire Scorpion",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 245,
@@ -709,7 +762,8 @@
   "name": "Impera Brigade Guard",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 246,
@@ -717,7 +771,8 @@
   "name": "Impera Brigade Guard",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 247,
@@ -725,7 +780,8 @@
   "name": "Impera Brigade Guard",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 248,
@@ -733,7 +789,8 @@
   "name": "Impera Brigade Guard",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 250,
@@ -741,7 +798,8 @@
   "name": "Nausicaa Cavalry Rider",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 251,
@@ -749,7 +807,8 @@
   "name": "Nausicaa Cavalry Rider",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 252,
@@ -757,7 +816,8 @@
   "name": "Nausicaa Cavalry Rider",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 255,
@@ -765,7 +825,8 @@
   "name": "Siege Engineer",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 260,
@@ -773,7 +834,8 @@
   "name": "Young Emissary",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 261,
@@ -781,7 +843,8 @@
   "name": "Young Emissary",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 265,
@@ -789,7 +852,8 @@
   "name": "Siege Technician",
   "faction": "Nilfgaard",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 300,
@@ -797,7 +861,8 @@
   "name": "Eithné",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 301,
@@ -805,7 +870,8 @@
   "name": "Saesenthessis",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 302,
@@ -813,7 +879,8 @@
   "name": "Isengrim Faoiltiarna",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 303,
@@ -821,7 +888,8 @@
   "name": "Iorveth",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 305,
@@ -829,7 +897,8 @@
   "name": "Dennis Cranmer",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 306,
@@ -837,7 +906,8 @@
   "name": "Milva",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 307,
@@ -845,7 +915,8 @@
   "name": "Ida Emean aep Sivney",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 308,
@@ -853,7 +924,8 @@
   "name": "Filavandrel aén Fidháil",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 309,
@@ -861,7 +933,8 @@
   "name": "Yaevinn",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 310,
@@ -869,7 +942,8 @@
   "name": "Toruviel",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 311,
@@ -877,7 +951,8 @@
   "name": "Riordain",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 312,
@@ -885,7 +960,8 @@
   "name": "Ciaran aep Easnillien",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 313,
@@ -893,7 +969,8 @@
   "name": "Barclay Els",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 320,
@@ -901,7 +978,8 @@
   "name": "Havekar Smuggler",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 321,
@@ -909,7 +987,8 @@
   "name": "Havekar Smuggler",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 322,
@@ -917,7 +996,8 @@
   "name": "Havekar Smuggler",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 325,
@@ -925,7 +1005,8 @@
   "name": "Vrihedd Brigade Veteran",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 326,
@@ -933,7 +1014,8 @@
   "name": "Vrihedd Brigade Veteran",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 330,
@@ -941,7 +1023,8 @@
   "name": "Dol Blathanna Scout",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 331,
@@ -949,7 +1032,8 @@
   "name": "Dol Blathanna Scout",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 332,
@@ -957,7 +1041,8 @@
   "name": "Dol Blathanna Scout",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 335,
@@ -965,7 +1050,8 @@
   "name": "Dwarven Skirmisher",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 336,
@@ -973,7 +1059,8 @@
   "name": "Dwarven Skirmisher",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 337,
@@ -981,7 +1068,8 @@
   "name": "Dwarven Skirmisher",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 340,
@@ -989,7 +1077,8 @@
   "name": "Mahakaman Defender",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 341,
@@ -997,7 +1086,8 @@
   "name": "Mahakaman Defender",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 342,
@@ -1005,7 +1095,8 @@
   "name": "Mahakaman Defender",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 343,
@@ -1013,7 +1104,8 @@
   "name": "Mahakaman Defender",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 344,
@@ -1021,7 +1113,8 @@
   "name": "Mahakaman Defender",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 350,
@@ -1029,7 +1122,8 @@
   "name": "Elven Skirmisher",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 351,
@@ -1037,7 +1131,8 @@
   "name": "Elven Skirmisher",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 352,
@@ -1045,7 +1140,8 @@
   "name": "Elven Skirmisher",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 355,
@@ -1053,7 +1149,8 @@
   "name": "Vrihedd Brigade Recruit",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 360,
@@ -1061,7 +1158,8 @@
   "name": "Dol Blathanna Archer",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 365,
@@ -1069,7 +1167,8 @@
   "name": "Havekar Healer",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 366,
@@ -1077,7 +1176,8 @@
   "name": "Havekar Healer",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 367,
@@ -1085,7 +1185,8 @@
   "name": "Havekar Healer",
   "faction": "Scoia'tael",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 368,
@@ -1101,7 +1202,8 @@
   "name": "Draug",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 401,
@@ -1109,7 +1211,8 @@
   "name": "Kayran",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 402,
@@ -1117,7 +1220,8 @@
   "name": "Imlerith",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 403,
@@ -1125,7 +1229,8 @@
   "name": "Leshen",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 405,
@@ -1133,7 +1238,8 @@
   "name": "Forktail",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 407,
@@ -1141,7 +1247,8 @@
   "name": "Earth Elemental",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 410,
@@ -1149,7 +1256,8 @@
   "name": "Fiend",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 413,
@@ -1157,7 +1265,8 @@
   "name": "Plague Maiden",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 415,
@@ -1165,7 +1274,8 @@
   "name": "Griffin",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 417,
@@ -1173,7 +1283,8 @@
   "name": "Werewolf",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 420,
@@ -1181,7 +1292,8 @@
   "name": "Botchling",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 423,
@@ -1189,7 +1301,8 @@
   "name": "Frightener",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 425,
@@ -1197,7 +1310,8 @@
   "name": "Ice Giant",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 427,
@@ -1205,7 +1319,8 @@
   "name": "Endrega",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 430,
@@ -1213,7 +1328,8 @@
   "name": "Harpy",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 433,
@@ -1221,7 +1337,8 @@
   "name": "Cockatrice",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 435,
@@ -1229,7 +1346,8 @@
   "name": "Gargoyle",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 437,
@@ -1237,7 +1355,8 @@
   "name": "Celaeno Harpy",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 440,
@@ -1245,7 +1364,8 @@
   "name": "Grave Hag",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 443,
@@ -1253,7 +1373,8 @@
   "name": "Fire Elemental",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 445,
@@ -1261,7 +1382,8 @@
   "name": "Foglet",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 447,
@@ -1269,7 +1391,8 @@
   "name": "Wyvern",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 450,
@@ -1277,7 +1400,8 @@
   "name": "Arachas Behemoth",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 451,
@@ -1285,7 +1409,8 @@
   "name": "Arachas",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 452,
@@ -1293,7 +1418,8 @@
   "name": "Arachas",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 453,
@@ -1301,7 +1427,8 @@
   "name": "Arachas",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 455,
@@ -1309,7 +1436,8 @@
   "name": "Nekker",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 456,
@@ -1317,7 +1445,8 @@
   "name": "Nekker",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 457,
@@ -1325,7 +1454,8 @@
   "name": "Nekker",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 460,
@@ -1333,7 +1463,8 @@
   "name": "Vampire: Ekimmara",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 461,
@@ -1341,7 +1472,8 @@
   "name": "Vampire: Fleder",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 462,
@@ -1349,7 +1481,8 @@
   "name": "Vampire: Garkain",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 463,
@@ -1357,7 +1490,8 @@
   "name": "Vampire: Bruxa",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 464,
@@ -1365,7 +1499,8 @@
   "name": "Vampire: Katakan",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 470,
@@ -1373,7 +1508,8 @@
   "name": "Ghoul",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 471,
@@ -1381,7 +1517,8 @@
   "name": "Ghoul",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 472,
@@ -1389,7 +1526,8 @@
   "name": "Ghoul",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 475,
@@ -1397,7 +1535,8 @@
   "name": "Crone: Brewess",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 476,
@@ -1405,7 +1544,8 @@
   "name": "Crone: Weavess",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 477,
@@ -1413,7 +1553,8 @@
   "name": "Crone: Whispess",
   "faction": "Monsters",
   "leader": false,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 478,
@@ -1661,7 +1802,8 @@
   "name": "Foltest: Lord Commander of the North",
   "faction": "Northern Realms",
   "leader": true,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 1003,
@@ -1669,7 +1811,8 @@
   "name": "Foltest: The Siegemaster",
   "faction": "Northern Realms",
   "leader": true,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 1004,
@@ -1677,7 +1820,8 @@
   "name": "Foltest: The Steel-Forged",
   "faction": "Northern Realms",
   "leader": true,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 2001,
@@ -1693,7 +1837,8 @@
   "name": "Emhyr var Emreis: Emperor of Nilfgaard",
   "faction": "Nilfgaard",
   "leader": true,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 2003,
@@ -1701,7 +1846,8 @@
   "name": "Emhyr var Emreis: The White Flame",
   "faction": "Nilfgaard",
   "leader": true,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 2004,
@@ -1709,7 +1855,8 @@
   "name": "Emhyr var Emreis: The Relentless",
   "faction": "Nilfgaard",
   "leader": true,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 3001,
@@ -1725,7 +1872,8 @@
   "name": "Francesca Findabair: Daisy of the Valley",
   "faction": "Scoia'tael",
   "leader": true,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 3003,
@@ -1733,7 +1881,8 @@
   "name": "Francesca Findabair: The Beautiful",
   "faction": "Scoia'tael",
   "leader": true,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 3004,
@@ -1741,7 +1890,8 @@
   "name": "Francesca Findabair: Queen of Dol Blathanna",
   "faction": "Scoia'tael",
   "leader": true,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 4001,
@@ -1757,7 +1907,8 @@
   "name": "Eredin: King of the Wild Hunt",
   "faction": "Monsters",
   "leader": true,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 4003,
@@ -1765,7 +1916,8 @@
   "name": "Eredin: Destroyer of Worlds",
   "faction": "Monsters",
   "leader": true,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 4004,
@@ -1773,7 +1925,8 @@
   "name": "Eredin: Bringer of Death",
   "faction": "Monsters",
   "leader": true,
-  "dlc": null
+  "dlc": null,
+  "collect": true
  },
  {
   "index": 1005,

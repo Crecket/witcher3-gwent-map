@@ -122,7 +122,7 @@
    "Crone: Weavess",
    "Eredin: Destroyer of Worlds"
   ],
-  "note": "Gwent: Velen Players, unlocked by beating the Baron (or reading his notes). Monsters deck, gives Crone: Weavess. Beating the Boatwright, Haddy and the Old Sage also gives Eredin: Destroyer of Worlds. Never missable.",
+  "note": "Gwent: Velen Players, unlocked by beating the Baron (or reading his notes). Monsters deck, gives Crone: Weavess. Beating the Boatwright, Haddy and the Old Sage also gives Eredin: Destroyer of Worlds. The game swaps two names here: the reward message may say Bringer of Death, but the card in your deck is Destroyer of Worlds. Never missable.",
   "needs": [
    {
     "t": "Beat the Bloody Baron (or find his notes)",
@@ -267,7 +267,7 @@
    "Francesca Findabair: Queen of Dol Blathanna",
    "Eredin: Bringer of Death"
   ],
-  "note": "High Stakes: notice in Novigrad after Pyres of Novigrad; 1000 crowns entry. Each opponent you beat gives his leader: Bernard Tulle (Foltest: The Steel-Forged), Sasha (Emhyr: The Relentless), Finneas (Francesca: Queen of Dol Blathanna), Count Tybalt (Eredin: Bringer of Death; patch 5.02 fixed a bug with this card, so update first). A loss knocks you out (and fails the quest unless you agreed to Sasha's plan), and any leader not yet won is gone for good. Ends for good when the quest ends on any path; also fails if you leave the Passiflora mid-tournament. Don't play it while Blindingly Obvious is active.",
+  "note": "High Stakes: notice in Novigrad after Pyres of Novigrad; 1000 crowns entry. Each opponent you beat gives his leader: Bernard Tulle (Foltest: The Steel-Forged), Sasha (Emhyr: The Relentless), Finneas (Francesca: Queen of Dol Blathanna), Count Tybalt (Eredin: Bringer of Death, though the reward message may say Destroyer of Worlds; patch 5.02 fixed a bug with this card, so update first). A loss knocks you out (and fails the quest unless you agreed to Sasha's plan), and any leader not yet won is gone for good. Ends for good when the quest ends on any path; also fails if you leave the Passiflora mid-tournament. Don't play it while Blindingly Obvious is active.",
   "unsure": "Guides warn that meeting Triss outside the Passiflora in Blindingly Obvious can fail this quest; no first-hand report was found.",
   "missable": true,
   "needs": [

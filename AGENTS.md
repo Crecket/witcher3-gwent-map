@@ -41,7 +41,7 @@ Layout: `src/` holds the page source (`template.html`, `sw-template.js`, `gwent-
 
 `.sav` = `SNFHFZLC` header + LZ4 block chunks. The decompressed body ends with a `MANU` name table; variables are `BS`/`VL` records that refer to names by u16 index. The card collection is `CR4GwintManager` → `SBCollectionCard` / `SBLeaderCollectionCard` entries of `cardIndex` + `numCopies`. Indices match `def_gwint_cards_final.xml` and `def_gwint_battle_king_cards.xml` in `content0/bundles/xml.bundle`. Geralt's position: `BS universe` → `BS Player` → `VL position Vector` (x/y/z floats, game metres) and the world path in `BS worldInfo` → `VL world String`; `src/gwent-save.js` `readPlayerPosition`, converted to map coordinates by `src/game-coords.js` (scales from the game's minimap_settings.csv, offsets fitted to saved shopkeeper positions). Quest facts are records of `[0x80|len][name]` (names of 64 characters or more: `[0xC0|len&63][len>>6][name]`) `[u16 0][u16 count]` then per entry `[i16 value][f32 time][f32 expiry]`. Names come from `en.w3strings` (v164, per-byte XOR, key hash = `h*31+c`).
 
-Collect 'Em All counts the base game only. The catalog has 143 base card types against the wiki's 120; the difference is cards added in later patches (Emiel, Villentretenmerth, Cockatrice and others), which are still worth collecting.
+Collect 'Em All counts the base game only. The catalog has 143 base card types; the quest counts the 119 marked `collect` in `data/cards.json` (from the item tag `GwintCollectorAchievement`), and the other 24 come with the starter decks. In game version 5.02 the quest can't finish because of a bug; the page and `check-save.mjs` say so once all 119 are owned (`docs/card-sources.md`, "Collect 'Em All").
 
 ## Deploying
 

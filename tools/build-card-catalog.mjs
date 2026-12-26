@@ -1,5 +1,5 @@
 // Build cards.json from the installed game: every gwent card index (as the save's collection stores it),
-// its English name, faction, and whether it belongs to an expansion. Only needs re-running after a game patch.
+// its English name, faction, whether it belongs to an expansion, and whether Collect 'Em All counts it (`collect`). Only needs re-running after a game patch.
 //
 //     node tools/build-card-catalog.mjs
 import fs from 'node:fs';
@@ -37,6 +37,14 @@ const xml = {};
 for (const [n, b] of readBundle(`${g}/content/content0/bundles/xml.bundle`, n => want.has(n))) {
   xml[n] = new TextDecoder('utf-8').decode(b); // strips a leading BOM, like utf-8-sig
 }
+// the quest counts items with this tag, not cards; a few items have another internal name than their card, so the shown name counts too
+const counted = new Set();
+for (const [, b] of readBundle(`${g}/content/content0/bundles/xml.bundle`, n => /\\def_item_gwint\.xml$/.test(n))) {
+  const text = new TextDecoder(b[0] === 0xff ? 'utf-16le' : 'utf-8').decode(b).replace(/<!--[\s\S]*?-->/g, '');
+  for (const m of text.matchAll(/<item\s+name="gwint_card_([^"]+)"([\s\S]*?)<\/item>/g)) {
+    if (m[2].includes('GwintCollectorAchievement')) counted.add(m[1]).add(m[2].match(/localisation_key_name\s*=\s*"([^"]*)"/)?.[1]);
+  }
+}
 const loc = readStrings(`${g}/content/content0/en.w3strings`);
 
 const out = [];
@@ -54,7 +62,7 @@ for (const [kind, file] of Object.entries(FILES)) {
     else if (faction === 'Skellige' || BAW.has(base)) dlc = 'Blood and Wine';
     else if (HOS.has(base) || short.endsWith('_platinium')) dlc = 'Hearts of Stone';
     else dlc = null;
-    out.push({ index: idx, key: short, name, faction, leader, dlc });
+    out.push({ index: idx, key: short, name, faction, leader, dlc, ...((counted.has(short) || counted.has(key)) && { collect: true }) });
   }
 }
 

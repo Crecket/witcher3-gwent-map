@@ -26,7 +26,7 @@ const showDlc = argv.includes('--dlc');
 const rules = readData('missables.json');
 const spots = loadSpots(), players = loadPlayers();
 const starter = readData('starter-cards.json');
-const ruleFacts = [...new Set([...Object.entries(rules).flatMap(([id, r]) => id === '_about' ? [] : factsOf(r)), ...spots.flatMap(s => (s.needs || []).flatMap(n => n.facts || [])), ...players.flatMap(p => p.facts)])];
+const ruleFacts = [...new Set(['gwint_all_cards_collected', ...Object.entries(rules).flatMap(([id, r]) => id === '_about' ? [] : factsOf(r)), ...spots.flatMap(s => (s.needs || []).flatMap(n => n.facts || [])), ...players.flatMap(p => p.facts)])];
 let file, owned, facts, pos = null;
 try {
   file = args[0] ?? newestSave();
@@ -80,6 +80,8 @@ console.log(`Have ${have.length} of ${types.size} ${showDlc ? 'card types' : 'ba
 // one per fact: a few players share one in the game
 const ordinary = [...new Map(players.filter(p => !p.spot || p.random).map(p => [p.facts[0], p])).values()];
 console.log(`Ordinary players beaten: ${ordinary.filter(p => p.facts.some(f => facts[f])).length} of the ${ordinary.length} the save can tell apart (each gives one random card).\n`);
+// a bug in game version 5.02: docs/card-sources.md, "Collect 'Em All"
+if (!facts.gwint_all_cards_collected && cards.every(c => !c.collect || ownedNorm.has(norm(c.name)))) console.log("Every card for Collect 'Em All is owned. If the quest is still active, that is a bug in game version 5.02, not a missing card; on PC a mod can fix it (nexusmods.com/witcher3/mods/13133).\n");
 // missable places whose deadline this save is close to, most urgent first
 const due = spots.filter(s => s.missable && (showDlc || !s.dlc) && !spotState(s)).map(s => ({ s, w: dueWarning(rules[s.id], facts), left: s.cards.filter(c => !ownedNorm.has(norm(c))) })).filter(x => x.w && x.left.length).sort((a, b) => !!b.w.now - !!a.w.now);
 if (due.length) {

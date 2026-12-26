@@ -46,6 +46,7 @@ for (const c of rj('data/cards.json')) {
   if (c.dlc === 'bonus') continue;
   if (!types.has(c.name)) types.set(c.name, { n: c.name, f: c.leader ? 'Leader' : c.faction, d: c.dlc, a: art(c.name), s: starter[c.name], i: [] });
   types.get(c.name).i.push(c.index);
+  if (c.collect) types.get(c.name).q = 1;  // Collect 'Em All counts it
 }
 
 // only what the page uses: `why` is for maintainers
