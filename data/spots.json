@@ -122,7 +122,7 @@
    "Crone: Weavess",
    "Eredin: Destroyer of Worlds"
   ],
-  "note": "Part of Gwent: Velen Players. Destroyer of Worlds comes once you have beaten him, the Boatwright and Haddy. The reward message may call it Bringer of Death, but it is the right card.",
+  "note": "Part of Gwent: Velen Players. Destroyer of Worlds comes once you have beaten him, the Boatwright and Haddy.",
   "needs": [
    {
     "t": "Beat the Bloody Baron (or find his notes)",
@@ -267,7 +267,7 @@
    "Francesca Findabair: Queen of Dol Blathanna",
    "Eredin: Bringer of Death"
   ],
-  "note": "Starts from a notice in Novigrad. Entry costs 1000 crowns. Each win gives one leader: Bernard Tulle (The Steel-Forged), Sasha (The Relentless), Finneas (Queen of Dol Blathanna), Count Tybalt (Bringer of Death). Lose once and you are out, so save first. Don't leave the Passiflora during the tournament, and don't play it while Blindingly Obvious is active. Update to patch 5.02 first: before that, Tybalt's card could be missing. The reward message may call it Destroyer of Worlds.",
+  "note": "Starts from a notice in Novigrad. Entry costs 1000 crowns. Each win gives one leader: Bernard Tulle (The Steel-Forged), Sasha (The Relentless), Finneas (Queen of Dol Blathanna), Count Tybalt (Bringer of Death). Lose once and you are out, so save first. Don't leave the Passiflora during the tournament, and don't play it while Blindingly Obvious is active. Update to patch 5.02 first: before that, Tybalt's card could be missing.",
   "unsure": "Guides warn that meeting Triss outside the Passiflora in Blindingly Obvious can fail this quest. We found no player who saw it happen.",
   "missable": true,
   "needs": [
