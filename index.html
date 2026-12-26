@@ -1556,7 +1556,7 @@ async function loadSave(file) {
     store('gwentSave', SAVE);
     empty(ticks);  // a fresh save replaces manual overrides
     store('gwentCardTicks', ticks);
-    recompute(); render();
+    recompute(); render(); showGeralt(true);
   } catch (err) {
     showError(err);
   }
@@ -1603,7 +1603,10 @@ async function checkFolder() {
     recompute();
     for (const n of Object.keys(ticks)) if (ticks[n] === HAVE.has(key(n))) delete ticks[n];  // ticks the save now agrees with; the others stay
     store('gwentCardTicks', ticks);
+    // move along with Geralt, but never while a place, card or panel is open, or away from what the visitor moved the map to in the same region
+    const busy = $('zoom') || document.querySelector('dialog[open], .leaflet-popup');
     keepPlace(render);
+    if (!busy && s.pos && (following || geraltAt !== s.pos.m)) showGeralt(true);
   } catch { if (dir === saveDir) autoState = 'error'; }
   finally { checking = false; drawAuto(); }
 }
@@ -1679,7 +1682,7 @@ let mode = store('gwentMode') || 'grid';
 document.querySelectorAll('#mode button').forEach(b => b.onclick = () => { mode = b.dataset.m; store('gwentMode', mode); render(); });
 for (const [k, label] of Object.entries(SHORT)) {
   const b = document.createElement('button'); b.textContent = label; b.dataset.k = k;
-  b.onclick = () => { const same = view === k; view = k; store('gwentView', k); render(); if (!same) $('list').scrollTop = 0; }; views.appendChild(b);
+  b.onclick = () => { const same = view === k; if (!same && k !== 'cards') following = false; view = k; store('gwentView', k); render(); if (!same) $('list').scrollTop = 0; }; views.appendChild(b);
 }
 // region list order: 'az' by name, or 'near' by distance from Geralt (falls back to A–Z without a position)
 let sortBy = store('gwentSort') || 'az';
@@ -1839,6 +1842,21 @@ function ensureMap(k) {
   };
 }
 
+// shows the region Geralt is in, a little closer than the whole map; the "All cards" list stays, only its map moves
+let following = false;  // the map still shows what this put there: an automatic load may move it along
+let geraltAt = null;    // the region he was last shown in: a later one is a move to another region
+function showGeralt(animate) {
+  const p = playerPos();
+  if (!p) return;  // no save, or saved somewhere without a map here (Kaer Morhen, Vizima...)
+  const other = curMap !== p.m;
+  if (view !== 'cards' && view !== p.m) { view = p.m; store('gwentView', view); render(); $('list').scrollTop = 0; }
+  else if (other) { ensureMap(p.m); drawMarkers(); }
+  const z = Math.min(map.getMinZoom() + 1, map.getMaxZoom());
+  if (other || !animate) map.setView(p.c, z, { animate: false }); else map.flyTo(p.c, z, { duration: .6 });
+  following = true; geraltAt = p.m;
+}
+for (const e of ['pointerdown', 'wheel', 'keydown']) $('map').addEventListener(e, () => { following = false; }, { passive: true });
+
 function goTo(s) {
   view = s.m; store('gwentView', view); render();
   focusSpots([s], true);  // fly there, then open its popup (opening mid-flight left it cut off at the top)
@@ -1908,6 +1926,7 @@ for (const id of ['list', 'side']) $(id).addEventListener('scroll', () => { if (
 $('map').addEventListener('wheel', () => hideZoom(), { passive: true });
 function focusSpots(spots, popup) {
   if (!spots.length) return;
+  following = false;
   const m = spots[0].m;
   if (curMap !== m) { ensureMap(m); drawMarkers(); }
   const z = Math.max(3.5, map.getMinZoom());  // close enough to see the town, far enough to see the region around it
@@ -2266,6 +2285,7 @@ function render() {
   if (focused && focused.trim()) { const el = $('list').querySelector(focused); if (el) el.focus({ preventScroll: true }); }
 }
 render();
+if (!new URLSearchParams(location.search).has('m')) showGeralt(false); else geraltAt = playerPos()?.m;
 </script>
 </body>
 </html>
