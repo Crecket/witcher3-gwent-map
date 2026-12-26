@@ -2072,10 +2072,10 @@ let geraltAt = null;    // the region he was last shown in: a later one is a mov
 function showGeralt(animate) {
   const p = playerPos();
   if (!p) return;  // no save, or saved somewhere without a map here (Kaer Morhen, Vizima...)
-  const other = curMap !== p.m;
+  const other = curMap !== p.m, near = map && map.getZoom() > map.getMinZoom() + 1 ? map.getZoom() : 0;  // zoomed in further: stay that close, also in another region
   if (view !== 'cards' && view !== p.m) { view = p.m; store('gwentView', view); render(); $('list').scrollTop = 0; }
   else if (other) { ensureMap(p.m); drawMarkers(); }
-  const z = Math.min(map.getMinZoom() + 1, map.getMaxZoom());
+  const z = Math.min(Math.max(near, map.getMinZoom() + 1), map.getMaxZoom());
   if (other || !animate) map.setView(p.c, z, { animate: false }); else map.flyTo(p.c, z, { duration: .6, animate: !CALM.matches });
   following = true; geraltAt = p.m;
 }
@@ -2154,8 +2154,9 @@ function focusSpots(spots, popup) {
   if (!spots.length) return;
   following = false;
   const m = spots[0].m;
+  const near = map ? map.getZoom() : 0;
   if (curMap !== m) { ensureMap(m); drawMarkers(); }
-  const z = Math.max(3.5, map.getMinZoom());  // close enough to see the town, far enough to see the region around it
+  const z = Math.max(3.5, near, map.getMinZoom());  // close enough to see the town, far enough to see the region around it; never zooms out from closer
   if (popup) map.once('moveend', () => openSpot(spots[0].id));
   const move = { duration: .6, animate: !CALM.matches };
   if (spots.length === 1) map.flyTo(spots[0].c, z, move);
