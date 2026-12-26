@@ -195,10 +195,9 @@
     return null;
   }
 
-  // An ordinary player who is somewhere else for now (data/players.json `away`): that place, or null.
-  // With `facts` one of them has to be set; none of `unless` may be.
-  const awayNow = (p, facts) => p.away && (!p.away.facts || p.away.facts.some(x => facts[x])) && !(p.away.unless || []).some(x => facts[x]) ? p.away : null;
-  const awayFacts = p => p.away ? [...(p.away.facts || []), ...(p.away.unless || [])] : [];
+  // An ordinary player who is somewhere else for now (data/players.json `away`): that place, or null once a fact in `unless` is set.
+  const awayNow = (p, facts) => p.away && !p.away.unless.some(x => facts[x]) ? p.away : null;
+  const awayFacts = p => p.away ? p.away.unless : [];
 
   // What data/missables.json says about a place, given the save's facts.
   // ruleFacts: every fact a rule looks at. dueWarning: the first stage on the way to the deadline that this save has reached ({ t, now }), or null.

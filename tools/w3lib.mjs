@@ -44,23 +44,41 @@ export function newestSave() {
 
 // ---------- bundles ----------
 
-// Yield [name, Buffer] for entries of a POTATO70 bundle whose name passes want(name).
+// Yield [name, Buffer] for entries of a POTATO70 bundle whose name passes want(name). Reads only the entries asked for: some bundles are gigabytes.
 export function* readBundle(file, want) {
-  const d = fs.readFileSync(file);
-  if (d.toString('latin1', 0, 8) !== 'POTATO70') throw new Error('not a bundle');
-  const toc = d.readUInt32LE(16);
-  for (let i = 0; i < Math.floor(toc / 0x130); i++) {
-    const e = 0x20 + i * 0x130;
-    let end = d.indexOf(0, e);
-    if (end < 0 || end > e + 0x100) end = e + 0x100;
-    const name = d.toString('latin1', e, end);
-    if (!want(name)) continue;
-    const off = d.readUInt32LE(e + 0x110), zsize = d.readUInt32LE(e + 0x11c), comp = d.readUInt32LE(e + 0x124);
-    let raw = d.subarray(off, off + zsize);
-    if (comp === 1) raw = zlib.inflateSync(raw);
-    else if (comp !== 0) throw new Error(`unsupported compression ${comp} for ${name}`);
-    yield [name, raw];
+  const fd = fs.openSync(file, 'r');
+  const read = (pos, len) => { const b = Buffer.alloc(len); return b.subarray(0, fs.readSync(fd, b, 0, len, pos)); };
+  try {
+    const head = read(0, 32);
+    if (head.toString('latin1', 0, 8) !== 'POTATO70') throw new Error('not a bundle');
+    const toc = read(32, head.readUInt32LE(16));
+    for (let e = 0; e + 0x130 <= toc.length; e += 0x130) {
+      let end = toc.indexOf(0, e);
+      if (end < 0 || end > e + 0x100) end = e + 0x100;
+      const name = toc.toString('latin1', e, end);
+      if (!want(name)) continue;
+      const size = toc.readUInt32LE(e + 0x118), comp = toc.readUInt32LE(e + 0x124);
+      let raw = read(toc.readUInt32LE(e + 0x110), toc.readUInt32LE(e + 0x11c));
+      if (comp === 1) raw = zlib.inflateSync(raw);
+      else if (comp === 4 || comp === 5) raw = unlz4(raw, size);
+      else if (comp !== 0) throw new Error(`unsupported compression ${comp} for ${name}`);
+      yield [name, raw];
+    }
+  } finally { fs.closeSync(fd); }
+}
+
+function unlz4(s, size) {
+  const d = Buffer.alloc(size);
+  let i = 0, o = 0;
+  const more = n => { if (n === 15) { let x; do { x = s[i++]; n += x; } while (x === 255); } return n; };
+  while (i < s.length) {
+    const t = s[i++], lit = more(t >> 4);
+    s.copy(d, o, i, i + lit); i += lit; o += lit;
+    if (i >= s.length || o >= size) break;
+    const back = s[i] | s[i + 1] << 8; i += 2;
+    for (let n = more(t & 15) + 4; n--; o++) d[o] = d[o - back];
   }
+  return d;
 }
 
 // ---------- string tables ----------

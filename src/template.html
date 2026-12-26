@@ -460,7 +460,7 @@ const RULES = /*RULES*/{};  // missables.json: save facts that end (lost) or rel
 // save facts to read: missable rules plus spot requirements (needs)
 const RULE_FACTS = [...new Set([...Object.values(RULES).flatMap(GwentSave.ruleFacts), ...SPOTS.flatMap(s => (s.needs || []).flatMap(n => n.facts || [])),
   'gwint_all_cards_collected', ...[...SPOTS.filter(s => s.player).map(s => s.player), ...Object.values(GENERIC).flat().flatMap(g => g.p || [])].flatMap(p => p.facts),
-  'bia_mod_detected', ...Object.values(GENERIC).flat().flatMap(g => g.p || []).flatMap(GwentSave.awayFacts)])];  // and ordinary players already beaten, or held somewhere else
+  ...Object.values(GENERIC).flat().flatMap(g => g.p || []).flatMap(GwentSave.awayFacts)])];  // and ordinary players already beaten, or held somewhere else
 // map tiles (zoom 0-4) from witcher3map's tile repo (CC BY-NC-SA, untamed0 and contributors): R2 via src/worker.mjs, or tiles/ locally
 const TILE = 'tiles/';
 const NATIVE = 4;  // highest zoom stored in R2; deeper zooms upscale these tiles
@@ -1134,7 +1134,7 @@ function placesOf(s) {
   for (const p of playersOf(s)) {
     const a = awayOf(p), at = p.at || [{}];
     if (a) out.push({ c: a.c, label: a.label }, { c: s.home, label: 'Usual place, later', off: true });
-    else for (const x of at) if (!out.some(o => !o.night && !x.h && o.c === (x.c || s.c))) out.push({ c: x.c || s.c, label: x.h ? `${x.h[0] > x.h[1] ? '☾' : '☀'} ${hours(x.h)}` : at.length && p.at ? 'Here day and night' : 'Here', night: !!x.h && x.h[0] > x.h[1] });
+    else for (const x of at) if (!out.some(o => !o.night && !x.h && o.c === (x.c || s.c))) out.push({ c: x.c || s.c, label: x.h ? `${x.h[0] > x.h[1] ? '☾' : '☀'} ${hours(x.h)}` : '', always: !x.h, night: !!x.h && x.h[0] > x.h[1] });
   }
   return out;
 }
@@ -1149,7 +1149,7 @@ function whenHtml(p) {
     + (night ? `<li class="night"><b>☾ ${hours(night.h)}</b> at the blue ring, ${esc(night.t)}</li>` : `<li class="none"><b>☾ ${hours([day.h[1], day.h[0]])}</b> nowhere to be found: wait until ${hour(day.h[0])}</li>`);
   return `<ul class="when">${rows}${t == null ? '' : `<li class="now">Your save is at ${clockText(t)}: ${inHours(day.h, t) ? 'the daytime place' : night ? 'the night place' : 'not there now'}.</li>`}</ul>`;
 }
-const playerUnsure = p => p.unsure && !(SAVE && SAVE.facts && SAVE.facts.bia_mod_detected) ? `<div class="unsure">⚠ Unconfirmed: ${esc(p.unsure)}</div>` : '';
+const playerUnsure = p => p.unsure ? `<div class="unsure">⚠ Unconfirmed: ${esc(p.unsure)}</div>` : '';
 // short form for a grey player's row
 const hoursLine = p => { const a = awayOf(p); return a ? esc(a.label) + ', not at the usual place yet' : !p.at || !p.at[0].h ? '' : p.at[1] ? `☀ ${hours(p.at[0].h)} · ☾ somewhere else` : `☀ Only ${hours(p.at[0].h)}`; };
 const gap = (list, z) => Math.max(0, ...list.map(x => map.project(x.c, z).distanceTo(map.project(list[0].c, z))));
@@ -1164,7 +1164,7 @@ function drawPulses() {
   pulses = L.layerGroup().addTo(map);
   const id = hoverId || openId, s = id && [...(GENERIC[curMap] || []), ...SPOTS.filter(x => x.m === curMap && x.player && x.player.at)].find(x => x.id === id);
   if (!s) return;
-  let list = placesOf(s);
+  let list = placesOf(s).filter(x => !x.always);  // someone who is always at the marker needs no ring
   if (list.length > 1 && gap(list, map.getZoom()) < 22) list = [{ ...list[0], label: list.map(x => x.label).join('<br>') + (list[1].night ? ', close by' : '') }];  // too close together to tell apart at this zoom
   const x = c => map.project(c, 0).x, west = list.length > 1 ? list.reduce((a, b) => x(a.c) <= x(b.c) ? a : b) : null;
   for (const p of list) {
@@ -1362,7 +1362,7 @@ const needRow = (text, m) => `<li class="need ${m === true ? 'ok' : m === false 
 // ordinary players: the save remembers the first win against each of them
 const beatenRow = (p, who = '') => { const m = needMet(p); return needRow(who + (m === true ? (p.shared ? 'no card left here' : 'beaten, card won') : m === false ? 'not beaten yet' : 'load your save to see if you have beaten them').replace(/^./, c => who ? c : c.toUpperCase()), m); };
 // a slip in the game: these four set the same fact, so the first win counts for all of them
-const sharedNote = p => p.shared ? '<div class="pn">Only one of these four gives a card: the Crow\'s Perch quartermaster, the armorer at Pete\'s Landing, and the smiths in Larvik and Fyresdal.</div>' : '';
+const sharedNote = p => p.shared ? `<div class="pn">${esc(p.shared)}</div>` : '';
 // a random card is only mentioned while "Track random cards" is on; Toussaint's players give a listed card, so theirs always shows
 const playerHtml = s => s.player && (!s.player.random || $('optGeneric').checked) ? (s.player.random ? '<div class="pn">Also gives one random card the first time you win.</div>' : '') + needsList([beatenRow(s.player)]) + sharedNote(s.player) : '';
 // every listed card is owned, but the first win here still gives a random card and some of those are missing

@@ -28,12 +28,10 @@ test('reads the game clock', () => {
 });
 
 test('a player is held elsewhere until the fact that frees them', () => {
-  const p = { away: { facts: ['mod'], unless: ['freed'] } };
-  assert.equal(awayNow(p, {}), null);
-  assert.equal(awayNow(p, { mod: 1 }), p.away);
-  assert.equal(awayNow(p, { mod: 1, freed: 1 }), null);
-  assert.equal(awayNow({ away: { unless: ['freed'] } }, {}) !== null, true);
-  assert.equal(awayNow({}, {}) ?? null, null);
+  const p = { away: { unless: ['freed'] } };
+  assert.equal(awayNow(p, {}), p.away);
+  assert.equal(awayNow(p, { freed: 1 }), null);
+  assert.equal(awayNow({}, {}), null);
 });
 
 test('unpacks LZ4 matches, also when they overlap', () => {

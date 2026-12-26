@@ -43,6 +43,7 @@ test("ordinary players' hours cover the day once, and a night place says where i
     assert.equal(rest.length, 0, who);
     if (day?.h) assert.ok(day.h[0] < day.h[1], who);
     if (night) { assert.deepEqual(night.h, [day.h[1], day.h[0]], who); assert.ok(night.t && night.c && day.c, who); }
+    assert.doesNotMatch(JSON.stringify([p.at, p.away, p.note, p.unsure]), /bia_|Brothers In Arms/, who);  // places and hours: the unmodded game only
     if (p.away) assert.ok(p.away.c && p.away.label && p.away.t && p.away.unless.length, who);
   }
 });
@@ -61,4 +62,31 @@ test('game positions land on the right map', () => {
   for (const [world, m] of [['prolog_village', 'w'], ['skellige', 's'], ['bob', 't']]) assert.equal(toMap(world, 0, 0)?.m, m);
   assert.equal(toMap('kaer_morhen', 0, 0), null);
   assert.equal(toMap('novigrad', 1e6, 0), null);
+});
+
+test('ordinary players have the hours the unmodded game gives them', () => {
+  const { players: found, wins, points } = readData('player-schedules.json');
+  for (const p of readData('players.json')) {
+    const actors = [...p.t.map((t) => t.trim()), ...wins.filter((w) => p.t.includes(w.fact)).flatMap((w) => w.actor.split(' '))];
+    const hours = new Set(actors.flatMap((a) => found[a] || []).map((e) => e.hours));
+    const text = ([a, b]) => `${String(a).padStart(2, '0')}:00-${String(b).padStart(2, '0')}:00`;
+    for (const x of p.at || []) if (x.h) assert.ok(hours.has(text(x.h)), `${p.n || p.spot}: ${text(x.h)} is not in player-schedules.json`);
+    if (p.unsure) assert.ok(!p.t.some((t) => (found[t] || []).some((e) => e.points.some((q) => points[q].length))), `${p.n}: the game does place this player`);
+  }
+});
+
+test('evidence names only known players and spots, and open checks say what would settle them', () => {
+  const known = new Set([...Object.keys(readData('player-schedules.json').players), ...readData('spots.json').map((s) => s.id)]);
+  for (const c of readData('checks.json').checks) {
+    for (const k of ['date', 'question', 'answer', 'source']) assert.ok(c[k], `${c.question}: no ${k}`);
+    assert.ok(['confirmed', 'open', 'no'].includes(c.status), c.question);
+    assert.equal(c.status === 'open', !!c.todo, c.question);
+    for (const a of c.about) assert.ok(known.has(a), `${c.question}: ${a}`);
+  }
+  for (const m of readData('mod-changes.json').mods) for (const c of m.changes) {
+    assert.ok(c.who && c.game && c.mod && c.status, c.who);
+    for (const a of c.tags) assert.ok(known.has(a), `${c.who}: ${a}`);
+  }
+  const checked = new Set(readData('checks.json').checks.flatMap((c) => c.about));
+  for (const p of readData('players.json')) if (p.unsure || p.away || p.shared) assert.ok(p.t.some((t) => checked.has(t)), `${p.n || p.spot}: no entry in checks.json`);
 });

@@ -26,7 +26,7 @@ const showDlc = argv.includes('--dlc');
 const rules = readData('missables.json');
 const spots = loadSpots(), players = loadPlayers();
 const starter = readData('starter-cards.json');
-const ruleFacts = [...new Set(['gwint_all_cards_collected', ...Object.entries(rules).flatMap(([id, r]) => id === '_about' ? [] : factsOf(r)), ...spots.flatMap(s => (s.needs || []).flatMap(n => n.facts || [])), ...players.flatMap(p => p.facts), 'bia_mod_detected', ...players.flatMap(awayFacts)])];
+const ruleFacts = [...new Set(['gwint_all_cards_collected', ...Object.entries(rules).flatMap(([id, r]) => id === '_about' ? [] : factsOf(r)), ...spots.flatMap(s => (s.needs || []).flatMap(n => n.facts || [])), ...players.flatMap(p => p.facts), ...players.flatMap(awayFacts)])];
 let file, owned, facts, pos = null, clock = null;
 try {
   file = args[0] ?? newestSave();

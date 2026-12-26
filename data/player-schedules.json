@@ -1,0 +1,1054 @@
+{
+ "_about": "Evidence, not used by the page: where the unmodded game places each ordinary gwent player, written by tools/player-schedules.mjs. players: by merchant tag, each entry with its spawn file, hours, conditions on save facts and action points; [] = no spawn file places this player. wins: whose gwent win (actor) sets the save fact merchant_card_<fact>_card_already_given, from the quest graphs. points: each action point's position in game metres (at) and on our map (map, c); [] = the point doesn't exist in the game.",
+ "players": {
+  "arinbjorn_blacksmith_01": [
+   {"file":"gameplay/community/community_templates/skellige/villages/arinbjorn_village/ard_skellig_arinbjorn_village.spawntree","hours":"05:00-20:00","points":["arinbjorn_blacksmith_01_ap"]}
+  ],
+  "arinbjorn_innkeeper_01": [
+   {"file":"gameplay/community/community_templates/skellige/villages/arinbjorn_village/ard_skellig_arinbjorn_village.spawntree","hours":"05:00-20:00","points":["arinbjorn_innkeeper_01_ap"]},
+   {"file":"gameplay/community/community_templates/skellige/villages/arinbjorn_village/ard_skellig_arinbjorn_village.spawntree","hours":"always","points":["arinbjorn_innkeeper_01_ap"]}
+  ],
+  "baron_keep_village_trader_01": [
+   {"file":"gameplay/community/community_templates/no_mans_land/villages/crow_perch/nml_barons_village.spawntree","hours":"05:00-21:00","if":["q102_villagers_terrified < 1"],"points":["baron_keep_village_trader_01_ap"]},
+   {"file":"gameplay/community/community_templates/no_mans_land/villages/crow_perch/nml_barons_village.spawntree","hours":"21:00-05:00","if":["q102_villagers_terrified < 1"],"points":["baron_keep_village_trader_01_ap_night"]},
+   {"file":"gameplay/community/community_templates/no_mans_land/villages/crow_perch/nml_barons_village_post_q107.spawntree","hours":"05:00-21:00","points":["baron_keep_village_trader_01_ap"]},
+   {"file":"gameplay/community/community_templates/no_mans_land/villages/crow_perch/nml_barons_village_post_q107.spawntree","hours":"21:00-05:00","points":["baron_keep_village_trader_01_ap_night"]}
+  ],
+  "baron_quartermaster_01": [
+   {"file":"gameplay/community/community_templates/no_mans_land/villages/crow_perch/nml_barons_castle.spawntree","hours":"05:00-21:00","if":["q107_baron_hanged_community < 1"],"points":["baron_quartermaster_01_ap"]},
+   {"file":"gameplay/community/community_templates/no_mans_land/villages/crow_perch/nml_barons_castle.spawntree","hours":"05:00-21:00","if":["q107_baron_hanged_community >= 1"],"points":["baron_quartermaster_01_ap"]},
+   {"file":"gameplay/community/community_templates/no_mans_land/villages/crow_perch/nml_barons_castle.spawntree","hours":"21:00-05:00","if":["q107_baron_hanged_community < 1"],"points":["baron_quartermaster_01_ap_night"]}
+  ],
+  "barons_keep_armorer_01": [
+   {"file":"living_world/custom_events/nml/greyrocks/gr13_ferry_station_3/lw_gr13_villagers.spawntree","hours":"always","if":["lw_gr13_blacksmith_freed (comparison left at the default)"],"points":["barons_keep_armorer_01_ap"]},
+   {"file":"living_world/custom_events/nml/greyrocks/gr13_ferry_station_3/lw_gr13_villagers.spawntree","hours":"always","if":["lw_gr13_blacksmith_freed < 1"],"points":["lw_gr13_blacksmith"]},
+   {"file":"living_world/custom_events/nml/greyrocks/gr13_ferry_station_3/lw_gr13_villagers.spawntree","hours":"always","if":["lw_gr13_blacksmith_freed > 1"],"points":["barons_keep_armorer_01_ap"]}
+  ],
+  "blandare_merchant_01": [
+   {"file":"gameplay/community/community_templates/skellige/villages/blandare/ard_skellig_blandare.spawntree","hours":"05:00-20:00","points":["blandare_merchant_01_ap"]}
+  ],
+  "borrows_shopkeep_01": [
+   {"file":"gameplay/community/community_templates/no_mans_land/villages/crookback_bog/nml_burrows.spawntree","hours":"05:00-21:00","if":["q107_burrows_massacre < 1","q107_burrows_hanged < 1","q107_burrows_massacre < 1","q107_burrows_hanged < 1"],"points":["borrows_shopkeep_01_ap"]},
+   {"file":"gameplay/community/community_templates/no_mans_land/villages/crookback_bog/nml_burrows.spawntree","hours":"21:00-05:00","if":["q107_burrows_massacre < 1","q107_burrows_hanged < 1","q107_burrows_massacre < 1","q107_burrows_hanged < 1"],"points":["borrows_shopkeep_01_ap_night"]}
+  ],
+  "brokvar_innkeeper_01": [
+   {"file":"gameplay/community/community_templates/skellige/int_unique/brokvar_inn/spikeroog_brokvar_inn.spawntree","hours":"always","points":["brokvar_innkeeper_01_ap"]},
+   {"file":"gameplay/community/community_templates/skellige/villages/brokvar/spikeroog_brokvar.spawntree","hours":"05:00-19:00","points":["brokvar_innkeeper_01"]}
+  ],
+  "brokvar_shopkeeper_01": [
+   {"file":"gameplay/community/community_templates/skellige/villages/brokvar/spikeroog_brokvar.spawntree","hours":"05:00-19:00","points":["brokvar_shopkeeper_01_ap"]}
+  ],
+  "brokvar_smith_01": [
+   {"file":"gameplay/community/community_templates/skellige/villages/brokvar/spikeroog_brokvar.spawntree","hours":"05:00-19:00","points":["brokvar_smith_01_ap"]}
+  ],
+  "circus_camp_merchant_01": [
+   {"file":"dlc/ep1/data/gameplay/community/shops_and_craftsmen/circus_camp_merchant/circus_camp_merchant.w2comm","hours":"set by the quest that uses this spawn set","points":["circus_camp_merchant_ap"]}
+  ],
+  "dimun_smith_01": [
+   {"file":"gameplay/community/community_templates/skellige/villages/clan_dimun_village/faroe_dimun_village.spawntree","hours":"05:00-19:00","if":["q2038_fighting_gundar (comparison left at the default)"],"points":["dimun_smith_01_ap"]}
+  ],
+  "dimun_tavern_barkeep_01": [
+   {"file":"gameplay/community/community_templates/skellige/int_unique/dimun_inn/faroe_dimun_inn.spawntree","hours":"05:00-20:00","points":["dimun_tavern_barkeep_01_ap"]},
+   {"file":"gameplay/community/community_templates/skellige/int_unique/dimun_inn/faroe_dimun_inn.spawntree","hours":"20:00-05:00","points":["dimun_tavern_barkeep_01_ap_night"]}
+  ],
+  "dimun_trader_01": [
+   {"file":"gameplay/community/community_templates/skellige/villages/clan_dimun_village/faroe_dimun_village.spawntree","hours":"05:00-19:00","if":["q2038_fighting_gundar (comparison left at the default)"],"points":["dimun_trader_01_ap"]}
+  ],
+  "elihal": [
+   {"file":"quests/secondary_npcs/community_files/elihal.w2comm","hours":"set by the quest that uses this spawn set","points":["default_elihal","q304_elihal_start"]}
+  ],
+  "fat_catch_inn_barkeep_01": [
+   {"file":"gameplay/community/community_templates/novigrad/homestead/homestead_fat_catch_inn.spawntree","hours":"always","points":["fat_catch_inn_barkeep_01_ap"]}
+  ],
+  "fergus_graem": [
+   {"file":"quests/secondary_npcs/community_files/fergus_graem.w2comm","hours":"set by the quest that uses this spawn set","points":["sq108_ap_fergus_chat1","sq108_ap_fergus_forge","sq108_ap_fergus_talk_nilf","sq108_ap_fergus_watch"]}
+  ],
+  "ferlund_blacksmith_01": [
+   {"file":"gameplay/community/community_templates/skellige/villages/fayrlund/ard_skellig_fayrlund.spawntree","hours":"05:00-20:00","if":["sq204_comm_hilde_gone >= 1"],"points":["ferlund_blacksmith_01_ap"]},
+   {"file":"gameplay/community/community_templates/skellige/villages/fayrlund/ard_skellig_fayrlund.spawntree","hours":"05:00-20:00","if":["sq204_defend_harald >= 1"],"points":["ferlund_blacksmith_01_ap"]},
+   {"file":"gameplay/community/community_templates/skellige/villages/fayrlund/ard_skellig_fayrlund.spawntree","hours":"05:00-20:00","if":["sq204_elders_killed < 1","sq204_sven_killed < 1","sq204_defend_harald < 1","comm_hilde_gone < 1"],"points":["ferlund_blacksmith_01_ap"]},
+   {"file":"gameplay/community/community_templates/skellige/villages/fayrlund/ard_skellig_fayrlund.spawntree","hours":"05:00-20:00","if":["sq204_elders_killed >= 1"],"points":["ferlund_blacksmith_01_ap"]},
+   {"file":"gameplay/community/community_templates/skellige/villages/fayrlund/ard_skellig_fayrlund.spawntree","hours":"05:00-20:00","if":["sq204_sven_killed >= 1"],"points":["ferlund_blacksmith_01_ap"]},
+   {"file":"gameplay/community/community_templates/skellige/villages/larvik/hindarsfjall_larvik.spawntree","hours":"05:00-20:00","points":["larvik_smith_01_ap"]}
+  ],
+  "ferlund_trader_01": [
+   {"file":"gameplay/community/community_templates/skellige/villages/brokvar/spikeroog_brokvar.spawntree","hours":"05:00-19:00","points":["brokvar_innkeeper_01"]},
+   {"file":"gameplay/community/community_templates/skellige/villages/fayrlund/ard_skellig_fayrlund.spawntree","hours":"05:00-20:00","if":["sq204_comm_hilde_gone >= 1"],"points":["ferlund_trader_01_ap"]},
+   {"file":"gameplay/community/community_templates/skellige/villages/fayrlund/ard_skellig_fayrlund.spawntree","hours":"05:00-20:00","if":["sq204_defend_harald >= 1"],"points":["ferlund_trader_01_ap"]},
+   {"file":"gameplay/community/community_templates/skellige/villages/fayrlund/ard_skellig_fayrlund.spawntree","hours":"05:00-20:00","if":["sq204_elders_killed < 1","sq204_sven_killed < 1","sq204_defend_harald < 1","comm_hilde_gone < 1"],"points":["ferlund_trader_01_ap"]},
+   {"file":"gameplay/community/community_templates/skellige/villages/fayrlund/ard_skellig_fayrlund.spawntree","hours":"05:00-20:00","if":["sq204_elders_killed >= 1"],"points":["ferlund_trader_01_ap"]},
+   {"file":"gameplay/community/community_templates/skellige/villages/fayrlund/ard_skellig_fayrlund.spawntree","hours":"05:00-20:00","if":["sq204_sven_killed >= 1"],"points":["ferlund_trader_01_ap"]}
+  ],
+  "fyresdal_shopkeeper_01": [
+   {"file":"gameplay/community/community_templates/skellige/villages/fyresdal/ard_skellig_fyresdal.spawntree","hours":"05:00-20:00","points":["fyresdal_shopkeeper_01_ap"]}
+  ],
+  "fyresdal_smith_01": [
+   {"file":"gameplay/community/community_templates/skellige/villages/fyresdal/ard_skellig_fyresdal.spawntree","hours":"05:00-20:00","points":["fyresdal_1_blacksmith_1"]},
+   {"file":"gameplay/community/community_templates/skellige/villages/fyresdal/ard_skellig_fyresdal.spawntree","hours":"20:00-05:00","points":["fyresdal_1_blacksmith_night"]},
+   {"file":"gameplay/community/community_templates/skellige/villages/fyresdal/ard_skellig_fyresdal.spawntree","hours":"20:00-05:00","points":["fyresdal_one_bed_1"]}
+  ],
+  "glinsk_general_store_01": [
+   {"file":"gameplay/community/community_templates/no_mans_land/villages/crow_perch/nml_glinsk.spawntree","hours":"05:00-21:00","if":["lw_tm12_completed >= 1"],"points":["glinsk_general_store_01_ap"]},
+   {"file":"gameplay/community/community_templates/no_mans_land/villages/crow_perch/nml_glinsk.spawntree","hours":"21:00-05:00","if":["lw_tm12_completed >= 1"],"points":["glinsk_general_store_01_sleep_ap"]}
+  ],
+  "gremista": [
+   {"file":"quests/secondary_npcs/community_files/master_alchemist_gremista.w2comm","hours":"set by the quest that uses this spawn set","points":["sq205_gremista_home","sq205_gremista_greets","sq205_gremista_inside_house","sq205_gremista_aftermath","sq205_ap_gremista_drunk"]}
+  ],
+  "herbalist_community_herbalist_01": [
+   {"file":"gameplay/community/community_templates/skellige/small_communities/herbalist_village/herbalist_village.spawntree","hours":"05:00-20:00","points":["herbalist_community_01"]},
+   {"file":"gameplay/community/community_templates/skellige/small_communities/herbalist_village/herbalist_village.spawntree","hours":"20:00-05:00","points":["herbalist_community_herbalist_01_ap_night"]}
+  ],
+  "holmestein_trader_01": [
+   {"file":"gameplay/community/community_templates/skellige/small_communities/holmstein/ard_skellig_holmstein.spawntree","hours":"05:00-20:00","if":["q210_holmstein_community < 1"],"points":["holmestein_trader_01_ap"]}
+  ],
+  "jonas": [
+   {"file":"quests/secondary_npcs/community_files/jonas_mattsson.w2comm","hours":"set by the quest that uses this spawn set","points":["jonas_inn_default"]}
+  ],
+  "kaer_trolde_castle_armorer_01": [
+   {"file":"gameplay/community/community_templates/skellige/kaer_trolde/castle/skellige_kaertrolde_castle.spawntree","hours":"05:00-20:00","if":["q206_berserkers_attack < 1"],"points":["kt_castle_armorer"]}
+  ],
+  "kaer_trolde_castle_blacksmith_01": [
+   {"file":"gameplay/community/community_templates/skellige/kaer_trolde/castle/skellige_kaertrolde_castle.spawntree","hours":"05:00-20:00","if":["q206_berserkers_attack < 1"],"points":["kt_castle_blacksmith"]},
+   {"file":"gameplay/community/shops_and_craftsmen/skellige/kaer_trolde/spawnsets/kaer_trolde_castle_blacksmith_01.w2comm","hours":"set by the quest that uses this spawn set","points":["kaer_trolde_castle_blacksmith_01_ap"]}
+  ],
+  "kaer_trolde_general_store_01": [],
+  "kaer_trolde_herbalist_01": [
+   {"file":"gameplay/community/community_templates/skellige/kaer_trolde/village/skellige_kaertrolde_village.spawntree","hours":"05:00-20:00","points":["kt_village_herbalist"]},
+   {"file":"gameplay/community/community_templates/skellige/kaer_trolde/village/skellige_kaertrolde_village.spawntree","hours":"20:00-05:00","points":["kt_village_herbalist_night"]}
+  ],
+  "kingfisher_replacement_01": [
+   {"file":"gameplay/community/shops_and_craftsmen/novigrad/market/spawnsets/kingfisher_replacement_01.w2comm","hours":"set by the quest that uses this spawn set","points":["olivier_default"]}
+  ],
+  "larvik_armorer_01": [
+   {"file":"gameplay/community/community_templates/skellige/villages/larvik/hindarsfjall_larvik.spawntree","hours":"05:00-20:00","points":["larvik_armorer_01_ap"]}
+  ],
+  "larvik_shopkeeper_01": [
+   {"file":"gameplay/community/community_templates/skellige/villages/larvik/hindarsfjall_larvik.spawntree","hours":"05:00-20:00","points":["larvik_shopkeeper_01_ap"]}
+  ],
+  "larvik_smith_01": [],
+  "larvik_warriors_hall_01": [
+   {"file":"gameplay/community/community_templates/skellige/villages/larvik/hindarsfjall_larvik.spawntree","hours":"always","points":["larvik_warriors_house_keeper_01_ap"]}
+  ],
+  "lugos_keep_armorer_01": [
+   {"file":"gameplay/community/community_templates/skellige/small_communities/lugos_keep/ard_skellig_lugos_keep.spawntree","hours":"05:00-20:00","if":["q210_lugos_comm_disable < 1"],"points":["lugos_keep_armorer_01_ap"]},
+   {"file":"gameplay/community/community_templates/skellige/small_communities/lugos_keep/ard_skellig_lugos_keep.spawntree","hours":"20:00-05:00","if":["q210_lugos_comm_disable < 1"],"points":["lugos_keep_armorer_01_ap_night"]}
+  ],
+  "lugos_keep_smith_01": [
+   {"file":"gameplay/community/community_templates/skellige/small_communities/lugos_keep/ard_skellig_lugos_keep.spawntree","hours":"05:00-20:00","if":["q210_lugos_comm_disable < 1"],"points":["lugos_keep_smith_01_ap"]},
+   {"file":"gameplay/community/community_templates/skellige/small_communities/lugos_keep/ard_skellig_lugos_keep.spawntree","hours":"20:00-05:00","if":["q210_lugos_comm_disable < 1"],"points":["lugos_keep_smith_01_ap_night"]}
+  ],
+  "midcotts_blacksmith_01": [
+   {"file":"gameplay/community/community_templates/no_mans_land/villages/the_descent/nml_midcotts.spawntree","hours":"05:00-21:00","if":["sq102_hide_community < 1"],"points":["midcotts_blacksmith_01_ap"]},
+   {"file":"gameplay/community/community_templates/no_mans_land/villages/the_descent/nml_midcotts.spawntree","hours":"21:00-05:00","if":["sq102_hide_community < 1"],"points":["midcotts_blacksmith_01_ap_night"]}
+  ],
+  "midcotts_trader_01": [
+   {"file":"gameplay/community/community_templates/no_mans_land/villages/the_descent/nml_midcotts.spawntree","hours":"05:00-21:00","points":["midcotts_trader_01_ap"]}
+  ],
+  "mouth_armorer_01": [
+   {"file":"gameplay/community/community_templates/no_mans_land/villages/spitfire_bluff/nml_mouths.spawntree","hours":"05:00-21:00","points":["mouth_armorer_01_ap"]}
+  ],
+  "mouth_shopkeeper_01": [
+   {"file":"gameplay/community/community_templates/no_mans_land/villages/spitfire_bluff/nml_mouths.spawntree","hours":"05:00-21:00","points":["mouth_shopkeeper_01_ap"]}
+  ],
+  "mq1051_nilfgaard_officer": [
+   {"file":"quests/minor_quests/no_mans_land/quest_files/mq1051_monster_hunt_nilfgaard1/spawnsets/mq1051_nilfgaard_officer.w2comm","hours":"set by the quest that uses this spawn set","points":["mq1051_ap_nilfgaard_officer","sq311_ap_nilfgaard_officer","sq309_ap_quartermaster1"]}
+  ],
+  "mq1060_merchant": [
+   {"file":"quests/minor_quests/no_mans_land/quest_files/mq1060_devils_pit/spawnsets/mq1060_merchant.w2comm","hours":"set by the quest that uses this spawn set","points":["devils_pit_trader_day","devils_pit_trader_night"]}
+  ],
+  "novi_brothel_dist_dandelions_brothel_01": [
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/brothel_district/interiors/novigrad_brothel_district_dandelions_postsq303.spawntree","hours":"always","points":["nov_brothel_dandelions_innkeeper_postsq303"]}
+  ],
+  "novi_brothel_dist_herbs_trader": [
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/brothel_district/novigrad_brothel_district.spawntree","hours":"always","if":["q310_started < 1"],"points":["novi_brothel_dist_herbs_trader_ap"]},
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/brothel_district/novigrad_brothel_district.spawntree","hours":"always","if":["q310_started >= 1"],"points":["novi_brothel_dist_herbs_trader_ap"]}
+  ],
+  "novi_brothel_dist_pegleg_peggys": [
+   {"file":"gameplay/community/community_templates/novigrad/int_unique/pegleg_peggys_brothel/pegleg_peggys_brothel.spawntree","hours":"always","if":["q310_started < 1"],"points":["novi_brothel_dist_pegleg_peggys_ap"]},
+   {"file":"gameplay/community/community_templates/novigrad/int_unique/pegleg_peggys_brothel/pegleg_peggys_brothel.spawntree","hours":"always","if":["q310_started >= 1"],"points":["novi_brothel_dist_pegleg_peggys_ap"]}
+  ],
+  "novi_crematory_alchemist_01": [
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/suburbs/novigrad_suburbs_crematorium.spawntree","hours":"05:00-21:00","if":["q310_started (comparison left at the default)"],"points":["novi_crematory_alchemist_01_ap"]},
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/suburbs/novigrad_suburbs_crematorium.spawntree","hours":"05:00-21:00","if":["q310_started >= 1"],"points":["novi_crematory_alchemist_01_ap"]}
+  ],
+  "novi_junk_seller": [
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/poor_district/novigrad_poor_district.spawntree","hours":"05:00-21:00","if":["q310_started < 1"],"points":["novigrad_poor_district_junk_seller_ap"]},
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/poor_district/novigrad_poor_district.spawntree","hours":"05:00-21:00","if":["q310_started >= 1"],"points":["novigrad_poor_district_junk_seller_ap"]}
+  ],
+  "novi_poor_dist_loan_shark": [
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/poor_district/novigrad_poor_district.spawntree","hours":"05:00-21:00","if":["q310_started < 1"],"points":["novi_poor_dist_loan_shark_ap"]},
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/poor_district/novigrad_poor_district.spawntree","hours":"05:00-21:00","if":["q310_started >= 1"],"points":["novi_poor_dist_loan_shark_ap"]},
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/poor_district/novigrad_poor_district.spawntree","hours":"21:00-05:00","if":["q310_started < 1"],"points":["novi_poor_dist_loan_shark_ap"]},
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/poor_district/novigrad_poor_district.spawntree","hours":"21:00-05:00","if":["q310_started >= 1"],"points":["novi_poor_dist_loan_shark_ap"]}
+  ],
+  "novi_rich_dist_general_store_01": [
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/rich_district/novigrad_rich_district.spawntree","hours":"05:00-21:00","if":["q310_started (comparison left at the default)"],"points":["novi_rich_dist_general_store_01_ap"]},
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/rich_district/novigrad_rich_district.spawntree","hours":"05:00-21:00","if":["q310_started >= 1"],"points":["novi_rich_dist_general_store_01_ap"]},
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/rich_district/novigrad_rich_district.spawntree","hours":"21:00-05:00","if":["q310_started (comparison left at the default)"],"points":["novi_rich_dist_general_store_01_ap"]},
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/rich_district/novigrad_rich_district.spawntree","hours":"21:00-05:00","if":["q310_started >= 1"],"points":["novi_rich_dist_general_store_01_ap"]}
+  ],
+  "novi_temple_dist_alchemist_01": [
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/temple_district/novigrad_temple_district.spawntree","hours":"05:00-21:00","if":["q305_replacer (comparison left at the default)","mq3035_fdb_contact_met (comparison left at the default)","q305_block_for_replacer (comparison left at the default)","mq3035_fdb_contact_met (comparison left at the default)","q310_started (comparison left at the default)"],"points":["novi_temple_dist_alchemist_01_ap"]},
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/temple_district/novigrad_temple_district.spawntree","hours":"05:00-21:00","if":["q305_replacer (comparison left at the default)","mq3035_fdb_contact_met (comparison left at the default)","q305_block_for_replacer (comparison left at the default)","mq3035_fdb_contact_met (comparison left at the default)","q310_started >= 1"],"points":["novi_temple_dist_alchemist_01_ap"]}
+  ],
+  "novigrad_citizen_district_golden_sturgeon_inkeeper_01": [
+   {"file":"gameplay/community/community_templates/novigrad/int_unique/golden_sturgeon_inn/golden_sturgeon_inn.spawntree","hours":"05:00-21:00","if":["q310_sturgeon_dilemma (comparison left at the default)","q310_started (comparison left at the default)"],"points":["novi_golden_sturgeon_inn_01_ap"]},
+   {"file":"gameplay/community/community_templates/novigrad/int_unique/golden_sturgeon_inn/golden_sturgeon_inn.spawntree","hours":"06:00-18:00","if":["q310_sturgeon_dilemma >= 1"],"points":["golden_310_man"]},
+   {"file":"gameplay/community/community_templates/novigrad/int_unique/golden_sturgeon_inn/golden_sturgeon_inn.spawntree","hours":"21:00-05:00","if":["q310_sturgeon_dilemma (comparison left at the default)","q310_started (comparison left at the default)"],"points":["novi_golden_sturgeon_inn_01_ap"]}
+  ],
+  "novigrad_citizen_district_regular_smith_01": [
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/citizen_district/novigrad_citizen_district.spawntree","hours":"05:00-21:00","if":["q310_started < 1"],"points":["novigrad_citizen_district_regular_smith_01_ap"]},
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/citizen_district/novigrad_citizen_district.spawntree","hours":"05:00-21:00","if":["q310_started >= 1"],"points":["novigrad_citizen_district_regular_smith_01_ap"]}
+  ],
+  "novigrad_citizen_district_shopkeeper_01": [
+   {"file":"gameplay/community/community_templates/novigrad/int_unique/citizen_district_shopkeeper/citizen_district_shopkeeper.spawntree","hours":"05:00-21:00","points":["novigrad_citizen_district_shopkeeper_01_ap"]},
+   {"file":"quests/minor_quests/novigrad/quest_files/mq3004_money_from_merchant/spawnsets/mq3004_novigrad_citizen_district_shopkeeper_01.w2comm","hours":"set by the quest that uses this spawn set","points":["mq3004_merchant_bandits_ap","mq3004_merchant_fight_ap","mq3004_merchant_robbed_ap","mq3004_ap_merchant_during_combat"]}
+  ],
+  "novigrad_market_book_merchant_01": [
+   {"file":"quests/minor_quests/novigrad/quest_files/mq3027_my_manifest/spawnsets/mq3027_book_merchant.w2comm","hours":"set by the quest that uses this spawn set","points":["novigrad_market_book_merchant_01_ap"]}
+  ],
+  "novigrad_market_smith_01": [
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/market/novigrad_fish_market.spawntree","hours":"05:00-21:00","if":["q310_started < 1"],"points":["novigrad_market_smith_01_ap"]},
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/market/novigrad_fish_market.spawntree","hours":"05:00-21:00","if":["q310_started >= 1"],"points":["novigrad_market_smith_01_ap"]}
+  ],
+  "novigrad_market_trader_01": [
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/market/novigrad_fish_market.spawntree","hours":"05:00-21:00","if":["q310_started < 1"],"points":["novigrad_market_trader_01_ap"]},
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/market/novigrad_fish_market.spawntree","hours":"05:00-21:00","if":["q310_started >= 1"],"points":["novigrad_market_trader_01_ap"]}
+  ],
+  "novigrad_market_trader_02": [
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/harbour_district/novigrad_harbour_district.spawntree","hours":"05:00-21:00","if":["q310_started (comparison left at the default)"],"points":["novigrad_market_trader_02_ap"]},
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/harbour_district/novigrad_harbour_district.spawntree","hours":"05:00-21:00","if":["q310_started >= 1"],"points":["novigrad_market_trader_02_ap"]}
+  ],
+  "novigrad_market_trader_03": [
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/poor_district/novigrad_poor_district.spawntree","hours":"05:00-21:00","if":["q310_started < 1"],"points":["novigrad_market_trader_03_ap"]},
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/poor_district/novigrad_poor_district.spawntree","hours":"05:00-21:00","if":["q310_started >= 1"],"points":["novigrad_market_trader_03_ap"]}
+  ],
+  "novigrad_poor_district_nowhere_01": [
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/poor_district/novigrad_poor_district.spawntree","hours":"05:00-21:00","if":["q310_started < 1"],"points":["novigrad_poor_district_nowhere_01_ap"]},
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/poor_district/novigrad_poor_district.spawntree","hours":"05:00-21:00","if":["q310_started >= 1"],"points":["novigrad_poor_district_nowhere_01_ap"]}
+  ],
+  "novigrad_suburbs_seven_cats_inn_01": [
+   {"file":"gameplay/community/community_templates/novigrad/gustfields/seven_cats_inn/gustfields_seven_cats_inn.spawntree","hours":"always","points":["novigrad_suburbs_seven_cats_inn_01_ap"]}
+  ],
+  "q301_shady_merchant": [
+   {"file":"gameplay/community/shops_and_craftsmen/novigrad/brothel_district/spawnsets/novigrad_brothel_district_shady_merchant.w2comm","hours":"set by the quest that uses this spawn set","points":["q301_ap_shady_merchant"]}
+  ],
+  "q501_nilfgaard_quartermaster": [
+   {"file":"gameplay/community/shops_and_craftsmen/skellige/undvik/spawnsets/q501_nilfgaard_quartermaster.w2comm","hours":"set by the quest that uses this spawn set","points":["undvik_nilfgaard_quartermaster_ap"]}
+  ],
+  "q705_tailor": [
+   {"file":"dlc/bob/data/quests/main_npcs/community_files/regis.w2comm","hours":"set by the quest that uses this spawn set","points":["q702_regis_cemetary","q702_regis_cemetary_cooking","q702_regis_lean_book","q702_regis_sacrifice_reached","q702_regis_sacrifice_lean","q702_regis_sacrifice_lean_door","q702_regis_sacrifice_open_door","q702_regis_sacrifice_chamber","q702_regis_sacrifice_chamber_cage","q702_regis_before_lamp","q702_regis_after_lamp","q702_regis_checks_cage_1","q702_regis_checks_cage_2","q702_regis_checks_cage_3","q702_regis_sick","q702_regis_bootblack","q702_regis_store_leading","q702_regis_store_attic","q702_regis_store_attic_2","q702_regis_store_attic_3","q702_regis_store","q702_regis_store_2","q702_regis_store_3","q702_regis_store_4","q702_regis_store_5","q702_regis_store_attick_smoking","q702_regis_store_attick_smoking_later","q703_ap_regis_at_toy_shop","q703_ap_regis_at_syannas","q703_ap_regis_at_syannas_upstairs","q704_ft_regis_palace_gardens","q704_ft_regis_palace_gardens_diva_done","q704_ft_regis_bedroom","q704_ft_regis_bedroom_wait","q704_ft_regis_bedroom_wait_02","q704_ft_regis_bedroom_wait_03","q704_regis_bridge_ap","q704_regis_massacare_ap","q704_regis_bank_ap","q704_regis_waiting_at_docks_ap","q704_regis_in_front_of_cave_ap","q704_regis_in_first_chamber_ap","q705_ap_regis_at_tailor","q705_ap_regis_shoemaker","q705_ap_regis_look_shelter","q705_ap_regis_spy_beggars","q705_ap_regis_dark_alley","q705_ap_regis_protect_owner","q705_ap_regis_prison","q705_ap_regis_sit_grave","q705_ap_regis_mandragora","q705_ap_regis_bef_mandragora","q705_ap_regis_back_lab","q705_ap_regis_lost"]},
+   {"file":"dlc/bob/data/quests/main_quests/quest_files/q705_epilog/spawnsets/q705_tailor.w2comm","hours":"set by the quest that uses this spawn set","points":["q705_ap_tailor_working1","q705_ap_tailor_working"]}
+  ],
+  "rannvaig_fish_trader_01": [],
+  "roches_camp_quartermaster_01": [],
+  "rudnik_blacksmith_01": [
+   {"file":"gameplay/community/community_templates/no_mans_land/villages/the_mire/nml_rudnik.spawntree","hours":"05:00-21:00","points":["rudnik_blacksmith_01_ap"]},
+   {"file":"gameplay/community/shops_and_craftsmen/no_mans_land/bald_mountain/bald_mountain_vendors.w2comm","hours":"set by the quest that uses this spawn set","points":["bald_mountain_merchant_ap","bald_mountain_crafter_ap"]}
+  ],
+  "rudnik_shopkeeper_01": [
+   {"file":"gameplay/community/community_templates/no_mans_land/villages/the_mire/nml_rudnik.spawntree","hours":"05:00-21:00","points":["rudnik_shopkeeper_01_ap"]}
+  ],
+  "shop_09_ravello_herbalist": [
+   {"file":"dlc/bob/data/quests/minor_quests/quest_files/cg700_card_game/spawnsets/cg700_gwent_players.w2comm","hours":"set by the quest that uses this spawn set","points":["shop_cammerlengo_ap_day","shop_09_ravello_herbalist_day","shop_12_tournament_meadows_armourer_ap","shop_13_tournament_meadows_blacksmith_ap","shop_14_tournament_meadows_barber_ap","shop_18_cocatrice_inn_innkeeper","shop_19_rafstmen_village_innkeeper_day","shop_19_rafstmen_village_innkeeper_night","shop_22_port_butcher_ap","shop_25_tournament_meadows_innkeper_day","trading_post_innkeeper_ap","shop_32_trappers_village_armourer_day","shop_37_city_west_innkeeper","shop_38_city_west_armourer_day","shop_38_city_west_armourer_night","shop_39_city_west_blacksmith_day","shop_39_city_west_blacksmith_night","shop_41_city_west_alchemist","shop_43_city_east_wine_merchant_day","shop_43_city_east_wine_merchant_night","shop_45_city_east_merchant_day","shop_45_city_east_merchant_night","shop_46_city_south_herbalist_day","shop_46_city_south_herbalist_night","shop_47_brothel_mom_ap"]}
+  ],
+  "shop_12_tournament_meadows_armourer": [
+   {"file":"dlc/bob/data/quests/minor_quests/quest_files/cg700_card_game/spawnsets/cg700_gwent_players.w2comm","hours":"set by the quest that uses this spawn set","points":["shop_cammerlengo_ap_day","shop_09_ravello_herbalist_day","shop_12_tournament_meadows_armourer_ap","shop_13_tournament_meadows_blacksmith_ap","shop_14_tournament_meadows_barber_ap","shop_18_cocatrice_inn_innkeeper","shop_19_rafstmen_village_innkeeper_day","shop_19_rafstmen_village_innkeeper_night","shop_22_port_butcher_ap","shop_25_tournament_meadows_innkeper_day","trading_post_innkeeper_ap","shop_32_trappers_village_armourer_day","shop_37_city_west_innkeeper","shop_38_city_west_armourer_day","shop_38_city_west_armourer_night","shop_39_city_west_blacksmith_day","shop_39_city_west_blacksmith_night","shop_41_city_west_alchemist","shop_43_city_east_wine_merchant_day","shop_43_city_east_wine_merchant_night","shop_45_city_east_merchant_day","shop_45_city_east_merchant_night","shop_46_city_south_herbalist_day","shop_46_city_south_herbalist_night","shop_47_brothel_mom_ap"]}
+  ],
+  "shop_13_tournament_meadows_blacksmith": [
+   {"file":"dlc/bob/data/quests/minor_quests/quest_files/cg700_card_game/spawnsets/cg700_gwent_players.w2comm","hours":"set by the quest that uses this spawn set","points":["shop_cammerlengo_ap_day","shop_09_ravello_herbalist_day","shop_12_tournament_meadows_armourer_ap","shop_13_tournament_meadows_blacksmith_ap","shop_14_tournament_meadows_barber_ap","shop_18_cocatrice_inn_innkeeper","shop_19_rafstmen_village_innkeeper_day","shop_19_rafstmen_village_innkeeper_night","shop_22_port_butcher_ap","shop_25_tournament_meadows_innkeper_day","trading_post_innkeeper_ap","shop_32_trappers_village_armourer_day","shop_37_city_west_innkeeper","shop_38_city_west_armourer_day","shop_38_city_west_armourer_night","shop_39_city_west_blacksmith_day","shop_39_city_west_blacksmith_night","shop_41_city_west_alchemist","shop_43_city_east_wine_merchant_day","shop_43_city_east_wine_merchant_night","shop_45_city_east_merchant_day","shop_45_city_east_merchant_night","shop_46_city_south_herbalist_day","shop_46_city_south_herbalist_night","shop_47_brothel_mom_ap"]}
+  ],
+  "shop_14_tournament_meadows_barber": [
+   {"file":"dlc/bob/data/quests/minor_quests/quest_files/cg700_card_game/spawnsets/cg700_gwent_players.w2comm","hours":"set by the quest that uses this spawn set","points":["shop_cammerlengo_ap_day","shop_09_ravello_herbalist_day","shop_12_tournament_meadows_armourer_ap","shop_13_tournament_meadows_blacksmith_ap","shop_14_tournament_meadows_barber_ap","shop_18_cocatrice_inn_innkeeper","shop_19_rafstmen_village_innkeeper_day","shop_19_rafstmen_village_innkeeper_night","shop_22_port_butcher_ap","shop_25_tournament_meadows_innkeper_day","trading_post_innkeeper_ap","shop_32_trappers_village_armourer_day","shop_37_city_west_innkeeper","shop_38_city_west_armourer_day","shop_38_city_west_armourer_night","shop_39_city_west_blacksmith_day","shop_39_city_west_blacksmith_night","shop_41_city_west_alchemist","shop_43_city_east_wine_merchant_day","shop_43_city_east_wine_merchant_night","shop_45_city_east_merchant_day","shop_45_city_east_merchant_night","shop_46_city_south_herbalist_day","shop_46_city_south_herbalist_night","shop_47_brothel_mom_ap"]}
+  ],
+  "shop_18_cocatrice_inn_innkeeper": [
+   {"file":"dlc/bob/data/quests/minor_quests/quest_files/cg700_card_game/spawnsets/cg700_gwent_players.w2comm","hours":"set by the quest that uses this spawn set","points":["shop_cammerlengo_ap_day","shop_09_ravello_herbalist_day","shop_12_tournament_meadows_armourer_ap","shop_13_tournament_meadows_blacksmith_ap","shop_14_tournament_meadows_barber_ap","shop_18_cocatrice_inn_innkeeper","shop_19_rafstmen_village_innkeeper_day","shop_19_rafstmen_village_innkeeper_night","shop_22_port_butcher_ap","shop_25_tournament_meadows_innkeper_day","trading_post_innkeeper_ap","shop_32_trappers_village_armourer_day","shop_37_city_west_innkeeper","shop_38_city_west_armourer_day","shop_38_city_west_armourer_night","shop_39_city_west_blacksmith_day","shop_39_city_west_blacksmith_night","shop_41_city_west_alchemist","shop_43_city_east_wine_merchant_day","shop_43_city_east_wine_merchant_night","shop_45_city_east_merchant_day","shop_45_city_east_merchant_night","shop_46_city_south_herbalist_day","shop_46_city_south_herbalist_night","shop_47_brothel_mom_ap"]}
+  ],
+  "shop_19_rafstmen_village_innkeeper": [
+   {"file":"dlc/bob/data/quests/minor_quests/quest_files/cg700_card_game/spawnsets/cg700_gwent_players.w2comm","hours":"set by the quest that uses this spawn set","points":["shop_cammerlengo_ap_day","shop_09_ravello_herbalist_day","shop_12_tournament_meadows_armourer_ap","shop_13_tournament_meadows_blacksmith_ap","shop_14_tournament_meadows_barber_ap","shop_18_cocatrice_inn_innkeeper","shop_19_rafstmen_village_innkeeper_day","shop_19_rafstmen_village_innkeeper_night","shop_22_port_butcher_ap","shop_25_tournament_meadows_innkeper_day","trading_post_innkeeper_ap","shop_32_trappers_village_armourer_day","shop_37_city_west_innkeeper","shop_38_city_west_armourer_day","shop_38_city_west_armourer_night","shop_39_city_west_blacksmith_day","shop_39_city_west_blacksmith_night","shop_41_city_west_alchemist","shop_43_city_east_wine_merchant_day","shop_43_city_east_wine_merchant_night","shop_45_city_east_merchant_day","shop_45_city_east_merchant_night","shop_46_city_south_herbalist_day","shop_46_city_south_herbalist_night","shop_47_brothel_mom_ap"]}
+  ],
+  "shop_22_port_butcher": [
+   {"file":"dlc/bob/data/quests/minor_quests/quest_files/cg700_card_game/spawnsets/cg700_gwent_players.w2comm","hours":"set by the quest that uses this spawn set","points":["shop_cammerlengo_ap_day","shop_09_ravello_herbalist_day","shop_12_tournament_meadows_armourer_ap","shop_13_tournament_meadows_blacksmith_ap","shop_14_tournament_meadows_barber_ap","shop_18_cocatrice_inn_innkeeper","shop_19_rafstmen_village_innkeeper_day","shop_19_rafstmen_village_innkeeper_night","shop_22_port_butcher_ap","shop_25_tournament_meadows_innkeper_day","trading_post_innkeeper_ap","shop_32_trappers_village_armourer_day","shop_37_city_west_innkeeper","shop_38_city_west_armourer_day","shop_38_city_west_armourer_night","shop_39_city_west_blacksmith_day","shop_39_city_west_blacksmith_night","shop_41_city_west_alchemist","shop_43_city_east_wine_merchant_day","shop_43_city_east_wine_merchant_night","shop_45_city_east_merchant_day","shop_45_city_east_merchant_night","shop_46_city_south_herbalist_day","shop_46_city_south_herbalist_night","shop_47_brothel_mom_ap"]}
+  ],
+  "shop_25_tournament_meadows_innkeper": [
+   {"file":"dlc/bob/data/quests/minor_quests/quest_files/cg700_card_game/spawnsets/cg700_gwent_players.w2comm","hours":"set by the quest that uses this spawn set","points":["shop_cammerlengo_ap_day","shop_09_ravello_herbalist_day","shop_12_tournament_meadows_armourer_ap","shop_13_tournament_meadows_blacksmith_ap","shop_14_tournament_meadows_barber_ap","shop_18_cocatrice_inn_innkeeper","shop_19_rafstmen_village_innkeeper_day","shop_19_rafstmen_village_innkeeper_night","shop_22_port_butcher_ap","shop_25_tournament_meadows_innkeper_day","trading_post_innkeeper_ap","shop_32_trappers_village_armourer_day","shop_37_city_west_innkeeper","shop_38_city_west_armourer_day","shop_38_city_west_armourer_night","shop_39_city_west_blacksmith_day","shop_39_city_west_blacksmith_night","shop_41_city_west_alchemist","shop_43_city_east_wine_merchant_day","shop_43_city_east_wine_merchant_night","shop_45_city_east_merchant_day","shop_45_city_east_merchant_night","shop_46_city_south_herbalist_day","shop_46_city_south_herbalist_night","shop_47_brothel_mom_ap"]}
+  ],
+  "shop_31_trappers_village_innkeeper": [
+   {"file":"dlc/bob/data/quests/minor_quests/quest_files/cg700_card_game/spawnsets/cg700_gwent_players.w2comm","hours":"set by the quest that uses this spawn set","points":["shop_cammerlengo_ap_day","shop_09_ravello_herbalist_day","shop_12_tournament_meadows_armourer_ap","shop_13_tournament_meadows_blacksmith_ap","shop_14_tournament_meadows_barber_ap","shop_18_cocatrice_inn_innkeeper","shop_19_rafstmen_village_innkeeper_day","shop_19_rafstmen_village_innkeeper_night","shop_22_port_butcher_ap","shop_25_tournament_meadows_innkeper_day","trading_post_innkeeper_ap","shop_32_trappers_village_armourer_day","shop_37_city_west_innkeeper","shop_38_city_west_armourer_day","shop_38_city_west_armourer_night","shop_39_city_west_blacksmith_day","shop_39_city_west_blacksmith_night","shop_41_city_west_alchemist","shop_43_city_east_wine_merchant_day","shop_43_city_east_wine_merchant_night","shop_45_city_east_merchant_day","shop_45_city_east_merchant_night","shop_46_city_south_herbalist_day","shop_46_city_south_herbalist_night","shop_47_brothel_mom_ap"]}
+  ],
+  "shop_32_trappers_village_armourer": [
+   {"file":"dlc/bob/data/quests/minor_quests/quest_files/cg700_card_game/spawnsets/cg700_gwent_players.w2comm","hours":"set by the quest that uses this spawn set","points":["shop_cammerlengo_ap_day","shop_09_ravello_herbalist_day","shop_12_tournament_meadows_armourer_ap","shop_13_tournament_meadows_blacksmith_ap","shop_14_tournament_meadows_barber_ap","shop_18_cocatrice_inn_innkeeper","shop_19_rafstmen_village_innkeeper_day","shop_19_rafstmen_village_innkeeper_night","shop_22_port_butcher_ap","shop_25_tournament_meadows_innkeper_day","trading_post_innkeeper_ap","shop_32_trappers_village_armourer_day","shop_37_city_west_innkeeper","shop_38_city_west_armourer_day","shop_38_city_west_armourer_night","shop_39_city_west_blacksmith_day","shop_39_city_west_blacksmith_night","shop_41_city_west_alchemist","shop_43_city_east_wine_merchant_day","shop_43_city_east_wine_merchant_night","shop_45_city_east_merchant_day","shop_45_city_east_merchant_night","shop_46_city_south_herbalist_day","shop_46_city_south_herbalist_night","shop_47_brothel_mom_ap"]}
+  ],
+  "shop_37_city_west_innkeeper": [
+   {"file":"dlc/bob/data/quests/minor_quests/quest_files/cg700_card_game/spawnsets/cg700_gwent_players.w2comm","hours":"set by the quest that uses this spawn set","points":["shop_cammerlengo_ap_day","shop_09_ravello_herbalist_day","shop_12_tournament_meadows_armourer_ap","shop_13_tournament_meadows_blacksmith_ap","shop_14_tournament_meadows_barber_ap","shop_18_cocatrice_inn_innkeeper","shop_19_rafstmen_village_innkeeper_day","shop_19_rafstmen_village_innkeeper_night","shop_22_port_butcher_ap","shop_25_tournament_meadows_innkeper_day","trading_post_innkeeper_ap","shop_32_trappers_village_armourer_day","shop_37_city_west_innkeeper","shop_38_city_west_armourer_day","shop_38_city_west_armourer_night","shop_39_city_west_blacksmith_day","shop_39_city_west_blacksmith_night","shop_41_city_west_alchemist","shop_43_city_east_wine_merchant_day","shop_43_city_east_wine_merchant_night","shop_45_city_east_merchant_day","shop_45_city_east_merchant_night","shop_46_city_south_herbalist_day","shop_46_city_south_herbalist_night","shop_47_brothel_mom_ap"]}
+  ],
+  "shop_38_city_west_armourer": [
+   {"file":"dlc/bob/data/quests/minor_quests/quest_files/cg700_card_game/spawnsets/cg700_gwent_players.w2comm","hours":"set by the quest that uses this spawn set","points":["shop_cammerlengo_ap_day","shop_09_ravello_herbalist_day","shop_12_tournament_meadows_armourer_ap","shop_13_tournament_meadows_blacksmith_ap","shop_14_tournament_meadows_barber_ap","shop_18_cocatrice_inn_innkeeper","shop_19_rafstmen_village_innkeeper_day","shop_19_rafstmen_village_innkeeper_night","shop_22_port_butcher_ap","shop_25_tournament_meadows_innkeper_day","trading_post_innkeeper_ap","shop_32_trappers_village_armourer_day","shop_37_city_west_innkeeper","shop_38_city_west_armourer_day","shop_38_city_west_armourer_night","shop_39_city_west_blacksmith_day","shop_39_city_west_blacksmith_night","shop_41_city_west_alchemist","shop_43_city_east_wine_merchant_day","shop_43_city_east_wine_merchant_night","shop_45_city_east_merchant_day","shop_45_city_east_merchant_night","shop_46_city_south_herbalist_day","shop_46_city_south_herbalist_night","shop_47_brothel_mom_ap"]}
+  ],
+  "shop_41_city_west_alchemist": [
+   {"file":"dlc/bob/data/quests/minor_quests/quest_files/cg700_card_game/spawnsets/cg700_gwent_players.w2comm","hours":"set by the quest that uses this spawn set","points":["shop_cammerlengo_ap_day","shop_09_ravello_herbalist_day","shop_12_tournament_meadows_armourer_ap","shop_13_tournament_meadows_blacksmith_ap","shop_14_tournament_meadows_barber_ap","shop_18_cocatrice_inn_innkeeper","shop_19_rafstmen_village_innkeeper_day","shop_19_rafstmen_village_innkeeper_night","shop_22_port_butcher_ap","shop_25_tournament_meadows_innkeper_day","trading_post_innkeeper_ap","shop_32_trappers_village_armourer_day","shop_37_city_west_innkeeper","shop_38_city_west_armourer_day","shop_38_city_west_armourer_night","shop_39_city_west_blacksmith_day","shop_39_city_west_blacksmith_night","shop_41_city_west_alchemist","shop_43_city_east_wine_merchant_day","shop_43_city_east_wine_merchant_night","shop_45_city_east_merchant_day","shop_45_city_east_merchant_night","shop_46_city_south_herbalist_day","shop_46_city_south_herbalist_night","shop_47_brothel_mom_ap"]}
+  ],
+  "shop_43_city_east_wine_merchant": [
+   {"file":"dlc/bob/data/quests/minor_quests/quest_files/cg700_card_game/spawnsets/cg700_gwent_players.w2comm","hours":"set by the quest that uses this spawn set","points":["shop_cammerlengo_ap_day","shop_09_ravello_herbalist_day","shop_12_tournament_meadows_armourer_ap","shop_13_tournament_meadows_blacksmith_ap","shop_14_tournament_meadows_barber_ap","shop_18_cocatrice_inn_innkeeper","shop_19_rafstmen_village_innkeeper_day","shop_19_rafstmen_village_innkeeper_night","shop_22_port_butcher_ap","shop_25_tournament_meadows_innkeper_day","trading_post_innkeeper_ap","shop_32_trappers_village_armourer_day","shop_37_city_west_innkeeper","shop_38_city_west_armourer_day","shop_38_city_west_armourer_night","shop_39_city_west_blacksmith_day","shop_39_city_west_blacksmith_night","shop_41_city_west_alchemist","shop_43_city_east_wine_merchant_day","shop_43_city_east_wine_merchant_night","shop_45_city_east_merchant_day","shop_45_city_east_merchant_night","shop_46_city_south_herbalist_day","shop_46_city_south_herbalist_night","shop_47_brothel_mom_ap"]}
+  ],
+  "shop_45_city_east_merchant": [
+   {"file":"dlc/bob/data/quests/minor_quests/quest_files/cg700_card_game/spawnsets/cg700_gwent_players.w2comm","hours":"set by the quest that uses this spawn set","points":["shop_cammerlengo_ap_day","shop_09_ravello_herbalist_day","shop_12_tournament_meadows_armourer_ap","shop_13_tournament_meadows_blacksmith_ap","shop_14_tournament_meadows_barber_ap","shop_18_cocatrice_inn_innkeeper","shop_19_rafstmen_village_innkeeper_day","shop_19_rafstmen_village_innkeeper_night","shop_22_port_butcher_ap","shop_25_tournament_meadows_innkeper_day","trading_post_innkeeper_ap","shop_32_trappers_village_armourer_day","shop_37_city_west_innkeeper","shop_38_city_west_armourer_day","shop_38_city_west_armourer_night","shop_39_city_west_blacksmith_day","shop_39_city_west_blacksmith_night","shop_41_city_west_alchemist","shop_43_city_east_wine_merchant_day","shop_43_city_east_wine_merchant_night","shop_45_city_east_merchant_day","shop_45_city_east_merchant_night","shop_46_city_south_herbalist_day","shop_46_city_south_herbalist_night","shop_47_brothel_mom_ap"]}
+  ],
+  "shop_46_city_south_herbalist": [
+   {"file":"dlc/bob/data/quests/minor_quests/quest_files/cg700_card_game/spawnsets/cg700_gwent_players.w2comm","hours":"set by the quest that uses this spawn set","points":["shop_cammerlengo_ap_day","shop_09_ravello_herbalist_day","shop_12_tournament_meadows_armourer_ap","shop_13_tournament_meadows_blacksmith_ap","shop_14_tournament_meadows_barber_ap","shop_18_cocatrice_inn_innkeeper","shop_19_rafstmen_village_innkeeper_day","shop_19_rafstmen_village_innkeeper_night","shop_22_port_butcher_ap","shop_25_tournament_meadows_innkeper_day","trading_post_innkeeper_ap","shop_32_trappers_village_armourer_day","shop_37_city_west_innkeeper","shop_38_city_west_armourer_day","shop_38_city_west_armourer_night","shop_39_city_west_blacksmith_day","shop_39_city_west_blacksmith_night","shop_41_city_west_alchemist","shop_43_city_east_wine_merchant_day","shop_43_city_east_wine_merchant_night","shop_45_city_east_merchant_day","shop_45_city_east_merchant_night","shop_46_city_south_herbalist_day","shop_46_city_south_herbalist_night","shop_47_brothel_mom_ap"]}
+  ],
+  "shop_47_city_brothel_mom": [
+   {"file":"dlc/bob/data/quests/minor_quests/quest_files/cg700_card_game/spawnsets/cg700_gwent_players.w2comm","hours":"set by the quest that uses this spawn set","points":["shop_cammerlengo_ap_day","shop_09_ravello_herbalist_day","shop_12_tournament_meadows_armourer_ap","shop_13_tournament_meadows_blacksmith_ap","shop_14_tournament_meadows_barber_ap","shop_18_cocatrice_inn_innkeeper","shop_19_rafstmen_village_innkeeper_day","shop_19_rafstmen_village_innkeeper_night","shop_22_port_butcher_ap","shop_25_tournament_meadows_innkeper_day","trading_post_innkeeper_ap","shop_32_trappers_village_armourer_day","shop_37_city_west_innkeeper","shop_38_city_west_armourer_day","shop_38_city_west_armourer_night","shop_39_city_west_blacksmith_day","shop_39_city_west_blacksmith_night","shop_41_city_west_alchemist","shop_43_city_east_wine_merchant_day","shop_43_city_east_wine_merchant_night","shop_45_city_east_merchant_day","shop_45_city_east_merchant_night","shop_46_city_south_herbalist_day","shop_46_city_south_herbalist_night","shop_47_brothel_mom_ap"]}
+  ],
+  "shop_cammerlengo": [
+   {"file":"dlc/bob/data/quests/minor_quests/quest_files/cg700_card_game/spawnsets/cg700_gwent_players.w2comm","hours":"set by the quest that uses this spawn set","points":["shop_cammerlengo_ap_day","shop_09_ravello_herbalist_day","shop_12_tournament_meadows_armourer_ap","shop_13_tournament_meadows_blacksmith_ap","shop_14_tournament_meadows_barber_ap","shop_18_cocatrice_inn_innkeeper","shop_19_rafstmen_village_innkeeper_day","shop_19_rafstmen_village_innkeeper_night","shop_22_port_butcher_ap","shop_25_tournament_meadows_innkeper_day","trading_post_innkeeper_ap","shop_32_trappers_village_armourer_day","shop_37_city_west_innkeeper","shop_38_city_west_armourer_day","shop_38_city_west_armourer_night","shop_39_city_west_blacksmith_day","shop_39_city_west_blacksmith_night","shop_41_city_west_alchemist","shop_43_city_east_wine_merchant_day","shop_43_city_east_wine_merchant_night","shop_45_city_east_merchant_day","shop_45_city_east_merchant_night","shop_46_city_south_herbalist_day","shop_46_city_south_herbalist_night","shop_47_brothel_mom_ap"]}
+  ],
+  "snots_blacksmith_01": [
+   {"file":"gameplay/community/community_templates/no_mans_land/villages/crow_perch/nml_snots.spawntree","hours":"05:00-21:00","if":["sq104_fdb_done (comparison left at the default)"],"points":["snots_blacksmith_01_ap"]},
+   {"file":"gameplay/community/community_templates/no_mans_land/villages/crow_perch/nml_snots.spawntree","hours":"21:00-05:00","if":["sq104_fdb_done (comparison left at the default)"],"points":["snots_blacksmith_01_sleep_ap"]},
+   {"file":"quests/sidequests/no_mans_land/quest_files/sq104_werewolf/spawnsets/sq104_villagers_blacksmith.w2comm","hours":"set by the quest that uses this spawn set","points":["sq104_blsmth_village","snots_blacksmith_01_ap_night","snots_blacksmith_01_ap"]}
+  ],
+  "snots_general_store_01": [
+   {"file":"gameplay/community/community_templates/no_mans_land/villages/crow_perch/nml_snots.spawntree","hours":"05:00-21:00","points":["snots_general_store_01_ap"]},
+   {"file":"gameplay/community/community_templates/no_mans_land/villages/crow_perch/nml_snots.spawntree","hours":"21:00-05:00","points":["snots_general_store_01_ap_night"]}
+  ],
+  "sq104_villager_1": [
+   {"file":"quests/sidequests/no_mans_land/quest_files/sq104_werewolf/spawnsets/sq104_villagers_blacksmith.w2comm","hours":"set by the quest that uses this spawn set","points":["sq104_blsmth_village","snots_blacksmith_01_ap_night","snots_blacksmith_01_ap"]}
+  ],
+  "sq108_blacksmith_woman": [
+   {"file":"quests/secondary_npcs/community_files/master_blacksmith.w2comm","hours":"set by the quest that uses this spawn set","points":["sq108_ap_yoana_work","sq108_ap_joana_forge","sq108_ap_joana_armor_test","sq108_ap_joana_sad"]}
+  ],
+  "toderas_village_trader_01": [
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/suburbs/novigrad_suburbs_housing.spawntree","hours":"05:00-21:00","if":["q310_started (comparison left at the default)"],"points":["toderas_village_trader_01"]},
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/suburbs/novigrad_suburbs_housing.spawntree","hours":"05:00-21:00","if":["q310_started >= 1","q309_completed (comparison left at the default)"],"points":["toderas_village_trader_01"]},
+   {"file":"gameplay/community/community_templates/novigrad/novigrad/suburbs/novigrad_suburbs_housing.spawntree","hours":"05:00-21:00","if":["q310_started >= 1","q309_completed >= 1"],"points":["toderas_village_trader_01"]}
+  ],
+  "tuiseach_armorer_01": [
+   {"file":"gameplay/community/community_templates/skellige/villages/warrior_village/an_skellig_warrior_village.spawntree","hours":"05:00-20:00","points":["tuiseach_armorer_01_ap"]},
+   {"file":"gameplay/community/community_templates/skellige/villages/warrior_village/an_skellig_warrior_village.spawntree","hours":"20:00-05:00","points":["tuiseach_armorer_01_night_ap"]}
+  ],
+  "tuiseach_inn_owner_01": [
+   {"file":"gameplay/community/community_templates/skellige/int_unique/tuiseach_inn/an_skellig_tuiseach_inn.spawntree","hours":"always","points":["tuiseach_inn_owner_01_ap"]}
+  ],
+  "tuiseach_smith_01": [
+   {"file":"gameplay/community/community_templates/skellige/villages/warrior_village/an_skellig_warrior_village.spawntree","hours":"05:00-20:00","points":["tuiseach_smith_01_ap"]},
+   {"file":"gameplay/community/community_templates/skellige/villages/warrior_village/an_skellig_warrior_village.spawntree","hours":"20:00-05:00","points":["tuiseach_smith_01_night_ap"]}
+  ],
+  "whitebridge_general_store_01": [
+   {"file":"gameplay/community/community_templates/novigrad/oxenfurt/city/oxenfurt_city.spawntree","hours":"05:00-21:00","if":["mq1022_fdb_merchant (comparison left at the default)"],"points":["whitebridge_general_store_01_ap"]},
+   {"file":"gameplay/community/community_templates/novigrad/oxenfurt/city/oxenfurt_city.spawntree","hours":"05:00-21:00","points":["whitebridge_general_store_01_ap"]},
+   {"file":"quests/minor_quests/no_mans_land/quest_files/mq1022_border_troll/spawnsets/mq1022_merchant.w2comm","hours":"set by the quest that uses this spawn set","points":["whitebridge_general_store_01_ap"]}
+  ],
+  "whitebridge_herbalist_01": [
+   {"file":"dlc/ep1/data/gameplay/community/shops_and_craftsmen/whitebridge/spawnsets/whitebridge_herbalist_01_ep1.w2comm","hours":"set by the quest that uses this spawn set","points":["whitebridge_herbalist_01_ep1_ap"]},
+   {"file":"gameplay/community/shops_and_craftsmen/novigrad/whitebridge/spawnsets/whitebridge_herbalist_01.w2comm","hours":"set by the quest that uses this spawn set","points":["whitebridge_herbalist_01_ap"]}
+  ],
+  "whitebridge_herbalist_01_ep1": [
+   {"file":"dlc/ep1/data/gameplay/community/shops_and_craftsmen/whitebridge/spawnsets/whitebridge_herbalist_01_ep1.w2comm","hours":"set by the quest that uses this spawn set","points":["whitebridge_herbalist_01_ep1_ap"]}
+  ],
+  "whitebridge_redanian_armorer_01": [
+   {"file":"gameplay/community/community_templates/novigrad/oxenfurt/city/oxenfurt_city.spawntree","hours":"always","points":["whitebridge_redanian_armorer_01_ap"]}
+  ],
+  "whitebridge_redanian_blacksmith_01": [
+   {"file":"gameplay/community/community_templates/novigrad/oxenfurt/city/oxenfurt_city.spawntree","hours":"05:00-21:00","points":["whitebridge_redanian_blacksmith_01_ap"]}
+  ]
+ },
+ "wins": [
+  {"actor":"","fact":"whitebridge_herbalist_01","file":"dlc/ep1/data/quests/q603_bank.w2phase"},
+  {"actor":"arinbjorn_blacksmith_01","fact":"arinbjorn_blacksmith_01","file":"gameplay/community/shops_and_craftsmen/skellige_shops_and_craftsmen.w2phase"},
+  {"actor":"arinbjorn_innkeeper_01","fact":"arinbjorn_innkeeper_01","file":"gameplay/community/shops_and_craftsmen/skellige_shops_and_craftsmen.w2phase"},
+  {"actor":"baron_keep_village_trader_01","fact":"baron_keep_village_trader_01","file":"gameplay/community/shops_and_craftsmen/nml_shops_and_craftsmen.w2phase"},
+  {"actor":"baron_quartermaster_01","fact":"baron_quartermaster_01","file":"gameplay/community/shops_and_craftsmen/nml_shops_and_craftsmen.w2phase"},
+  {"actor":"barons_keep_armorer_01","fact":"baron_quartermaster_01","file":"gameplay/community/shops_and_craftsmen/nml_shops_and_craftsmen.w2phase"},
+  {"actor":"blandare_merchant_01","fact":"blandare_merchant_01","file":"gameplay/community/shops_and_craftsmen/skellige_shops_and_craftsmen.w2phase"},
+  {"actor":"borrows_shopkeep_01","fact":"borrows_shopkeep_01","file":"gameplay/community/shops_and_craftsmen/nml_shops_and_craftsmen.w2phase"},
+  {"actor":"brokvar_innkeeper_01","fact":"brokvar_innkeeper_01","file":"gameplay/community/shops_and_craftsmen/skellige_shops_and_craftsmen.w2phase"},
+  {"actor":"brokvar_shopkeeper_01","fact":"brokvar_shopkeeper_01","file":"gameplay/community/shops_and_craftsmen/skellige_shops_and_craftsmen.w2phase"},
+  {"actor":"brokvar_smith_01","fact":"brokvar_smith_01","file":"gameplay/community/shops_and_craftsmen/skellige_shops_and_craftsmen.w2phase"},
+  {"actor":"dimun_smith_01","fact":"dimun_smith_01","file":"gameplay/community/shops_and_craftsmen/skellige_shops_and_craftsmen.w2phase"},
+  {"actor":"dimun_tavern_barkeep_01","fact":"dimun_tavern_barkeep_01","file":"gameplay/community/shops_and_craftsmen/skellige_shops_and_craftsmen.w2phase"},
+  {"actor":"dimun_trader_01","fact":"dimun_trader_01","file":"gameplay/community/shops_and_craftsmen/skellige_shops_and_craftsmen.w2phase"},
+  {"actor":"elihal","fact":"elihal","file":"gameplay/community/shops_and_craftsmen/novigrad_shops_and_craftsmen.w2phase"},
+  {"actor":"fat_catch_inn_barkeep_01","fact":"fat_catch_inn_barkeep_01","file":"gameplay/community/shops_and_craftsmen/novigrad_shops_and_craftsmen.w2phase"},
+  {"actor":"fergus_graem","fact":"fergus_graem","file":"gameplay/community/shops_and_craftsmen/nml_shops_and_craftsmen.w2phase"},
+  {"actor":"ferlund_blacksmith_01","fact":"ferlund_blacksmith_01","file":"gameplay/community/shops_and_craftsmen/skellige_shops_and_craftsmen.w2phase"},
+  {"actor":"ferlund_trader_01","fact":"ferlund_trader_01","file":"gameplay/community/shops_and_craftsmen/skellige_shops_and_craftsmen.w2phase"},
+  {"actor":"fyresdal_shopkeeper_01","fact":"fyresdal_shopkeeper_01","file":"gameplay/community/shops_and_craftsmen/skellige_shops_and_craftsmen.w2phase"},
+  {"actor":"fyresdal_smith_01","fact":"baron_quartermaster_01","file":"gameplay/community/shops_and_craftsmen/skellige_shops_and_craftsmen.w2phase"},
+  {"actor":"glinsk_general_store_01","fact":"glinsk_general_store_01","file":"gameplay/community/shops_and_craftsmen/nml_shops_and_craftsmen.w2phase"},
+  {"actor":"gremista","fact":"gremista","file":"gameplay/community/shops_and_craftsmen/skellige_shops_and_craftsmen.w2phase"},
+  {"actor":"herbalist_community_herbalist_01","fact":"herbalist_community_herbalist_01","file":"gameplay/community/shops_and_craftsmen/skellige_shops_and_craftsmen.w2phase"},
+  {"actor":"holmestein_trader_01","fact":"holmestein_trader_01","file":"gameplay/community/shops_and_craftsmen/skellige_shops_and_craftsmen.w2phase"},
+  {"actor":"jonas","fact":"jonas","file":"gameplay/community/shops_and_craftsmen/skellige_shops_and_craftsmen.w2phase"},
+  {"actor":"kaer_trolde_castle_armorer_01","fact":"kaer_trolde_castle_armorer_01","file":"gameplay/community/shops_and_craftsmen/skellige_shops_and_craftsmen.w2phase"},
+  {"actor":"kaer_trolde_castle_blacksmith_01","fact":"kaer_trolde_castle_blacksmith_01","file":"gameplay/community/shops_and_craftsmen/skellige_shops_and_craftsmen.w2phase"},
+  {"actor":"kaer_trolde_general_store_01","fact":"kaer_trolde_general_store_01","file":"gameplay/community/shops_and_craftsmen/skellige_shops_and_craftsmen.w2phase"},
+  {"actor":"kaer_trolde_herbalist_01","fact":"kaer_trolde_herbalist_01","file":"gameplay/community/shops_and_craftsmen/skellige_shops_and_craftsmen.w2phase"},
+  {"actor":"kingfisher_replacement_01","fact":"kingfisher_replacement_01","file":"gameplay/community/shops_and_craftsmen/traveling_merchants/phases/traveling_merchants.w2phase"},
+  {"actor":"kingfisher_replacement_01","fact":"kingfisher_replacement_01","file":"quests/bugfixing_phase.w2phase"},
+  {"actor":"larvik_armorer_01","fact":"larvik_armorer_01","file":"gameplay/community/shops_and_craftsmen/skellige_shops_and_craftsmen.w2phase"},
+  {"actor":"larvik_shopkeeper_01","fact":"larvik_shopkeeper_01","file":"gameplay/community/shops_and_craftsmen/skellige_shops_and_craftsmen.w2phase"},
+  {"actor":"larvik_smith_01","fact":"baron_quartermaster_01","file":"gameplay/community/shops_and_craftsmen/skellige_shops_and_craftsmen.w2phase"},
+  {"actor":"larvik_warriors_hall_01","fact":"larvik_warriors_hall_01","file":"gameplay/community/shops_and_craftsmen/skellige_shops_and_craftsmen.w2phase"},
+  {"actor":"lugos_keep_armorer_01","fact":"lugos_keep_armorer_01","file":"gameplay/community/shops_and_craftsmen/skellige_shops_and_craftsmen.w2phase"},
+  {"actor":"lugos_keep_smith_01","fact":"lugos_keep_smith_01","file":"gameplay/community/shops_and_craftsmen/skellige_shops_and_craftsmen.w2phase"},
+  {"actor":"midcotts_blacksmith_01","fact":"midcotts_blacksmith_01","file":"gameplay/community/shops_and_craftsmen/nml_shops_and_craftsmen.w2phase"},
+  {"actor":"midcotts_trader_01","fact":"midcotts_trader_01","file":"gameplay/community/shops_and_craftsmen/nml_shops_and_craftsmen.w2phase"},
+  {"actor":"mouth_armorer_01","fact":"mouth_armorer_01","file":"gameplay/community/shops_and_craftsmen/nml_shops_and_craftsmen.w2phase"},
+  {"actor":"mouth_shopkeeper_01","fact":"mouth_shopkeeper_01","file":"gameplay/community/shops_and_craftsmen/nml_shops_and_craftsmen.w2phase"},
+  {"actor":"mq1051_nilfgaard_officer","fact":"mq1051_nilfgaard_officer","file":"quests/quest_npcs_default_dialogues.w2phase"},
+  {"actor":"mq1060_merchant","fact":"baron_keep_village_trader_01","file":"quests/minor_quests/no_mans_land/quest_files/mq1060_devils_pit/phases/mq1060_06_merchant.w2phase"},
+  {"actor":"novi_brothel_dist_dandelions_brothel_01","fact":"novi_brothel_dist_dandelions_brothel_01","file":"gameplay/community/shops_and_craftsmen/novigrad_shops_and_craftsmen.w2phase"},
+  {"actor":"novi_brothel_dist_herbs_trader","fact":"novi_brothel_dist_herbs_trader","file":"gameplay/community/shops_and_craftsmen/novigrad_shops_and_craftsmen.w2phase"},
+  {"actor":"novi_brothel_dist_pegleg_peggys","fact":"novi_brothel_dist_pegleg_peggys","file":"gameplay/community/shops_and_craftsmen/novigrad_shops_and_craftsmen.w2phase"},
+  {"actor":"novi_crematory_alchemist_01","fact":"novi_crematory_alchemist_01","file":"gameplay/community/shops_and_craftsmen/novigrad_shops_and_craftsmen.w2phase"},
+  {"actor":"novi_junk_seller","fact":"novi_junk_seller","file":"gameplay/community/shops_and_craftsmen/novigrad_shops_and_craftsmen.w2phase"},
+  {"actor":"novi_poor_dist_loan_shark","fact":"novi_poor_dist_loan_shark","file":"gameplay/community/shops_and_craftsmen/novigrad_shops_and_craftsmen.w2phase"},
+  {"actor":"novi_rich_dist_general_store_01","fact":"novi_rich_dist_general_store_01","file":"gameplay/community/shops_and_craftsmen/novigrad_shops_and_craftsmen.w2phase"},
+  {"actor":"novi_temple_dist_alchemist_01","fact":"novi_temple_dist_alchemist_01","file":"gameplay/community/shops_and_craftsmen/novigrad_shops_and_craftsmen.w2phase"},
+  {"actor":"novigrad_citizen_district_golden_sturgeon_inkeeper_01","fact":"novigrad_citizen_district_golden_sturgeon_inkeeper_01","file":"gameplay/community/shops_and_craftsmen/novigrad_shops_and_craftsmen.w2phase"},
+  {"actor":"novigrad_citizen_district_regular_smith_01","fact":"novigrad_citizen_district_regular_smith_01","file":"gameplay/community/shops_and_craftsmen/novigrad_shops_and_craftsmen.w2phase"},
+  {"actor":"novigrad_citizen_district_shopkeeper_01","fact":"novigrad_citizen_district_shopkeeper_01","file":"gameplay/community/shops_and_craftsmen/novigrad_shops_and_craftsmen.w2phase"},
+  {"actor":"novigrad_market_book_merchant_01","fact":"novigrad_market_book_merchant_01","file":"gameplay/community/shops_and_craftsmen/novigrad_shops_and_craftsmen.w2phase"},
+  {"actor":"novigrad_market_smith_01","fact":"novigrad_market_smith_01","file":"gameplay/community/shops_and_craftsmen/novigrad_shops_and_craftsmen.w2phase"},
+  {"actor":"novigrad_market_trader_01","fact":"novigrad_market_trader_01","file":"gameplay/community/shops_and_craftsmen/novigrad_shops_and_craftsmen.w2phase"},
+  {"actor":"novigrad_market_trader_02","fact":"novigrad_market_trader_02","file":"gameplay/community/shops_and_craftsmen/novigrad_shops_and_craftsmen.w2phase"},
+  {"actor":"novigrad_market_trader_03","fact":"novigrad_market_trader_03","file":"gameplay/community/shops_and_craftsmen/novigrad_shops_and_craftsmen.w2phase"},
+  {"actor":"novigrad_poor_district_nowhere_01","fact":"novigrad_poor_district_nowhere_01","file":"gameplay/community/shops_and_craftsmen/novigrad_shops_and_craftsmen.w2phase"},
+  {"actor":"novigrad_suburbs_seven_cats_inn_01","fact":"novigrad_suburbs_seven_cats_inn_01","file":"gameplay/community/shops_and_craftsmen/novigrad_shops_and_craftsmen.w2phase"},
+  {"actor":"q301_shady_merchant","fact":"q301_shady_merchant","file":"gameplay/community/shops_and_craftsmen/novigrad_shops_and_craftsmen.w2phase"},
+  {"actor":"q501_nilfgaard_quartermaster","fact":"q501_nilfgaard_quartermaster","file":"gameplay/community/shops_and_craftsmen/skellige_shops_and_craftsmen.w2phase"},
+  {"actor":"rannvaig_fish_trader_01","fact":"rannvaig_fish_trader_01","file":"gameplay/community/shops_and_craftsmen/skellige_shops_and_craftsmen.w2phase"},
+  {"actor":"roches_camp_quartermaster_01","fact":"roches_camp_quartermaster_01","file":"gameplay/community/shops_and_craftsmen/novigrad_shops_and_craftsmen.w2phase"},
+  {"actor":"rudnik_blacksmith_01","fact":"rudnik_blacksmith_01","file":"gameplay/community/shops_and_craftsmen/nml_shops_and_craftsmen.w2phase"},
+  {"actor":"rudnik_shopkeeper_01","fact":"rudnik_shopkeeper_01","file":"gameplay/community/shops_and_craftsmen/nml_shops_and_craftsmen.w2phase"},
+  {"actor":"snots_blacksmith_01","fact":"snots_blacksmith_01","file":"gameplay/community/shops_and_craftsmen/nml_shops_and_craftsmen.w2phase"},
+  {"actor":"snots_general_store_01","fact":"snots_general_store_01","file":"gameplay/community/shops_and_craftsmen/nml_shops_and_craftsmen.w2phase"},
+  {"actor":"sq104_villager_1","fact":"sq104_villager_1","file":"quests/sidequests/no_mans_land/sq104_werewolf.w2phase"},
+  {"actor":"sq108_blacksmith_woman","fact":"sq108_blacksmith_woman","file":"gameplay/community/shops_and_craftsmen/nml_shops_and_craftsmen.w2phase"},
+  {"actor":"toderas_village_trader_01","fact":"toderas_village_trader_01","file":"gameplay/community/shops_and_craftsmen/novigrad_shops_and_craftsmen.w2phase"},
+  {"actor":"tuiseach_armorer_01","fact":"tuiseach_armorer_01","file":"gameplay/community/shops_and_craftsmen/skellige_shops_and_craftsmen.w2phase"},
+  {"actor":"tuiseach_inn_owner_01","fact":"tuiseach_inn_owner_01","file":"gameplay/community/shops_and_craftsmen/skellige_shops_and_craftsmen.w2phase"},
+  {"actor":"tuiseach_smith_01","fact":"tuiseach_smith_01","file":"gameplay/community/shops_and_craftsmen/skellige_shops_and_craftsmen.w2phase"},
+  {"actor":"whitebridge_general_store_01","fact":"whitebridge_general_store_01","file":"gameplay/community/shops_and_craftsmen/novigrad_shops_and_craftsmen.w2phase"},
+  {"actor":"whitebridge_herbalist_01","fact":"whitebridge_herbalist_01","file":"gameplay/community/shops_and_craftsmen/novigrad_shops_and_craftsmen.w2phase"},
+  {"actor":"whitebridge_herbalist_01_ep1","fact":"whitebridge_herbalist_01","file":"dlc/ep1/data/quests/ep1_additional_game_elements.w2phase"},
+  {"actor":"whitebridge_redanian_armorer_01","fact":"whitebridge_redanian_armorer_01","file":"gameplay/community/shops_and_craftsmen/novigrad_shops_and_craftsmen.w2phase"},
+  {"actor":"whitebridge_redanian_blacksmith_01","fact":"whitebridge_redanian_blacksmith_01","file":"gameplay/community/shops_and_craftsmen/novigrad_shops_and_craftsmen.w2phase"}
+ ],
+ "points": {
+  "arinbjorn_blacksmith_01_ap": [
+   {"at":[-618.91,-198.97,8.9],"map":"s","c":[-39.484,-63.175],"layer":"levels/skellige/gameplay/ard_skellig/arinbjorn/arinbjorn_blacksmith_01.w2l"},
+   {"at":[-615.75,-199.27,8.91],"map":"s","c":[-39.496,-63.023],"layer":"levels/skellige/gameplay/ard_skellig/arinbjorn/arinbjorn_blacksmith_01.w2l"},
+   {"at":[-618.05,-200.75,8.9],"map":"s","c":[-39.551,-63.134],"layer":"levels/skellige/gameplay/ard_skellig/arinbjorn/arinbjorn_blacksmith_01.w2l"}
+  ],
+  "arinbjorn_innkeeper_01_ap": [
+   {"at":[-592.67,-273.87,25.47],"map":"s","c":[-42.214,-61.911],"layer":"levels/skellige/gameplay/ard_skellig/arinbjorn/arinbjorn_innkeeper.w2l"}
+  ],
+  "bald_mountain_crafter_ap": [
+   {"at":[1009.93,-1098.74,28.06],"map":"v","c":[30.776,123.952],"layer":"levels/novigrad/gameplay/villages/bald_mountain/bald_mountain_crafter.w2l"}
+  ],
+  "bald_mountain_merchant_ap": [
+   {"at":[1017.79,-1127.9,28.66],"map":"v","c":[29.045,124.418],"layer":"levels/novigrad/gameplay/villages/bald_mountain/bald_mountain_merchant.w2l"}
+  ],
+  "baron_keep_village_trader_01_ap": [
+   {"at":[203.31,85.65,21.26],"map":"v","c":[101.084,76.069],"layer":"levels/novigrad/gameplay/villages/barons_village/baron_keep_village_trader_01.w2l"}
+  ],
+  "baron_keep_village_trader_01_ap_night": [
+   {"at":[209.38,90.54,21.57],"map":"v","c":[101.375,76.429],"layer":"levels/novigrad/gameplay/villages/barons_village/baron_keep_village_trader_01.w2l"}
+  ],
+  "baron_quartermaster_01_ap": [
+   {"at":[216.83,134.2,31.98],"map":"v","c":[103.966,76.872],"layer":"levels/novigrad/gameplay/villages/barons_keep/baron_quartermaster_01.w2l"}
+  ],
+  "baron_quartermaster_01_ap_night": [
+   {"at":[215.91,136.49,32.02],"map":"v","c":[104.102,76.817],"layer":"levels/novigrad/gameplay/villages/barons_keep/baron_quartermaster_01.w2l"}
+  ],
+  "barons_keep_armorer_01_ap": [
+   {"at":[920.54,568.15,29.92],"map":"v","c":[129.727,118.645],"layer":"levels/novigrad/gameplay/villages/poppystone/poppystone_armorer.w2l"},
+   {"at":[921.11,570.42,29.84],"map":"v","c":[129.861,118.679],"layer":"levels/novigrad/gameplay/villages/poppystone/poppystone_armorer.w2l"},
+   {"at":[919.67,569.56,29.87],"map":"v","c":[129.81,118.594],"layer":"levels/novigrad/gameplay/villages/poppystone/poppystone_armorer.w2l"}
+  ],
+  "blandare_merchant_01_ap": [
+   {"at":[635.1,25.71,35.44],"map":"s","c":[-30.641,-2.757],"layer":"levels/skellige/gameplay/ard_skellig/blandare/blandare_merchant_01.w2l"}
+  ],
+  "borrows_shopkeep_01_ap": [
+   {"at":[1400.59,-308.72,20.83],"map":"v","c":[77.674,147.142],"layer":"levels/novigrad/gameplay/villages/borrows/borrows_shopkeep_01.w2l"}
+  ],
+  "borrows_shopkeep_01_ap_night": [
+   {"at":[1407.2,-307.44,20.78],"map":"v","c":[77.75,147.535],"layer":"levels/novigrad/gameplay/villages/borrows/borrows_shopkeep_01.w2l"}
+  ],
+  "brokvar_innkeeper_01": [],
+  "brokvar_innkeeper_01_ap": [
+   {"at":[-1656.78,1377.6,13.45],"map":"s","c":[31.243,-113.18],"layer":"levels/skellige/communities/int_unique/brokvar_inn/scenes/villager_01_m/ap.w2l"},
+   {"at":[-1656.78,1377.6,13.45],"map":"s","c":[31.243,-113.18],"layer":"levels/skellige/gameplay/spikeroog/brokvar/brokvar_innkeeper_01.w2l"}
+  ],
+  "brokvar_shopkeeper_01_ap": [
+   {"at":[-1611.05,1376.9,1.28],"map":"s","c":[31.215,-110.976],"layer":"levels/skellige/gameplay/spikeroog/brokvar/brokvar_shopkeeper_01.w2l"}
+  ],
+  "brokvar_smith_01_ap": [
+   {"at":[-1622.96,1425.08,7.96],"map":"s","c":[33.179,-111.55],"layer":"levels/skellige/gameplay/spikeroog/brokvar/brokvar_smith_01.w2l"}
+  ],
+  "circus_camp_merchant_ap": [
+   {"at":[1486.55,1546.4,1.47],"map":"v","c":[187.798,152.245],"layer":"dlc/ep1/levels/novigrad/ep1/gameplay/q603_circus_camp/q603_circus_camp_merchant_01.w2l"}
+  ],
+  "default_elihal": [
+   {"at":[836.52,1723.7,1.95],"map":"v","c":[198.323,113.658],"layer":"levels/novigrad/quests/secondary_npcs/elihal/default.w2l"},
+   {"at":[830.12,1730.27,1.95],"map":"v","c":[198.713,113.278],"layer":"levels/novigrad/quests/secondary_npcs/elihal/default.w2l"},
+   {"at":[831.33,1726.03,1.95],"map":"v","c":[198.461,113.35],"layer":"levels/novigrad/quests/secondary_npcs/elihal/default.w2l"},
+   {"at":[837.51,1725.06,1.95],"map":"v","c":[198.404,113.717],"layer":"levels/novigrad/quests/secondary_npcs/elihal/default.w2l"},
+   {"at":[838,1727.31,1.95],"map":"v","c":[198.537,113.746],"layer":"levels/novigrad/quests/secondary_npcs/elihal/default.w2l"}
+  ],
+  "devils_pit_trader_day": [
+   {"at":[1136.68,641.72,29.82],"map":"v","c":[134.094,131.476],"layer":"levels/novigrad/gameplay/villages/plague_pit/mq1060_merchant.w2l"}
+  ],
+  "devils_pit_trader_night": [
+   {"at":[1131.64,634.43,34.83],"map":"v","c":[133.661,131.177],"layer":"levels/novigrad/gameplay/villages/plague_pit/mq1060_merchant_night.w2l"}
+  ],
+  "dimun_smith_01_ap": [
+   {"at":[1734.13,-1924.7,2.29],"map":"s","c":[-77.384,50.194],"layer":"levels/skellige/gameplay/dimun/dimun_smith_01.w2l"}
+  ],
+  "dimun_tavern_barkeep_01_ap": [
+   {"at":[1719.82,-1935.44,4.5],"map":"s","c":[-77.497,49.504],"layer":"levels/skellige/communities/int_unique/dimun_inn/barkeeper.w2l"},
+   {"at":[1719.24,-1934.24,4.5],"map":"s","c":[-77.484,49.477],"layer":"levels/skellige/communities/int_unique/dimun_inn/barkeeper.w2l"},
+   {"at":[1720.19,-1928.9,4.43],"map":"s","c":[-77.428,49.522],"layer":"levels/skellige/communities/int_unique/dimun_inn/barkeeper.w2l"},
+   {"at":[1720.24,-1932.99,4.5],"map":"s","c":[-77.471,49.525],"layer":"levels/skellige/gameplay/dimun/dimun_tavern_barkeep_01.w2l"}
+  ],
+  "dimun_tavern_barkeep_01_ap_night": [
+   {"at":[1719.82,-1935.44,4.5],"map":"s","c":[-77.497,49.504],"layer":"levels/skellige/communities/int_unique/dimun_inn/barkeeper.w2l"},
+   {"at":[1719.24,-1934.24,4.5],"map":"s","c":[-77.484,49.477],"layer":"levels/skellige/communities/int_unique/dimun_inn/barkeeper.w2l"}
+  ],
+  "dimun_trader_01_ap": [],
+  "fat_catch_inn_barkeep_01_ap": [
+   {"at":[914.82,1499.17,1.23],"map":"v","c":[184.994,118.306],"layer":"levels/novigrad/gameplay/villages/fat_catch_inn/fat_catch_inn_barkeep_01.w2l"}
+  ],
+  "ferlund_blacksmith_01_ap": [
+   {"at":[33.44,-138.17,42.5],"map":"s","c":[-37.187,-31.745],"layer":"levels/skellige/gameplay/ard_skellig/ferlund/ferlund_blacksmith_01.w2l"}
+  ],
+  "ferlund_trader_01_ap": [
+   {"at":[70.59,-148.89,40.19],"map":"s","c":[-37.597,-29.955],"layer":"levels/skellige/gameplay/ard_skellig/ferlund/ferlund_trader_01.w2l"}
+  ],
+  "fyresdal_1_blacksmith_1": [
+   {"at":[371.23,-752.2,2.07],"map":"s","c":[-56.992,-15.47],"layer":"levels/skellige/communities/fyresdal_community/villagers/house1/villager.w2l"},
+   {"at":[373.58,-753.43,2.12],"map":"s","c":[-57.024,-15.357],"layer":"levels/skellige/communities/fyresdal_community/villagers/house1/villager.w2l"}
+  ],
+  "fyresdal_1_blacksmith_night": [
+   {"at":[371.98,-754.44,2.39],"map":"s","c":[-57.051,-15.434],"layer":"levels/skellige/communities/fyresdal_community/villagers/house1/sleep.w2l"}
+  ],
+  "fyresdal_one_bed_1": [],
+  "fyresdal_shopkeeper_01_ap": [
+   {"at":[404.54,-738.46,1.63],"map":"s","c":[-56.63,-13.866],"layer":"levels/skellige/gameplay/ard_skellig/fyresdal/fyresdal_shopkeeper_01.w2l"}
+  ],
+  "glinsk_general_store_01_ap": [
+   {"at":[83.4,-210.38,3.19],"map":"v","c":[83.511,68.951],"layer":"levels/novigrad/gameplay/villages/glinsk/glinsk_general_store_01.w2l"}
+  ],
+  "glinsk_general_store_01_sleep_ap": [
+   {"at":[87.26,-209.42,3.22],"map":"v","c":[83.568,69.18],"layer":"levels/novigrad/communities/glinsk/villager/house_1/men_night.w2l"}
+  ],
+  "golden_310_man": [
+   {"at":[542.01,1874.95,6.18],"map":"v","c":[207.301,96.175],"layer":"levels/novigrad/communities/int_unique/golden_sturgeon_inn/q310_sturgeon_dilemma/men.w2l"},
+   {"at":[536.82,1850.61,4.4],"map":"v","c":[205.857,95.867],"layer":"levels/novigrad/communities/int_unique/golden_sturgeon_inn/q310_sturgeon_dilemma/men.w2l"},
+   {"at":[537.59,1848.98,4.35],"map":"v","c":[205.76,95.913],"layer":"levels/novigrad/communities/int_unique/golden_sturgeon_inn/q310_sturgeon_dilemma/men.w2l"},
+   {"at":[538.55,1847.74,4.26],"map":"v","c":[205.686,95.97],"layer":"levels/novigrad/communities/int_unique/golden_sturgeon_inn/q310_sturgeon_dilemma/men.w2l"},
+   {"at":[540.14,1846.78,4.2],"map":"v","c":[205.629,96.064],"layer":"levels/novigrad/communities/int_unique/golden_sturgeon_inn/q310_sturgeon_dilemma/men.w2l"},
+   {"at":[541.29,1846.85,4.23],"map":"v","c":[205.633,96.132],"layer":"levels/novigrad/communities/int_unique/golden_sturgeon_inn/q310_sturgeon_dilemma/men.w2l"},
+   {"at":[538.89,1846.2,4.22],"map":"v","c":[205.595,95.99],"layer":"levels/novigrad/communities/int_unique/golden_sturgeon_inn/q310_sturgeon_dilemma/men.w2l"},
+   {"at":[536.97,1847.7,4.35],"map":"v","c":[205.684,95.876],"layer":"levels/novigrad/communities/int_unique/golden_sturgeon_inn/q310_sturgeon_dilemma/men.w2l"},
+   {"at":[539.07,1849.15,4.4],"map":"v","c":[205.77,96],"layer":"levels/novigrad/communities/int_unique/golden_sturgeon_inn/q310_sturgeon_dilemma/men.w2l"},
+   {"at":[539.74,1860.75,6.18],"map":"v","c":[206.458,96.04],"layer":"levels/novigrad/communities/int_unique/golden_sturgeon_inn/q310_sturgeon_dilemma/men.w2l"},
+   {"at":[550.3,1849.84,5.33],"map":"v","c":[205.811,96.667],"layer":"levels/novigrad/communities/int_unique/golden_sturgeon_inn/q310_sturgeon_dilemma/men.w2l"}
+  ],
+  "herbalist_community_01": [
+   {"at":[532.32,-195.48,41.69],"map":"s","c":[-39.355,-7.709],"layer":"levels/skellige/gameplay/ard_skellig/herbalist/herbalist_community_herbalist_01.w2l"},
+   {"at":[551.24,-197.4,37.48],"map":"s","c":[-39.426,-6.798],"layer":"levels/skellige/gameplay/ard_skellig/herbalist/herbalist_community_herbalist_01.w2l"},
+   {"at":[561.57,-174.63,33.66],"map":"s","c":[-38.574,-6.3],"layer":"levels/skellige/gameplay/ard_skellig/herbalist/herbalist_community_herbalist_01.w2l"}
+  ],
+  "herbalist_community_herbalist_01_ap_night": [
+   {"at":[530.49,-192.64,41.68],"map":"s","c":[-39.249,-7.797],"layer":"levels/skellige/gameplay/ard_skellig/herbalist/herbalist_community_herbalist_01.w2l"}
+  ],
+  "holmestein_trader_01_ap": [
+   {"at":[-301.26,-1052.89,4.15],"map":"s","c":[-64.084,-47.871],"layer":"levels/skellige/gameplay/ard_skellig/holmestein/holmestein_trader_01.w2l"}
+  ],
+  "jonas_inn_default": [
+   {"at":[-60.32,623.22,2.5],"map":"s","c":[-3.426,-36.262],"layer":"levels/skellige/quests/secondary_npcs/jonas/jonas_inn_default.w2l"}
+  ],
+  "kaer_trolde_castle_blacksmith_01_ap": [],
+  "kt_castle_armorer": [
+   {"at":[-144.53,756.68,94.52],"map":"s","c":[3.001,-40.32],"layer":"levels/skellige/communities/kaer_trolde_community/castle/exterior/workers/armorer.w2l"},
+   {"at":[-147.9,756.76,93.95],"map":"s","c":[3.005,-40.482],"layer":"levels/skellige/communities/kaer_trolde_community/castle/exterior/workers/armorer.w2l"}
+  ],
+  "kt_castle_blacksmith": [
+   {"at":[-149.91,760.07,94],"map":"s","c":[3.164,-40.579],"layer":"levels/skellige/communities/kaer_trolde_community/castle/exterior/workers/blacksmith.w2l"},
+   {"at":[-149.28,760.8,94],"map":"s","c":[3.199,-40.549],"layer":"levels/skellige/communities/kaer_trolde_community/castle/exterior/workers/blacksmith.w2l"},
+   {"at":[-152.82,762.41,94],"map":"s","c":[3.276,-40.719],"layer":"levels/skellige/communities/kaer_trolde_community/castle/exterior/workers/blacksmith.w2l"}
+  ],
+  "kt_village_herbalist": [
+   {"at":[-25.26,567.92,5.33],"map":"s","c":[-6.081,-34.573],"layer":"levels/skellige/gameplay/ard_skellig/kaer_trolde/kaer_trolde_herbalist_01.w2l"}
+  ],
+  "kt_village_herbalist_night": [
+   {"at":[-17.04,565.75,5.45],"map":"s","c":[-6.185,-34.177],"layer":"levels/skellige/communities/kaer_trolde_community/village/interior/herbalist/herbalist_night.w2l"}
+  ],
+  "larvik_armorer_01_ap": [
+   {"at":[2739.69,64.79,28.32],"map":"s","c":[-29.008,98.642],"layer":"levels/skellige/gameplay/hindarsfjall/larvik/larvik_armorer_01.w2l"}
+  ],
+  "larvik_shopkeeper_01_ap": [
+   {"at":[2762.97,61.57,24.79],"map":"s","c":[-29.144,99.763],"layer":"levels/skellige/gameplay/hindarsfjall/larvik/larvik_shopkeeper_01.w2l"}
+  ],
+  "larvik_smith_01_ap": [
+   {"at":[2817,73.65,31.46],"map":"s","c":[-28.634,102.366],"layer":"levels/skellige/gameplay/hindarsfjall/larvik/larvik_smith_01.w2l"},
+   {"at":[2817.83,75.29,31.56],"map":"s","c":[-28.565,102.406],"layer":"levels/skellige/gameplay/hindarsfjall/larvik/larvik_smith_01.w2l"}
+  ],
+  "larvik_warriors_house_keeper_01_ap": [
+   {"at":[2769.43,62.99,24.77],"map":"s","c":[-29.084,100.075],"layer":"levels/skellige/gameplay/hindarsfjall/larvik/larvik_warriors_house_keeper_01.w2l"}
+  ],
+  "lugos_keep_armorer_01_ap": [
+   {"at":[-85.96,-976.05,134.86],"map":"s","c":[-62.419,-37.498],"layer":"levels/skellige/gameplay/ard_skellig/lugos_keep/lugos_keep_armorer_01.w2l"}
+  ],
+  "lugos_keep_armorer_01_ap_night": [
+   {"at":[-85.54,-973.82,135.09],"map":"s","c":[-62.369,-37.478],"layer":"levels/skellige/gameplay/ard_skellig/lugos_keep/lugos_keep_armorer_01.w2l"}
+  ],
+  "lugos_keep_smith_01_ap": [
+   {"at":[-86.6,-970.21,135.09],"map":"s","c":[-62.288,-37.529],"layer":"levels/skellige/gameplay/ard_skellig/lugos_keep/lugos_keep_smith_01.w2l"}
+  ],
+  "lugos_keep_smith_01_ap_night": [
+   {"at":[-86.75,-971.48,135.13],"map":"s","c":[-62.316,-37.536],"layer":"levels/skellige/gameplay/ard_skellig/lugos_keep/lugos_keep_smith_01.w2l"}
+  ],
+  "lw_gr13_blacksmith": [
+   {"at":[721.79,322.92,2.28],"map":"v","c":[115.169,106.847],"layer":"levels/novigrad/living_world/greyrocks/gr13_ferry_station_3/villagers.w2l"}
+  ],
+  "midcotts_blacksmith_01_ap": [
+   {"at":[755.99,118.61,3.45],"map":"v","c":[103.041,108.877],"layer":"levels/novigrad/gameplay/villages/midcotts/midcotts_blacksmith_01.w2l"},
+   {"at":[757.58,119.64,3.34],"map":"v","c":[103.102,108.972],"layer":"levels/novigrad/gameplay/villages/midcotts/midcotts_blacksmith_01.w2l"}
+  ],
+  "midcotts_blacksmith_01_ap_night": [
+   {"at":[764.62,122.12,3.12],"map":"v","c":[103.249,109.39],"layer":"levels/novigrad/gameplay/villages/midcotts/midcotts_blacksmith_01.w2l"}
+  ],
+  "midcotts_trader_01_ap": [
+   {"at":[783.72,62.21,3.46],"map":"v","c":[99.693,110.523],"layer":"levels/novigrad/gameplay/villages/midcotts/midcotts_trader_01.w2l"}
+  ],
+  "mouth_armorer_01_ap": [
+   {"at":[-395.66,-235.13,4.25],"map":"v","c":[82.042,40.513],"layer":"levels/novigrad/gameplay/villages/mouth/mouth_armorer_01.w2l"}
+  ],
+  "mouth_shopkeeper_01_ap": [
+   {"at":[-376.35,-240.15,4.02],"map":"v","c":[81.744,41.659],"layer":"levels/novigrad/gameplay/villages/mouth/mouth_shopkeeper_01.w2l"},
+   {"at":[-377.86,-240.89,4],"map":"v","c":[81.7,41.569],"layer":"levels/novigrad/gameplay/villages/mouth/mouth_shopkeeper_01.w2l"},
+   {"at":[-369.02,-245.2,4.75],"map":"v","c":[81.444,42.094],"layer":"levels/novigrad/gameplay/villages/mouth/mouth_shopkeeper_01.w2l"}
+  ],
+  "mq1051_ap_nilfgaard_officer": [
+   {"at":[2373.68,-1054.69,13.93],"map":"v","c":[33.391,204.907],"layer":"levels/novigrad/quests/minor_quests/mq1051_monster_hunt_nilfgaard1/mq1051_nilfgaard_officer.w2l"}
+  ],
+  "mq3004_ap_merchant_during_combat": [
+   {"at":[742.85,1765.97,2.84],"map":"v","c":[200.832,108.097],"layer":"levels/novigrad/quests/minor_quests/mq3004_money_from_merchant/mq3004_money_from_merchant.w2l"}
+  ],
+  "mq3004_merchant_bandits_ap": [
+   {"at":[742.7,1766.1,2.79],"map":"v","c":[200.84,108.088],"layer":"levels/novigrad/quests/minor_quests/mq3004_money_from_merchant/mq3004_money_from_merchant.w2l"}
+  ],
+  "mq3004_merchant_fight_ap": [
+   {"at":[742.66,1766.01,2.73],"map":"v","c":[200.834,108.086],"layer":"levels/novigrad/quests/minor_quests/mq3004_money_from_merchant/mq3004_money_from_merchant.w2l"}
+  ],
+  "mq3004_merchant_robbed_ap": [
+   {"at":[726.04,1782.63,3.03],"map":"v","c":[201.821,107.099],"layer":"levels/novigrad/quests/minor_quests/mq3004_money_from_merchant/mq3004_money_from_merchant.w2l"}
+  ],
+  "nov_brothel_dandelions_innkeeper_postsq303": [
+   {"at":[726.01,1724.37,4.64],"map":"v","c":[198.363,107.098],"layer":"levels/novigrad/communities/novigrad_brothel_district/interiors/dandelions/post_sq_303/staff/inkeeper.w2l"}
+  ],
+  "novi_brothel_dist_herbs_trader_ap": [
+   {"at":[653.95,1779.94,3.03],"map":"v","c":[201.661,102.82],"layer":"levels/novigrad/gameplay/novigrad/brothel_district/novi_brothel_dist_herbs_trader.w2l"}
+  ],
+  "novi_brothel_dist_pegleg_peggys_ap": [
+   {"at":[579.76,1770.55,5.72],"map":"v","c":[201.104,98.416],"layer":"levels/novigrad/gameplay/novigrad/brothel_district/novi_brothel_dist_pegleg_peggys.w2l"}
+  ],
+  "novi_crematory_alchemist_01_ap": [
+   {"at":[889.38,2061.11,10.08],"map":"v","c":[218.352,116.796],"layer":"levels/novigrad/gameplay/novigrad/crematory/novi_crematory_alchemist_01.w2l"}
+  ],
+  "novi_golden_sturgeon_inn_01_ap": [
+   {"at":[550.32,1853.17,5.32],"map":"v","c":[206.008,96.668],"layer":"levels/novigrad/gameplay/novigrad/citizen_district/novigrad_citizen_district_golden_sturgeon_innkeeper_01.w2l"}
+  ],
+  "novi_poor_dist_loan_shark_ap": [
+   {"at":[848.9,1944.99,6.59],"map":"v","c":[211.459,114.393],"layer":"levels/novigrad/gameplay/novigrad/poor_district/novi_poor_loan_shark.w2l"}
+  ],
+  "novi_rich_dist_general_store_01_ap": [
+   {"at":[677.69,2019.52,33.49],"map":"v","c":[215.883,104.229],"layer":"levels/novigrad/gameplay/novigrad/rich_district/novi_rich_dist_general_store_01.w2l"}
+  ],
+  "novi_temple_dist_alchemist_01_ap": [
+   {"at":[481,2194.25,44.88],"map":"v","c":[226.256,92.553],"layer":"levels/novigrad/gameplay/novigrad/temple_district/novi_temple_dist_alchemist_01.w2l"}
+  ],
+  "novigrad_citizen_district_regular_smith_01_ap": [
+   {"at":[558.85,1934.55,5.17],"map":"v","c":[210.839,97.175],"layer":"levels/novigrad/gameplay/novigrad/citizen_district/novigrad_citizen_district_regular_smith_01.w2l"}
+  ],
+  "novigrad_citizen_district_shopkeeper_01_ap": [
+   {"at":[543.06,1951.82,5.04],"map":"v","c":[211.865,96.237],"layer":"levels/novigrad/gameplay/novigrad/citizen_district/novigrad_citizen_district_shopkeeper_01.w2l"}
+  ],
+  "novigrad_market_book_merchant_01_ap": [
+   {"at":[656.97,1914.62,10.28],"map":"v","c":[209.656,102.999],"layer":"levels/novigrad/gameplay/novigrad/market/novigrad_market_book_merchant_01.w2l"}
+  ],
+  "novigrad_market_smith_01_ap": [
+   {"at":[623.91,1847.38,4.71],"map":"v","c":[205.665,101.037],"layer":"levels/novigrad/gameplay/novigrad/market/novigrad_market_smith_01.w2l"}
+  ],
+  "novigrad_market_trader_01_ap": [
+   {"at":[596.36,1837.14,4.49],"map":"v","c":[205.057,99.401],"layer":"levels/novigrad/gameplay/novigrad/market/novigrad_market_trader_01.w2l"}
+  ],
+  "novigrad_market_trader_02_ap": [
+   {"at":[516.15,1908.72,3.15],"map":"v","c":[209.306,94.64],"layer":"levels/novigrad/gameplay/novigrad/market/novigrad_market_trader_02.w2l"}
+  ],
+  "novigrad_market_trader_03_ap": [
+   {"at":[763.01,1821.74,4.9],"map":"v","c":[204.143,109.294],"layer":"levels/novigrad/gameplay/novigrad/market/novigrad_market_trader_03.w2l"}
+  ],
+  "novigrad_poor_district_junk_seller_ap": [
+   {"at":[831.23,1931.81,7.79],"map":"v","c":[210.677,113.344],"layer":"levels/novigrad/gameplay/novigrad/poor_district/novigrad_poor_district_junk_seller.w2l"}
+  ],
+  "novigrad_poor_district_nowhere_01_ap": [
+   {"at":[787.49,1988.85,14.78],"map":"v","c":[214.063,110.747],"layer":"levels/novigrad/gameplay/novigrad/poor_district/novigrad_poor_district_nowhere_01.w2l"}
+  ],
+  "novigrad_suburbs_seven_cats_inn_01_ap": [
+   {"at":[1058.16,1725.11,3.24],"map":"v","c":[198.407,126.815],"layer":"levels/novigrad/gameplay/novigrad/suburbs/novigrad_suburbs_seven_cats_inn_01.w2l"}
+  ],
+  "olivier_default": [
+   {"at":[689.46,1915.89,13.55],"map":"v","c":[209.732,104.928],"layer":"levels/novigrad/quests/secondary_npcs/olivier/olivier_default.w2l"}
+  ],
+  "q301_ap_shady_merchant": [
+   {"at":[628.6,1729.34,3.97],"map":"v","c":[198.658,101.315],"layer":"levels/novigrad/quests/q301_dreamer/kob_den/actionpoints/q301_shady_merchant.w2l"}
+  ],
+  "q304_elihal_start": [
+   {"at":[831.66,1729.82,2.01],"map":"v","c":[198.686,113.369],"layer":"levels/novigrad/quests/q304_dandelion/elihal/actionpoints/q304_elihal_start.w2l"}
+  ],
+  "q702_regis_after_lamp": [
+   {"at":[32.87,-2167.01,100.2],"map":"t","c":[26.656,81.052],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q702_hunt/actionpoints/q702_regis.w2l"}
+  ],
+  "q702_regis_before_lamp": [
+   {"at":[27.95,-2172.03,100.09],"map":"t","c":[26.495,80.894],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q702_hunt/actionpoints/q702_regis.w2l"}
+  ],
+  "q702_regis_bootblack": [
+   {"at":[-252.46,-1234.39,5.22],"map":"t","c":[56.5,71.921],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q702_hunt/actionpoints/q702_regis.w2l"}
+  ],
+  "q702_regis_cemetary": [
+   {"at":[-67.69,-1565.53,3.28],"map":"t","c":[45.903,77.834],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q702_hunt/actionpoints/q702_regis.w2l"}
+  ],
+  "q702_regis_cemetary_cooking": [
+   {"at":[-58.72,-1553.06,5.42],"map":"t","c":[46.302,78.121],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q702_hunt/actionpoints/q702_regis.w2l"}
+  ],
+  "q702_regis_checks_cage_1": [
+   {"at":[26.42,-2166.62,99.85],"map":"t","c":[26.668,80.845],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q702_hunt/actionpoints/q702_regis.w2l"}
+  ],
+  "q702_regis_checks_cage_2": [
+   {"at":[28.01,-2167.92,99.85],"map":"t","c":[26.627,80.896],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q702_hunt/actionpoints/q702_regis.w2l"}
+  ],
+  "q702_regis_checks_cage_3": [
+   {"at":[28.74,-2165.76,100.13],"map":"t","c":[26.696,80.92],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q702_hunt/actionpoints/q702_regis.w2l"}
+  ],
+  "q702_regis_lean_book": [
+   {"at":[-57.24,-1552.77,5.48],"map":"t","c":[46.311,78.168],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q702_hunt/actionpoints/q702_regis.w2l"}
+  ],
+  "q702_regis_sacrifice_chamber": [
+   {"at":[22.52,-2166.73,100.3],"map":"t","c":[26.665,80.721],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q702_hunt/actionpoints/q702_regis.w2l"}
+  ],
+  "q702_regis_sacrifice_chamber_cage": [
+   {"at":[27.71,-2166.58,103.7],"map":"t","c":[26.669,80.887],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q702_hunt/actionpoints/q702_regis.w2l"}
+  ],
+  "q702_regis_sacrifice_lean": [
+   {"at":[65.32,-2129.63,116.01],"map":"t","c":[27.852,82.09],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q702_hunt/actionpoints/q702_regis.w2l"}
+  ],
+  "q702_regis_sacrifice_lean_door": [
+   {"at":[51.12,-2139.77,104.61],"map":"t","c":[27.527,81.636],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q702_hunt/actionpoints/q702_regis.w2l"}
+  ],
+  "q702_regis_sacrifice_open_door": [
+   {"at":[62.54,-2123.06,122.69],"map":"t","c":[28.062,82.001],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q702_hunt/actionpoints/q702_regis.w2l"}
+  ],
+  "q702_regis_sacrifice_reached": [
+   {"at":[64.5,-2127.76,122.29],"map":"t","c":[27.912,82.064],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q702_hunt/actionpoints/q702_regis.w2l"}
+  ],
+  "q702_regis_sick": [
+   {"at":[-54.83,-1548.23,5.71],"map":"t","c":[46.457,78.245],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q702_hunt/actionpoints/q702_regis.w2l"}
+  ],
+  "q702_regis_store": [
+   {"at":[-229,-1288.21,3.8],"map":"t","c":[54.777,72.672],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q702_hunt/actionpoints/q702_regis.w2l"}
+  ],
+  "q702_regis_store_2": [
+   {"at":[-230.29,-1290.41,3.8],"map":"t","c":[54.707,72.631],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q702_hunt/actionpoints/q702_regis.w2l"}
+  ],
+  "q702_regis_store_3": [
+   {"at":[-233.04,-1287.26,3.8],"map":"t","c":[54.808,72.543],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q702_hunt/actionpoints/q702_regis.w2l"}
+  ],
+  "q702_regis_store_4": [
+   {"at":[-236.07,-1286.8,3.8],"map":"t","c":[54.822,72.446],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q702_hunt/actionpoints/q702_regis.w2l"}
+  ],
+  "q702_regis_store_5": [
+   {"at":[-238.52,-1290.14,3.8],"map":"t","c":[54.716,72.367],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q702_hunt/actionpoints/q702_regis.w2l"}
+  ],
+  "q702_regis_store_attic": [
+   {"at":[-239.3,-1289,7.55],"map":"t","c":[54.752,72.342],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q702_hunt/actionpoints/q702_regis.w2l"}
+  ],
+  "q702_regis_store_attic_2": [
+   {"at":[-235.71,-1290.72,7.55],"map":"t","c":[54.697,72.457],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q702_hunt/actionpoints/q702_regis.w2l"}
+  ],
+  "q702_regis_store_attic_3": [
+   {"at":[-235.87,-1286.98,7.56],"map":"t","c":[54.817,72.452],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q702_hunt/actionpoints/q702_regis.w2l"}
+  ],
+  "q702_regis_store_attick_smoking": [
+   {"at":[-233.86,-1288.73,7.45],"map":"t","c":[54.761,72.516],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q702_hunt/actionpoints/q702_regis.w2l"}
+  ],
+  "q702_regis_store_attick_smoking_later": [
+   {"at":[-236.04,-1286.43,3.79],"map":"t","c":[54.834,72.447],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q702_hunt/actionpoints/q702_regis.w2l"}
+  ],
+  "q702_regis_store_leading": [
+   {"at":[-227.04,-1293.12,3.24],"map":"t","c":[54.62,72.735],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q702_hunt/actionpoints/q702_regis.w2l"}
+  ],
+  "q703_ap_regis_at_syannas": [],
+  "q703_ap_regis_at_syannas_upstairs": [],
+  "q703_ap_regis_at_toy_shop": [],
+  "q704_ft_regis_bedroom": [
+   {"at":[-718.96,-1164.57,163.04],"map":"t","c":[58.734,56.993],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q704_the_truth/q704_fairy_tale/bedroom/aps/regis.w2l"}
+  ],
+  "q704_ft_regis_bedroom_wait": [
+   {"at":[-728.45,-1164.21,169.71],"map":"t","c":[58.745,56.69],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q704_the_truth/q704_fairy_tale/bedroom/aps/regis.w2l"}
+  ],
+  "q704_ft_regis_bedroom_wait_02": [
+   {"at":[-722.99,-1159.58,169.73],"map":"t","c":[58.893,56.864],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q704_the_truth/q704_fairy_tale/bedroom/aps/regis.w2l"}
+  ],
+  "q704_ft_regis_bedroom_wait_03": [
+   {"at":[-727.4,-1158.54,169.71],"map":"t","c":[58.927,56.723],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q704_the_truth/q704_fairy_tale/bedroom/aps/regis.w2l"}
+  ],
+  "q704_ft_regis_palace_gardens": [
+   {"at":[-687.46,-1246.76,163.27],"map":"t","c":[56.104,58.001],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q704_the_truth/q704_fairy_tale/palace/aps/regis.w2l"}
+  ],
+  "q704_ft_regis_palace_gardens_diva_done": [
+   {"at":[-702.68,-1241.98,163.99],"map":"t","c":[56.257,57.514],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q704_the_truth/q704_fairy_tale/palace/aps/regis.w2l"}
+  ],
+  "q704_regis_bank_ap": [
+   {"at":[-521.66,-1314.69,92.58],"map":"t","c":[53.93,63.307],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q704_the_truth/q704_vampires/q704_introduction/q704_regis.w2l"}
+  ],
+  "q704_regis_bridge_ap": [
+   {"at":[-633.54,-1212.75,105.82],"map":"t","c":[57.192,59.727],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q704_the_truth/q704_vampires/q704_introduction/q704_regis.w2l"}
+  ],
+  "q704_regis_in_first_chamber_ap": [
+   {"at":[-728.24,-1971.83,80.41],"map":"t","c":[32.901,56.696],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q704_the_truth/q704_vampires/q704_gravity_cave/q704_paths.w2l"}
+  ],
+  "q704_regis_in_front_of_cave_ap": [
+   {"at":[-649.27,-1889.2,86.22],"map":"t","c":[35.546,59.223],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q704_the_truth/q704_vampires/q704_gravity_cave/q704_regis.w2l"}
+  ],
+  "q704_regis_massacare_ap": [
+   {"at":[-590.25,-1371.23,84.71],"map":"t","c":[52.121,61.112],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q704_the_truth/q704_vampires/q704_introduction/q704_regis.w2l"}
+  ],
+  "q704_regis_waiting_at_docks_ap": [
+   {"at":[-685.07,-1356.89,82.39],"map":"t","c":[52.58,58.078],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q704_the_truth/q704_vampires/q704_regis.w2l"}
+  ],
+  "q705_ap_regis_at_tailor": [
+   {"at":[-555.47,-1274.24,101.28],"map":"t","c":[55.224,62.225],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q705_epilog/tailor_workshop/actionpoints/workshop.w2l"}
+  ],
+  "q705_ap_regis_back_lab": [
+   {"at":[-57.86,-1551.98,5.49],"map":"t","c":[46.337,78.148],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q705_epilog/regis_camp/actionpoints/regis.w2l"}
+  ],
+  "q705_ap_regis_bef_mandragora": [
+   {"at":[-22.53,-1477.17,9.63],"map":"t","c":[48.731,79.279],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q705_epilog/regis_camp/actionpoints/regis.w2l"}
+  ],
+  "q705_ap_regis_dark_alley": [
+   {"at":[-273.78,-1202.68,7.69],"map":"t","c":[57.514,71.239],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q705_epilog/poor_district/actionpoints/regis.w2l"}
+  ],
+  "q705_ap_regis_look_shelter": [
+   {"at":[-260.25,-1194.91,6.04],"map":"t","c":[57.763,71.672],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q705_epilog/poor_district/actionpoints/regis.w2l"},
+   {"at":[-246.93,-1194.19,6.04],"map":"t","c":[57.786,72.098],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q705_epilog/poor_district/actionpoints/regis.w2l"},
+   {"at":[-260.86,-1214.09,7.34],"map":"t","c":[57.149,71.652],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q705_epilog/poor_district/actionpoints/regis.w2l"}
+  ],
+  "q705_ap_regis_lost": [
+   {"at":[28.9,-1565.36,0.41],"map":"t","c":[45.908,80.925],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q705_epilog/regis_camp/actionpoints/regis.w2l"}
+  ],
+  "q705_ap_regis_mandragora": [
+   {"at":[-0.87,-1505.72,5.27],"map":"t","c":[47.817,79.972],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q705_epilog/regis_camp/actionpoints/regis.w2l"}
+  ],
+  "q705_ap_regis_prison": [
+   {"at":[246.83,-1231.3,8.89],"map":"t","c":[56.598,87.899],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q705_epilog/prison/actionpoints/getting_out.w2l"}
+  ],
+  "q705_ap_regis_protect_owner": [
+   {"at":[-279.82,-1201.27,7.93],"map":"t","c":[57.559,71.046],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q705_epilog/poor_district/actionpoints/regis.w2l"}
+  ],
+  "q705_ap_regis_shoemaker": [
+   {"at":[-258.99,-1243.9,5.42],"map":"t","c":[56.195,71.712],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q705_epilog/poor_district/actionpoints/regis.w2l"}
+  ],
+  "q705_ap_regis_sit_grave": [
+   {"at":[-27.05,-1474.17,10.05],"map":"t","c":[48.827,79.134],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q705_epilog/regis_camp/actionpoints/regis.w2l"}
+  ],
+  "q705_ap_regis_spy_beggars": [
+   {"at":[-264.26,-1202.18,8.64],"map":"t","c":[57.53,71.544],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q705_epilog/poor_district/actionpoints/regis.w2l"}
+  ],
+  "q705_ap_tailor_working": [
+   {"at":[-558.82,-1274.2,101.28],"map":"t","c":[55.226,62.118],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q705_epilog/tailor_workshop/actionpoints/workshop.w2l"},
+   {"at":[-557.86,-1277.34,101.28],"map":"t","c":[55.125,62.148],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q705_epilog/tailor_workshop/actionpoints/workshop.w2l"},
+   {"at":[-559.86,-1269.96,101.28],"map":"t","c":[55.361,62.084],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q705_epilog/tailor_workshop/actionpoints/workshop.w2l"},
+   {"at":[-564.41,-1271.82,101.28],"map":"t","c":[55.302,61.939],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q705_epilog/tailor_workshop/actionpoints/workshop.w2l"}
+  ],
+  "q705_ap_tailor_working1": [
+   {"at":[-556.14,-1270.74,101.51],"map":"t","c":[55.336,62.204],"layer":"dlc/bob/data/levels/bob/quests/main_quests/q705_epilog/tailor_workshop/actionpoints/workshop.w2l"}
+  ],
+  "rudnik_blacksmith_01_ap": [
+   {"at":[170.83,-477.24,1.97],"map":"v","c":[67.67,74.141],"layer":"levels/novigrad/gameplay/villages/rudnik/rudnik_blacksmith_01.w2l"}
+  ],
+  "rudnik_shopkeeper_01_ap": [
+   {"at":[157.84,-431.61,2.66],"map":"v","c":[70.379,73.37],"layer":"levels/novigrad/gameplay/villages/rudnik/rudnik_shopkeeper_01.w2l"}
+  ],
+  "shop_09_ravello_herbalist_day": [
+   {"at":[-820.34,-335.07,35.56],"map":"t","c":[85.278,53.749],"layer":"dlc/bob/data/levels/bob/community/vineyards/castel_ravello/herbalist/ap.w2l"}
+  ],
+  "shop_12_tournament_meadows_armourer_ap": [
+   {"at":[-466.35,-956.24,63.11],"map":"t","c":[65.4,65.077],"layer":"dlc/bob/data/levels/bob/community/beauclair/tournament/merchants.w2l"}
+  ],
+  "shop_13_tournament_meadows_blacksmith_ap": [
+   {"at":[-480.22,-952.94,62.15],"map":"t","c":[65.506,64.633],"layer":"dlc/bob/data/levels/bob/community/beauclair/tournament/merchants.w2l"}
+  ],
+  "shop_14_tournament_meadows_barber_ap": [
+   {"at":[-511.19,-983,67.42],"map":"t","c":[64.544,63.642],"layer":"dlc/bob/data/levels/bob/community/beauclair/tournament/merchants.w2l"}
+  ],
+  "shop_18_cocatrice_inn_innkeeper": [
+   {"at":[-149.03,-644.03,11.88],"map":"t","c":[75.391,75.231],"layer":"dlc/bob/data/levels/bob/community/sansretour_marshes/cocatrice_inn/merchant/ap.w2l"}
+  ],
+  "shop_19_rafstmen_village_innkeeper_day": [
+   {"at":[332.45,-1010.02,6.97],"map":"t","c":[63.679,90.638],"layer":"dlc/bob/data/levels/bob/community/sansretour_marshes/raftsman_village/merchant/ap.w2l"}
+  ],
+  "shop_19_rafstmen_village_innkeeper_night": [
+   {"at":[330.05,-1009.81,6.97],"map":"t","c":[63.686,90.562],"layer":"dlc/bob/data/levels/bob/community/sansretour_marshes/raftsman_village/merchant/ap.w2l"}
+  ],
+  "shop_22_port_butcher_ap": [
+   {"at":[-250.05,-1170.68,2.62],"map":"t","c":[58.538,71.998],"layer":"dlc/bob/data/levels/bob/community/beauclair/lower_city/butcher/ap.w2l"}
+  ],
+  "shop_25_tournament_meadows_innkeper_day": [
+   {"at":[-538.59,-976.86,68.81],"map":"t","c":[64.74,62.765],"layer":"dlc/bob/data/levels/bob/community/beauclair/tournament/merchants.w2l"}
+  ],
+  "shop_32_trappers_village_armourer_day": [
+   {"at":[36.56,-1752.13,36.72],"map":"t","c":[39.932,81.17],"layer":"dlc/bob/data/levels/bob/community/caroberta_woods/trappers_trading_post/shops_and_craftsmen/armourer/ap.w2l"}
+  ],
+  "shop_37_city_west_innkeeper": [
+   {"at":[-584.28,-1396.46,90.31],"map":"t","c":[51.313,61.303],"layer":"dlc/bob/data/levels/bob/community/beauclair/upper_city/shops_and_craftsmen/west/innkeeper/ap.w2l"}
+  ],
+  "shop_38_city_west_armourer_day": [
+   {"at":[-492.39,-1415.46,90.96],"map":"t","c":[50.705,64.244],"layer":"dlc/bob/data/levels/bob/community/beauclair/upper_city/shops_and_craftsmen/west/armourer/ap.w2l"}
+  ],
+  "shop_38_city_west_armourer_night": [
+   {"at":[-492.45,-1414.38,90.96],"map":"t","c":[50.74,64.242],"layer":"dlc/bob/data/levels/bob/community/beauclair/upper_city/shops_and_craftsmen/west/armourer/ap.w2l"}
+  ],
+  "shop_39_city_west_blacksmith_day": [
+   {"at":[-489.08,-1428.68,95.28],"map":"t","c":[50.282,64.349],"layer":"dlc/bob/data/levels/bob/community/beauclair/upper_city/shops_and_craftsmen/blacksmith/ap.w2l"}
+  ],
+  "shop_39_city_west_blacksmith_night": [
+   {"at":[-489.08,-1428.6,95.25],"map":"t","c":[50.285,64.349],"layer":"dlc/bob/data/levels/bob/community/beauclair/upper_city/shops_and_craftsmen/blacksmith/ap.w2l"}
+  ],
+  "shop_41_city_west_alchemist": [
+   {"at":[-546.43,-1355.4,91.42],"map":"t","c":[52.627,62.514],"layer":"dlc/bob/data/levels/bob/community/beauclair/upper_city/shops_and_craftsmen/west/alchemist/ap.w2l"}
+  ],
+  "shop_43_city_east_wine_merchant_day": [
+   {"at":[-467.76,-1359.6,78.93],"map":"t","c":[52.493,65.032],"layer":"dlc/bob/data/levels/bob/community/beauclair/upper_city/shops_and_craftsmen/east/wine_merchant/ap.w2l"}
+  ],
+  "shop_43_city_east_wine_merchant_night": [
+   {"at":[-466.89,-1360.29,79.03],"map":"t","c":[52.471,65.06],"layer":"dlc/bob/data/levels/bob/community/beauclair/upper_city/shops_and_craftsmen/east/wine_merchant/ap.w2l"}
+  ],
+  "shop_45_city_east_merchant_day": [
+   {"at":[-463.25,-1413.57,86.25],"map":"t","c":[50.766,65.176],"layer":"dlc/bob/data/levels/bob/community/beauclair/upper_city/shops_and_craftsmen/east/merchant/ap.w2l"}
+  ],
+  "shop_45_city_east_merchant_night": [
+   {"at":[-462.9,-1413.73,86.19],"map":"t","c":[50.761,65.187],"layer":"dlc/bob/data/levels/bob/community/beauclair/upper_city/shops_and_craftsmen/east/merchant/ap.w2l"}
+  ],
+  "shop_46_city_south_herbalist_day": [
+   {"at":[-431.31,-1413.17,84.37],"map":"t","c":[50.779,66.198],"layer":"dlc/bob/data/levels/bob/community/beauclair/upper_city/shops_and_craftsmen/south/herbalist/ap.w2l"}
+  ],
+  "shop_46_city_south_herbalist_night": [
+   {"at":[-431.31,-1413.17,84.37],"map":"t","c":[50.779,66.198],"layer":"dlc/bob/data/levels/bob/community/beauclair/upper_city/shops_and_craftsmen/south/herbalist/ap.w2l"}
+  ],
+  "shop_47_brothel_mom_ap": [
+   {"at":[-226.56,-1168.97,3.25],"map":"t","c":[58.593,72.75],"layer":"dlc/bob/data/levels/bob/living_world/brothel/brothel_mom.w2l"}
+  ],
+  "shop_cammerlengo_ap_day": [
+   {"at":[-581.65,-1321.92,101.24],"map":"t","c":[53.699,61.387],"layer":"dlc/bob/data/levels/bob/living_world/cammerlengo/shop_cammerlengo.w2l"}
+  ],
+  "snots_blacksmith_01_ap": [
+   {"at":[-201.51,167.3,9.17],"map":"v","c":[105.931,52.038],"layer":"levels/novigrad/gameplay/villages/snots/snots_blacksmith_01.w2l"}
+  ],
+  "snots_blacksmith_01_ap_night": [
+   {"at":[-205.11,176.16,9.35],"map":"v","c":[106.457,51.824],"layer":"levels/novigrad/gameplay/villages/snots/snots_blacksmith_01.w2l"}
+  ],
+  "snots_blacksmith_01_sleep_ap": [],
+  "snots_general_store_01_ap": [
+   {"at":[-157.03,190.7,7.57],"map":"v","c":[107.32,54.678],"layer":"levels/novigrad/gameplay/villages/snots/snots_general_store_01.w2l"}
+  ],
+  "snots_general_store_01_ap_night": [
+   {"at":[-232.54,231.64,4.92],"map":"v","c":[109.751,50.196],"layer":"levels/novigrad/gameplay/villages/snots/snots_general_store_01.w2l"}
+  ],
+  "sq104_blsmth_village": [
+   {"at":[-198.9,166.1,9.15],"map":"v","c":[105.86,52.193],"layer":"levels/novigrad/quests/sq104_werewolf/actionpoints/village/sq104_blsmth_village.w2l"}
+  ],
+  "sq108_ap_fergus_chat1": [
+   {"at":[219.54,151.14,31.95],"map":"v","c":[104.972,77.032],"layer":"levels/novigrad/quests/sq108_master_blacksmith/baron_lair/actionpoints/sq108_forge.w2l"}
+  ],
+  "sq108_ap_fergus_forge": [
+   {"at":[221.62,147.24,31.93],"map":"v","c":[104.741,77.156],"layer":"levels/novigrad/quests/sq108_master_blacksmith/baron_lair/actionpoints/sq108_forge.w2l"}
+  ],
+  "sq108_ap_fergus_talk_nilf": [
+   {"at":[223.86,145.24,31.7],"map":"v","c":[104.622,77.289],"layer":"levels/novigrad/quests/sq108_master_blacksmith/baron_lair/actionpoints/sq108_forge.w2l"}
+  ],
+  "sq108_ap_fergus_watch": [
+   {"at":[221.64,149.72,31.91],"map":"v","c":[104.888,77.157],"layer":"levels/novigrad/quests/sq108_master_blacksmith/baron_lair/actionpoints/sq108_forge.w2l"}
+  ],
+  "sq108_ap_joana_armor_test": [
+   {"at":[222.15,151.04,31.92],"map":"v","c":[104.966,77.187],"layer":"levels/novigrad/quests/sq108_master_blacksmith/baron_lair/actionpoints/sq108_forge.w2l"}
+  ],
+  "sq108_ap_joana_forge": [
+   {"at":[217.74,151.69,31.95],"map":"v","c":[105.005,76.926],"layer":"levels/novigrad/quests/sq108_master_blacksmith/baron_lair/actionpoints/sq108_forge.w2l"}
+  ],
+  "sq108_ap_joana_sad": [
+   {"at":[242.5,178.45,30.72],"map":"v","c":[106.593,78.395],"layer":"levels/novigrad/quests/sq108_master_blacksmith/baron_lair/actionpoints/sq108_forge.w2l"}
+  ],
+  "sq108_ap_yoana_work": [
+   {"at":[219.82,147.51,32.03],"map":"v","c":[104.757,77.049],"layer":"levels/novigrad/quests/sq108_master_blacksmith/baron_lair/actionpoints/sq108_forge.w2l"}
+  ],
+  "sq205_ap_gremista_drunk": [
+   {"at":[1034.54,260.63,87.07],"map":"s","c":[-20.449,16.488],"layer":"levels/skellige/quests/sq205_alchemist/conclusion/actionpoints/drunk_state/sq205_drunk_aftermath.w2l"}
+  ],
+  "sq205_gremista_aftermath": [
+   {"at":[1034.99,260.21,87.05],"map":"s","c":[-20.468,16.509],"layer":"levels/skellige/quests/sq205_alchemist/conclusion/actionpoints/sq205_ap_druids_aftermath.w2l"}
+  ],
+  "sq205_gremista_greets": [
+   {"at":[1052.96,271.66,86.81],"map":"s","c":[-19.95,17.375],"layer":"levels/skellige/quests/sq205_alchemist/ingredients/actionpoints/sq205_gremista_greets.w2l"}
+  ],
+  "sq205_gremista_home": [
+   {"at":[1047.5,273.64,87.1],"map":"s","c":[-19.861,17.112],"layer":"levels/skellige/quests/sq205_alchemist/beginning/actionpoints/sq205_gremista_home.w2l"}
+  ],
+  "sq205_gremista_inside_house": [
+   {"at":[1038.4,261.05,87.02],"map":"s","c":[-20.43,16.674],"layer":"levels/skellige/quests/sq205_alchemist/ingredients/actionpoints/sq205_gremista_inside_house.w2l"}
+  ],
+  "sq309_ap_quartermaster1": [],
+  "sq311_ap_nilfgaard_officer": [],
+  "toderas_village_trader_01": [],
+  "trading_post_innkeeper_ap": [
+   {"at":[36.48,-1704.46,32.15],"map":"t","c":[41.457,81.167],"layer":"dlc/bob/data/levels/bob/community/caroberta_woods/trappers_trading_post/shops_and_craftsmen/innkeeper/ap.w2l"}
+  ],
+  "tuiseach_armorer_01_ap": [
+   {"at":[1508.21,1872.37,2.48],"map":"s","c":[49.254,39.309],"layer":"levels/skellige/gameplay/tuiseach/tuiseach_armorer_01.w2l"}
+  ],
+  "tuiseach_armorer_01_night_ap": [
+   {"at":[1524.57,1899.07,5.77],"map":"s","c":[50.086,40.097],"layer":"levels/skellige/communities/warriors_village/house13/villagers.w2l"}
+  ],
+  "tuiseach_inn_owner_01_ap": [
+   {"at":[1526.82,1909.52,8.35],"map":"s","c":[50.408,40.206],"layer":"levels/skellige/gameplay/tuiseach/tuiseach_inn_owner_01.w2l"}
+  ],
+  "tuiseach_smith_01_ap": [
+   {"at":[1484.29,1915.39,5.32],"map":"s","c":[50.588,38.157],"layer":"levels/skellige/gameplay/tuiseach/tuiseach_smith_01.w2l"}
+  ],
+  "tuiseach_smith_01_night_ap": [
+   {"at":[1482.84,1920.77,5.52],"map":"s","c":[50.752,38.087],"layer":"levels/skellige/communities/warriors_village/house8/villagers.w2l"}
+  ],
+  "undvik_nilfgaard_quartermaster_ap": [
+   {"at":[-1587.99,-582.19,2.16],"map":"s","c":[-52.257,-109.865],"layer":"levels/skellige/gameplay/undvik/nilfgaard_quartermaster.w2l"}
+  ],
+  "whitebridge_general_store_01_ap": [
+   {"at":[1695.56,1061.26,4.26],"map":"v","c":[158.999,164.652],"layer":"levels/novigrad/gameplay/whitebridge/whitebridge_general_store_01.w2l"}
+  ],
+  "whitebridge_herbalist_01_ap": [
+   {"at":[1940.33,1242.68,22.6],"map":"v","c":[169.768,179.182],"layer":"levels/novigrad/gameplay/whitebridge/whitebridge_herbalist_01.w2l"}
+  ],
+  "whitebridge_herbalist_01_ep1_ap": [
+   {"at":[1943.49,1240.01,22.6],"map":"v","c":[169.61,179.37],"layer":"dlc/ep1/levels/novigrad/ep1/gameplay/oxenfurt_herbalist/oxenfurt_herbalist.w2l"}
+  ],
+  "whitebridge_redanian_armorer_01_ap": [
+   {"at":[1727.45,1041.08,5.87],"map":"v","c":[157.801,166.545],"layer":"levels/novigrad/gameplay/whitebridge/whitebridge_redanian_armorer_01.w2l"}
+  ],
+  "whitebridge_redanian_blacksmith_01_ap": [
+   {"at":[1791.08,938.72,8.43],"map":"v","c":[151.725,170.323],"layer":"levels/novigrad/gameplay/whitebridge/whitebridge_redanian_blacksmith_01.w2l"}
+  ]
+ }
+}

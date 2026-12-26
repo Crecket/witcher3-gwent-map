@@ -1,0 +1,33 @@
+{
+ "_about": "What mods change compared with the unmodded game, as far as it touches gwent. For maintainers only: the page and check-save.mjs never read this file, and nothing in it may end up in players.json, spots.json or missables.json. Look here first when something in a save doesn't match the map. To check a mod again: node tools/player-schedules.mjs --mod <mod folder> <its dlc folder>. checked = date and mod version compared; read = found in the files, seen = also seen in a save.",
+ "mods": [
+  {
+   "name": "Brothers In Arms", "version": "4.2.0", "checked": "2026-12-26",
+   "folders": ["mods/modbrothersinarms", "dlc/dlcbrothersinarms"],
+   "detect": "Save fact bia_mod_detected, or any name starting with bia_",
+   "where": "Most new spawns are started by dlc/dlcbia/data/quests/bia_characters.w2phase, which sets a bia_ fact per person once it has run (listed as fact).",
+   "changes": [
+    { "who": "Blacksmith, Fayrlund", "tags": ["ferlund_blacksmith_01", "larvik_smith_01"], "fact": "bia_fayrlund_blacksmith", "game": "In the village 05:00-20:00 from the start, under the tag ferlund_blacksmith_01.", "mod": "Not in the village (his entry in ard_skellig_fayrlund.spawntree is renamed REMOVED) until sk90_ferlund_blacksmith_activated is set, after the captive of the pirate camp on the coast (game -138,-61; map -34.176,-40.018) is freed and gone. Then there 05:00-21:00, under the tag larvik_smith_01.", "status": "seen: not in the village at 12:02 with the camp untouched" },
+    { "who": "Smith, Larvik", "tags": ["ferlund_blacksmith_01"], "game": "Carries the tag ferlund_blacksmith_01, so he shares one card with the Fayrlund blacksmith.", "mod": "Same tag, but no longer shared, because the Fayrlund smith gets the tag larvik_smith_01. The page still calls them shared.", "status": "read" },
+    { "who": "Gwent wins against larvik_smith_01 and barons_keep_armorer_01", "tags": ["larvik_smith_01", "barons_keep_armorer_01"], "game": "Both are recorded under baron_quartermaster_01.", "mod": "Each is recorded under a tag of its own. players.json lists these two tags only so that a win in a modded save is recognised; the unmodded game never sets them.", "status": "read" },
+    { "who": "General store, Kaer Trolde Harbor", "tags": ["kaer_trolde_general_store_01"], "fact": "bia_kaer_trolde_trader", "game": "Has an action point, but no spawn file places him.", "mod": "Spawned there 05:00-21:00.", "status": "seen" },
+    { "who": "Fish trader, Rannvaig", "tags": ["rannvaig_fish_trader_01"], "fact": "bia_rannvaig_fish_trader", "game": "Has an action point, but no spawn file places them.", "mod": "Spawned there 05:00-21:00.", "status": "seen" },
+    { "who": "Quartermaster, Temerian Partisan Hideout", "tags": ["roches_camp_quartermaster_01"], "fact": "bia_roches_quartermaster", "game": "Has an action point, but no spawn file places them.", "mod": "Spawned there, day and night (no hours).", "status": "seen" },
+    { "who": "Village trader", "tags": ["toderas_village_trader_01"], "fact": "bia_farcorners_trader", "game": "The spawn entry (05:00-21:00) names the action point toderas_village_trader_01, which doesn't exist; the real one is toderas_village_trader_01_ap.", "mod": "Spawned at the real one 05:00-21:00.", "status": "seen" },
+    { "who": "Trader, Harviken", "tags": ["dimun_trader_01"], "game": "The spawn entry (05:00-19:00) names the action point dimun_trader_01_ap, which doesn't exist; the real one is dimun_tavern_trader_01_ap.", "mod": "Spawned at the real one. No hours were read.", "status": "seen" },
+    { "who": "Armorer, Kaer Trolde citadel", "tags": ["kaer_trolde_castle_armorer_01"], "fact": "bia_kaer_trolde_armorer", "game": "At kt_castle_armorer 05:00-20:00, only while q206_berserkers_attack is not set.", "mod": "Also spawned from a file of its own: day 05:00-20:00, and a night place that the game doesn't have. When exactly was not worked out.", "status": "read" },
+    { "who": "Herbalist, Kaer Trolde Harbor", "tags": ["kaer_trolde_herbalist_01"], "game": "05:00-20:00 at kt_village_herbalist, 20:00-05:00 at kt_village_herbalist_night, no conditions.", "mod": "Spawned from a file of its own, at the same two places and hours, together with two villagers.", "status": "read; one player with the mod could not find him" },
+    { "who": "Shopkeeper, Novigrad citizens' district", "tags": ["novigrad_citizen_district_shopkeeper_01"], "fact": "bia_silverton_shop", "game": "05:00-21:00, no conditions.", "mod": "That entry now waits for mq3004_finished; before that he comes from a spawn set of the mod with the same hours.", "status": "read" },
+    { "who": "Elihal", "tags": ["elihal"], "game": "At default_elihal; at q304_elihal_start during the Dandelion quest.", "mod": "One more place, nov_dandelions_post_elihal (Dandelion's brothel).", "status": "read" },
+    { "who": "Blacksmith, Rudnik", "tags": ["rudnik_blacksmith_01"], "game": "Also placed as a merchant on Bald Mountain (bald_mountain_vendors.w2comm).", "mod": "Not on Bald Mountain any more. His normal place and hours are the same.", "status": "read" },
+    { "who": "Loan shark, Novigrad", "tags": ["novi_poor_dist_loan_shark"], "game": "At 848.9,1944.99.", "mod": "Stands 1.3 m further.", "status": "read" },
+    { "who": "Collect 'Em All", "tags": [], "game": "Can't finish in version 5.02.", "mod": "Has a workaround; the page says so when it finds a bia_ name in the save (src/save-fix.js).", "status": "read" }
+   ]
+  }
+ ],
+ "no_difference": {
+  "checked": "2026-12-26",
+  "what": "These were installed next to it. None changes where, when or under which tag an ordinary gwent player is placed or recorded. Nothing else about them was checked.",
+  "mods": ["modAQOOMRemastered", "modAutoTakeAll", "modBetterTorchesNextGen", "modImprovedHorseControls", "modMutagenSlotRepair", "modPTOptimization", "modRestoreHealing", "modViagemRapida", "mod_new_innkeeper with dlc_new_innkeeper", "modcheapershopprices", "modno_fall_damage", "modstackyouritems with dlcstackyouritems", "modzzz_sharedutils with dlcsharedutils"]
+ }
+}
