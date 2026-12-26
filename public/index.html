@@ -761,6 +761,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .gh { margin-left:auto; flex:none; display:grid; place-items:center; width:32px; height:32px; border-radius:6px; color:var(--dim); }
   .gh:hover { color:var(--text); }
   .gh svg { width:20px; height:20px; fill:currentColor; }
+  #newVer { display:block; margin:8px 0 0; padding:7px 12px; border:1px solid var(--gold); border-radius:8px; background:none; color:var(--gold); font:600 13px system-ui; cursor:pointer; }
+  #newVer:hover { background:#3a2f1c; }
+  #newVer[hidden] { display:none; }
   #offline { font-size:13px; color:var(--dim); display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
   #offline:empty { display:none; }
   #offline button { background:#2b241c; color:var(--text); border:1px solid var(--line); border-radius:6px; font:inherit; padding:6px 12px; cursor:pointer; }
@@ -1083,6 +1086,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <div><!-- the timer stays outside saveInfo: a live region would read out every second -->
         <span class="auto" id="auto" hidden><button id="autoBtn" aria-label="Load new saves automatically" aria-describedby="autoTip"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><circle class="left" cx="8" cy="8" r="6" pathLength="60"/></svg><span id="autoText"></span></button><span class="swtip" id="autoTip" role="tooltip"></span></span>
         <div id="saveInfo"></div><div class="sr" id="say" role="status"></div>
+        <button type="button" id="newVer" hidden>New version of this page: refresh</button>
       </div>
       <nav class="tabs" id="views" aria-label="Region"></nav>
       <div class="opts">
@@ -1673,7 +1677,8 @@ const idb = (mode, fn) => new Promise((ok, no) => {
 const getDir = () => FS ? idb('readonly', s => s.get('saveDir')).catch(() => null) : Promise.resolve(null);
 const setDir = h => idb('readwrite', s => h ? s.put(h, 'saveDir') : s.delete('saveDir'));
 let saveDir = null;
-getDir().then(h => { saveDir = h || null; saveInfo(); drawAuto(); checkFolder(); });
+let keepsAccess = false;  // the browser gave access to the folder without a click, so it will again after a reload
+getDir().then(async h => { saveDir = h || null; keepsAccess = !!h && await canRead(h).catch(() => false); saveInfo(); drawAuto(); checkFolder(); });
 const canRead = async dir => (await dir.queryPermission({ mode: 'read' })) === 'granted';
 const askRead = async dir => await canRead(dir) || (await dir.requestPermission({ mode: 'read' })) === 'granted';  // needs a click
 async function newestIn(dir) {
@@ -2661,7 +2666,7 @@ render();
 if (!new URLSearchParams(location.search).has('m')) showGeralt(false); else setMoved(true);
 
 // ---- new release: notice it and reload, without disturbing anyone ----
-const VERSION = 'b2c7858d1e', RELOAD = 'gwentReload';
+const VERSION = 'b24a4826bf', RELOAD = 'gwentReload';
 const session = (k, v) => { try { return v === undefined ? JSON.parse(sessionStorage.getItem(k) || 'null') : v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
 // after such a reload everything stands where it was
 { const r = session(RELOAD);
@@ -2672,6 +2677,8 @@ const session = (k, v) => { try { return v === undefined ? JSON.parse(sessionSto
     $('list').scrollTop = r.list; $('side').scrollTop = r.side;
   } }
 let release = null;  // the newer version, once seen
+// Chrome forgets the saves folder on a reload, unless the visitor chose to allow it on every visit: automatic loading would stop until a click
+const wouldStopAuto = () => !!saveDir && autoOn && autoState !== 'wait' && !keepsAccess;
 async function checkRelease() {
   if (release || !navigator.onLine) return;
   try {
@@ -2681,12 +2688,18 @@ async function checkRelease() {
 }
 function tryReload() {
   if (!release || (session(RELOAD) || {}).to === release) return;  // once per version: a page that is still the old one after a reload must not loop
+  $('newVer').hidden = !wouldStopAuto();
+  if (wouldStopAuto()) return;
   if (savingMap || $('zoom') || document.querySelector('dialog[open], .leaflet-popup') || document.activeElement.matches('input[type=text], input[type=search]')) return;
   if (!document.hidden && Date.now() - usedAt < 15000) return;
+  reloadPage();
+}
+function reloadPage() {
   const c = map.getCenter();
   session(RELOAD, { to: release, map: curMap, at: [c.lat, c.lng], zoom: map.getZoom(), moved, geraltAt, list: $('list').scrollTop, side: $('side').scrollTop });
   if ((session(RELOAD) || {}).to === release) location.reload();  // no storage, no reload: it couldn't tell a loop
 }
+$('newVer').onclick = reloadPage;
 if (location.protocol !== 'file:') {
   let last = Date.now();
   const look = () => { if (Date.now() - last > 60e3) { last = Date.now(); checkRelease(); } };
