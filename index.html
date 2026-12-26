@@ -764,6 +764,21 @@ svg.leaflet-image-layer.leaflet-interactive path {
   #offline button { background:#2b241c; color:var(--text); border:1px solid var(--line); border-radius:6px; font:inherit; padding:6px 12px; cursor:pointer; }
   #offline button:disabled { color:var(--dim); cursor:default; }
   .err { color:var(--red); }
+  /* countdown to the next look in the saves folder; also its on/off button */
+  .auto { position:relative; float:right; margin-left:10px; }
+  .auto[hidden] { display:none; }
+  #autoBtn { display:flex; align-items:center; gap:6px; height:26px; padding:0 10px 0 7px; border:1px solid #57493a; border-radius:13px; background:none; color:var(--dim); font-size:12px; font-variant-numeric:tabular-nums; white-space:nowrap; cursor:pointer; transition:background .15s, border-color .15s, color .15s; }
+  #autoBtn svg { width:14px; height:14px; transform:rotate(-90deg); fill:none; stroke:#57493a; stroke-width:2.5; }
+  #autoBtn .left { stroke:var(--gold); stroke-dasharray:var(--left, 0) 60; }
+  #autoBtn.on { color:var(--text); }
+  #autoBtn.wait { color:var(--gold); border-color:var(--gold); }
+  #autoBtn:hover { background:rgba(224,177,58,.14); border-color:var(--gold); color:var(--gold); }
+  .auto .swtip { left:auto; width:260px; }
+  .auto:has(:focus-visible) .swtip { visibility:visible; opacity:1; }
+  @media (hover:hover) { .auto:hover .swtip { visibility:visible; opacity:1; transition:opacity .12s .2s, visibility 0s .2s; } }
+  .fresh { margin-top:4px; color:var(--green); }
+  .newer { margin-top:6px; padding:7px 10px; border:1px solid var(--gold); border-radius:6px; color:var(--text); }
+  .newer a { color:var(--gold); }
   a.wk { color:inherit; text-decoration:underline dotted rgba(232,223,207,.45) 1px; text-underline-offset:3px; }
   a.wk:hover { color:var(--gold); text-decoration-color:var(--gold); }
   .item .t a.wk, .item .p a.wk { display:inline-block; padding:3px 0; }  /* big enough to tap */
@@ -988,7 +1003,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <code>~/.local/share/Steam/steamapps/compatdata/292030/pfx/drive_c/users/steamuser/Documents/The Witcher 3/gamesaves</code>
   <h3>Consoles</h3>
   <p>Xbox, PlayStation and Switch saves can't be copied to a computer, so they can't be loaded here. Tick your cards by hand instead.</p>
-  <p>Tip: paste a path into the file dialog's address bar to jump straight there. In Chrome or Edge, pick the folder once with "Choose your saves folder" and Load save will always take the newest save.</p>
+  <p>Tip: paste a path into the file dialog's address bar to jump straight there. In Chrome or Edge, pick the folder once with "Choose your saves folder" and Load save will always take the newest save. While the page is open it also looks for a newer save every minute; click the timer to turn that off.</p>
   <h3>Credits</h3>
   <p>Map tiles and markers: witcher3map.com, CC BY-NC-SA. Card pictures: The Witcher Wiki. An unofficial fan project, not affiliated with CD PROJEKT RED.</p>
 </dialog>
@@ -1004,7 +1019,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <span class="right"><button class="btn info" id="helpBtn" title="Where to find your saves" aria-label="Where to find your saves">i</button><button class="btn load" id="loadBtn" title="Read a .sav file in your browser">Load save</button></span>
       </div>
       <input type="file" id="file" accept=".sav" hidden>
-      <div id="saveInfo" aria-live="polite"></div>
+      <div><!-- the timer stays outside saveInfo: a live region would read out every second -->
+        <span class="auto" id="auto" hidden><button id="autoBtn" aria-label="Load new saves automatically" aria-describedby="autoTip"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><circle class="left" cx="8" cy="8" r="6" pathLength="60"/></svg><span id="autoText"></span></button><span class="swtip" id="autoTip" role="tooltip"></span></span>
+        <div id="saveInfo" aria-live="polite"></div>
+      </div>
       <nav class="tabs" id="views" aria-label="Region"></nav>
       <div class="opts">
         <div class="orow">
@@ -1445,9 +1463,10 @@ const idb = (mode, fn) => new Promise((ok, no) => {
 const getDir = () => FS ? idb('readonly', s => s.get('saveDir')).catch(() => null) : Promise.resolve(null);
 const setDir = h => idb('readwrite', s => h ? s.put(h, 'saveDir') : s.delete('saveDir'));
 let saveDir = null;
-getDir().then(h => { saveDir = h || null; saveInfo(); });
+getDir().then(h => { saveDir = h || null; saveInfo(); drawAuto(); checkFolder(); });
+const canRead = async dir => (await dir.queryPermission({ mode: 'read' })) === 'granted';
+const askRead = async dir => await canRead(dir) || (await dir.requestPermission({ mode: 'read' })) === 'granted';  // needs a click
 async function newestIn(dir) {
-  if ((await dir.queryPermission({ mode: 'read' })) !== 'granted' && (await dir.requestPermission({ mode: 'read' })) !== 'granted') return null;
   let best = null;
   for await (const h of dir.values()) if (h.kind === 'file' && h.name.toLowerCase().endsWith('.sav')) {
     const file = await h.getFile();
@@ -1462,13 +1481,14 @@ async function pickFolder() {
   try {
     const dir = await showDirectoryPicker({ id: 'w3saves', startIn: saveDir || 'documents', mode: 'read' });
     saveDir = dir; await setDir(dir);
-    const f = await newestIn(dir); if (f) loadSave(f);
+    autoState = 'on'; restartTimer();
+    loadSave(await newestIn(dir));
   } catch (e) { if (e.name !== 'AbortError') showError(e); }
 }
 $('loadBtn').onclick = async () => {
   if (!FS) return $('file').click();
   try {
-    if (saveDir) { const f = await newestIn(saveDir); if (f) return loadSave(f); }
+    if (saveDir && await askRead(saveDir)) { autoState = 'on'; restartTimer(); return loadSave(await newestIn(saveDir)); }
     const [h] = await showOpenFilePicker({ id: 'w3saves', startIn: saveDir || 'documents', types: [{ description: 'Witcher 3 save', accept: { 'application/octet-stream': ['.sav'] } }] });
     loadSave(await h.getFile());
   } catch (e) { if (e.name !== 'AbortError') showError(e); }
@@ -1479,7 +1499,9 @@ document.addEventListener('click', e => {
   if (a.dataset.act === 'missed' || a.dataset.act === 'missable') return openLoss(a.dataset.act);
   if (a.dataset.act === 'folder') pickFolder();
   if (a.dataset.act === 'geralt') resetGeralt();
-  if (a.dataset.act === 'forget') { saveDir = null; setDir(null).catch(() => {}); saveInfo(); }
+  if (a.dataset.act === 'forget') { saveDir = null; offer = null; setDir(null).catch(() => {}); saveInfo(); drawAuto(); }
+  if (a.dataset.act === 'newer') $('loadBtn').click();
+  if (a.dataset.act === 'later') { offer = null; store('gwentSeen', seen); saveInfo(); }
   if (a.dataset.act !== 'folder') $('loadBtn').focus();  // the link itself is gone
 });
 // Clear: forget the save, ticks and placed Geralt; the local missing.js summary stays hidden until it changes
@@ -1487,7 +1509,8 @@ $('clearBtn').onclick = () => { $('clearDlg').returnValue = ''; $('clearDlg').sh
 $('clearDlg').onclose = () => {
   if ($('clearDlg').returnValue !== 'yes') return;
   empty(done); empty(ticks);
-  SAVE = null; manualPos = null; selCard = null;
+  SAVE = null; manualPos = null; selCard = null; offer = null; fresh = [];
+  markSeen(Date.now());  // or the next check would load the same save again
   for (const k of ['gwentSave', 'gwentDone', 'gwentCardTicks', 'gwentGeralt']) localStorage.removeItem(k);
   if (window.GWENT_SAVE) store('gwentCleared', GWENT_SAVE.save + GWENT_SAVE.date);
   recompute(); render();
@@ -1506,14 +1529,20 @@ addEventListener('drop', e => { e.preventDefault(); dragDepth = 0; document.body
 function playerFromSave(body) {
   try { const p = GwentSave.readPlayerPosition(body); return p && GameCoords.toMap(p.world, p.x, p.y); } catch { return null; }
 }
+async function readSave(file) {
+  const body = GwentSave.decompress(await file.arrayBuffer()), owned = GwentSave.readCollection(body);
+  const have = [...new Set(CARDS.filter(c => c.i.some(i => owned[i])).map(c => c.n))];
+  return { save: file.name, date: new Date(file.lastModified).toLocaleString(), time: file.lastModified, have, facts: GwentSave.readFacts(body, RULE_FACTS), factList: RULE_FACTS, pos: playerFromSave(body) };
+}
+// cards the loaded save has and this one doesn't: then it is another playthrough, or an earlier point
+const lostCards = s => SAVE ? SAVE.have.filter(n => !s.have.includes(n)) : [];
 async function loadSave(file) {
   $('saveInfo').innerHTML = 'Reading ' + esc(file.name) + '…';
+  markSeen(Date.now());  // chosen by hand, maybe an older one on purpose: only a save made after this replaces it
   try {
-    const body = GwentSave.decompress(await file.arrayBuffer()), owned = GwentSave.readCollection(body);
-    const have = [...new Set(CARDS.filter(c => c.i.some(i => owned[i])).map(c => c.n))];
-    // a save without cards the last one had is another playthrough (or an earlier point): its places aren't done
-    if (SAVE && SAVE.have.some(n => !have.includes(n))) { empty(done); store('gwentDone', done); }
-    SAVE = { save: file.name, date: new Date(file.lastModified).toLocaleString(), time: file.lastModified, have, facts: GwentSave.readFacts(body, RULE_FACTS), factList: RULE_FACTS, pos: playerFromSave(body) };
+    const s = await readSave(file);
+    if (lostCards(s).length) { empty(done); store('gwentDone', done); }  // its places aren't done
+    SAVE = s; offer = null; fresh = [];
     store('gwentSave', SAVE);
     empty(ticks);  // a fresh save replaces manual overrides
     store('gwentCardTicks', ticks);
@@ -1522,6 +1551,91 @@ async function loadSave(file) {
     showError(err);
   }
 }
+
+// ---- new saves by themselves ----
+// Once a minute, and on coming back to the tab, look for a newer .sav in the remembered folder. Only file times are
+// compared; a save is read when it is newer than the loaded one and than anything seen before.
+const CHECK_EVERY = 60000;
+let autoOn = store('gwentAuto') !== false;  // the visitor's choice, remembered
+let autoState = 'on';                       // 'on', 'wait' (the browser wants a click before it gives access) or 'error' (folder can't be read now)
+let seen = store('gwentSeen') || 0;         // time up to which saves in the folder are dealt with
+let nextCheck = Date.now() + CHECK_EVERY, checking = false, updatedAt = 0;
+let failed = { id: '', n: 0 };              // a save that could not be read, and how often
+let offer = null;                           // a newer save that lacks cards: asks before replacing the loaded one
+let fresh = [];                             // cards the last automatic load added
+function markSeen(time) { seen = Math.max(seen, time); store('gwentSeen', seen); }
+function restartTimer(ms = CHECK_EVERY) { nextCheck = Date.now() + ms; drawAuto(); }
+async function checkFolder() {
+  const dir = saveDir;
+  if (!dir || !autoOn || checking) return;
+  checking = true; restartTimer();
+  try {
+    if (!(await canRead(dir))) { autoState = 'wait'; return; }
+    const f = await newestIn(dir), old = () => dir !== saveDir || !autoOn || f.lastModified <= Math.max(seen, (SAVE && SAVE.time) || 0);
+    autoState = 'on';
+    if (old()) return;
+    const age = Date.now() - f.lastModified;
+    if (age >= 0 && age < 3000) return restartTimer(5000);  // the game may still be writing it
+    const id = f.name + f.lastModified + f.size;
+    let s;
+    try { s = await readSave(f); }
+    catch {  // half written, or broken: a few more tries, then wait for the next save
+      failed = { id, n: failed.id === id ? failed.n + 1 : 1 };
+      if (failed.n >= 3) seen = Math.max(seen, f.lastModified);
+      return;
+    }
+    if (old()) return;  // another save was loaded, or this was turned off, while reading
+    const lost = lostCards(s).length;
+    if (lost) { offer = { s, lost }; seen = f.lastModified; return keepPlace(saveInfo); }  // not stored: asks again on the next visit
+    fresh = SAVE ? s.have.filter(n => !SAVE.have.includes(n)) : [];
+    SAVE = s; offer = null; updatedAt = Date.now();
+    store('gwentSave', SAVE); markSeen(f.lastModified);
+    recompute();
+    for (const n of Object.keys(ticks)) if (ticks[n] === HAVE.has(key(n))) delete ticks[n];  // ticks the save now agrees with; the others stay
+    store('gwentCardTicks', ticks);
+    keepPlace(render);
+  } catch { if (dir === saveDir) autoState = 'error'; }
+  finally { checking = false; drawAuto(); }
+}
+// redraws without closing or moving what the visitor is looking at
+function keepPlace(draw) {
+  const at = document.activeElement, act = at.closest('#saveInfo') && at.dataset.act;
+  const pop = map && layer.getLayers().find(l => l.spotId && l.isPopupOpen()), inPop = pop && pop.getPopup().getElement().contains(at);
+  const spot = shownSpot, zoomed = $('zoom') && byName[key(selCard)], top = $('lossBody').scrollTop;
+  draw();
+  if (pop && !pop.isPopupOpen()) {
+    if (spot) { shownSpot = spot; drawMarkers(); }
+    const m = layer.getLayers().find(l => l.spotId === pop.spotId);
+    if (m) {
+      const p = m.getPopup(); p.options.autoPan = false; m.openPopup(); p.options.autoPan = true;
+      if (inPop) p.getElement().querySelector('.leaflet-popup-content').focus({ preventScroll: true });
+    }
+  }
+  if (zoomed && !$('zoom')) showZoom(zoomed);
+  if (lossDlg.open) { drawLoss(); $('lossBody').scrollTop = top; if (!lossDlg.contains(document.activeElement)) $('lossBody').focus({ preventScroll: true }); }
+  if (act) { const el = document.querySelector(`#saveInfo [data-act=${act}]`); if (el) el.focus({ preventScroll: true }); }
+}
+function drawAuto() {
+  const b = $('autoBtn'), left = Math.max(0, Math.min(60, Math.ceil((nextCheck - Date.now()) / 1000)));
+  $('auto').hidden = !saveDir;
+  if (!saveDir) return;
+  const st = autoOn ? autoState : 'off';
+  b.className = st; b.setAttribute('aria-pressed', autoOn);
+  b.style.setProperty('--left', st === 'on' || st === 'error' ? left : 0);
+  $('autoText').textContent = st === 'off' ? 'Auto-load off' : st === 'wait' ? 'Resume auto-load' : Date.now() - updatedAt < 5000 ? 'Updated' : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  const tip = { on: 'Auto-load is on: this page looks for a newer save every minute and loads it. Click to turn it off.', off: 'Auto-load is off. Click to look for a newer save every minute and load it.',
+    wait: 'Your browser needs your OK to read the saves folder again. Click to continue loading new saves automatically.', error: "Auto-load is on, but the saves folder can't be read right now. It tries again every minute. Click to turn it off." }[st];
+  if ($('autoTip').textContent !== tip) $('autoTip').textContent = tip;
+}
+$('autoBtn').onclick = async () => {
+  if (!autoOn || autoState !== 'wait') { autoOn = !autoOn; store('gwentAuto', autoOn); }
+  drawAuto();
+  if (!autoOn) return;
+  try { if (await askRead(saveDir)) { autoState = 'on'; checkFolder(); } } catch { }  // no access: the button keeps offering it
+  drawAuto();
+};
+setInterval(() => { if (!saveDir || !autoOn) return; if (Date.now() >= nextCheck) checkFolder(); else if (!document.hidden) drawAuto(); }, 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkFolder(); });
 
 function saveInfo() {
   const showDlc = $('optDlc').checked;
@@ -1533,12 +1647,14 @@ function saveInfo() {
   const folder = !FS ? '' : saveDir
     ? `<div class="savefile">Load save takes the newest .sav in <b>${esc(saveDir.name)}</b> · <a href="#" data-act="folder">change</a> · <a href="#" data-act="forget">forget</a></div>`
     : '<div class="savefile" style="white-space:normal"><a href="#" data-act="folder">Choose your saves folder</a> to load the newest save in one click.</div>';
+  const news = offer ? `<div class="newer">Newer save found (${esc(offer.s.date)}), but it lacks ${offer.lost} card${offer.lost > 1 ? 's' : ''} you have here. It may be another playthrough. <a href="#" data-act="newer">Load it</a> · <a href="#" data-act="later">Not now</a></div>`
+    : fresh.length ? `<div class="fresh">${fresh.length} new card${fresh.length > 1 ? 's' : ''}: ${esc(fresh.slice(0, 5).map(nice).join(', '))}${fresh.length > 5 ? ` and ${fresh.length - 5} more` : ''}</div>` : '';
   const p = playerPos();
   const geralt = p && p.manual ? `<div class="savefile">Geralt placed by you${savePos() ? ' · <a href="#" data-act="geralt">back to the save position</a>' : ' · <a href="#" data-act="geralt">remove</a>'}</div>`
     : '';
   $('clearBtn').disabled = !(SAVE || manualPos || Object.keys(done).length || Object.keys(ticks).length);
   $('saveInfo').innerHTML = `<div class="prog"><span class="num">${got}</span><span class="of">of ${list.length} cards${showDlc ? '' : ' (base game)'}</span></div><div class="bar"><div style="width:${100*got/list.length}%"></div>${lost ? `<div class="lost" style="width:${100*lost/list.length}%"></div>` : ''}</div>`
-    + (lost || risk ? `<div class="pills">${pill('missed', lost, 'Cards you can no longer win: see which and why')}${pill('missable', risk, 'Cards you can still get, but not forever: see how long you have')}</div>` : '') + head + folder + geralt;
+    + (lost || risk ? `<div class="pills">${pill('missed', lost, 'Cards you can no longer win: see which and why')}${pill('missable', risk, 'Cards you can still get, but not forever: see how long you have')}</div>` : '') + head + news + folder + geralt;
 }
 
 // ---- views ----
