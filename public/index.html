@@ -939,6 +939,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .gc.have img { filter:grayscale(.85) brightness(.45); }
   .gc.have::after { content:'✔'; position:absolute; top:6px; right:6px; width:22px; height:22px; border-radius:50%; background:var(--green); color:#0c1a0c; font-size:14px; font-weight:800; line-height:22px; box-shadow:0 0 0 2px #16130f; }
   .gc.need .nm, .gc.missable .nm { color:var(--text); }
+  .lk { position:absolute; top:-6px; left:-6px; width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--wait); color:#16130f; box-shadow:0 0 0 2px #16130f; }
+  .lk svg { width:12px; height:12px; margin:0; }
   .gc .badge { position:absolute; top:4px; right:4px; margin:0; }  /* right: the card's strength is top left */
   .gc .badge ~ .warn { top:30px; }
   .gc.sel img { outline:2px solid var(--gold); }
@@ -977,7 +979,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .when .now { display:block; margin-top:5px; padding-top:5px; border-top:1px solid var(--line); color:var(--text); }
   .item .hrs { font-size:13px; color:var(--dim); }
   .pcards { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 2px; }
-  .pcards figure { margin:0; width:72px; text-align:center; font-size:12px; line-height:1.25; color:var(--dim); }
+  .pcards:has(.lk) { padding:8px 0 0 8px; }  /* or the popup cuts the lock off */
+  .pcards .lk { top:-8px; left:-8px; width:17px; height:17px; }
+  .pcards .lk svg { width:10px; height:10px; }
+  .pcards figure { position:relative; margin:0; width:72px; text-align:center; font-size:12px; line-height:1.25; color:var(--dim); }
   .pcards img { box-shadow:0 2px 6px rgba(0,0,0,.6); margin-bottom:3px; width:72px; height:auto; border-radius:4px; display:block; }
   .pcards .have img { filter:grayscale(.7) brightness(.55); }
   .pcards .have { color:var(--dim); text-decoration:line-through; }
@@ -1017,7 +1022,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
     .tabs button { font-size:12px; }
     .orow { gap:10px 14px; }
     .leaflet-popup-content { max-height:24vh; }
-    .pcards img { display:none; }
+    .pcards img, .pcards .lk { display:none; }
+    .pcards:has(.lk) { padding:0; }
     .pcards figure { width:auto; font-size:13px; color:var(--text); }
     .pcards figure:not(:last-child)::after { content:' ·'; }
     .savefile { white-space:normal; overflow-wrap:anywhere; }
@@ -1489,7 +1495,7 @@ if (location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].include
 </script>
 <script>// Inline SVG marker icons for the Gwent map. Plain browser script; needs Leaflet (L).
 (function () {
-  var MISSABLE = '#ffa63d', MISSED = '#ff5c53';  // same as --missable and --missed in template.html
+  var MISSABLE = '#ffa63d', MISSED = '#ff5c53', WAIT = '#cbbcff';  // same as --missable, --missed and --wait in template.html
 
   // One-time CSS: no default divIcon box, drop shadow, hover lift.
   var css = document.createElement('style');
@@ -1509,6 +1515,13 @@ if (location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].include
       : 'M' + x + ' ' + (y - r * 0.6) + ' V' + y + ' H' + (x + r * 0.45);
     return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + (o.lost ? MISSED : MISSABLE) + '" stroke="#16130f" stroke-width="1.2"/>' +
       '<path d="' + line + '" fill="none" stroke="#16130f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>';
+  }
+
+  // Purple lock, top left: something else has to happen first.
+  function lock(o, x, y, r) {
+    if (!o.locked) return '';
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + r / 5.5 + ')"><circle r="5.5" fill="' + WAIT + '" stroke="#16130f" stroke-width="1.2"/>' +
+      '<path d="M-1.6 -.4 V-1.6 A1.6 1.6 0 0 1 1.6 -1.6 V-.4" fill="none" stroke="#16130f" stroke-width="1.1"/><rect x="-2.6" y="-.5" width="5.2" height="3.6" rx=".7" fill="#16130f"/></g>';
   }
 
   // Quiet warning triangle for sources we couldn't confirm.
@@ -1569,7 +1582,7 @@ if (location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].include
           '<rect x="6" y="6" width="16" height="24" rx="1.5" fill="none" stroke="#e0b13a" stroke-width=".7" opacity=".6"/>' +
           '<path d="M8.5 21 L8.5 13.5 L11.5 16.5 L14 11.5 L16.5 16.5 L19.5 13.5 L19.5 21 Z" fill="#e0b13a"/>' +
           '<rect x="8.5" y="22.5" width="11" height="2" rx=".5" fill="#e0b13a"/></g>' +
-          corner(o, 23, 6, 5.5) +
+          corner(o, 23, 6, 5.5) + lock(o, 5, 6, 5.5) +
           (o.unsure ? warn(4, 30, 4.5) : '');
       }, opts, 35);
     },
@@ -1584,7 +1597,7 @@ if (location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].include
         return '<g class="gw-body"><circle cx="13" cy="13" r="12" fill="#16130f" stroke="#5aa9e6" stroke-width="1.2" opacity=".85"/>' +
           (roleOf(o.name || '') === 'innkeep' ? '<g transform="translate(3 3)">' + GLYPH.innkeep('#8cc6f2') + '</g></g>' : coin(17) + coin(13) + coin(9) +
           '<ellipse cx="13" cy="9" rx="4" ry="1.3" fill="none" stroke="#e8f2fa" stroke-width=".8"/></g>') +
-          corner(o, 21, 5, 5) +
+          corner(o, 21, 5, 5) + lock(o, 5, 5, 5) +
           (o.unsure ? warn(4, 21, 4) : '');
       }, opts, 13);
     },
@@ -2005,11 +2018,11 @@ document.querySelectorAll('input[name=sort]').forEach(r => { r.checked = r.value
   $(id).onchange = () => { store(id, $(id).checked); render(); };
 });
 
-const marker = (c, kind, s, isDone, name) => { const st = s && !isDone && spotState(s); return L.marker(c, { icon: GwentIcons[kind]({ name: name || (s && s.t), missable: !!s && !isDone && !st && !!s.missable, lost: st === 'lost', unsure: !!(s && s.unsure), done: isDone }) }); };
+const marker = (c, kind, s, isDone, name) => { const st = s && !isDone && spotState(s); return L.marker(c, { icon: GwentIcons[kind]({ name: name || (s && s.t), missable: !!s && !isDone && !st && !!s.missable, lost: st === 'lost', locked: !!s && !isDone && !st && spotLocked(s), unsure: !!(s && s.unsure), done: isDone }) }); };
 
 const cardHtml = c => hasCard(c) ? `<s style="opacity:.85">${esc(nice(c))}</s>` : esc(nice(c));
 function popupHtml(s) {
-  const imgs = s.cards.map(c => { const k = byName[key(cardName(c))]; return k && k.a ? `<figure class="${hasCard(c) ? 'have' : ''}"><img src="${esc(k.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="">${esc(nice(c))}</figure>` : `<figure>${cardHtml(c)}</figure>`; }).join('');
+  const imgs = s.cards.map(c => { const k = byName[key(cardName(c))]; return k && k.a ? `<figure class="${hasCard(c) ? 'have' : ''}"><img src="${esc(k.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="">${k && cardLocked({ n: c }, s) ? LOCK : ''}${esc(nice(c))}</figure>` : `<figure>${cardHtml(c)}</figure>`; }).join('');
   return `<h2>${wk(title(s), fullName(s))}${spotTag(s)}${dlcTag(s)}</h2><div class="pp">${placeHtml(s.place)}</div><div class="pcards">${imgs}</div>` + needsHtml(s) + (s.player ? whenHtml(s.player) + playerUnsure(s.player) : '') + playerHtml(s)
     + (spotNote(s) ? `<div class="pn">${linkify(spotNote(s))}</div>` : '') + warnHtml(s) + unsureNote(s)
     + `<label>${doneBox(s)}> ${ownsAll(s) ? 'You own every card here' : 'Done'}</label>`;
@@ -2411,7 +2424,7 @@ function drawMarkers() {
     if (hl) L.marker(s.c, { icon: L.divIcon({ className: 'hl', html: '<div></div>', iconSize: [64, 64] }), interactive: false, keyboard: false, zIndexOffset: -1000 }).addTo(layer).isHl = true;
     if (hideDone && !hl && s.id !== shownSpot && spotOver(s)) continue;
     const m = marker(s.c, s.kind === 'shop' ? 'shop' : 'quest', s, isDone).bindTooltip(esc(s.t)).bindPopup(() => popupHtml(s)).addTo(layer);
-    hoverable(m, s.id); m.spotId = s.id; m.getElement().setAttribute('aria-label', title(s) + ', ' + s.place + (isDone ? '' : spotState(s) === 'lost' ? ', missed' : s.missable && !spotState(s) ? ', missable' : ''));
+    hoverable(m, s.id); m.spotId = s.id; m.getElement().setAttribute('aria-label', title(s) + ', ' + s.place + (isDone ? '' : spotState(s) === 'lost' ? ', missed' : s.missable && !spotState(s) ? ', missable' : '') + (!isDone && !spotState(s) && spotLocked(s) ? ', not yet available' : ''));
   }
 }
 
@@ -2434,7 +2447,7 @@ function cardTile(c, spot) {
   el.className = 'gc ' + st + (selCard === c.n ? ' sel' : ''); el.dataset.n = c.n; asButton(el);
   el.title = c.n + { have: ' (owned)', missed: ' (missed: can no longer be won)', missable: ' (missing, missable)', need: ' (missing)' }[st] + (locked ? '\nFirst: ' + cardReasons(c, spot).join('\n') : '');
   el.setAttribute('aria-label', el.title.replace(/\n/g, '. '));
-  el.innerHTML = `<div class="pic"><img src="${esc(c.a)}" loading="lazy" onerror="this.classList.add('broken')" alt=""></div>${badge((!spot || st === 'missed') && statusTag(st) || (locked ? NOT_YET : spot ? '' : randomTag(c)))}${st !== 'have' && st !== 'missed' && cardUnsure(c) ? '<span class="warn" title="Unconfirmed source: see where to get it">⚠</span>' : ''}<div class="nm">${esc(nice(c.n))}</div>`;
+  el.innerHTML = `<div class="pic"><img src="${esc(c.a)}" loading="lazy" onerror="this.classList.add('broken')" alt=""></div>${locked ? LOCK : ''}${badge((!spot || st === 'missed') && statusTag(st) || (locked || spot ? '' : randomTag(c)))}${st !== 'have' && st !== 'missed' && cardUnsure(c) ? '<span class="warn" title="Unconfirmed source: see where to get it">⚠</span>' : ''}<div class="nm">${esc(nice(c.n))}</div>`;
   el.onclick = e => { e.stopPropagation(); selectCard(c); };
   return el;
 }
@@ -2607,6 +2620,7 @@ const isBlocked = (s, card) => needsOf(s, card).some(n => needMet(n) === false);
 const spotLocked = s => { const left = s.cards.filter(c => !hasCard(c)); return left.length ? left.every(c => isBlocked(s, c)) : isBlocked(s); };
 // a missing card is locked when every place that can still give it is (in a spot's own list: when that spot is)
 const cardLocked = (c, spot) => { if (hasCard(c.n)) return false; const src = spot ? [spot] : activeSources(c).filter(s => spotState(s) !== 'lost'); return src.length > 0 && src.every(s => !spotState(s) && isBlocked(s, c.n)); };
+const LOCK = `<span class="lk" title="Something else has to happen first">${ICO.lock}</span>`;  // on the picture's top left corner
 const NOT_YET = `<span class="tag notyet" title="Something else has to happen first">${ICO.lock} Not yet</span>`;
 // how close the save is to losing this place: { t, now }, or null when nothing is due or nothing is left to get here
 const spotWarn = s => s.missable && SAVE && !spotState(s) && !spotDone(s) && s.cards.some(c => !hasCard(c)) ? GwentSave.dueWarning(RULES[s.id], SAVE.facts || {}) : null;
@@ -2756,7 +2770,7 @@ render();
 if (!new URLSearchParams(location.search).has('m')) showGeralt(false); else setMoved(true);
 
 // ---- new release: notice it and reload, without disturbing anyone ----
-const VERSION = '5c483839b6', RELOAD = 'gwentReload';
+const VERSION = '586e199c79', RELOAD = 'gwentReload';
 const session = (k, v) => { try { return v === undefined ? JSON.parse(sessionStorage.getItem(k) || 'null') : v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
 // after such a reload everything stands where it was
 { const r = session(RELOAD);

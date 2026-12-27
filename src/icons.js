@@ -1,6 +1,6 @@
 // Inline SVG marker icons for the Gwent map. Plain browser script; needs Leaflet (L).
 (function () {
-  var MISSABLE = '#ffa63d', MISSED = '#ff5c53';  // same as --missable and --missed in template.html
+  var MISSABLE = '#ffa63d', MISSED = '#ff5c53', WAIT = '#cbbcff';  // same as --missable, --missed and --wait in template.html
 
   // One-time CSS: no default divIcon box, drop shadow, hover lift.
   var css = document.createElement('style');
@@ -20,6 +20,13 @@
       : 'M' + x + ' ' + (y - r * 0.6) + ' V' + y + ' H' + (x + r * 0.45);
     return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + (o.lost ? MISSED : MISSABLE) + '" stroke="#16130f" stroke-width="1.2"/>' +
       '<path d="' + line + '" fill="none" stroke="#16130f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>';
+  }
+
+  // Purple lock, top left: something else has to happen first.
+  function lock(o, x, y, r) {
+    if (!o.locked) return '';
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + r / 5.5 + ')"><circle r="5.5" fill="' + WAIT + '" stroke="#16130f" stroke-width="1.2"/>' +
+      '<path d="M-1.6 -.4 V-1.6 A1.6 1.6 0 0 1 1.6 -1.6 V-.4" fill="none" stroke="#16130f" stroke-width="1.1"/><rect x="-2.6" y="-.5" width="5.2" height="3.6" rx=".7" fill="#16130f"/></g>';
   }
 
   // Quiet warning triangle for sources we couldn't confirm.
@@ -80,7 +87,7 @@
           '<rect x="6" y="6" width="16" height="24" rx="1.5" fill="none" stroke="#e0b13a" stroke-width=".7" opacity=".6"/>' +
           '<path d="M8.5 21 L8.5 13.5 L11.5 16.5 L14 11.5 L16.5 16.5 L19.5 13.5 L19.5 21 Z" fill="#e0b13a"/>' +
           '<rect x="8.5" y="22.5" width="11" height="2" rx=".5" fill="#e0b13a"/></g>' +
-          corner(o, 23, 6, 5.5) +
+          corner(o, 23, 6, 5.5) + lock(o, 5, 6, 5.5) +
           (o.unsure ? warn(4, 30, 4.5) : '');
       }, opts, 35);
     },
@@ -95,7 +102,7 @@
         return '<g class="gw-body"><circle cx="13" cy="13" r="12" fill="#16130f" stroke="#5aa9e6" stroke-width="1.2" opacity=".85"/>' +
           (roleOf(o.name || '') === 'innkeep' ? '<g transform="translate(3 3)">' + GLYPH.innkeep('#8cc6f2') + '</g></g>' : coin(17) + coin(13) + coin(9) +
           '<ellipse cx="13" cy="9" rx="4" ry="1.3" fill="none" stroke="#e8f2fa" stroke-width=".8"/></g>') +
-          corner(o, 21, 5, 5) +
+          corner(o, 21, 5, 5) + lock(o, 5, 5, 5) +
           (o.unsure ? warn(4, 21, 4) : '');
       }, opts, 13);
     },
