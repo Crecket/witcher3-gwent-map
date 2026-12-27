@@ -301,7 +301,9 @@
   .here.night { --c:#8ec5ff; }
   .here i { position:absolute; inset:0; border-radius:50%; border:3px solid var(--c); background:color-mix(in srgb, var(--c) 22%, transparent); box-shadow:0 0 0 2px rgba(0,0,0,.65); }
   .here i + i { background:none; box-shadow:0 0 14px 5px color-mix(in srgb, var(--c) 80%, transparent); animation:here 1.5s ease-out infinite; }
-  .here.off i { border-style:dashed; } .here.off i + i { display:none; }
+  .here:not(.now) i + i { display:none; }  /* only the place where someone is now blinks */
+  .here.idle { opacity:.6 !important; }
+  .here.off i { border-style:dashed; }
   @keyframes here { 0% { transform:scale(.7); opacity:1; } 100% { transform:scale(2.4); opacity:0; } }
   .leaflet-tooltip.hereTip { background:#16130f; border:1px solid var(--gold); color:var(--text); font:600 13px/1.35 system-ui, sans-serif; padding:3px 8px; box-shadow:0 2px 8px rgba(0,0,0,.7); }
   .leaflet-tooltip.hereTip.night { border-color:#8ec5ff; }
@@ -1184,14 +1186,14 @@ const hour = h => String(h).padStart(2, '0') + ':00', hours = h => `${hour(h[0])
 const inHours = (h, t) => h[0] < h[1] ? t >= h[0] && t < h[1] : t >= h[0] || t < h[1];
 const clockText = t => { const m = Math.floor(t * 60); return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
 const playersOf = s => s.p || (s.player ? [s.player] : []);
-// the places to point at on the map: { c, label, night, off }
+// the places to point at on the map: { c, label, night, off, now }; now: there at the time of the save (null without one)
 function placesOf(s) {
   const out = [];
   for (const p of playersOf(s)) {
     if (leftNow(p)) continue;
     const a = awayOf(p), at = p.at || [{}];
-    if (a) out.push({ c: a.c, label: a.label }, { c: s.home, label: 'Usual place, later', off: true });
-    else for (const x of at) if (!out.some(o => !o.night && !x.h && o.c === (x.c || s.c))) out.push({ c: x.c || s.c, label: x.h ? `${x.h[0] > x.h[1] ? '☾' : '☀'} ${hours(x.h)}` : '', always: !x.h, night: !!x.h && x.h[0] > x.h[1] });
+    if (a) out.push({ c: a.c, label: a.label, now: true }, { c: s.home, label: 'Usual place, later', off: true, now: false });
+    else for (const x of at) if (!out.some(o => !o.night && !x.h && o.c === (x.c || s.c))) out.push({ c: x.c || s.c, label: x.h ? `${x.h[0] > x.h[1] ? '☾' : '☀'} ${hours(x.h)}` : '', always: !x.h, now: x.h && SAVE && SAVE.clock != null ? inHours(x.h, SAVE.clock) : null, night: !!x.h && x.h[0] > x.h[1] });
   }
   return out;
 }
@@ -1224,11 +1226,11 @@ function drawPulses() {
   const id = hoverId || openId, s = id && [...(GENERIC[curMap] || []), ...SPOTS.filter(x => x.m === curMap && x.player && x.player.at)].find(x => x.id === id);
   if (!s) return;
   let list = placesOf(s).filter(x => !x.always);  // someone who is always at the marker needs no ring
-  if (list.length > 1 && gap(list, map.getZoom()) < 22) list = [{ ...list[0], label: list.map(x => x.label).join('<br>') + (list[1].night ? ', close by' : '') }];  // too close together to tell apart at this zoom
+  if (list.length > 1 && gap(list, map.getZoom()) < 22) list = [{ ...list[0], now: null, label: list.map(x => x.label).join('<br>') + (list[1].night ? ', close by' : '') }];  // too close together to tell apart at this zoom
   const near = c => gap([s, { c }], map.getZoom()) < 22 ? s.c : c;  // that close to the icon: the ring goes around it
   const x = c => map.project(c, 0).x, west = list.length > 1 ? list.reduce((a, b) => x(a.c) <= x(b.c) ? a : b) : null;
   for (const p of list) {
-    const kind = (p.night ? ' night' : '') + (p.off ? ' off' : '');
+    const kind = (p.night ? ' night' : '') + (p.off ? ' off' : '') + (p.now === false ? ' idle' : p.now && list.length > 1 ? ' now' : '');  // someone with one place only gets a still ring
     L.marker(near(p.c), { icon: L.divIcon({ className: 'here' + kind, html: '<i></i><i></i>', iconSize: [38, 38] }), interactive: false, keyboard: false, zIndexOffset: -500 })
       .bindTooltip(p.label, { permanent: true, direction: p === west ? 'left' : 'right', offset: [p === west ? -24 : 24, 0], className: 'hereTip' + kind, opacity: 1 }).addTo(pulses);
   }
