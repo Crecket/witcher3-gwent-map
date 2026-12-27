@@ -59,7 +59,7 @@
     ]
    },
    {
-    "t": "Play on in the story until the Baron talks to you again. A quest has switched off the conversation for now",
+    "t": "Get further in the story. A quest keeps the Baron from talking to you for now",
     "off": [
      "baron_dd_stop"
     ]
@@ -206,7 +206,7 @@
   "missable": true,
   "needs": [
    {
-    "t": "Play on in the story until Olivier talks to you again. A quest has switched off the conversation for now",
+    "t": "Get further in the story. A quest keeps Olivier from talking to you for now",
     "off": [
      "olivier_dd_stop"
     ]
@@ -329,7 +329,7 @@
     ]
    },
    {
-    "t": "Play on in the story until Dijkstra talks to you again. A quest has switched off the conversation for now",
+    "t": "Get further in the story. A quest keeps Dijkstra from talking to you for now",
     "off": [
      "dijkstra_dd_stop"
     ]
@@ -399,7 +399,7 @@
     ]
    },
    {
-    "t": "Play on in the story until Zoltan talks to you again. A quest has switched off the conversation for now",
+    "t": "Get further in the story. A quest keeps Zoltan from talking to you for now",
     "off": [
      "zoltan_dd_stop"
     ]
@@ -429,7 +429,7 @@
     ]
    },
    {
-    "t": "Play on in the story until Roche talks to you again. A quest has switched off the conversation for now",
+    "t": "Get further in the story. A quest keeps Roche from talking to you for now",
     "off": [
      "roche_dd_stop"
     ]
@@ -474,7 +474,7 @@
     ]
    },
    {
-    "t": "Play on in the story until Lambert talks to you again. A quest has switched off the conversation for now",
+    "t": "Get further in the story. A quest keeps Lambert from talking to you for now",
     "off": [
      "lambert_dd_stop"
     ]
@@ -504,7 +504,7 @@
     ]
    },
    {
-    "t": "Play on in the story until Thaler talks to you again. A quest has switched off the conversation for now",
+    "t": "Get further in the story. A quest keeps Thaler from talking to you for now",
     "off": [
      "talar_dd_stop"
     ]
@@ -876,7 +876,7 @@
     ]
    },
    {
-    "t": "Play on in the story until Ermion talks to you again. A quest has switched off the conversation for now",
+    "t": "Get further in the story. A quest keeps Ermion from talking to you for now",
     "off": [
      "mousesack_dd_stop"
     ],
@@ -953,7 +953,7 @@
     ]
    },
    {
-    "t": "Play The King's Gambit until after the attack in the great hall. Crach doesn't talk to you right now, in a quest or because of a game bug after the feast",
+    "t": "Survive the attack at the feast in the quest King's Gambit. Until then Crach won't talk to you, often because of a game bug",
     "off": [
      "crach_dd_stop"
     ]
@@ -1006,7 +1006,7 @@
     ]
    },
    {
-    "t": "Play on in the story until Madman Lugos talks to you again. A quest has switched off the conversation for now",
+    "t": "Get further in the story. A quest keeps Madman Lugos from talking to you for now",
     "off": [
      "lugos_the_mad_dd_stop"
     ]
