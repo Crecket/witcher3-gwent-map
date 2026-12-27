@@ -59,7 +59,7 @@ for (const s of spots) {
     if (!srcStates.has(norm(c))) srcStates.set(norm(c), []);
     srcStates.get(norm(c)).push(st);
     const missTag = st === 'lost' ? ' (MISSED)' : st === 'moved' ? ` (MOVED: ${rules[s.id].note})` : s.missable ? ' (MISSABLE)' : '';
-    addWhere(norm(c), `${how}: ${s.t.replaceAll(' (buy)', '')}, ${s.place}${missTag}${!st && unmet(s, c).length ? ` (NOT YET, needs: ${unmet(s, c).join('; ')})` : ''}${s.unsure ? ` (UNCONFIRMED: ${s.unsure})` : ''}`);
+    addWhere(norm(c), `${how}: ${s.t.replaceAll(' (buy)', '')}, ${s.place}${missTag}${!st && unmet(s, c).length ? ` (${waits(s, c).length ? 'NOT YET, needs' : 'NOT NOW'}: ${unmet(s, c).join('; ')})` : ''}${s.unsure ? ` (UNCONFIRMED: ${s.unsure})` : ''}`);
   }
 }
 

@@ -387,14 +387,15 @@
   <p>Console saves can't be copied to a computer. Tick your cards by hand instead.</p>
   <h3>Tips</h3>
   <p>Paste a path into the file dialog's address bar to go straight there.</p>
-  <p>In Chrome or Edge, use "Choose your saves folder" once. Load save then takes your newest save, and the page looks for a newer one every 10 seconds. Click "Auto-load on" to stop that. New saves never move a map you have moved yourself: use "Go to Geralt" on the map.</p>
+  <p>In Chrome or Edge, use "Choose your saves folder" once. "Load save" then opens your newest save, and the page looks for a newer one every 10 seconds. Click "Auto-load on" to stop that.</p>
+  <p>Once you have moved the map, new saves leave it where it is. Click "Go to Geralt" on the map to jump to him.</p>
   <h3>Credits</h3>
   <p>Map tiles and markers: witcher3map.com, CC BY-NC-SA. Card pictures: The Witcher Wiki. An unofficial fan project, not affiliated with CD PROJEKT RED.</p>
 </dialog>
 <dialog id="bugDlg" class="dlg" aria-labelledby="bugH">
   <form method="dialog"><button class="close" aria-label="Close">×</button></form>
   <h2 id="bugH">Fix Collect 'Em All</h2>
-  <p>In game version 5.02 the quest waits for 122 cards, but only 119 exist. So it can't finish, and you don't get the Card Collector achievement.</p>
+  <p>In game version 5.02 the quest asks for 122 cards, but there are only 119. It can't finish, so you don't get the Card Collector achievement either.</p>
   <h3>On PC: fix your save</h3>
   <div id="fixBox"></div>
   <input type="file" id="fixFile" accept=".sav" hidden>
@@ -420,7 +421,7 @@
       <div><!-- the timer stays outside saveInfo: a live region would read out every second -->
         <span class="auto" id="auto" hidden><button id="autoBtn" aria-label="Load new saves automatically" aria-describedby="autoTip"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><circle class="left" cx="8" cy="8" r="6" pathLength="60"/></svg><span id="autoText"></span></button><span class="swtip" id="autoTip" role="tooltip"></span></span>
         <div id="saveInfo"></div><div class="sr" id="say" role="status"></div>
-        <button type="button" id="newVer" hidden>New version of this page: refresh</button>
+        <button type="button" id="newVer" hidden>This page has an update. Click to refresh</button>
       </div>
       <nav class="tabs" id="views" aria-label="Region"></nav>
       <div class="opts">
@@ -476,10 +477,10 @@ const MAPS = {
 };
 const OFFMAP = {
   w: '',
-  v: '<b>Grey markers:</b> one random card the first time you win. Beat about 80% of them to get every random card.',
-  s: '<b>Grey markers:</b> one random card the first time you win.',
-  t: 'Nothing here is needed for Collect \'Em All.',
-  cards: 'Click a card to see where to get it or to tick it. Orange can still be missed. Red is missed.',
+  v: '<b>Grey markers</b> are ordinary players. Each gives one random card the first time you win. Beat about 80% of them to get every random card.',
+  s: '<b>Grey markers</b> are ordinary players. Each gives one random card the first time you win.',
+  t: 'You don\'t need any of these cards for Collect \'Em All.',
+  cards: 'Click a card to see where to get it, or to tick it off. You can still miss the orange cards. The red ones are already missed.',
 };
 const FACTION_ORDER = ['Leader','Neutral','Northern Realms','Nilfgaard',"Scoia'tael",'Monsters','Skellige'];
 const $ = id => document.getElementById(id);
@@ -735,7 +736,7 @@ function drawAuto() {
   b.className = st; b.setAttribute('aria-pressed', autoOn);
   b.style.setProperty('--left', st === 'on' || st === 'error' ? left : 0);
   $('autoText').textContent = st === 'off' ? 'Auto-load off' : st === 'wait' ? 'Resume auto-load' : Date.now() - updatedAt < 5000 ? 'Updated' : st === 'error' ? 'Retrying' : 'Auto-load on';
-  const tip = { on: 'Looks for a new save every 10 seconds. Click to turn it off.', off: 'Click to load new saves by themselves.',
+  const tip = { on: 'Looks for a new save every 10 seconds. Click to turn it off.', off: 'Click to load new saves automatically.',
     wait: 'Your browser needs your OK to read the saves folder again. Click to allow it.', error: "Can't read the saves folder right now. Trying again every 10 seconds. Click to turn it off." }[st];
   if ($('autoTip').textContent !== tip) $('autoTip').textContent = tip;
 }
@@ -753,7 +754,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) chec
 function dueHtml() {
   const risk = lossCards('missable').filter(c => !activeSources(c).some(keepsCard));
   const due = SPOTS.filter(s => spotWarn(s) && risk.some(c => activeSources(c).includes(s))).sort((a, b) => !!spotWarn(b).now - !!spotWarn(a).now);
-  return due.slice(0, 2).map(s => warnHtml(s).replace('<b>', `<b>${esc(title(s))}. `)).join('') + (due.length > 2 ? `<div class="savefile"><a href="#" data-act="missable">${due.length - 2} more with a deadline close by</a></div>` : '');
+  return due.slice(0, 2).map(s => warnHtml(s).replace('<b>', `<b>${esc(title(s))}. `)).join('') + (due.length > 2 ? `<div class="savefile"><a href="#" data-act="missable">${due.length - 2} more to get soon</a></div>` : '');
 }
 function saveInfo() {
   const showDlc = $('optDlc').checked;
@@ -768,7 +769,7 @@ function saveInfo() {
   const news = offer ? `<div class="newer">There is a newer save (${esc(offer.s.date)}), but it has ${offer.lost} fewer of your cards. Is it another playthrough? <a href="#" data-act="newer">Load it</a> · <a href="#" data-act="later">Not now</a></div>`
     : fresh.length ? `<div class="fresh">${fresh.length} new card${fresh.length > 1 ? 's' : ''}: ${esc(fresh.slice(0, 5).map(nice).join(', '))}${fresh.length > 5 ? ` and ${fresh.length - 5} more` : ''}</div>` : '';
   const p = playerPos();
-  const geralt = p && p.manual ? `<div class="savefile">Geralt placed by you${savePos() ? ' · <a href="#" data-act="geralt">back to the save position</a>' : ' · <a href="#" data-act="geralt">remove</a>'}</div>`
+  const geralt = p && p.manual ? `<div class="savefile">Geralt placed by you${savePos() ? ' · <a href="#" data-act="geralt">back to where you saved</a>' : ' · <a href="#" data-act="geralt">remove</a>'}</div>`
     : '';
   $('clearBtn').disabled = !(SAVE || manualPos || Object.keys(done).length || Object.keys(ticks).length);
   $('saveInfo').innerHTML = `<div class="prog"><span class="num">${got}</span><span class="of">of ${list.length} cards${showDlc ? '' : ' (base game)'}</span></div><div class="bar"><div style="width:${100*got/list.length}%"></div>${lost ? `<div class="lost" style="width:${100*lost/list.length}%"></div>` : ''}</div>`
@@ -793,14 +794,14 @@ let saveFile = null;  // the loaded save as a file; gone after a reload, then th
 async function drawFix(file = saveFile) {
   const box = $('fixBox'), pick = '<button class="btn" id="fixPick">Choose your latest save</button>';
   const say = html => { box.innerHTML = html; if ($('fixPick')) $('fixPick').onclick = pickFix; };
-  if (!file) return say('<p>We make a repaired copy. Your own save stays as it is and is never uploaded.</p>' + pick);
+  if (!file) return say('<p>This makes a fixed copy of your save. Your own save doesn\'t change, and nothing is uploaded.</p>' + pick);
   say('<p>Reading ' + esc(file.name) + '…</p>');
   try {
     const buf = await file.arrayBuffer(), info = SaveFix.inspect(buf), owned = GwentSave.readCollection(info.body);
     const need = CARDS.filter(c => c.q), got = need.filter(c => c.i.some(i => owned[i])).length, all = got === need.length, f = 'gwint_all_cards_collected';
     const from = `<p>From <b>${esc(file.name)}</b>, with ${got} of ${need.length} cards.</p>`;
     if (GwentSave.readFacts(info.body, [f])[f]) return say(from + '<p>The quest is already finished in this save.</p>' + pick);
-    if (!all && info.mod) return say(from + '<p>You use Brothers In Arms, which already fixes this. Just keep collecting.</p>' + pick);
+    if (!all && info.mod) return say(from + '<p>You use the mod Brothers In Arms, which already fixes this. Just keep collecting.</p>' + pick);
     if (!all && !info.need) return say(from + '<p>This save is already fixed. The quest finishes when you get your last card.</p>' + pick);
     if (info.items.length < info.need || (info.need && !info.leader)) return say(from + `<p>We can't fix this save. It needs ${info.need} stacks of crafting items like feathers, twine or iron ore to swap. Collect some, save again and choose that save.</p>` + pick);
     // one choice: a set of as many stacks as the fix needs, the cheapest first
@@ -809,7 +810,7 @@ async function drawFix(file = saveFile) {
     say(from + (info.need ? `<p><b>What the fix does:</b> the quest is ${info.need} cards short, so we add ${info.need} spare copies of a leader card you own. You won't see them in your deck.</p>
       <p><b>What it costs:</b> we can only safely replace items in a save, not add new ones. So the copies take the place of ${info.need} stacks of cheap crafting items, and you lose those.</p>
       <label>Stacks to give up<select id="fixSet">${sets.map((s, i) => `<option value="${i}">${esc(what(s))}</option>`).join('')}</select></label>` : '')
-      + (all ? '<p>You have every card, so the quest finishes when you pick up any item.</p>' : '<p>The quest then finishes when you get your last card, so you can do this now.</p>')
+      + (all ? '<p>You have every card, so the quest finishes when you pick up any item.</p>' : '<p>You can do this now. The quest then finishes when you get your last card.</p>')
       + '<button class="btn load" id="fixGo">Download fixed save</button><div id="fixErr" role="alert"></div>');
     $('fixGo').onclick = () => {
       try {
@@ -1209,8 +1210,8 @@ function drawMarkers() {
   if ($('optGeneric').checked) for (const g of (GENERIC[curMap] || [])) {
     const p = g.p || [], beaten = allBeaten(g), name = g.t;
     if (hideDone && beaten) continue;
-    const mk = marker(g.c, 'player', null, beaten).bindPopup(() => `<h2>${esc(name)}</h2>${p.length ? '<div class="pp">Gwent player</div>' : ''}<div class="pn">One random card the first time you win.</div>` + p.map(x => (p.length > 1 && x.at ? `<div class="pn">${esc(x.n)}</div>` : '') + whenHtml(x)).join('')
-      + needsList(p.map(x => beatenRow(x, p.length > 1 ? x.n + ': ' : ''))) + p.map(sharedNote).join('') + p.filter(x => x.note).map(x => `<div class="pn">${esc(x.note)}</div>`).join('') + p.map(leavesHtml).join('') + p.map(playerUnsure).join('') + (p.length || !SAVE ? '' : '<div class="pn">Your save doesn\'t show if you have beaten this player.</div>'))
+    const mk = marker(g.c, 'player', null, beaten).bindPopup(() => `<h2>${esc(name)}</h2>${p.length ? '<div class="pp">Gwent player</div>' : ''}<div class="pn">Gives one random card the first time you win.</div>` + p.map(x => (p.length > 1 && x.at ? `<div class="pn">${esc(x.n)}</div>` : '') + whenHtml(x)).join('')
+      + needsList(p.map(x => beatenRow(x, p.length > 1 ? x.n + ': ' : ''))) + p.map(sharedNote).join('') + p.filter(x => x.note).map(x => `<div class="pn">${esc(x.note)}</div>`).join('') + p.map(leavesHtml).join('') + p.map(playerUnsure).join('') + (p.length || !SAVE ? '' : '<div class="pn">Your save doesn\'t show whether you have beaten this player.</div>'))
       .addTo(layer);
     hoverable(mk, g.id); mk.spotId = g.id; mk.getElement().setAttribute('aria-label', name + (beaten ? ', beaten' : ''));
   }
@@ -1369,7 +1370,8 @@ const needsFor = (s, card) => (s.needs || []).filter(n => n.region ? needMet(n) 
 const needText = (n, card) => card && n.for ? n.t.replace(/^.*?: /, '') : n.t;
 const needsList = rows => rows.length ? `<ul class="needs">${rows.join('')}</ul>` : '';
 // what still has to happen before a card can be had, in a box of its own
-const waitBox = (texts, head = 'Locked until you…') => texts.length ? `<div class="wait"><div class="wh">${ICO.lock}${head}</div><ul class="needs">${texts.map(x => `<li class="need">${linkify(x)}</li>`).join('')}</ul></div>` : '';
+const OFF = new Set(SPOTS.flatMap(s => (s.needs || []).filter(n => n.off).map(n => n.t)));  // not a step to do first, so these get a heading of their own
+const waitBox = (texts, head = texts.every(t => OFF.has(t)) ? 'Can\'t play right now' : 'Locked until you…') => texts.length ? `<div class="wait"><div class="wh">${ICO.lock}${head}</div><ul class="needs">${texts.map(x => `<li class="need">${linkify(x)}</li>`).join('')}</ul></div>` : '';
 const needRow = (text, m) => `<li class="need ${m === true ? 'ok' : m === false ? 'no' : 'unk'}" title="${m === null ? 'Load your save to check this' : m ? 'Done' : 'Not done yet'}">${m === true ? '✔' : m === false ? '✗' : '○'} ${esc(text)}</li>`;
 // ordinary players: the save remembers the first win against each of them
 const beatenRow = (p, who = '') => { const m = needMet(p); return needRow(who + (m === true ? (p.shared ? 'no card left here' : 'beaten, card won') : m === false ? (leftNow(p) ? 'gone, never beaten' : 'not beaten yet') : 'load your save to see if you have beaten them').replace(/^./, c => who ? c : c.toUpperCase()), m); };
@@ -1394,7 +1396,7 @@ function beatenCount(m) {
 function needsHtml(s, card) {
   if (card ? hasCard(card) : ownsAll(s) || spotDone(s)) return '';
   const open = needsOf(s, card).filter(n => needMet(n) !== true);
-  return waitBox(open.map(n => needText(n, card)), open.some(n => needMet(n) === false) ? 'Locked until you…' : 'First you need to…');
+  return waitBox(open.map(n => needText(n, card)), open.some(n => needMet(n) === false) ? undefined : 'First you need to…');
 }
 // what still blocks a spot, or one card of it
 const blockers = (s, card) => needsOf(s, card).filter(n => needMet(n) === false).map(n => needText(n, card));
@@ -1416,7 +1418,7 @@ const cardLocked = (c, spot) => { if (hasCard(c.n)) return false; const src = sp
 const NOT_YET = `<span class="tag notyet" title="Something else has to happen first">${ICO.lock} Not yet</span>`;
 // how close the save is to losing this place: { t, now }, or null when nothing is due or nothing is left to get here
 const spotWarn = s => s.missable && SAVE && !spotState(s) && !spotDone(s) && s.cards.some(c => !hasCard(c)) ? GwentSave.dueWarning(RULES[s.id], SAVE.facts || {}) : null;
-const warnHtml = s => { const w = spotWarn(s); return w ? `<div class="due${w.now ? ' now' : ''}">${ICO.missable}<span><b>${w.now ? 'Do this now' : 'Coming up'}:</b> ${esc(w.t)}</span></div>` : ''; };
+const warnHtml = s => { const w = spotWarn(s); return w ? `<div class="due${w.now ? ' now' : ''}">${ICO.missable}<span><b>${w.now ? 'Do this now' : 'Do this soon'}:</b> ${esc(w.t)}</span></div>` : ''; };
 const spotNote = s => spotState(s) === 'moved' ? RULES[s.id].note : spotState(s) === 'lost' && !spotDone(s) ? RULES[s.id].gone : (s.note || '');
 
 function cardSources(c) {
@@ -1488,13 +1490,13 @@ function lossTabs() {
 function drawLoss() {
   lossTabs();
   const cards = lossCards(lossTab), body = $('lossBody');
-  if (!cards.length) body.innerHTML = `<div class="lempty">${ICO.ok}<b>${lossTab === 'missed' ? 'Nothing missed' : 'Nothing left to miss'}</b>${lossTab === 'missed' && !SAVE ? 'Load your save to check your own game.' : lossTab === 'missed' ? 'Every card you still need can be found.' : 'None of the cards you still need can run out.'}</div>`;
+  if (!cards.length) body.innerHTML = `<div class="lempty">${ICO.ok}<b>${lossTab === 'missed' ? 'Nothing missed' : 'Nothing left to miss'}</b>${lossTab === 'missed' && !SAVE ? 'Load your save to check your own game.' : lossTab === 'missed' ? 'You can still get every card you need.' : 'You can get the cards you still need at any time.'}</div>`;
   else if (lossTab === 'missed') body.innerHTML = '<p class="lintro">You can\'t get these any more in this playthrough.</p>' + lossBlocks('missed', cards) + '<p class="lnote">To get one back, load an older save.</p>';
   else {
     const safe = cards.filter(c => activeSources(c).some(keepsCard)), risk = cards.filter(c => !safe.includes(c));
     body.innerHTML = ''
-      + (risk.length ? '<h3 class="lgrp">Get these in time</h3><p>If you miss these, they are gone.</p>' + lossBlocks('missable', risk) : '')
-      + (safe.length ? '<h3 class="lgrp">Easier to get now</h3><p>You can still find these later in another place.</p>' + lossBlocks('missable', safe) : '');
+      + (risk.length ? '<h3 class="lgrp">Get these in time</h3><p>If you miss these, you can\'t get them later.</p>' + lossBlocks('missable', risk) : '')
+      + (safe.length ? '<h3 class="lgrp">Easier to get now</h3><p>If you miss these, you can still get them somewhere else.</p>' + lossBlocks('missable', safe) : '');
   }
   body.scrollTop = 0;
 }

@@ -32,7 +32,7 @@
    "Catapult",
    "Decoy"
   ],
-  "note": "Only here during the prologue. Bram, the merchant in White Orchard village, stays and sells the same cards except Decoy. No other shop sells Lord Commander of the North.",
+  "note": "Only here during the prologue. Bram, the merchant in the village, stays and sells the same cards except Decoy. Only these two sell Lord Commander of the North.",
   "missable": true
  },
  {
@@ -48,18 +48,18 @@
   "cards": [
    "Sigismund Dijkstra"
   ],
-  "note": "Starts Gwent: Velen Players. He leaves Crow's Perch after Family Matters, so play him before that. Once Return to Crookback Bog ends, the card is in his office. Starting The Isle of Mists ends that quest too.",
-  "unsure": "We don't know if he still plays gwent while he waits in Downwarren.",
+  "note": "Starts Gwent: Velen Players. Play him before you finish Family Matters, because he leaves Crow's Perch after it. If you miss him, his card is in his office once Return to Crookback Bog is over. Starting The Isle of Mists also ends that quest.",
+  "unsure": "After Family Matters he waits in Downwarren. We don't know if he plays there.",
   "missable": true,
   "needs": [
    {
-    "t": "Start Gwent: Velen Players (notice in Crow's Perch or Midcopse, or talk to the Baron)",
+    "t": "Start Gwent: Velen Players. Talk to the Baron, or read the notice in Crow's Perch or Midcopse",
     "facts": [
      "cg_baron_discovered"
     ]
    },
    {
-    "t": "Get further in the story. A quest keeps the Baron from talking to you for now",
+    "t": "The Baron won't play during parts of these quests: Family Matters and Return to Crookback Bog. Carry on with the one you have started, then try again.",
     "off": [
      "baron_dd_stop"
     ]
@@ -106,7 +106,7 @@
   "note": "Part of Gwent: Velen Players.",
   "needs": [
    {
-    "t": "Beat the Bloody Baron at gwent in Crow's Perch (or find his notes)",
+    "t": "Beat the Bloody Baron at gwent in Crow's Perch, or find his notes",
     "cards": [
      "Sigismund Dijkstra"
     ]
@@ -127,10 +127,10 @@
    "Crone: Weavess",
    "Eredin: Destroyer of Worlds"
   ],
-  "note": "Part of Gwent: Velen Players. Destroyer of Worlds comes once you have beaten him, the Boatwright and Haddy.",
+  "note": "Part of Gwent: Velen Players. You get Destroyer of Worlds once you have beaten him, the Boatwright and Haddy.",
   "needs": [
    {
-    "t": "Beat the Bloody Baron at gwent in Crow's Perch (or find his notes)",
+    "t": "Beat the Bloody Baron at gwent in Crow's Perch, or find his notes",
     "cards": [
      "Sigismund Dijkstra"
     ]
@@ -177,7 +177,7 @@
   "note": "Part of Gwent: Playing Innkeeps. Win Yennefer and buy the rest.",
   "needs": [
    {
-    "t": "Hear about Stjepan (notice in Whitebridge) or meet him at The Alchemy in Oxenfurt",
+    "t": "Meet Stjepan at The Alchemy in Oxenfurt, or read the notice in Whitebridge",
     "facts": [
      "cg_stjepan_discovered",
      "q001_talked_about_stjepan"
@@ -202,11 +202,11 @@
    "(buy) Havekar Smuggler",
    "(buy) Havekar Healer"
   ],
-  "note": "Part of Gwent: Playing Innkeeps. Win Tibor Eggebracht and buy the rest. Olivier dies in Now or Never if you help the two mages. Tibor is then in a small box in the room next to the bar, and other shops sell the rest.",
+  "note": "Part of Gwent: Playing Innkeeps. Win Tibor Eggebracht and buy the rest. Olivier dies in Now or Never if you help the two mages. His Tibor card is then in a small box in the room next to the bar, and other shops sell the rest.",
   "missable": true,
   "needs": [
    {
-    "t": "Get further in the story. A quest keeps Olivier from talking to you for now",
+    "t": "Olivier won't play during part of the quest Now or Never. Carry on with that quest, then try again.",
     "off": [
      "olivier_dd_stop"
     ]
@@ -227,10 +227,10 @@
    "Vesemir",
    "Francesca Findabair: The Beautiful"
   ],
-  "note": "Starts Gwent: Big City Players. Win Vesemir. Finishing the quest gives The Beautiful. If Dijkstra can no longer be played, you get The Beautiful and his card after you beat Marquise Serenity.",
+  "note": "Starts Gwent: Big City Players. Beat him for Vesemir. You get The Beautiful for finishing the quest. If it's too late to play Dijkstra, beat Marquise Serenity: you then get The Beautiful and Dijkstra's card.",
   "needs": [
    {
-    "t": "Start Gwent: Big City Players (notice in the Harbor district, or talk to Vimme Vivaldi)",
+    "t": "Start Gwent: Big City Players. Talk to Vimme Vivaldi, or read the notice in the Harbor district",
     "facts": [
      "cg_vimme_vivaldi_discovered"
     ]
@@ -280,12 +280,12 @@
    "Francesca Findabair: Queen of Dol Blathanna",
    "Eredin: Bringer of Death"
   ],
-  "note": "Starts from a notice in Novigrad. Entry costs 1000 crowns. Each win gives one leader: Bernard Tulle (The Steel-Forged), Sasha (The Relentless), Finneas (Queen of Dol Blathanna), Count Tybalt (Bringer of Death). Lose once and you are out, so save first. Don't leave the Passiflora during the tournament, and don't play it while Blindingly Obvious is active. Update to patch 5.02 first: before that, Tybalt's card could be missing.",
-  "unsure": "Guides warn that meeting Triss outside the Passiflora in Blindingly Obvious can fail this quest. We found no player who saw it happen.",
+  "note": "Starts from a notice in Novigrad. Entry costs 1000 crowns. You win one leader per game: Bernard Tulle (The Steel-Forged), Sasha (The Relentless), Finneas (Queen of Dol Blathanna) and Count Tybalt (Bringer of Death). If you lose once, you are out, so save first. Stay in the Passiflora until the tournament is over, and don't play it while Blindingly Obvious is active. Update the game to 5.02 first: before that, Tybalt's card could be missing.",
+  "unsure": "Some guides say the quest can fail if you meet Triss outside the Passiflora in Blindingly Obvious. We haven't found a player who had this.",
   "missable": true,
   "needs": [
    {
-    "t": "See the burning scene in Pyres of Novigrad. The High Stakes notice appears after it",
+    "t": "See the burning scene in Pyres of Novigrad. After that, the High Stakes notice goes up",
     "facts": [
      "q301_burn_doppler",
      "cg_notice_sq306_maverick_discovered",
@@ -303,11 +303,11 @@
   ],
   "kind": "quest",
   "t": "Sigismund Dijkstra",
-  "place": "Sigismund's Bathhouse, Gildorf (position approximate)",
+  "place": "Sigismund's Bathhouse, Gildorf (approximate)",
   "cards": [
    "Esterad Thyssen"
   ],
-  "note": "Part of Gwent: Big City Players. Play him before Final Preparations. If you miss him, the game gives you his card once you have beaten Marquise Serenity.",
+  "note": "Part of Gwent: Big City Players. Play him before Final Preparations. If you miss him, you still get his card for beating Marquise Serenity.",
   "missable": true,
   "needs": [
    {
@@ -323,13 +323,13 @@
     ]
    },
    {
-    "t": "Meet Sigismund Dijkstra at his bathhouse in Novigrad, in the main story",
+    "t": "Meet Sigismund Dijkstra at his bathhouse in Novigrad. This is part of the main story",
     "facts": [
      "dijkstra_met"
     ]
    },
    {
-    "t": "Get further in the story. A quest keeps Dijkstra from talking to you for now",
+    "t": "Dijkstra won't play during parts of these quests: Get Junior, Count Reuven's Treasure, A Matter of Life and Death, Now or Never, A Deadly Plot, Blindingly Obvious and Reason of State. Carry on with the one you have started, then try again.",
     "off": [
      "dijkstra_dd_stop"
     ]
@@ -375,11 +375,11 @@
    "John Natalis",
    "Fringilla Vigo"
   ],
-  "note": "Eithné: beat Zoltan in Gwent: Old Pals. The other three: do A Dangerous Game, which he offers here, and take the cards instead of the crowns. If you took the crowns or skipped it, the Prison Warden in The Great Escape drops all three.",
+  "note": "For Eithné, beat Zoltan in Gwent: Old Pals. For the other three, do A Dangerous Game, which he offers here, and take the cards instead of the crowns. If you took the crowns or skipped the quest, the Prison Warden in The Great Escape drops all three.",
   "missable": false,
   "needs": [
    {
-    "t": "Eithné: Finish Broken Flowers",
+    "t": "Eithné: Finish the main quest Broken Flowers in Novigrad",
     "for": [
      "Eithné"
     ],
@@ -388,7 +388,7 @@
     ]
    },
    {
-    "t": "Isengrim, John Natalis and Fringilla Vigo: Finish A Poet Under Pressure",
+    "t": "Isengrim, John Natalis and Fringilla Vigo: Finish the main quest A Poet Under Pressure in Novigrad",
     "for": [
      "Isengrim Faoiltiarna",
      "John Natalis",
@@ -399,7 +399,7 @@
     ]
    },
    {
-    "t": "Get further in the story. A quest keeps Zoltan from talking to you for now",
+    "t": "Zoltan won't play during parts of these quests: Broken Flowers, The Play's the Thing, A Dangerous Game, The Battle of Kaer Morhen and The Great Escape. Carry on with the one you have started, then try again.",
     "off": [
      "zoltan_dd_stop"
     ]
@@ -419,7 +419,7 @@
   "cards": [
    "Saesenthessis"
   ],
-  "note": "Part of Gwent: Old Pals. He is away during parts of An Eye for an Eye and A Deadly Plot, and returns when you continue them. If he dies in Reason of State, the card is with his notes at this hideout.",
+  "note": "Part of Gwent: Old Pals. He is away for parts of An Eye for an Eye and A Deadly Plot, and comes back when you continue them. If he dies in Reason of State, the card is with his notes at this hideout.",
   "missable": true,
   "needs": [
    {
@@ -429,7 +429,7 @@
     ]
    },
    {
-    "t": "Get further in the story. A quest keeps Roche from talking to you for now",
+    "t": "Roche won't play during parts of these quests: Get Junior, An Eye for an Eye, A Deadly Plot, The Battle of Kaer Morhen and Reason of State. Carry on with the one you have started, then try again.",
     "off": [
      "roche_dd_stop"
     ]
@@ -445,21 +445,21 @@
   ],
   "kind": "quest",
   "t": "Lambert",
-  "place": "Seven Cats Inn, then The Nowhere Inn (only during Following the Thread), or Kaer Morhen later",
+  "place": "Seven Cats Inn or The Nowhere Inn, later Kaer Morhen",
   "cards": [
    "Triss Merigold"
   ],
-  "note": "Part of Gwent: Old Pals. During Following the Thread he is at the Seven Cats Inn until the Vienne scene, then at The Nowhere Inn until you fetch Uma in Ugly Baby. After that, play him at Kaer Morhen. If he can no longer be played, the card is in a small chest by the beds in the main hall there.",
+  "note": "Part of Gwent: Old Pals. In Following the Thread he is at the Seven Cats Inn until the Vienne scene, then at The Nowhere Inn until you fetch Uma in Ugly Baby. After that he is at Kaer Morhen. If it's too late to play him, the card is in a small chest by the beds in the main hall there.",
   "missable": true,
   "needs": [
    {
-    "t": "Beat Vernon Roche at gwent (Gwent: Old Pals), and Thaler too if you finished A Deadly Plot",
+    "t": "Beat Vernon Roche at gwent. If you finished A Deadly Plot, beat Thaler too",
     "facts": [
      "cg300_lambert_unlocked"
     ]
    },
    {
-    "t": "Start Following the Thread (take 'Contract: Monster in the Bits' from the Hierarch Square notice board), or reach Kaer Morhen in Ugly Baby",
+    "t": "Start Following the Thread with the notice 'Contract: Monster in the Bits' on Hierarch Square, or reach Kaer Morhen in Ugly Baby",
     "facts": [
      "sq106_ekimma_contract_taken",
      "sq106_met_lambert",
@@ -474,7 +474,7 @@
     ]
    },
    {
-    "t": "Get further in the story. A quest keeps Lambert from talking to you for now",
+    "t": "Lambert won't play during parts of these quests: Following the Thread, Ugly Baby and The Battle of Kaer Morhen. Carry on with the one you have started, then try again.",
     "off": [
      "lambert_dd_stop"
     ]
@@ -494,17 +494,17 @@
   "cards": [
    "Geralt of Rivia"
   ],
-  "note": "Only plays after A Deadly Plot. That quest fails if you sail to the Isle of Mists before finishing it. If Thaler dies in Reason of State, the card is in a locker at the Seven Cats Inn. Gwent: Old Pals then never ticks off, but the card is fine.",
+  "note": "Plays once you have finished A Deadly Plot. That quest fails if you sail to the Isle of Mists first. If Thaler dies in Reason of State, the card is in a locker at the Seven Cats Inn. A game bug then keeps Gwent: Old Pals from finishing, but you don't lose the card.",
   "missable": true,
   "needs": [
    {
-    "t": "Finish A Deadly Plot",
+    "t": "Finish A Deadly Plot. It opens after Now or Never. To start it, talk to Marquise Serenity at the Passiflora in Novigrad",
     "facts": [
      "sq315_fdb_quest_complete"
     ]
    },
    {
-    "t": "Get further in the story. A quest keeps Thaler from talking to you for now",
+    "t": "Thaler won't play during part of the quest Reason of State. Carry on with that quest, then try again.",
     "off": [
      "talar_dd_stop"
     ]
@@ -526,12 +526,12 @@
    "Vampire: Bruxa",
    "Dandelion"
   ],
-  "note": "Part of A Matter of Life and Death. Three games in a row: Nilfgaard (Milva), Scoia'tael (Bruxa) and Monsters (Dandelion). You can retry a lost game. Leave the estate and the cards are gone. The quest also fails if you start The Isle of Mists first. Blood and Wine has a second Bruxa.",
+  "note": "Part of A Matter of Life and Death. You play three games in a row, against Nilfgaard (Milva), Scoia'tael (Bruxa) and Monsters (Dandelion). If you lose, you can try again. Win all three before you leave the estate, because you can't come back for them. The quest also fails if you start The Isle of Mists first. You can also get Bruxa in Blood and Wine.",
   "missable": true,
-  "unsure": "Guides say you can't return to the card master once you go back to Triss. Play all three games before you sit on the bench with her.",
+  "unsure": "Some guides say you can't go back to the card game after you sit down on the bench with Triss. Win all three games first.",
   "needs": [
    {
-    "t": "Finish Count Reuven's Treasure, then talk to Triss Merigold",
+    "t": "Finish the main quest Count Reuven's Treasure, then talk to Triss Merigold at her home in Novigrad",
     "facts": [
      "q303_completed",
      "sq301_started"
@@ -663,7 +663,7 @@
    "Black Infantry Archer",
    "Crinfrid Reavers Dragon Hunter"
   ],
-  "note": "Deserters hold this trader in a cage southeast of Boatmakers' Hut. Open the cage and he moves to Claywich. The rescue can bug: save before you go to the camp, and keep that save until he trades with you. If he is missing or won't talk, meditate until daylight or fast travel away and back. Toussaint innkeeps also sell Sweers and Puttkammer.",
+  "note": "Deserters hold this trader in a cage southeast of Boatmakers' Hut. Open the cage and he moves to Claywich. This can go wrong, so save before you go to the camp and keep that save until he trades with you. If he is missing or won't talk, meditate until daylight, or fast travel away and back. Toussaint innkeeps also sell Sweers and Puttkammer.",
   "missable": true,
   "needs": [
    {
@@ -706,7 +706,7 @@
   "cards": [
    "Zoltan Chivay"
   ],
-  "note": "Only if you left White Orchard without beating Aldert Geert. The card is in a container under his body."
+  "note": "Only here if you left White Orchard without beating Aldert Geert. The card is in a container under his body."
  },
  {
   "id": "v-hilbert",
@@ -746,7 +746,7 @@
   "cards": [
    "Olgierd von Everec"
   ],
-  "note": "If you finish Hearts of Stone without this card, it appears here.",
+  "note": "If you finish Hearts of Stone without winning this card, you can find it here.",
   "dlc": "Hearts of Stone",
   "needs": [
    {
@@ -773,7 +773,7 @@
    "Toad"
   ],
   "dlc": "Hearts of Stone",
-  "note": "Plays between the main quests of Hearts of Stone. If you finish the story without this card, it lies on a table in The Alchemy.",
+  "note": "Play him between the main quests of Hearts of Stone. If you finish the story without this card, it is on a table in The Alchemy.",
   "needs": [
    {
     "t": "Finish Evil's Soft First Touches",
@@ -815,8 +815,8 @@
    "Cow"
   ],
   "dlc": "Hearts of Stone",
-  "note": "On a box on the upper floor of the big barn, by the western ladder. The main gate of the yard is shut at first. It opens for the wedding in Dead Man's Party, and when you race the Ofieri merchant in Races: Swift as the Western Winds.",
-  "unsure": "We only know about the race from the game files. The small gate on the east side may also open by hand. Neither was tried in the game."
+  "note": "On a box on the upper floor of the big barn, by the western ladder. The main gate of the yard is closed at first. It opens for the wedding in Dead Man's Party, and when you race the Ofieri merchant in Races: Swift as the Western Winds.",
+  "unsure": "Nobody has tried the race yet. We only found it in the game files. There is also a small gate on the east side that may open."
  },
  {
   "id": "v-circus",
@@ -861,22 +861,22 @@
    "Leshen",
    "Emhyr var Emreis: The White Flame"
   ],
-  "note": "Part of Gwent: Skellige Style. The game shows no marker for him until he can be played. Later main quests take him elsewhere for a while. Win Leshen. Finishing the quest gives The White Flame: beat Sjusta and Madman Lugos, or get their cards.",
+  "note": "Part of Gwent: Skellige Style. Beat him for Leshen. The game shows no marker for him until he can play, and some main quests take him elsewhere for a while. You get The White Flame for finishing the quest. For that, beat Sjusta and Madman Lugos, or get their cards another way.",
   "needs": [
    {
-    "t": "Start Gwent: Skellige Style (notice in Kaer Trolde Harbor, or talk to Ermion)",
+    "t": "Start Gwent: Skellige Style. Talk to Ermion, or read the notice in Kaer Trolde Harbor",
     "facts": [
      "cg_mousesack_discovered"
     ]
    },
    {
-    "t": "Finish Echoes of the Past in the main story",
+    "t": "Finish Echoes of the Past, a main quest",
     "facts": [
      "q203_cataclysm_complete"
     ]
    },
    {
-    "t": "Get further in the story. A quest keeps Ermion from talking to you for now",
+    "t": "Ermion won't play during parts of these quests: Echoes of the Past, Coronation, The Battle of Kaer Morhen and The Sunstone. Carry on with the one you have started, then try again.",
     "off": [
      "mousesack_dd_stop"
     ],
@@ -899,7 +899,7 @@
   "cards": [
    "Iorveth"
   ],
-  "note": "The reward for Shock Therapy. Ermion sends you to this druid."
+  "note": "The card is the reward for the quest Shock Therapy. Ermion sends you to this druid."
  },
  {
   "id": "s-gremist",
@@ -923,7 +923,7 @@
     ]
    },
    {
-    "t": "Finish Practicum in Advanced Alchemy, the quest Gremist gives you at his hut just north of Gedyneith",
+    "t": "Finish Practicum in Advanced Alchemy. Gremist gives you this quest, just north of Gedyneith",
     "facts": [
      "gremista_dd_start"
     ]
@@ -943,7 +943,7 @@
   "cards": [
    "Draug"
   ],
-  "note": "Part of Gwent: Skellige Style. He is gone once the battle on Undvik starts in On Thin Ice, but the game gives you Draug soon after.",
+  "note": "Part of Gwent: Skellige Style. He dies in On Thin Ice. If you beat Ermion but not Crach, the game gives you Draug soon after that.",
   "missable": true,
   "needs": [
    {
@@ -953,7 +953,7 @@
     ]
    },
    {
-    "t": "Survive the attack at the feast in the quest King's Gambit. Until then Crach won't talk to you, often because of a game bug",
+    "t": "Crach won't talk to you. This is often a game bug that starts after the feast at Kaer Trolde. Play King's Gambit, and try him again after the attack in the great hall.",
     "off": [
      "crach_dd_stop"
     ]
@@ -976,7 +976,7 @@
   "note": "Part of Gwent: Skellige Style.",
   "needs": [
    {
-    "t": "Beat Crach an Craite at gwent, at Kaer Trolde (or get Draug when the battle at Kaer Trolde starts)",
+    "t": "Beat Crach an Craite at gwent at Kaer Trolde, or get Draug from the game after On Thin Ice",
     "cards": [
      "Draug"
     ]
@@ -996,7 +996,7 @@
   "cards": [
    "Vampire: Katakan"
   ],
-  "note": "Part of Gwent: Skellige Style. He dies in The Sunstone unless Svanrige is king. The card is then in a small chest in his bedroom.",
+  "note": "Part of Gwent: Skellige Style. He dies in The Sunstone unless Svanrige is king. If he dies, the card is in a small chest in his bedroom.",
   "missable": true,
   "needs": [
    {
@@ -1006,7 +1006,7 @@
     ]
    },
    {
-    "t": "Get further in the story. A quest keeps Madman Lugos from talking to you for now",
+    "t": "Madman Lugos won't play during part of the quest Stranger in a Strange Land. Carry on with that quest, then try again.",
     "off": [
      "lugos_the_mad_dd_stop"
     ]
@@ -1063,7 +1063,7 @@
    "Earth Elemental",
    "Scorch"
   ],
-  "note": "Update to patch 5.02 first: before that, a bug kept an Eredin card out of this shop."
+  "note": "Update the game to 5.02 first. Before that, an Eredin card was missing from this shop."
  },
  {
   "id": "s-harviken",
@@ -1112,7 +1112,7 @@
   "cards": [
    "Draig Bon-Dhu"
   ],
-  "note": "Play before the gwent tournament starts. While it runs, the usual guests are gone and the doors are locked.",
+  "note": "Play before the gwent tournament. During it, the usual guests are gone and the doors are locked.",
   "missable": false,
   "dlc": "Blood and Wine",
   "unsure": "We don't know if the innkeep plays again after the tournament."
@@ -1130,7 +1130,7 @@
   "cards": [
    "King Bran"
   ],
-  "note": "Win Gwent: To Everything - Turn, Turn, Tournament! for King Bran. The Ducal Camerlengo also gives this card.",
+  "note": "King Bran is the prize for winning Gwent: To Everything - Turn, Turn, Tournament!. You can also win it from the Ducal Camerlengo.",
   "missable": false,
   "dlc": "Blood and Wine",
   "needs": [
@@ -1160,7 +1160,7 @@
   ],
   "kind": "quest",
   "t": "Count Martin Monnier (Skellige deck)",
-  "place": "The Pheasantry, Beauclair (position approximate)",
+  "place": "The Pheasantry, Beauclair (approximate)",
   "cards": [
    "Crach_an_Craite",
    "Mardroeme",
@@ -1182,7 +1182,7 @@
    "Clan Brokvar Archer",
    "Clan Drummond Shield Maiden"
   ],
-  "note": "You get this whole deck when you meet Count Monnier for Gwent: To Everything - Turn, Turn, Tournament!. The wiki says it also comes with the first Skellige card you win.",
+  "note": "Count Monnier gives you this whole deck in Gwent: To Everything - Turn, Turn, Tournament!. The wiki says you also get it with the first Skellige card you win.",
   "dlc": "Blood and Wine",
   "missable": false,
   "needs": [
@@ -1290,7 +1290,7 @@
   "cards": [
    "King Bran"
   ],
-  "note": "King Bran is also the tournament prize.",
+  "note": "King Bran is also the prize of the gwent tournament.",
   "missable": false,
   "dlc": "Blood and Wine"
  },
@@ -1303,7 +1303,7 @@
   ],
   "kind": "quest",
   "t": "Pierre the Tailor",
-  "place": "Tailor's Workshop, near the Gran'place, Beauclair (position approximate)",
+  "place": "Tailor's Workshop, near the Gran'place, Beauclair (approximate)",
   "cards": [
    "Young Berserker"
   ],
@@ -1523,8 +1523,8 @@
    "Zerrikanian Fire Scorpion"
   ],
   "dlc": "Blood and Wine",
-  "note": "All innkeeps in Toussaint share one stock of base-game cards. It's a second chance at most shop cards, including Sweers, Puttkammer and Cynthia, but not Foltest: Lord Commander of the North.",
-  "unsure": "The stock looks random, so an innkeep may not have every card shown here."
+  "note": "All innkeeps in Toussaint sell the same base-game cards. Look here for shop cards you missed, including Sweers, Puttkammer and Cynthia. They don't sell Foltest: Lord Commander of the North.",
+  "unsure": "The stock seems random, so an innkeep may not have every card listed here."
  },
  {
   "id": "t-ravello",
@@ -1553,8 +1553,8 @@
   "cards": [
    "Foltest: The Siegemaster"
   ],
-  "note": "Sits in the palace garden. Best beaten in the prologue. If you missed him, the story brings you back in Ugly Baby, and in Blood on the Battlefield if you take Ciri to Emhyr.",
-  "unsure": "Guides disagree on whether you can fast travel to the palace, and on how long he stays.",
+  "note": "Sits in the palace garden. He is easiest to reach in the prologue. If you missed him, the story takes you back to the palace in Ugly Baby, and in Blood on the Battlefield if you take Ciri to Emhyr.",
+  "unsure": "Guides disagree on how long he stays, and on whether you can fast travel to the palace.",
   "missable": false
  },
  {
@@ -1568,7 +1568,7 @@
    "Vampire: Bruxa",
    "Barclay Els"
   ],
-  "note": "A second chance at Bruxa. Move Louis' urn out of the tomb, not Margot's. She then sends you to her stash, which holds both cards if you don't have them yet.",
+  "note": "Another way to get Bruxa. Move Louis' urn out of the tomb, not Margot's. Margot then sends you to her stash, which holds both cards if you don't have them yet.",
   "dlc": "Blood and Wine",
   "missable": true,
   "region": "t",
@@ -1600,7 +1600,7 @@
   "cards": [
    "Fire Elemental"
   ],
-  "note": "The chest has a 50% chance of this card. The wiki places it during In Wolf's Clothing. You can also win it from ordinary players."
+  "note": "The chest has a 50% chance of holding this card. The wiki says to look there during In Wolf's Clothing. You can also win it from ordinary players."
  },
  {
   "id": "s-hammond",
@@ -1615,7 +1615,7 @@
   "cards": [
    "Nekker"
   ],
-  "note": "Loot Hammond's body during Following the Thread. The Harviken innkeep also sells this card.",
+  "note": "Search Hammond's body during Following the Thread. The Harviken innkeep also sells this card.",
   "needs": [
    {
     "t": "Finish the Vienne scene in Following the Thread",
