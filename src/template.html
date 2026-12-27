@@ -217,6 +217,7 @@
   .item.rp .t { flex:1; min-width:0; font-size:14px; font-weight:400; }
   .item.rp .st { flex:none; font-size:13px; color:var(--dim); }
   .item.rp .st.ok { color:#8fc78f; }
+  .rpt { flex:none; width:20px; height:20px; margin:0 2px; }
   .rpi { flex:none; width:11px; height:15px; margin:0 6px 0 6px; border-radius:2px; background:#6f6f6f; border:1px solid #b5b5b5; }
   .grp { padding:10px 14px 7px; z-index:2; font-size:13px; font-weight:700; color:var(--gold); text-transform:uppercase; letter-spacing:.04em; position:sticky; top:0; background:var(--panel); border-bottom:1px solid var(--line); }
   .grp.toggle { cursor:pointer; user-select:none; }
@@ -468,7 +469,8 @@ const RULE_FACTS = [...new Set([...Object.values(RULES).flatMap(GwentSave.ruleFa
   ...Object.values(GENERIC).flat().flatMap(g => g.p || []).flatMap(GwentSave.awayFacts)])];  // and ordinary players already beaten, or held somewhere else
 // map tiles (zoom 0-4) from witcher3map's tile repo (CC BY-NC-SA, untamed0 and contributors): R2 via src/worker.mjs, or tiles/ locally
 const TILE = 'tiles/';
-const NATIVE = 4;  // highest zoom stored in R2; deeper zooms upscale these tiles
+const NATIVE = 5, MAX_ZOOM = 6;  // highest zoom stored in R2; deeper zooms upscale these tiles
+const OFFLINE = 4;  // highest zoom in "Save map for offline use": level 5 alone is almost three times as large as the rest
 const MAPS = {
   w: { name:'White Orchard', path:'white_orchard', simple:false, sw:[-85,-180], ne:[0,45] },
   v: { name:'Velen / Novigrad', path:'hos_velen', simple:true, sw:[0,0], ne:[256,224] },
@@ -856,7 +858,7 @@ document.querySelectorAll('input[name=sort]').forEach(r => { r.checked = r.value
   $(id).onchange = () => { store(id, $(id).checked); render(); };
 });
 
-const marker = (c, kind, s, isDone) => { const st = s && !isDone && spotState(s); return L.marker(c, { icon: GwentIcons[kind]({ missable: !!s && !isDone && !st && !!s.missable, lost: st === 'lost', unsure: !!(s && s.unsure), done: isDone }) }); };
+const marker = (c, kind, s, isDone, name) => { const st = s && !isDone && spotState(s); return L.marker(c, { icon: GwentIcons[kind]({ name: name || (s && s.t), missable: !!s && !isDone && !st && !!s.missable, lost: st === 'lost', unsure: !!(s && s.unsure), done: isDone }) }); };
 
 const cardHtml = c => hasCard(c) ? `<s style="opacity:.85">${esc(nice(c))}</s>` : esc(nice(c));
 function popupHtml(s) {
@@ -875,7 +877,7 @@ function allTiles() {
   const urls = [];
   for (const M of Object.values(MAPS)) {
     const crs = M.simple ? L.CRS.Simple : L.CRS.EPSG3857;
-    for (let z = 2; z <= NATIVE; z++) {
+    for (let z = 2; z <= OFFLINE; z++) {
       const a = crs.latLngToPoint(L.latLng(M.sw), z), b = crs.latLngToPoint(L.latLng(M.ne), z);
       const x0 = Math.floor(Math.min(a.x, b.x) / 256), x1 = Math.ceil(Math.max(a.x, b.x) / 256) - 1;
       const y0 = Math.floor(Math.min(a.y, b.y) / 256), y1 = Math.ceil(Math.max(a.y, b.y) / 256) - 1;
@@ -987,7 +989,7 @@ function ensureMap(k) {
   if (map) map.remove();
   curMap = k;
   const M = MAPS[k], bounds = L.latLngBounds(M.sw, M.ne);
-  map = new GwentMap('map', { attributionControl: false, zoomControl: false, crs: M.simple ? L.CRS.Simple : MERCATOR, maxZoom:NATIVE + 2, maxBounds:bounds.pad(0.5), zoomSnap:0.5, bounceAtZoomLimits:false, doubleClickZoom:false });
+  map = new GwentMap('map', { attributionControl: false, zoomControl: false, crs: M.simple ? L.CRS.Simple : MERCATOR, maxZoom:MAX_ZOOM, maxBounds:bounds.pad(0.5), zoomSnap:0.5, bounceAtZoomLimits:false, doubleClickZoom:false });
   L.control.zoom({ position: 'bottomright' }).addTo(map);
   const back = L.control({ position: 'bottomright' });
   back.onAdd = () => {
@@ -1000,6 +1002,20 @@ function ensureMap(k) {
   map.on('dblclick', e => { setMoved(true); setGeralt(e.latlng); });  // move Geralt by hand (drives Nearest)
   const T = L.TileLayer.extend({
     getTileUrl: c => tileUrl(M, c.x, c.y, c.z),
+    createTile(c, ready) { const tile = L.TileLayer.prototype.createTile.call(this, c, ready); tile.coords = c; return tile; },
+    _tileOnError(ready, tile, err) {  // offline without this tile: show its quarter of the tile one level up, which is saved
+      const c = tile.coords, fail = () => L.TileLayer.prototype._tileOnError.call(this, ready, tile, err);
+      if (!c || c.z <= OFFLINE || tile.fellBack) return fail();
+      tile.fellBack = true;
+      const up = new Image();
+      up.onerror = fail;
+      up.onload = () => {
+        const cv = document.createElement('canvas'), half = up.naturalWidth / 2; cv.width = cv.height = 256;
+        cv.getContext('2d').drawImage(up, (c.x & 1) * half, (c.y & 1) * half, half, half, 0, 0, 256, 256);
+        tile.src = cv.toDataURL();  // its load event finishes the tile
+      };
+      up.src = tileUrl(M, c.x >> 1, c.y >> 1, c.z - 1);
+    },
     _initTile(tile) {  // one pixel of overlap, or lines show between the tiles at fractional zooms
       L.TileLayer.prototype._initTile.call(this, tile);
       const size = this.getTileSize(); tile.style.width = size.x + 1 + 'px'; tile.style.height = size.y + 1 + 'px'; tile.style.mixBlendMode = 'normal';  // Leaflet's own blending adds overlapping tiles up to a bright line
@@ -1179,11 +1195,12 @@ function whenHtml(p) {
   const a = awayOf(p);
   if (a) return `<ul class="when"><li><b>${esc(a.label)}.</b> ${esc(a.t)}</li></ul>`;
   if (!p.at) return '';
-  if (!p.at[0].h) return '<ul class="when"><li><b>Day and night</b> at this place</li></ul>';
+  const late = needMet(p) === true ? '' : '<li><b>Nobody standing here?</b> Fast travel to another signpost and come back. The game sometimes loads people late.</li>';
+  if (!p.at[0].h) return `<ul class="when"><li><b>Day and night</b> at this place</li>${late}</ul>`;
   const [day, night] = p.at, t = SAVE && SAVE.clock;
   const rows = `<li><b>☀ ${hours(day.h)}</b> ${night ? 'at the gold ring' : 'at this place'}</li>`
     + (night ? `<li class="night"><b>☾ ${hours(night.h)}</b> at the blue ring, ${esc(night.t)}</li>` : `<li class="none"><b>☾ ${hours([day.h[1], day.h[0]])}</b> nowhere to be found: wait until ${hour(day.h[0])}</li>`);
-  return `<ul class="when">${rows}${t == null ? '' : `<li class="now">Your save is at ${clockText(t)}: ${inHours(day.h, t) ? 'the daytime place' : night ? 'the night place' : 'not there now'}.</li>`}</ul>`;
+  return `<ul class="when">${rows}${t == null ? '' : `<li class="now">Your save is at ${clockText(t)}: ${inHours(day.h, t) ? 'the daytime place' : night ? 'the night place' : 'not there now'}.</li>`}${late}</ul>`;
 }
 const playerUnsure = p => p.unsure ? `<div class="unsure">⚠ Unconfirmed: ${esc(p.unsure)}</div>` : '';
 const leavesHtml = p => p.leaves && !leftNow(p) && needMet(p) !== true ? `<div class="due">${ICO.missable}<span>${esc(p.leaves.until)}</span></div>` : '';
@@ -1237,7 +1254,7 @@ function drawMarkers() {
   if ($('optGeneric').checked) for (const g of (GENERIC[curMap] || [])) {
     const p = g.p || [], beaten = allBeaten(g), name = g.t;
     if (hideDone && beaten) continue;
-    const mk = marker(g.c, 'player', null, beaten).bindPopup(() => `<h2>${esc(name)}</h2>${p.length ? '<div class="pp">Gwent player</div>' : ''}<div class="pn">Gives one random card the first time you win.</div>` + p.map(x => (p.length > 1 && x.at ? `<div class="pn">${esc(x.n)}</div>` : '') + whenHtml(x)).join('')
+    const mk = marker(g.c, 'player', null, beaten, tradeName(g)).bindPopup(() => `<h2>${esc(name)}</h2>${p.length ? '<div class="pp">Gwent player</div>' : ''}<div class="pn">Gives one random card the first time you win.</div>` + p.map(x => (p.length > 1 && x.at ? `<div class="pn">${esc(x.n)}</div>` : '') + whenHtml(x)).join('')
       + needsList(p.map(x => beatenRow(x, p.length > 1 ? x.n + ': ' : ''))) + p.map(sharedNote).join('') + p.filter(x => x.note).map(x => `<div class="pn">${esc(x.note)}</div>`).join('') + p.map(leavesHtml).join('') + p.map(playerUnsure).join('') + (p.length || !SAVE ? '' : '<div class="pn">Your save doesn\'t show whether you have beaten this player.</div>'))
       .addTo(layer);
     hoverable(mk, g.id); mk.spotId = g.id; mk.getElement().setAttribute('aria-label', name + (beaten ? ', beaten' : ''));
@@ -1291,6 +1308,7 @@ function resetGeralt() { manualPos = null; store('gwentGeralt', null); render();
 const distTo = (s, p) => map.project(s.c, 0).distanceTo(map.project(p.c, 0));
 
 // a grey marker's players: beaten when the save has a first win against each of them
+const tradeName = g => g.p && g.p.length ? g.p[0].n : g.who || '';  // decides the icon
 const isPlayer = s => s.id.startsWith('rp-');
 const allBeaten = g => !!g.p && g.p.every(x => needMet(x) === true);
 function playerRow(g, tag) {
@@ -1298,7 +1316,7 @@ function playerRow(g, tag) {
   const row = document.createElement('div');
   row.className = 'item rp' + (allBeaten(g) ? ' done' : ''); asButton(row); row.dataset.id = g.id;
   const st = !known ? '' : n === p.length ? (p.some(x => x.shared) ? '✔ No card left' : '✔ Beaten') : p.every(x => leftNow(x) || needMet(x) === true) ? '✗ Gone' : n ? `${n} of ${p.length} beaten` : 'Not beaten yet';
-  row.innerHTML = `<i class="rpi"></i><div class="t">${esc(g.t)}${tag ? '<span class="tag rand" title="Gives one random card the first time you win">Random</span>' : ''}${[...new Set(p.map(hoursLine))].filter(Boolean).map(x => `<div class="hrs">${x}</div>`).join('')}</div>${st ? `<div class="st${allBeaten(g) ? ' ok' : ''}">${st}</div>` : ''}`;
+  row.innerHTML = `${GwentIcons.trade(tradeName(g)).replace('<svg ', '<svg class="rpt" ') || '<i class="rpi"></i>'}<div class="t">${esc(g.t)}${tag ? '<span class="tag rand" title="Gives one random card the first time you win">Random</span>' : ''}${[...new Set(p.map(hoursLine))].filter(Boolean).map(x => `<div class="hrs">${x}</div>`).join('')}</div>${st ? `<div class="st${allBeaten(g) ? ' ok' : ''}">${st}</div>` : ''}`;
   row.onclick = () => goTo(g);
   return row;
 }

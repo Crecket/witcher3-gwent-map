@@ -883,6 +883,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .item.rp .t { flex:1; min-width:0; font-size:14px; font-weight:400; }
   .item.rp .st { flex:none; font-size:13px; color:var(--dim); }
   .item.rp .st.ok { color:#8fc78f; }
+  .rpt { flex:none; width:20px; height:20px; margin:0 2px; }
   .rpi { flex:none; width:11px; height:15px; margin:0 6px 0 6px; border-radius:2px; background:#6f6f6f; border:1px solid #b5b5b5; }
   .grp { padding:10px 14px 7px; z-index:2; font-size:13px; font-weight:700; color:var(--gold); text-transform:uppercase; letter-spacing:.04em; position:sticky; top:0; background:var(--panel); border-bottom:1px solid var(--line); }
   .grp.toggle { cursor:pointer; user-select:none; }
@@ -1528,7 +1529,39 @@ if (location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].include
     });
   }
 
+  // What someone does for a living, drawn in a 20x20 box: c is the colour, dark the lines on top of it.
+  var dark = 'fill="none" stroke="#16130f" stroke-width="1.1" stroke-linecap="round"';
+  var GLYPH = {
+    smith: function (c) {  // anvil
+      return '<path d="M3.6 6.2 H15.8 V7.6 C15.8 9.4 13.4 10 12.2 10.6 V12 L14.4 14.8 H6 L8.2 12 V10.6 C5.8 10.2 4 8.6 3.6 6.2 Z" fill="' + c + '"/>';
+    },
+    armorer: function (c) {  // breastplate
+      return '<path d="M5.8 4.8 L7.8 4.2 C8.4 6 11.6 6 12.2 4.2 L14.2 4.8 L15.6 8 L13.9 9.2 V13.6 L10 15.9 L6.1 13.6 V9.2 L4.4 8 Z" fill="' + c + '"/><path d="M10 7.4 V13.6" ' + dark + '/>';
+    },
+    innkeep: function (c) {  // mug of ale
+      return '<path d="M12 8.6 H14.8 V12.8 H12" fill="none" stroke="' + c + '" stroke-width="1.5"/><path d="M4.8 7 H12.2 V15.4 H4.8 Z" fill="' + c + '"/>' +
+        '<circle cx="6.2" cy="6.2" r="1.9" fill="' + c + '"/><circle cx="8.7" cy="5.5" r="2" fill="' + c + '"/><circle cx="11" cy="6.3" r="1.7" fill="' + c + '"/><path d="M7.2 9.6 V13.2 M9.8 9.6 V13.2" ' + dark + '/>';
+    },
+    herbalist: function (c) {  // leaf
+      return '<path d="M5.6 14 C3.4 8 8.4 4.2 15.8 4.4 C16 11.6 11.8 16.2 5.6 14 Z" fill="' + c + '"/><path d="M4.4 15.8 L11.8 8.4" ' + dark + '/>';
+    },
+    trader: function (c) {  // purse
+      return '<path d="M7.6 4.2 H12.4 L11.4 6.8 C14.2 8.4 15.4 10.8 15 13 C14.6 15.2 12.2 15.8 10 15.8 C7.8 15.8 5.4 15.2 5 13 C4.6 10.8 5.8 8.4 8.6 6.8 Z" fill="' + c + '"/><path d="M8.2 7.2 H11.8" ' + dark + '/>';
+    }
+  };
+  // The kind of glyph for a name such as "Smith, Svorlag"; null when there is none for it.
+  function roleOf(name) {
+    return /armou?rer|fergus|yoana/i.test(name) ? 'armorer' : /smith/i.test(name) ? 'smith' : /innkeep|crippledKate/i.test(name) ? 'innkeep' : /herb|alchem/i.test(name) ? 'herbalist' :
+      /trader|merchant|shopkeep|store|seller|quartermaster|loan ?shark|tailor/i.test(name) ? 'trader' : null;
+  }
+
   window.GwentIcons = {
+    // Small picture of someone's trade for the list, or '' when there is none.
+    trade: function (name) {
+      var r = roleOf(name);
+      return r ? '<svg viewBox="0 0 20 20" aria-hidden="true">' + GLYPH[r]('#cfc6b8') + '</svg>' : '';
+    },
+
     // Quest/tournament card: upright gold-framed card with a crown.
     quest: function (opts) {
       return make(28, 36, function (o) {
@@ -1541,7 +1574,7 @@ if (location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].include
       }, opts, 35);
     },
 
-    // Merchant: blue/silver coin stack.
+    // Merchant: blue/silver coin stack; innkeep: blue mug.
     shop: function (opts) {
       return make(26, 26, function (o) {
         var coin = function (y) {
@@ -1549,15 +1582,19 @@ if (location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].include
             '<ellipse cx="13" cy="' + y + '" rx="8" ry="3" fill="#5aa9e6" stroke="#cfe3f3" stroke-width=".8"/>';
         };
         return '<g class="gw-body"><circle cx="13" cy="13" r="12" fill="#16130f" stroke="#5aa9e6" stroke-width="1.2" opacity=".85"/>' +
-          coin(17) + coin(13) + coin(9) +
-          '<ellipse cx="13" cy="9" rx="4" ry="1.3" fill="none" stroke="#e8f2fa" stroke-width=".8"/></g>' +
+          (roleOf(o.name || '') === 'innkeep' ? '<g transform="translate(3 3)">' + GLYPH.innkeep('#8cc6f2') + '</g></g>' : coin(17) + coin(13) + coin(9) +
+          '<ellipse cx="13" cy="9" rx="4" ry="1.3" fill="none" stroke="#e8f2fa" stroke-width=".8"/></g>') +
           corner(o, 21, 5, 5) +
           (o.unsure ? warn(4, 21, 4) : '');
       }, opts, 13);
     },
 
-    // Ordinary player (random card): small grey card back.
+    // Ordinary player (random card): grey disc with their trade, or a small grey card back.
     player: function (opts) {
+      var r = roleOf(opts.name || '');
+      if (r) return make(22, 22, function () {
+        return '<circle cx="11" cy="11" r="10" fill="#2b2723" stroke="#b8aea1" stroke-width="1.3"/><g transform="translate(1 1)">' + GLYPH[r]('#e8dfcf') + '</g>';
+      }, opts, 11);
       return make(14, 18, function () {
         return '<rect x="1.5" y="1.5" width="11" height="15" rx="1.5" fill="#9a9087" stroke="#e8dfcf" stroke-width="1.2"/>' +
           '<path d="M7 5 L10 9 L7 13 L4 9 Z" fill="#e8dfcf" fill-opacity=".35" stroke="#f4efe6" stroke-width=".9"/>';
@@ -1579,7 +1616,8 @@ const RULE_FACTS = [...new Set([...Object.values(RULES).flatMap(GwentSave.ruleFa
   ...Object.values(GENERIC).flat().flatMap(g => g.p || []).flatMap(GwentSave.awayFacts)])];  // and ordinary players already beaten, or held somewhere else
 // map tiles (zoom 0-4) from witcher3map's tile repo (CC BY-NC-SA, untamed0 and contributors): R2 via src/worker.mjs, or tiles/ locally
 const TILE = 'tiles/';
-const NATIVE = 4;  // highest zoom stored in R2; deeper zooms upscale these tiles
+const NATIVE = 5, MAX_ZOOM = 6;  // highest zoom stored in R2; deeper zooms upscale these tiles
+const OFFLINE = 4;  // highest zoom in "Save map for offline use": level 5 alone is almost three times as large as the rest
 const MAPS = {
   w: { name:'White Orchard', path:'white_orchard', simple:false, sw:[-85,-180], ne:[0,45] },
   v: { name:'Velen / Novigrad', path:'hos_velen', simple:true, sw:[0,0], ne:[256,224] },
@@ -1967,7 +2005,7 @@ document.querySelectorAll('input[name=sort]').forEach(r => { r.checked = r.value
   $(id).onchange = () => { store(id, $(id).checked); render(); };
 });
 
-const marker = (c, kind, s, isDone) => { const st = s && !isDone && spotState(s); return L.marker(c, { icon: GwentIcons[kind]({ missable: !!s && !isDone && !st && !!s.missable, lost: st === 'lost', unsure: !!(s && s.unsure), done: isDone }) }); };
+const marker = (c, kind, s, isDone, name) => { const st = s && !isDone && spotState(s); return L.marker(c, { icon: GwentIcons[kind]({ name: name || (s && s.t), missable: !!s && !isDone && !st && !!s.missable, lost: st === 'lost', unsure: !!(s && s.unsure), done: isDone }) }); };
 
 const cardHtml = c => hasCard(c) ? `<s style="opacity:.85">${esc(nice(c))}</s>` : esc(nice(c));
 function popupHtml(s) {
@@ -1986,7 +2024,7 @@ function allTiles() {
   const urls = [];
   for (const M of Object.values(MAPS)) {
     const crs = M.simple ? L.CRS.Simple : L.CRS.EPSG3857;
-    for (let z = 2; z <= NATIVE; z++) {
+    for (let z = 2; z <= OFFLINE; z++) {
       const a = crs.latLngToPoint(L.latLng(M.sw), z), b = crs.latLngToPoint(L.latLng(M.ne), z);
       const x0 = Math.floor(Math.min(a.x, b.x) / 256), x1 = Math.ceil(Math.max(a.x, b.x) / 256) - 1;
       const y0 = Math.floor(Math.min(a.y, b.y) / 256), y1 = Math.ceil(Math.max(a.y, b.y) / 256) - 1;
@@ -2098,7 +2136,7 @@ function ensureMap(k) {
   if (map) map.remove();
   curMap = k;
   const M = MAPS[k], bounds = L.latLngBounds(M.sw, M.ne);
-  map = new GwentMap('map', { attributionControl: false, zoomControl: false, crs: M.simple ? L.CRS.Simple : MERCATOR, maxZoom:NATIVE + 2, maxBounds:bounds.pad(0.5), zoomSnap:0.5, bounceAtZoomLimits:false, doubleClickZoom:false });
+  map = new GwentMap('map', { attributionControl: false, zoomControl: false, crs: M.simple ? L.CRS.Simple : MERCATOR, maxZoom:MAX_ZOOM, maxBounds:bounds.pad(0.5), zoomSnap:0.5, bounceAtZoomLimits:false, doubleClickZoom:false });
   L.control.zoom({ position: 'bottomright' }).addTo(map);
   const back = L.control({ position: 'bottomright' });
   back.onAdd = () => {
@@ -2111,6 +2149,20 @@ function ensureMap(k) {
   map.on('dblclick', e => { setMoved(true); setGeralt(e.latlng); });  // move Geralt by hand (drives Nearest)
   const T = L.TileLayer.extend({
     getTileUrl: c => tileUrl(M, c.x, c.y, c.z),
+    createTile(c, ready) { const tile = L.TileLayer.prototype.createTile.call(this, c, ready); tile.coords = c; return tile; },
+    _tileOnError(ready, tile, err) {  // offline without this tile: show its quarter of the tile one level up, which is saved
+      const c = tile.coords, fail = () => L.TileLayer.prototype._tileOnError.call(this, ready, tile, err);
+      if (!c || c.z <= OFFLINE || tile.fellBack) return fail();
+      tile.fellBack = true;
+      const up = new Image();
+      up.onerror = fail;
+      up.onload = () => {
+        const cv = document.createElement('canvas'), half = up.naturalWidth / 2; cv.width = cv.height = 256;
+        cv.getContext('2d').drawImage(up, (c.x & 1) * half, (c.y & 1) * half, half, half, 0, 0, 256, 256);
+        tile.src = cv.toDataURL();  // its load event finishes the tile
+      };
+      up.src = tileUrl(M, c.x >> 1, c.y >> 1, c.z - 1);
+    },
     _initTile(tile) {  // one pixel of overlap, or lines show between the tiles at fractional zooms
       L.TileLayer.prototype._initTile.call(this, tile);
       const size = this.getTileSize(); tile.style.width = size.x + 1 + 'px'; tile.style.height = size.y + 1 + 'px'; tile.style.mixBlendMode = 'normal';  // Leaflet's own blending adds overlapping tiles up to a bright line
@@ -2290,11 +2342,12 @@ function whenHtml(p) {
   const a = awayOf(p);
   if (a) return `<ul class="when"><li><b>${esc(a.label)}.</b> ${esc(a.t)}</li></ul>`;
   if (!p.at) return '';
-  if (!p.at[0].h) return '<ul class="when"><li><b>Day and night</b> at this place</li></ul>';
+  const late = needMet(p) === true ? '' : '<li><b>Nobody standing here?</b> Fast travel to another signpost and come back. The game sometimes loads people late.</li>';
+  if (!p.at[0].h) return `<ul class="when"><li><b>Day and night</b> at this place</li>${late}</ul>`;
   const [day, night] = p.at, t = SAVE && SAVE.clock;
   const rows = `<li><b>☀ ${hours(day.h)}</b> ${night ? 'at the gold ring' : 'at this place'}</li>`
     + (night ? `<li class="night"><b>☾ ${hours(night.h)}</b> at the blue ring, ${esc(night.t)}</li>` : `<li class="none"><b>☾ ${hours([day.h[1], day.h[0]])}</b> nowhere to be found: wait until ${hour(day.h[0])}</li>`);
-  return `<ul class="when">${rows}${t == null ? '' : `<li class="now">Your save is at ${clockText(t)}: ${inHours(day.h, t) ? 'the daytime place' : night ? 'the night place' : 'not there now'}.</li>`}</ul>`;
+  return `<ul class="when">${rows}${t == null ? '' : `<li class="now">Your save is at ${clockText(t)}: ${inHours(day.h, t) ? 'the daytime place' : night ? 'the night place' : 'not there now'}.</li>`}${late}</ul>`;
 }
 const playerUnsure = p => p.unsure ? `<div class="unsure">⚠ Unconfirmed: ${esc(p.unsure)}</div>` : '';
 const leavesHtml = p => p.leaves && !leftNow(p) && needMet(p) !== true ? `<div class="due">${ICO.missable}<span>${esc(p.leaves.until)}</span></div>` : '';
@@ -2348,7 +2401,7 @@ function drawMarkers() {
   if ($('optGeneric').checked) for (const g of (GENERIC[curMap] || [])) {
     const p = g.p || [], beaten = allBeaten(g), name = g.t;
     if (hideDone && beaten) continue;
-    const mk = marker(g.c, 'player', null, beaten).bindPopup(() => `<h2>${esc(name)}</h2>${p.length ? '<div class="pp">Gwent player</div>' : ''}<div class="pn">Gives one random card the first time you win.</div>` + p.map(x => (p.length > 1 && x.at ? `<div class="pn">${esc(x.n)}</div>` : '') + whenHtml(x)).join('')
+    const mk = marker(g.c, 'player', null, beaten, tradeName(g)).bindPopup(() => `<h2>${esc(name)}</h2>${p.length ? '<div class="pp">Gwent player</div>' : ''}<div class="pn">Gives one random card the first time you win.</div>` + p.map(x => (p.length > 1 && x.at ? `<div class="pn">${esc(x.n)}</div>` : '') + whenHtml(x)).join('')
       + needsList(p.map(x => beatenRow(x, p.length > 1 ? x.n + ': ' : ''))) + p.map(sharedNote).join('') + p.filter(x => x.note).map(x => `<div class="pn">${esc(x.note)}</div>`).join('') + p.map(leavesHtml).join('') + p.map(playerUnsure).join('') + (p.length || !SAVE ? '' : '<div class="pn">Your save doesn\'t show whether you have beaten this player.</div>'))
       .addTo(layer);
     hoverable(mk, g.id); mk.spotId = g.id; mk.getElement().setAttribute('aria-label', name + (beaten ? ', beaten' : ''));
@@ -2402,6 +2455,7 @@ function resetGeralt() { manualPos = null; store('gwentGeralt', null); render();
 const distTo = (s, p) => map.project(s.c, 0).distanceTo(map.project(p.c, 0));
 
 // a grey marker's players: beaten when the save has a first win against each of them
+const tradeName = g => g.p && g.p.length ? g.p[0].n : g.who || '';  // decides the icon
 const isPlayer = s => s.id.startsWith('rp-');
 const allBeaten = g => !!g.p && g.p.every(x => needMet(x) === true);
 function playerRow(g, tag) {
@@ -2409,7 +2463,7 @@ function playerRow(g, tag) {
   const row = document.createElement('div');
   row.className = 'item rp' + (allBeaten(g) ? ' done' : ''); asButton(row); row.dataset.id = g.id;
   const st = !known ? '' : n === p.length ? (p.some(x => x.shared) ? '✔ No card left' : '✔ Beaten') : p.every(x => leftNow(x) || needMet(x) === true) ? '✗ Gone' : n ? `${n} of ${p.length} beaten` : 'Not beaten yet';
-  row.innerHTML = `<i class="rpi"></i><div class="t">${esc(g.t)}${tag ? '<span class="tag rand" title="Gives one random card the first time you win">Random</span>' : ''}${[...new Set(p.map(hoursLine))].filter(Boolean).map(x => `<div class="hrs">${x}</div>`).join('')}</div>${st ? `<div class="st${allBeaten(g) ? ' ok' : ''}">${st}</div>` : ''}`;
+  row.innerHTML = `${GwentIcons.trade(tradeName(g)).replace('<svg ', '<svg class="rpt" ') || '<i class="rpi"></i>'}<div class="t">${esc(g.t)}${tag ? '<span class="tag rand" title="Gives one random card the first time you win">Random</span>' : ''}${[...new Set(p.map(hoursLine))].filter(Boolean).map(x => `<div class="hrs">${x}</div>`).join('')}</div>${st ? `<div class="st${allBeaten(g) ? ' ok' : ''}">${st}</div>` : ''}`;
   row.onclick = () => goTo(g);
   return row;
 }
@@ -2702,7 +2756,7 @@ render();
 if (!new URLSearchParams(location.search).has('m')) showGeralt(false); else setMoved(true);
 
 // ---- new release: notice it and reload, without disturbing anyone ----
-const VERSION = 'db84edfce0', RELOAD = 'gwentReload';
+const VERSION = '5c483839b6', RELOAD = 'gwentReload';
 const session = (k, v) => { try { return v === undefined ? JSON.parse(sessionStorage.getItem(k) || 'null') : v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
 // after such a reload everything stands where it was
 { const r = session(RELOAD);

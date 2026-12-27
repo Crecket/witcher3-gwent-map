@@ -35,7 +35,7 @@ test('a cached tile does not touch R2, also with a query added', async (t) => {
 });
 
 test('an invalid tile name is a 404 without asking R2', async (t) => {
-  for (const key of ['', 'novigrad/1/0/0.png', 'skellige/5/0/0.png', 'skellige/1/1000/0.png', 'skellige/1/0/0.jpg', 'skellige/1/0/0.png/x']) {
+  for (const key of ['', 'novigrad/1/0/0.png', 'skellige/6/0/0.png', 'skellige/1/1000/0.png', 'skellige/1/0/0.jpg', 'skellige/1/0/0.png/x']) {
     const { res, r2, assets } = await run(t, `${SITE}/tiles/${key}`);
     assert.equal(res.status, 404, key);
     assert.deepEqual([r2, assets], [[], []], key);

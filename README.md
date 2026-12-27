@@ -12,7 +12,7 @@ The easiest way to find and collect every gwent card in The Witcher 3, Hearts of
 - **Your save, read in the browser.** Nothing is uploaded. Owned cards are ticked, and Geralt's position sorts places nearest first.
 - **What you can get now.** Cards you can't get yet are marked Not yet, with the quests or regions still in the way. Missable cards are flagged, and cards that are gone or have moved say so.
 - **Card pictures or a compact list**, per region or for all cards by faction, with links to the [Witcher wiki](https://witcher.fandom.com/).
-- **Works offline.** Install it as an app and use "Save map for offline use" to store every map tile.
+- **Works offline.** Install it as an app and use "Save map for offline use" to store the map.
 
 ## Load your save
 

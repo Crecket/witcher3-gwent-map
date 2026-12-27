@@ -40,7 +40,39 @@
     });
   }
 
+  // What someone does for a living, drawn in a 20x20 box: c is the colour, dark the lines on top of it.
+  var dark = 'fill="none" stroke="#16130f" stroke-width="1.1" stroke-linecap="round"';
+  var GLYPH = {
+    smith: function (c) {  // anvil
+      return '<path d="M3.6 6.2 H15.8 V7.6 C15.8 9.4 13.4 10 12.2 10.6 V12 L14.4 14.8 H6 L8.2 12 V10.6 C5.8 10.2 4 8.6 3.6 6.2 Z" fill="' + c + '"/>';
+    },
+    armorer: function (c) {  // breastplate
+      return '<path d="M5.8 4.8 L7.8 4.2 C8.4 6 11.6 6 12.2 4.2 L14.2 4.8 L15.6 8 L13.9 9.2 V13.6 L10 15.9 L6.1 13.6 V9.2 L4.4 8 Z" fill="' + c + '"/><path d="M10 7.4 V13.6" ' + dark + '/>';
+    },
+    innkeep: function (c) {  // mug of ale
+      return '<path d="M12 8.6 H14.8 V12.8 H12" fill="none" stroke="' + c + '" stroke-width="1.5"/><path d="M4.8 7 H12.2 V15.4 H4.8 Z" fill="' + c + '"/>' +
+        '<circle cx="6.2" cy="6.2" r="1.9" fill="' + c + '"/><circle cx="8.7" cy="5.5" r="2" fill="' + c + '"/><circle cx="11" cy="6.3" r="1.7" fill="' + c + '"/><path d="M7.2 9.6 V13.2 M9.8 9.6 V13.2" ' + dark + '/>';
+    },
+    herbalist: function (c) {  // leaf
+      return '<path d="M5.6 14 C3.4 8 8.4 4.2 15.8 4.4 C16 11.6 11.8 16.2 5.6 14 Z" fill="' + c + '"/><path d="M4.4 15.8 L11.8 8.4" ' + dark + '/>';
+    },
+    trader: function (c) {  // purse
+      return '<path d="M7.6 4.2 H12.4 L11.4 6.8 C14.2 8.4 15.4 10.8 15 13 C14.6 15.2 12.2 15.8 10 15.8 C7.8 15.8 5.4 15.2 5 13 C4.6 10.8 5.8 8.4 8.6 6.8 Z" fill="' + c + '"/><path d="M8.2 7.2 H11.8" ' + dark + '/>';
+    }
+  };
+  // The kind of glyph for a name such as "Smith, Svorlag"; null when there is none for it.
+  function roleOf(name) {
+    return /armou?rer|fergus|yoana/i.test(name) ? 'armorer' : /smith/i.test(name) ? 'smith' : /innkeep|crippledKate/i.test(name) ? 'innkeep' : /herb|alchem/i.test(name) ? 'herbalist' :
+      /trader|merchant|shopkeep|store|seller|quartermaster|loan ?shark|tailor/i.test(name) ? 'trader' : null;
+  }
+
   window.GwentIcons = {
+    // Small picture of someone's trade for the list, or '' when there is none.
+    trade: function (name) {
+      var r = roleOf(name);
+      return r ? '<svg viewBox="0 0 20 20" aria-hidden="true">' + GLYPH[r]('#cfc6b8') + '</svg>' : '';
+    },
+
     // Quest/tournament card: upright gold-framed card with a crown.
     quest: function (opts) {
       return make(28, 36, function (o) {
@@ -53,7 +85,7 @@
       }, opts, 35);
     },
 
-    // Merchant: blue/silver coin stack.
+    // Merchant: blue/silver coin stack; innkeep: blue mug.
     shop: function (opts) {
       return make(26, 26, function (o) {
         var coin = function (y) {
@@ -61,15 +93,19 @@
             '<ellipse cx="13" cy="' + y + '" rx="8" ry="3" fill="#5aa9e6" stroke="#cfe3f3" stroke-width=".8"/>';
         };
         return '<g class="gw-body"><circle cx="13" cy="13" r="12" fill="#16130f" stroke="#5aa9e6" stroke-width="1.2" opacity=".85"/>' +
-          coin(17) + coin(13) + coin(9) +
-          '<ellipse cx="13" cy="9" rx="4" ry="1.3" fill="none" stroke="#e8f2fa" stroke-width=".8"/></g>' +
+          (roleOf(o.name || '') === 'innkeep' ? '<g transform="translate(3 3)">' + GLYPH.innkeep('#8cc6f2') + '</g></g>' : coin(17) + coin(13) + coin(9) +
+          '<ellipse cx="13" cy="9" rx="4" ry="1.3" fill="none" stroke="#e8f2fa" stroke-width=".8"/></g>') +
           corner(o, 21, 5, 5) +
           (o.unsure ? warn(4, 21, 4) : '');
       }, opts, 13);
     },
 
-    // Ordinary player (random card): small grey card back.
+    // Ordinary player (random card): grey disc with their trade, or a small grey card back.
     player: function (opts) {
+      var r = roleOf(opts.name || '');
+      if (r) return make(22, 22, function () {
+        return '<circle cx="11" cy="11" r="10" fill="#2b2723" stroke="#b8aea1" stroke-width="1.3"/><g transform="translate(1 1)">' + GLYPH[r]('#e8dfcf') + '</g>';
+      }, opts, 11);
       return make(14, 18, function () {
         return '<rect x="1.5" y="1.5" width="11" height="15" rx="1.5" fill="#9a9087" stroke="#e8dfcf" stroke-width="1.2"/>' +
           '<path d="M7 5 L10 9 L7 13 L4 9 Z" fill="#e8dfcf" fill-opacity=".35" stroke="#f4efe6" stroke-width=".9"/>';

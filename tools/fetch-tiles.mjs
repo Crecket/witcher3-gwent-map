@@ -13,10 +13,10 @@ const bi = process.argv.indexOf('--bucket'), bucket = bi > 0 ? process.argv[bi +
 
 // Tile grid per map (zoom: [columns, rows]); keys outside a map's grid don't exist.
 const GRID = {
-  hos_velen: { 1: [2, 3], 2: [4, 5], 3: [8, 9], 4: [16, 18] },
-  skellige: { 2: [4, 4], 3: [8, 8], 4: [15, 15] },
-  toussaint: { 2: [3, 3], 3: [5, 5], 4: [9, 9] },
-  white_orchard: { 2: [3, 2], 3: [5, 4], 4: [10, 8] },
+  hos_velen: { 1: [2, 3], 2: [4, 5], 3: [8, 9], 4: [16, 18], 5: [32, 36] },
+  skellige: { 2: [4, 4], 3: [8, 8], 4: [15, 15], 5: [29, 29] },
+  toussaint: { 2: [3, 3], 3: [5, 5], 4: [9, 9], 5: [18, 18] },
+  white_orchard: { 2: [3, 2], 3: [5, 4], 4: [10, 8], 5: [20, 16] },
 };
 const keys = [];
 for (const [m, zooms] of Object.entries(GRID))
