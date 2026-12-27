@@ -57,6 +57,12 @@
     "facts": [
      "cg_baron_discovered"
     ]
+   },
+   {
+    "t": "Play on in the story until the Baron talks to you again. A quest has switched off the conversation for now",
+    "off": [
+     "baron_dd_stop"
+    ]
    }
   ]
  },
@@ -197,7 +203,15 @@
    "(buy) Havekar Healer"
   ],
   "note": "Part of Gwent: Playing Innkeeps. Win Tibor Eggebracht and buy the rest. Olivier dies in Now or Never if you help the two mages. Tibor is then in a small box in the room next to the bar, and other shops sell the rest.",
-  "missable": true
+  "missable": true,
+  "needs": [
+   {
+    "t": "Play on in the story until Olivier talks to you again. A quest has switched off the conversation for now",
+    "off": [
+     "olivier_dd_stop"
+    ]
+   }
+  ]
  },
  {
   "id": "v-vimme",
@@ -313,6 +327,12 @@
     "facts": [
      "dijkstra_met"
     ]
+   },
+   {
+    "t": "Play on in the story until Dijkstra talks to you again. A quest has switched off the conversation for now",
+    "off": [
+     "dijkstra_dd_stop"
+    ]
    }
   ]
  },
@@ -377,6 +397,12 @@
     "facts": [
      "q305_completed"
     ]
+   },
+   {
+    "t": "Play on in the story until Zoltan talks to you again. A quest has switched off the conversation for now",
+    "off": [
+     "zoltan_dd_stop"
+    ]
    }
   ]
  },
@@ -400,6 +426,12 @@
     "t": "Beat Zoltan Chivay at gwent, at Rosemary and Thyme in Novigrad",
     "cards": [
      "Eithné"
+    ]
+   },
+   {
+    "t": "Play on in the story until Roche talks to you again. A quest has switched off the conversation for now",
+    "off": [
+     "roche_dd_stop"
     ]
    }
   ]
@@ -440,6 +472,12 @@
      "sq106_killed_ekimma",
      "q401_reached_kaer_morhen"
     ]
+   },
+   {
+    "t": "Play on in the story until Lambert talks to you again. A quest has switched off the conversation for now",
+    "off": [
+     "lambert_dd_stop"
+    ]
    }
   ]
  },
@@ -463,6 +501,12 @@
     "t": "Finish A Deadly Plot",
     "facts": [
      "sq315_fdb_quest_complete"
+    ]
+   },
+   {
+    "t": "Play on in the story until Thaler talks to you again. A quest has switched off the conversation for now",
+    "off": [
+     "talar_dd_stop"
     ]
    }
   ]
@@ -830,6 +874,15 @@
     "facts": [
      "q203_cataclysm_complete"
     ]
+   },
+   {
+    "t": "Play on in the story until Ermion talks to you again. A quest has switched off the conversation for now",
+    "off": [
+     "mousesack_dd_stop"
+    ],
+    "unless": [
+     "q208_completed"
+    ]
    }
   ]
  },
@@ -890,13 +943,19 @@
   "cards": [
    "Draug"
   ],
-  "note": "Part of Gwent: Skellige Style. He is gone once the battle on Undvik starts in On Thin Ice, but the game gives you Draug soon after. If he won't talk to you after the feast at Kaer Trolde, that is a game bug: play on in The King's Gambit until after the attack in the great hall, then try again.",
+  "note": "Part of Gwent: Skellige Style. He is gone once the battle on Undvik starts in On Thin Ice, but the game gives you Draug soon after.",
   "missable": true,
   "needs": [
    {
     "t": "Beat Ermion at gwent, at Gedyneith on Ard Skellig",
     "cards": [
      "Leshen"
+    ]
+   },
+   {
+    "t": "Play The King's Gambit until after the attack in the great hall. Crach doesn't talk to you right now, in a quest or because of a game bug after the feast",
+    "off": [
+     "crach_dd_stop"
     ]
    }
   ]
@@ -944,6 +1003,12 @@
     "t": "Beat Gremist the druid at gwent, just north of Gedyneith on Ard Skellig",
     "cards": [
      "Mysterious Elf"
+    ]
+   },
+   {
+    "t": "Play on in the story until Madman Lugos talks to you again. A quest has switched off the conversation for now",
+    "off": [
+     "lugos_the_mad_dd_stop"
     ]
    }
   ]

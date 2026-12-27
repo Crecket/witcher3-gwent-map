@@ -65,6 +65,14 @@ test('writes the owned cards and facts for the map', () => {
   assert.deepEqual({ name, have, facts, pos }, { name: 'test.sav', have: ['Decoy'], facts: { q401_started: 1 }, pos: null });
 });
 
+test('says when a quest has switched an opponent off, once nothing else is in the way', () => {
+  const leshen = { index: index('Leshen') }, facts = { q201_landed_on_skellige: 1, crach_dd_stop: 1 };
+  const draug = (list, f) => checked({ cards: list, facts: f }).match(/^ {2}- Draug: .*$/m)[0];
+  assert.match(draug([leshen], facts), /NOT YET, needs: Play The King's Gambit/);
+  assert.doesNotMatch(draug([leshen], { q201_landed_on_skellige: 1 }), /NOT YET/);
+  assert.match(draug([decoy], facts), /NOT YET, needs: Beat Ermion[^;]*\)$/);
+});
+
 test('warns about a deadline while the card is missing', () => {
   const facts = { q401_started: 1, q401_completed: 1 };
   const due = (list) => section(checked({ cards: list, facts }), 'Deadlines close by');

@@ -18,8 +18,18 @@ test('every place has its own id and lists cards that exist', () => {
 
 test('every "needs" entry can be met', () => {
   for (const s of spots) for (const n of s.needs ?? []) {
-    assert.ok(n.t && (n.facts?.length || n.cards?.length), `${s.id}: ${JSON.stringify(n)}`);
+    assert.ok(n.t && (n.off ? n.off.length : n.facts?.length || n.cards?.length), `${s.id}: ${JSON.stringify(n)}`);
     for (const c of n.cards ?? []) assert.ok(names.has(c), `${s.id}: needs ${c}`);
+  }
+});
+
+test('an opponent who can be switched off, or has to be switched on first, says so', () => {
+  for (const [id, talks] of Object.entries(readData('gwent-dialogs.json').spots)) {
+    const needs = spots.find((s) => s.id === id).needs ?? [];
+    for (const { open, start, stop } of talks) {
+      if (start && !open) assert.ok(needs.some((n) => n.facts?.includes(start)), `${id}: needs ${start}`);
+      else if (stop) assert.ok(needs.some((n) => n.off?.includes(stop)), `${id}: off ${stop}`);
+    }
   }
 });
 

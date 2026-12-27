@@ -13,7 +13,7 @@ import { newestSave } from './w3lib.mjs';
 import { loadPlayers, loadSpots, readData } from './spot-needs.mjs';
 
 const require = createRequire(import.meta.url);
-const { dueWarning, ruleFacts: factsOf, decompress, readCollection, readFacts, readPlayerPosition, readClock, awayNow, hasLeft, awayFacts } = require('../src/gwent-save.js');
+const { dueWarning, ruleFacts: factsOf, decompress, readCollection, readFacts, readPlayerPosition, readClock, awayNow, hasLeft, awayFacts, needFacts, talkOff } = require('../src/gwent-save.js');
 const { toMap } = require('../src/game-coords.js');
 const HERE = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
@@ -26,7 +26,7 @@ const showDlc = argv.includes('--dlc');
 const rules = readData('missables.json');
 const spots = loadSpots(), players = loadPlayers();
 const starter = readData('starter-cards.json');
-const ruleFacts = [...new Set(['gwint_all_cards_collected', ...Object.entries(rules).flatMap(([id, r]) => id === '_about' ? [] : factsOf(r)), ...spots.flatMap(s => (s.needs || []).flatMap(n => n.facts || [])), ...players.flatMap(p => p.facts), ...players.flatMap(awayFacts)])];
+const ruleFacts = [...new Set(['gwint_all_cards_collected', ...Object.entries(rules).flatMap(([id, r]) => id === '_about' ? [] : factsOf(r)), ...spots.flatMap(s => (s.needs || []).flatMap(needFacts)), ...players.flatMap(p => p.facts), ...players.flatMap(awayFacts)])];
 let file, owned, facts, pos = null, clock = null;
 try {
   file = args[0] ?? newestSave();
@@ -49,7 +49,8 @@ const where = new Map();
 const addWhere = (k, v) => { if (!where.has(k)) where.set(k, []); where.get(k).push(v); };
 const ownedNorm = new Set(cards.filter(c => owned[c.index]).map(c => norm(c.name)));
 // what still has to happen before this card can be had here
-const unmet = (s, c) => (s.needs || []).filter(n => (!n.for || n.for.some(x => norm(x) === norm(c))) && !(n.cards || []).some(x => ownedNorm.has(norm(x))) && !(n.facts || []).some(x => facts[x])).map(n => n.for ? n.t.replace(/^.*?: /, '') : n.t);
+const unmet = (s, c) => { const left = waits(s, c); return left.length ? left : (s.needs || []).filter(n => n.off && talkOff(n, facts)).map(n => n.t); };
+const waits = (s, c) => (s.needs || []).filter(n => !n.off && (!n.for || n.for.some(x => norm(x) === norm(c))) && !(n.cards || []).some(x => ownedNorm.has(norm(x))) && !(n.facts || []).some(x => facts[x])).map(n => n.for ? n.t.replace(/^.*?: /, '') : n.t);
 for (const s of spots) {
   if (s.dlc && !showDlc) continue;
   for (const c of s.cards) {

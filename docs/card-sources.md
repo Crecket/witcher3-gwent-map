@@ -603,6 +603,7 @@ Leader of the Skellige starter deck (comes with the deck unlock).
 
 The `needs` in `spots.json` and `region-needs.json` come from the quest graphs and were checked against saves from three playthroughs where those got that far.
 
+- Conversations: a gwent quest hangs its choice on the opponent's ordinary dialogue, so without that dialogue there is no gwent. All base-game opponents were checked for it (`data/gwent-dialogs.json`). Gremist is the only one who has to be switched on by another quest first. Eleven can be switched off by a quest with `<name>_dd_stop`: Gremist, the Baron, Crach, Dijkstra, Ermion, Lambert, Madman Lugos, Olivier, Roche, Thaler and Zoltan. The map reads that fact from the save. The expansions were not checked, because their files were not installed.
 - Velen: `chapter1_reached_nml`. Skellige: `q201_landed_on_skellige` (`q201_skellige`). Toussaint: `q701_hook_done` (`q701_nml_hook`; the quest is offered after `q305_completed`).
 - High Stakes: the notice goes up after the first Novigrad cutscene, `q301_burn_doppler` (`sq306_maverick`). The scribe also starts the quest without the notice (`sq306_start_quest`).
 - Vegelbud party: Triss asks for help after `q303_completed` (`sq301_triss`).

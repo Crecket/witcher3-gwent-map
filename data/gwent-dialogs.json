@@ -1,0 +1,68 @@
+{
+ "_about": "Evidence, not used by the page: the dialogues that opponents' gwent choices hang on, written by tools/gwent-dialogs.mjs. open: runs from the start of the game; false with a start fact means it waits for that fact. stop, start: the facts that switch it off and on, and the quests that set them. While stop is set in a save, that opponent can't be talked to. Base game only.",
+ "spots": {
+  "s-crach": [
+   {"scene":"crach_default","graph":"sq106_hammond","open":false},
+   {"scene":"crach_default","graph":"quest_npcs_default_dialogues","open":true,"start":"crach_dd_start","startedBy":["q201_afterparty","q206_berserkers (Default Dialogs)","q206_berserkers_attack","q206_cerys_path (To Hjort)","q208_heroesmead","q402_ciri (Crach)"],"stop":"crach_dd_stop","stoppedBy":["q201_afterparty","q206_berserkers (Disable Default Dialogs)","q206_berserkers (Trial)","q206_cerys_path (To Hjort)"]}
+  ],
+  "s-ermion": [
+   {"scene":"mousesack_default","graph":"q208_after_coronation_chats","open":false},
+   {"scene":"mousesack_default","graph":"quest_npcs_default_dialogues","open":true,"start":"mousesack_dd_start","startedBy":["part_1 (skellige part 1)","part_1_sidequests (Despawn If Coronation not attended)","q208_after_coronation_chats (Chats)","q208_despawn_community_after_debate","q210_precanaris (go to myszowor)","q402_ciri (Mousesack)","q403_burial (Switch On Default Dialogs)"],"stop":"mousesack_dd_stop","stoppedBy":["q203_cataclysm (fourth scene)","q203_cataclysm (meet yen near cataclysm)","q208_after_coronation_chats (Chats)","q210_precanaris (go to myszowor)","q403_supporters (Switch Off Default Dialogs)"]}
+  ],
+  "s-gremist": [
+   {"scene":"master_alchemist_gremista_default","graph":"skellige_shops_and_craftsmen","open":false,"start":"gremista_dd_start","startedBy":["sq205_alchemist (Conclusion)"],"stop":"gremista_dd_stop","stoppedBy":["sq205_alchemist (Beginning)"]}
+  ],
+  "s-lugos": [
+   {"scene":"lugos_the_mad_default","graph":"quest_npcs_default_dialogues","open":true,"start":"lugos_the_mad_dd_start","startedBy":["q206_berserkers (Default Dialogs)","sq209_weregild (Prison)"],"stop":"lugos_the_mad_dd_stop","stoppedBy":["sq209_weregild (Prison setup)"]}
+  ],
+  "s-sjusta": [
+   {"scene":"shop_kaer_trolde_sjusta","graph":"skellige_shops_and_craftsmen","open":true}
+  ],
+  "v-baron": [
+   {"scene":"baron_default","graph":"quest_npcs_default_dialogues","open":true,"start":"baron_dd_start","startedBy":["q103_daughter (Bury Botch)","q103_daughter (Fight Botch)","q103_daughter (Replacer - Ciri fights basilisk)","q103_daughter (Report to Baron)","q103_daughter (Visit Guslar)","q103_race","q107_swamps"],"stop":"baron_dd_stop","stoppedBy":["q103_daughter (At burial place)","q103_daughter (In Baron's Manor)","q103_daughter (Replacer - Ciri fights basilisk)","q103_daughter (Report to Baron)","q103_daughter (Setup)","q103_daughter (Teleport to botch spot)","q103_race","q107_swamps (baron in burrows)"]}
+  ],
+  "v-boatwright": [
+   {"scene":"shop_nml_boat_maker","graph":"cg100_no_mans_land","open":false}
+  ],
+  "v-crossroads": [
+   {"scene":"crossroads_barkeep_default","graph":"nml_shops_and_craftsmen","open":false},
+   {"scene":"q101_01a_inkeep_int","graph":"nml_shops_and_craftsmen","open":true},
+   {"scene":"q101_01a_inkeep_int","graph":"q101_agent","open":false}
+  ],
+  "v-dijkstra": [
+   {"scene":"dijkstra_default","graph":"quest_npcs_default_dialogues","open":true,"start":"dijkstra_dd_start","startedBy":["mq3035_emhyr (reset roche)","mq3035_meet&bait (Meeting)","mq3035_wrap_up (wrap_up)","q302_mafia (Big Three)","q303_dijkstra_in_vip_room","q303_treasure (Completed)","q303_treasure (Meeting Dijkstra)","q309_casablanca (Spawns)","q310_pregeels_new (Philippa Aftermath)","sq301_dawn_estate (Defaults start)","sq315_investigation (Redanian camp)","sq315_investigation (Reset NPCs)"],"stop":"dijkstra_dd_stop","stoppedBy":["mq3035_meet&bait (Meeting)","q302_mafia (Big Three)","q303_treasure (Dijkstra's Tour)","q309_casablanca (SEWERS)","q310_pregeels_new (Philippa Aftermath)","q310_pregeels_new (Philippa)","sq301_dawn_estate (Defaults stop)","sq315_introduction"]}
+  ],
+  "v-elfmerchant": [
+   {"scene":"shop_scoiatael_camp_novigrad","graph":"novigrad_shops_and_craftsmen","open":false}
+  ],
+  "v-lambert": [
+   {"scene":"lambert_default","graph":"q403_burial","open":false},
+   {"scene":"lambert_default","graph":"q403_burial","open":false},
+   {"scene":"lambert_default","graph":"quest_npcs_default_dialogues","open":true,"start":"lambert_dd_start","startedBy":["q401_konsylium (Lambert's Elements)","q401_persistent (Reset NPCs)","q403_burial (Switch On Default Dialogs)","sq106_killbill","sq106_killbill (nowhere inn)"],"stop":"lambert_dd_stop","stoppedBy":["q001_beginning (initial scripts)","q401_konsylium (Going To Trial)","q401_konsylium (Lambert's Elements)","q401_konsylium (Reunion Part 02)","q401_lambert_elements","q401_lambert_elements (Boat)","q403_supporters (Switch Off Default Dialogs)","sq106_killbill (nowhere inn)"]}
+  ],
+  "v-oldsage": [
+   {"scene":"mq1050_scene","graph":"mq1050_written_in_the_stars","open":false}
+  ],
+  "v-olivier": [
+   {"scene":"shop_novigrad_kingfisher_inn_olivier","graph":"novigrad_shops_and_craftsmen","open":true,"start":"olivier_dd_start","startedBy":["bugfixing_phase (Olivier after q309 spawning fix)","q309_casablanca","q309_casablanca (In Hideout & Plan)","traveling_merchants (Olivier after q309 spawning fix)"],"stop":"olivier_dd_stop","stoppedBy":["q309_casablanca","q309_casablanca (Talking to Olivier and basement)","q309_casablanca (Triss runs to Kingfisher)","q309_casablanca (Triss waiting with Olivier in basement)"]}
+  ],
+  "v-roche": [
+   {"scene":"roche_default","graph":"quest_npcs_default_dialogues","open":true,"start":"roche_dd_start","startedBy":["bugfixing_phase (All old fixes)","bugfixing_phase (The uber-Roche Fixer)","camp","mq3035_emhyr (reset roche)","mq3035_meet&bait (Meeting)","mq3035_wrap_up (wrap_up)","q302_mafia (Meeting with Radovid)","q402_ciri (roche default fix)","q403_burial (Switch On Default Dialogs)","sq312_quest","sq312_quest (Final Cleanup)","sq315_investigation (Redanian camp)","sq315_investigation (Reset NPCs)","traveling_merchants (The uber-Roche Fixer)","traveling_merchants (Traveling Merchant 01)"],"stop":"roche_dd_stop","stoppedBy":["bugfixing_phase (The uber-Roche Fixer)","camp","mq3035_meet&bait (Meeting)","q302_mafia (Chess Club)","q302_mafia (Roche Camp)","q403_supporters (Switch Off Default Dialogs)","sq312_camp","sq312_kill","sq315_introduction","traveling_merchants (The uber-Roche Fixer)"]}
+  ],
+  "v-serenity": [
+   {"scene":"shop_novigrad_rich_district_passiflora_serenity","graph":"novigrad_shops_and_craftsmen","open":false}
+  ],
+  "v-stjepan": [
+   {"scene":"shop_novigrad_whitebridge_inn_stjepan","graph":"novigrad_shops_and_craftsmen","open":false}
+  ],
+  "v-thaler": [
+   {"scene":"talar_default","graph":"quest_npcs_default_dialogues","open":true,"start":"talar_dd_start","startedBy":["bugfixing_phase (Thalar default fix)","mq3035_emhyr (reset roche)","mq3035_meet&bait (Meeting)","mq3035_wrap_up (wrap_up)","traveling_merchants (Thalar default fix)"],"stop":"talar_dd_stop","stoppedBy":["mq3035_meet&bait (Meeting)"]}
+  ],
+  "v-vimme": [
+   {"scene":"vimme_vivaldi_default","graph":"novigrad_shops_and_craftsmen","open":false}
+  ],
+  "v-zoltan": [
+   {"scene":"zoltan_chivay_default","graph":"quest_npcs_default_dialogues","open":true,"start":"zoltan_dd_start","startedBy":["q304_dandelion (Clean Up)","q304_dandelion (Priscilla)","q305_despawn_manin_npcs_after_end","q310_pregeels_new (Beer)","q310_pregeels_new (Escape)","q310_pregeels_new (Zoltan transition)","q403_burial (Switch On Default Dialogs)","sq310_dangerous_game (Collector)","sq310_dangerous_game (Sumup)"],"stop":"zoltan_dd_stop","stoppedBy":["q304_dandelion (Opening)","q304_dandelion (Priscilla)","q305_blanka (The play)","q310_pregeels_new (Escape)","q310_pregeels_new (Zoltan transition)","q403_supporters (Switch Off Default Dialogs)","q504_ciri_empress (start in inn)","sq310_dangerous_game (Chase)","sq310_dangerous_game (Collector)"]}
+  ]
+ }
+}

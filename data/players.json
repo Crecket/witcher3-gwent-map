@@ -59,6 +59,7 @@
  {"n":"Smith, Larvik","t":["ferlund_blacksmith_01"],"m":"s","c":[-28.513,102.658],"shared":"Only one of these two gives a card: the smiths in Fayrlund and Larvik. The game treats them as the same person.","at":[{"h":[5,20]}]},
  {"n":"Smith, Fyresdal","t":["baron_quartermaster_01"],"m":"s","c":[-56.845,-15.313],"shared":"Only one of these three gives a card: the Crow's Perch quartermaster, the armorer at Pete's Landing and the smith in Fyresdal.","at":[{}]},
  {"n":"New innkeep, The Kingfisher (if Olivier died)","t":["kingfisher_replacement_01"],"m":"v","c":[209.7,105.1],"note":"Only there if Olivier died in Now or Never.","at":[{}]},
+ {"spot":"s-gremist","t":["gremista"],"random":true,"at":[{}],"note":"Beat him a second time, after Mysterious Elf, for one random card."},
  {"spot":"v-claywich","t":["glinsk_general_store_01"],"random":true,"at":[{}]},
  {"spot":"v-crows-m","t":["baron_keep_village_trader_01"],"random":true,"at":[{"h":[5,21],"c":[101.084,76.069]},{"h":[21,5],"t":"8 m north-east, smoking a pipe","c":[101.375,76.429]}]},
  {"spot":"v-crows-qm","t":["baron_quartermaster_01"],"random":true,"shared":"Only one of these three gives a card: the Crow's Perch quartermaster, the armorer at Pete's Landing and the smith in Fyresdal.","at":[{}]},

@@ -462,7 +462,7 @@ const CARDS = /*CARDS*/[];
 const WIKI = /*WIKI*/{};    // wiki.json: term -> witcher.fandom.com page title
 const RULES = /*RULES*/{};  // missables.json: save facts that end (lost) or relocate (moved) a missable opponent
 // save facts to read: missable rules plus spot requirements (needs)
-const RULE_FACTS = [...new Set([...Object.values(RULES).flatMap(GwentSave.ruleFacts), ...SPOTS.flatMap(s => (s.needs || []).flatMap(n => n.facts || [])),
+const RULE_FACTS = [...new Set([...Object.values(RULES).flatMap(GwentSave.ruleFacts), ...SPOTS.flatMap(s => (s.needs || []).flatMap(GwentSave.needFacts)),
   'gwint_all_cards_collected', ...[...SPOTS.filter(s => s.player).map(s => s.player), ...Object.values(GENERIC).flat().flatMap(g => g.p || [])].flatMap(p => p.facts),
   ...Object.values(GENERIC).flat().flatMap(g => g.p || []).flatMap(GwentSave.awayFacts)])];  // and ordinary players already beaten, or held somewhere else
 // map tiles (zoom 0-4) from witcher3map's tile repo (CC BY-NC-SA, untamed0 and contributors): R2 via src/worker.mjs, or tiles/ locally
@@ -1353,6 +1353,7 @@ const how = s => s.kind === 'shop' ? 'Buy' : s.kind === 'loot' ? 'Find' : 'Win';
 // requirements before an opponent plays: each need is met by any listed card owned or save fact set.
 // true / false, or null when unknown (no save, or the save was loaded before this fact was read)
 function needMet(n) {
+  if (n.off) return !SAVE || !GwentSave.talkOff(n, SAVE.facts || {});  // only a loaded save can tell that a conversation is off
   if ((n.cards || []).some(c => hasCard(c))) return true;
   if (!SAVE) return null;
   const f = SAVE.facts || {}, read = SAVE.factList;
@@ -1361,7 +1362,9 @@ function needMet(n) {
   return false;
 }
 // a need with `for` only holds back those cards; it is dropped once they are all owned. A region need only counts while it is not met.
-const needsOf = (s, card) => (s.needs || []).filter(n => n.region ? needMet(n) === false : !n.for || (card ? n.for.some(x => key(x) === key(cardName(card))) : !n.for.every(x => hasCard(x))));
+// a conversation that is off (`off`) only counts once everything else is done
+const needsOf = (s, card) => { const all = needsFor(s, card), rest = all.filter(n => !n.off); return rest.some(n => needMet(n) !== true) ? rest : all.filter(n => !n.off || !needMet(n)); };
+const needsFor = (s, card) => (s.needs || []).filter(n => n.region ? needMet(n) === false : !n.for || (card ? n.for.some(x => key(x) === key(cardName(card))) : !n.for.every(x => hasCard(x))));
 // a card's own list leaves out the "Eithné: " in front of a need that names its cards
 const needText = (n, card) => card && n.for ? n.t.replace(/^.*?: /, '') : n.t;
 const needsList = rows => rows.length ? `<ul class="needs">${rows.join('')}</ul>` : '';
@@ -1373,7 +1376,7 @@ const beatenRow = (p, who = '') => { const m = needMet(p); return needRow(who + 
 // a slip in the game: these four set the same fact, so the first win counts for all of them
 const sharedNote = p => p.shared ? `<div class="pn">${esc(p.shared)}</div>` : '';
 // a random card is only mentioned while "Track random cards" is on; Toussaint's players give a listed card, so theirs always shows
-const playerHtml = s => s.player && (!s.player.random || $('optGeneric').checked) ? (s.player.random ? '<div class="pn">Also gives one random card the first time you win.</div>' : '') + needsList([beatenRow(s.player)]) + sharedNote(s.player) : '';
+const playerHtml = s => s.player && (!s.player.random || $('optGeneric').checked) ? (s.player.random ? `<div class="pn">${esc(s.player.note || 'Also gives one random card the first time you win.')}</div>` : '') + needsList([beatenRow(s.player)]) + sharedNote(s.player) : '';
 // every listed card is owned, but the first win here still gives a random card and some of those are missing
 const randomWaits = s => $('optGeneric').checked && !done[s.id] && !!s.player && s.player.random && needMet(s.player) === false && CARDS.some(c => !c.d && isRandom(c) && !hasCard(c.n));
 // nothing left to get at a place: its opponent is gone, or it is done and has no random card waiting
