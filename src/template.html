@@ -218,7 +218,6 @@
   .item.rp .st { flex:none; font-size:13px; color:var(--dim); }
   .item.rp .st.ok { color:#8fc78f; }
   .rpt { flex:none; width:20px; height:20px; margin:0 2px; }
-  .rpi { flex:none; width:11px; height:15px; margin:0 6px 0 6px; border-radius:2px; background:#6f6f6f; border:1px solid #b5b5b5; }
   .grp { padding:10px 14px 7px; z-index:2; font-size:13px; font-weight:700; color:var(--gold); text-transform:uppercase; letter-spacing:.04em; position:sticky; top:0; background:var(--panel); border-bottom:1px solid var(--line); }
   .grp.toggle { cursor:pointer; user-select:none; }
   .grp.toggle:hover { color:#f0c75a; }
@@ -1226,11 +1225,12 @@ function drawPulses() {
   if (!s) return;
   let list = placesOf(s).filter(x => !x.always);  // someone who is always at the marker needs no ring
   if (list.length > 1 && gap(list, map.getZoom()) < 22) list = [{ ...list[0], label: list.map(x => x.label).join('<br>') + (list[1].night ? ', close by' : '') }];  // too close together to tell apart at this zoom
+  const near = c => gap([s, { c }], map.getZoom()) < 22 ? s.c : c;  // that close to the icon: the ring goes around it
   const x = c => map.project(c, 0).x, west = list.length > 1 ? list.reduce((a, b) => x(a.c) <= x(b.c) ? a : b) : null;
   for (const p of list) {
     const kind = (p.night ? ' night' : '') + (p.off ? ' off' : '');
-    L.marker(p.c, { icon: L.divIcon({ className: 'here' + kind, html: '<i></i><i></i>', iconSize: [30, 30] }), interactive: false, keyboard: false, zIndexOffset: -500 })
-      .bindTooltip(p.label, { permanent: true, direction: p === west ? 'left' : 'right', offset: [p === west ? -20 : 20, 0], className: 'hereTip' + kind, opacity: 1 }).addTo(pulses);
+    L.marker(near(p.c), { icon: L.divIcon({ className: 'here' + kind, html: '<i></i><i></i>', iconSize: [38, 38] }), interactive: false, keyboard: false, zIndexOffset: -500 })
+      .bindTooltip(p.label, { permanent: true, direction: p === west ? 'left' : 'right', offset: [p === west ? -24 : 24, 0], className: 'hereTip' + kind, opacity: 1 }).addTo(pulses);
   }
   const open = openId === s.id && layer.getLayers().find(l => l.spotId === s.id), pop = open && open.getPopup();
   if (pop && pop.isOpen()) {  // lift the popup above the highest ring
@@ -1267,7 +1267,7 @@ function drawMarkers() {
   }
   for (const s of SPOTS.filter(s => s.m === curMap && (showDlc || !s.dlc))) {
     const isDone = spotDone(s), hl = selCard && s.cards.some(x => key(cardName(x)) === key(selCard));
-    if (hl) L.marker(s.c, { icon: L.divIcon({ className: 'hl', html: '<div></div>', iconSize: [64, 64] }), interactive: false, keyboard: false, zIndexOffset: -1000 }).addTo(layer).isHl = true;
+    if (hl) L.marker(s.c, { icon: L.divIcon({ className: 'hl', html: '<div></div>', iconSize: [64, 64], iconAnchor: [32, s.kind === 'shop' ? 32 : 49] }), interactive: false, keyboard: false, zIndexOffset: -1000 }).addTo(layer).isHl = true;
     if (hideDone && !hl && s.id !== shownSpot && spotOver(s)) continue;
     const m = marker(s.c, s.kind === 'shop' ? 'shop' : 'quest', s, isDone).bindTooltip(esc(s.t)).bindPopup(() => popupHtml(s)).addTo(layer);
     hoverable(m, s.id); m.spotId = s.id; m.getElement().setAttribute('aria-label', title(s) + ', ' + s.place + (isDone ? '' : spotState(s) === 'lost' ? ', missed' : s.missable && !spotState(s) ? ', missable' : '') + (!isDone && !spotState(s) && spotLocked(s) ? ', not yet available' : ''));
@@ -1322,7 +1322,7 @@ function playerRow(g, tag) {
   const row = document.createElement('div');
   row.className = 'item rp' + (allBeaten(g) ? ' done' : ''); asButton(row); row.dataset.id = g.id;
   const st = !known ? '' : n === p.length ? (p.some(x => x.shared) ? '✔ No card left' : '✔ Beaten') : p.every(x => leftNow(x) || needMet(x) === true) ? '✗ Gone' : n ? `${n} of ${p.length} beaten` : 'Not beaten yet';
-  row.innerHTML = `${GwentIcons.trade(tradeName(g)).replace('<svg ', '<svg class="rpt" ') || '<i class="rpi"></i>'}<div class="t">${esc(g.t)}${tag ? '<span class="tag rand" title="Gives one random card the first time you win">Random</span>' : ''}${[...new Set(p.map(hoursLine))].filter(Boolean).map(x => `<div class="hrs">${x}</div>`).join('')}</div>${st ? `<div class="st${allBeaten(g) ? ' ok' : ''}">${st}</div>` : ''}`;
+  row.innerHTML = `${GwentIcons.trade(tradeName(g)).replace('<svg ', '<svg class="rpt" ')}<div class="t">${esc(g.t)}${tag ? '<span class="tag rand" title="Gives one random card the first time you win">Random</span>' : ''}${[...new Set(p.map(hoursLine))].filter(Boolean).map(x => `<div class="hrs">${x}</div>`).join('')}</div>${st ? `<div class="st${allBeaten(g) ? ' ok' : ''}">${st}</div>` : ''}`;
   row.onclick = () => goTo(g);
   return row;
 }

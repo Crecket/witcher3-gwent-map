@@ -7,6 +7,7 @@
   css.textContent =
     '.gw-icon{background:none;border:none}' +
     '.gw-icon svg{display:block;overflow:visible;transition:transform .12s;transform-origin:50% 100%;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.9))}' +
+    '.gw-icon.gw-round svg{transform-origin:50% 50%}' +  // grows in place, so it stays in the middle of its ring
     '.gw-icon:hover svg{transform:scale(1.15)}' +
     '.gw-icon.gw-done svg{opacity:.45;filter:grayscale(.85) drop-shadow(0 1px 1px rgba(0,0,0,.6))}' +
     '.gw-icon.gw-lost .gw-body{opacity:.5;filter:grayscale(1)}';
@@ -38,7 +39,7 @@
   function make(w, h, body, opts, anchorY) {
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + body(opts) + '</svg>';
     return L.divIcon({
-      className: 'gw-icon' + (opts.done ? ' gw-done' : opts.lost ? ' gw-lost' : ''),
+      className: 'gw-icon' + (anchorY === h / 2 ? ' gw-round' : '') + (opts.done ? ' gw-done' : opts.lost ? ' gw-lost' : ''),
       html: svg,
       iconSize: [w, h],
       iconAnchor: [w / 2, anchorY],
@@ -63,21 +64,24 @@
     herbalist: function (c) {  // leaf
       return '<path d="M5.6 14 C3.4 8 8.4 4.2 15.8 4.4 C16 11.6 11.8 16.2 5.6 14 Z" fill="' + c + '"/><path d="M4.4 15.8 L11.8 8.4" ' + dark + '/>';
     },
+    card: function (c) {  // no trade we have a picture for: a card
+      return '<rect x="6" y="4" width="8" height="12" rx="1.2" fill="' + c + '"/><path d="M10 7 L12 10 L10 13 L8 10 Z" ' + dark + '/>';
+    },
     trader: function (c) {  // purse
       return '<path d="M7.6 4.2 H12.4 L11.4 6.8 C14.2 8.4 15.4 10.8 15 13 C14.6 15.2 12.2 15.8 10 15.8 C7.8 15.8 5.4 15.2 5 13 C4.6 10.8 5.8 8.4 8.6 6.8 Z" fill="' + c + '"/><path d="M8.2 7.2 H11.8" ' + dark + '/>';
     }
   };
-  // The kind of glyph for a name such as "Smith, Svorlag"; null when there is none for it.
+  // The kind of glyph for a name such as "Smith, Svorlag"; a card when there is none for it.
   function roleOf(name) {
     return /armou?rer|fergus|yoana/i.test(name) ? 'armorer' : /smith/i.test(name) ? 'smith' : /innkeep|crippledKate/i.test(name) ? 'innkeep' : /herb|alchem/i.test(name) ? 'herbalist' :
-      /trader|merchant|shopkeep|store|seller|quartermaster|loan ?shark|tailor/i.test(name) ? 'trader' : null;
+      /trader|merchant|shopkeep|store|seller|quartermaster|loan ?shark|tailor/i.test(name) ? 'trader' : 'card';
   }
 
   window.GwentIcons = {
-    // Small picture of someone's trade for the list, or '' when there is none.
+    // Small picture of someone's trade for the list.
     trade: function (name) {
       var r = roleOf(name);
-      return r ? '<svg viewBox="0 0 20 20" aria-hidden="true">' + GLYPH[r]('#cfc6b8') + '</svg>' : '';
+      return '<svg viewBox="0 0 20 20" aria-hidden="true">' + GLYPH[r]('#cfc6b8') + '</svg>';
     },
 
     // Quest/tournament card: upright gold-framed card with a crown.
@@ -107,16 +111,12 @@
       }, opts, 13);
     },
 
-    // Ordinary player (random card): grey disc with their trade, or a small grey card back.
+    // Ordinary player (random card): grey disc with their trade.
     player: function (opts) {
       var r = roleOf(opts.name || '');
-      if (r) return make(22, 22, function () {
+      return make(22, 22, function () {
         return '<circle cx="11" cy="11" r="10" fill="#2b2723" stroke="#b8aea1" stroke-width="1.3"/><g transform="translate(1 1)">' + GLYPH[r]('#e8dfcf') + '</g>';
       }, opts, 11);
-      return make(14, 18, function () {
-        return '<rect x="1.5" y="1.5" width="11" height="15" rx="1.5" fill="#9a9087" stroke="#e8dfcf" stroke-width="1.2"/>' +
-          '<path d="M7 5 L10 9 L7 13 L4 9 Z" fill="#e8dfcf" fill-opacity=".35" stroke="#f4efe6" stroke-width=".9"/>';
-      }, opts, 17);
     }
   };
 })();
