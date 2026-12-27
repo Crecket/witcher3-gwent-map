@@ -1054,7 +1054,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <h3>Tips</h3>
   <p>Paste a path into the file dialog's address bar to go straight there.</p>
   <p>In Chrome or Edge, use "Choose your saves folder" once. "Load save" then opens your newest save, and the page looks for a newer one every 10 seconds. Click "Auto-load on" to stop that.</p>
-  <p>Once you have moved the map, new saves leave it where it is. Click "Go to Geralt" on the map to jump to him.</p>
+  <p>The map follows Geralt, and zooming zooms in on him. Once you have moved the map, zooming works as usual and new saves leave the map where it is. Click "Go to Geralt" on the map to jump to him.</p>
   <h3>Credits</h3>
   <p>Map tiles and markers: witcher3map.com, CC BY-NC-SA. Card pictures: The Witcher Wiki. An unofficial fan project, not affiliated with CD PROJEKT RED.</p>
 </dialog>
@@ -2061,6 +2061,19 @@ const GwentMap = L.Map.extend({
     const snapped = L.Map.prototype._limitZoom.call(this, z), min = this.getMinZoom();
     return Math.abs(z - min) < Math.abs(z - snapped) ? min : snapped;
   },
+  // while the map follows Geralt, the wheel, the buttons and the keys zoom in on him instead of on the pointer or the middle
+  setZoom(z, o) { const c = zoomTarget(); return c ? this.setView(c, z, { zoom: { animate: true, ...o } }) : L.Map.prototype.setZoom.call(this, z, o); },
+  setZoomAround(at, z, o) { return zoomTarget() ? this.setZoom(z, o) : L.Map.prototype.setZoomAround.call(this, at, z, o); },
+});
+const pinchStart = L.Map.TouchZoom.prototype._onTouchStart;
+L.Map.TouchZoom.include({
+  _onTouchStart(e) {  // and so does a pinch
+    if (this._zooming) return;
+    const c = e.touches && e.touches.length === 2 ? zoomTarget() : null;
+    this._map.options.touchZoom = c ? 'center' : true;
+    pinchStart.call(this, e);
+    if (c && this._zooming) this._startLatLng = L.latLng(c);
+  },
 });
 // these maps reach the edge of the projection, where Leaflet cuts coordinates off; allow room below them so they can be centred
 const MERCATOR = L.extend({}, L.CRS.EPSG3857, { projection: L.extend({}, L.Projection.SphericalMercator, { MAX_LATITUDE: 89.99 }) });
@@ -2094,7 +2107,8 @@ function ensureMap(k) {
     return b;
   };
   back.addTo(map); drawToGeralt();
-  map.on('dblclick', e => setGeralt(e.latlng));  // move Geralt by hand (drives Nearest)
+  map.on('dragstart boxzoomend', () => setMoved(true));
+  map.on('dblclick', e => { setMoved(true); setGeralt(e.latlng); });  // move Geralt by hand (drives Nearest)
   const T = L.TileLayer.extend({
     getTileUrl: c => tileUrl(M, c.x, c.y, c.z),
     _initTile(tile) {  // one pixel of overlap, or lines show between the tiles at fractional zooms
@@ -2132,7 +2146,15 @@ function ensureMap(k) {
 let moved = false;     // the visitor chose what the map shows: loading a save leaves it alone until "Go to Geralt"
 let geraltAt = '';     // the position last shown
 let usedAt = 0;        // last click, key or scroll anywhere on the page
-function setMoved(v) { moved = v; drawToGeralt(); }
+let zoomed = false;    // the visitor zoomed while the map followed Geralt: a new save keeps that zoom
+function setMoved(v) { moved = v; if (v) zoomed = false; drawToGeralt(); }
+// where zooming goes while the map follows Geralt; null once the visitor has moved it, or without a save
+function zoomTarget() {
+  const p = !moved && geraltAt ? playerPos() : null;
+  if (!p || p.m !== curMap) return null;
+  zoomed = true;
+  return p.c;
+}
 // the button shows when the map isn't where a save would put it
 function drawToGeralt() { const b = document.querySelector('.toGeralt'), p = playerPos(); if (b) b.hidden = !p || (!moved && geraltAt === p.m + p.c); }
 function showGeralt(animate) {
@@ -2141,12 +2163,17 @@ function showGeralt(animate) {
   const other = curMap !== p.m, near = map && map.getZoom() > map.getMinZoom() + 1 ? map.getZoom() : 0;  // zoomed in further: stay that close, also in another region
   if (view !== 'cards' && view !== p.m) { view = p.m; store('gwentView', view); render(); $('list').scrollTop = 0; }
   else if (other) { ensureMap(p.m); drawMarkers(); }
-  const z = Math.min(Math.max(near, map.getMinZoom() + 1), map.getMaxZoom());
-  if (other || !animate) map.setView(p.c, z, { animate: false }); else map.flyTo(p.c, z, { duration: .6, animate: !CALM.matches });
+  const keep = zoomed && !moved && !other, z = keep ? map.getZoom() : Math.min(Math.max(near, map.getMinZoom() + 1), map.getMaxZoom());
+  if (keep && z <= map.getMinZoom()) ;  // zoomed out to the whole map: he is on it already
+  else if (other || !animate) map.setView(p.c, z, { animate: false }); else map.flyTo(p.c, z, { duration: .6, animate: !CALM.matches });
   geraltAt = p.m + p.c; setMoved(false);
 }
+// zooming and clicking the bare map don't move it away from Geralt; dragging does (dragstart in ensureMap), and so does opening a place
+const ZOOM_KEYS = ['+', '=', '-', '_', 'Shift', 'Control', 'Alt', 'Meta'];
+const keepsGeralt = e => !!playerPos() && !moved && (e.type === 'wheel' || !!e.target.closest('.leaflet-control-zoom')
+  || (e.type === 'keydown' ? ZOOM_KEYS.includes(e.key) : !e.target.closest('.leaflet-marker-icon, .leaflet-popup, .leaflet-interactive')));
 for (const e of ['pointerdown', 'wheel', 'keydown']) {
-  $('map').addEventListener(e, () => setMoved(true), { passive: true });
+  $('map').addEventListener(e, ev => { if (!keepsGeralt(ev)) setMoved(true); }, { passive: true });
   addEventListener(e, () => { usedAt = Date.now(); }, { passive: true, capture: true });
 }
 
@@ -2675,14 +2702,14 @@ render();
 if (!new URLSearchParams(location.search).has('m')) showGeralt(false); else setMoved(true);
 
 // ---- new release: notice it and reload, without disturbing anyone ----
-const VERSION = '7612dba637', RELOAD = 'gwentReload';
+const VERSION = 'db84edfce0', RELOAD = 'gwentReload';
 const session = (k, v) => { try { return v === undefined ? JSON.parse(sessionStorage.getItem(k) || 'null') : v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
 // after such a reload everything stands where it was
 { const r = session(RELOAD);
   if (r && r.at) {
     session(RELOAD, { to: r.to });
     if (Object.hasOwn(MAPS, r.map)) { ensureMap(r.map); drawMarkers(); map.setView(r.at, r.zoom, { animate: false }); }
-    geraltAt = r.geraltAt; setMoved(r.moved);
+    geraltAt = r.geraltAt; setMoved(r.moved); zoomed = !!r.zoomed;
     $('list').scrollTop = r.list; $('side').scrollTop = r.side;
   } }
 let release = null;  // the newer version, once seen
@@ -2705,7 +2732,7 @@ function tryReload() {
 }
 function reloadPage() {
   const c = map.getCenter();
-  session(RELOAD, { to: release, map: curMap, at: [c.lat, c.lng], zoom: map.getZoom(), moved, geraltAt, list: $('list').scrollTop, side: $('side').scrollTop });
+  session(RELOAD, { to: release, map: curMap, at: [c.lat, c.lng], zoom: map.getZoom(), moved, zoomed, geraltAt, list: $('list').scrollTop, side: $('side').scrollTop });
   if ((session(RELOAD) || {}).to === release) location.reload();  // no storage, no reload: it couldn't tell a loop
 }
 $('newVer').onclick = reloadPage;
