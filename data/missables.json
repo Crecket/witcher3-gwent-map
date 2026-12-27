@@ -106,7 +106,7 @@
       "mq3035_fdb_roche_talar_dead"
     ],
     "why": "Set in Reason of State when Roche and Thaler are killed (siding with Dijkstra). cg300_talar_omitted only means Roche was beaten before A Deadly Plot; Thaler then gets his own quest (Gwent: Playing Thaler) and is still playable. Lost: q402_escort_completed (sailing to the Isle of Mists) fails sq315_talar, and both Thaler phases wait for sq315_fdb_quest_complete. Traced through the graph links, not only strings.",
-    "note": "Thaler is dead. His Geralt card is in a locker at the Seven Cats Inn. A game bug then keeps Gwent: Old Pals from finishing, but you don't lose the card.",
+    "note": "Thaler is dead. His Geralt card is in a locker at the Seven Cats Inn. A game bug then keeps Gwent: Old Pals from finishing.",
     "until": "Finish A Deadly Plot before you sail to the Isle of Mists. After that, play him before Reason of State",
     "gone": "You sailed to the Isle of Mists without finishing A Deadly Plot, so Thaler never plays.",
     "warn": [
@@ -367,7 +367,7 @@
   "v-claywich": {
     "lost": [],
     "why": "No game fact ends this shop. The trader becomes the Claywich merchant after you open his cage (lw_cp13_cage_door_opened) or the encounter completes, and stays. The risk is only the encounter bug before he arrives. Sweers and Puttkammer are also sold by every Blood and Wine innkeep in Toussaint.",
-    "until": "No deadline. His rescue can go wrong, so save before you go to the bandit camp"
+    "until": "His rescue can go wrong, so save before you go to the bandit camp"
   },
   "s-crach": {
     "moved": [

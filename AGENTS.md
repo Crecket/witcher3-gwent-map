@@ -20,6 +20,19 @@ An open page notices a new release by itself: the build writes a hash of the pag
 
 After changing anything in `src/` or `data/`, run `npm run build` (writes `public/index.html`, `public/sw.js` and `public/version.json`). Also run `npm test` (`tests/`, Node's own test runner; also in CI): it checks the save reader against a small made-up save from `tests/fake-save.mjs`, and the data files for mistakes. Never commit a real save. The project is Node only, no Python and no npm dependencies.
 
+## Texts players see
+
+These rules cover every text on the page: `note`, `needs`, `unsure`, `until`, `gone`, `warn`, the help window, buttons and messages. After writing or changing one, read it again as a player who knows nothing about this project, and go through this list before committing:
+
+1. Every sentence helps the player get the card: what to do, who to talk to, where, what it costs, what can go wrong. Delete any other sentence.
+2. Never mention something the player doesn't need, not even to say so. Wrong: "You don't need the notice, which hangs in Gildorf." Right: leave the notice out.
+3. Say it once. Leave out what the page already shows next to the text: the card list, the place, the `needs`, Missable.
+4. Start with the action, in short sentences and plain words.
+5. Name the exact quest, and say how it starts or who gives it when the player can't know. Its name must become a link: if `data/wiki.json` lacks it, add it to `QUESTS` in `tools/build-wiki-links.mjs` and run that.
+6. No research story: nothing about game files, facts, saves, or what we did or didn't find. That goes in `docs/card-sources.md` and `data/checks.json`. `unsure` only says what is uncertain for the player.
+
+`npm test` catches some of this (unneeded mentions, research talk, long notes, quest names without a link). It can't judge whether a sentence is useful, so do that yourself.
+
 ## Files
 
 Layout: `src/` holds the page source (`template.html`, `sw-template.js`, `gwent-save.js`, `save-fix.js`, `game-coords.js`, `icons.js`) and the Worker (`worker.mjs`, `tile-source.mjs`); `data/` holds the JSON data; `tests/` holds the tests; `tools/` holds the Node scripts (`build.mjs`, `serve.mjs`, `check-save.mjs`, ...); `docs/card-sources.md` is the per-card source write-up. `public/` holds the served files: `index.html` and `sw.js`, both built, plus `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, `_headers`, `cards/` and `icons/`, and locally the ignored `missing.js` and `tiles/`. In these notes such a file named without its folder is in `public/`. The root holds only the config and documents that have to be there; `CONTRIBUTING.md` is in `.github/`.

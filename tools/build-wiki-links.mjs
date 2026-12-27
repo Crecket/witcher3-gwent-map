@@ -14,12 +14,14 @@ const QUESTS = ['Gwent: Velen Players', 'Family Matters', 'Return to Crookback B
   "Gwent: Never Fear, Skellige's Here", "Collect 'Em All", 'High Stakes', 'Ladies of the Wood', 'Hearts of Stone', 'Blood and Wine',
   'Gwent: Playing Thaler', 'The Great Escape', 'Pyres of Novigrad', 'Blindingly Obvious', 'The Battle of Kaer Morhen', "Dead Man's Party",
   'Till Death Do You Part', "In Wolf's Clothing", "Count Reuven's Treasure", 'Broken Flowers', 'A Poet Under Pressure', "Evil's Soft First Touches",
-  'Destination: Skellige', 'Envoys, Wineboys'];
+  'Destination: Skellige', 'Envoys, Wineboys', 'Final Preparations', 'Get Junior', 'An Eye for an Eye', "King's Gambit", 'Coronation',
+  'The Sunstone', 'Stranger in a Strange Land', "The Play's the Thing", 'Races: Swift as the Western Winds'];
 
 const terms = new Map(); // term -> candidate titles in order
 const add = (term, ...cands) => { term = term.trim(); if (term && !terms.has(term)) terms.set(term, cands.length ? cands : [term]); };
 add('Following the Thread', 'Following the Thread (The Witcher 3)', 'Following the Thread');
 add('A Matter of Life and Death', 'A Matter of Life and Death (The Witcher 3)', 'A Matter of Life and Death');
+add('The Isle of Mists', 'The Isle of Mists (quest)');
 for (const q of QUESTS) add(q);
 add('Open Sesame!', 'Open Sesame! (Hearts of Stone)', 'Open Sesame!');
 add('Robert Hilbert (HoS)', 'Robert Hilbert');
