@@ -884,7 +884,7 @@
   "cards": [
    "Draug"
   ],
-  "note": "Part of Gwent: Skellige Style. He is gone once the battle on Undvik starts in On Thin Ice, but the game gives you Draug soon after.",
+  "note": "Part of Gwent: Skellige Style. He is gone once the battle on Undvik starts in On Thin Ice, but the game gives you Draug soon after. If he won't talk to you after the feast at Kaer Trolde, that is a game bug: play on in The King's Gambit until after the attack in the great hall, then try again.",
   "missable": true,
   "needs": [
    {

@@ -389,6 +389,8 @@ Bought from Dulla kh'Amanni at Upper Mill (`Ofir_merchant`). Not missable as far
 ### Draug
 Won from Crach an Craite at Kaer Trolde, Gwent: Skellige Style, after Ermion. Game: `cg200_skellige` "Crach". Crach dies in the battle on Undvik in On Thin Ice. Early in the next quest, Tedd Deireadh, The Final Age (`q502_fdb_patrol_1_start`, set in `q502_avallach`), the game gives Draug automatically and moves the quest on to Sjusta. Never lost.
 
+Crach can be stuck without any conversation, gwent included. After the feast, `q201_afterparty` sets `crach_dd_stop` while he walks through the trigger `q201_tr_crach_stairs` and `crach_dd_start` once he is off it. Leaving the area in between ends that phase: it moves him to his `default` place and sets the start fact again for five other guests, but not for him. `quest_npcs_default_dialogues` then waits for `crach_dd_start`, and the gwent dialog hangs on that default dialogue. A save shows it as `crach_dd_stop` 1, no `crach_dd_start`, and `q201_afterparty_finished` 1. The next quest step that sets the start fact is in The King's Gambit, after the attack in the great hall (`q206_berserkers_attack`, on all three choices); `q402_ciri` also sets it when Crach is asked for help. He has no hours: every story phase in `crach_an_craite.w2comm` runs day and night.
+
 ### Kayran
 Random pool only.
 
