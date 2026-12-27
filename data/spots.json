@@ -868,6 +868,12 @@
     "cards": [
      "Leshen"
     ]
+   },
+   {
+    "t": "Finish Practicum in Advanced Alchemy, the quest Gremist gives you at his hut just north of Gedyneith",
+    "facts": [
+     "gremista_dd_start"
+    ]
    }
   ]
  },

@@ -75,7 +75,7 @@ Random pool only (game). Wiki agrees. Added in a patch; counted by Collect 'Em A
 Random pool only (game). Wiki agrees. Patch card, counted by Collect 'Em All in version 5.02. Not missable.
 
 ### Mysterious Elf
-Won from Gremist north of Gedyneith, Gwent: Skellige Style, after Ermion. Game: `cg200_skellige` phase "Gremista" gives `gwint_card_avallach` and sets `cg200_gremista_gwint_unlocked`; winning him unlocks Madman Lugos. The wiki says Gremist only plays after Practicum in Advanced Alchemy (`sq205_alchemist`), but neither the graph nor his default dialogue (`master_alchemist_gremista_default`, gated only on `cg200_gremista_gwint_unlocked`) checks that quest. No loss condition in the game graph. Not missable.
+Won from Gremist north of Gedyneith, Gwent: Skellige Style, after Ermion. Game: `cg200_skellige` phase "Gremista" gives `gwint_card_avallach` and sets `cg200_gremista_gwint_unlocked`; winning him unlocks Madman Lugos. He only plays after Practicum in Advanced Alchemy (`sq205_alchemist`), as the wiki says: his default dialogue (`master_alchemist_gremista_default`), which holds the gwent choice, starts only on the fact `gremista_dd_start` (`skellige_shops_and_craftsmen`), and that quest sets it at its end. Walking up to him before that starts the quest and sets `gremista_dd_stop`. No loss condition in the game graph. Not missable.
 
 ### Olgierd von Everec (Hearts of Stone)
 Won from Shani in her default dialogue (deck `Shani`), fact `cg600_won_card_from_shani`. Game: `quest_npcs_default_dialogues_ep1`. Failsafe: `ep1_bugfixes` phase "cg600_gwent" waits for the Hearts of Stone finale (q605 journal success) and, if you have no Olgierd card, shows layer `cg600\shani_card` (position from the level: map about [153.4, 163.4], Oxenfurt). Wiki: also found at the top of Shani's Clinic after the main questline. Never lost.
@@ -647,7 +647,6 @@ Toussaint has no random players: `GiveMerchantRandomGwintCardToPlayerQuest` is n
 ## Open points
 
 - Hearts of Stone and Blood and Wine opponents were checked in the graphs only as far as above; none of them has a loss condition that was found.
-- Gremist needing Practicum in Advanced Alchemy (wiki) is not in the game files; the map follows the game.
 - Whether the Pheasantry innkeep plays gwent again after the tournament was not traced.
 - Vegelbud: the crowd despawn at the fireworks (`sq301_fireworks_started`) does not include the card master, and the card phase has no check on it. Guides say you are locked in once you return to Triss; whether you can still walk back to him was not tested.
 - The Baron: whether he plays gwent in Downwarren after Family Matters.
