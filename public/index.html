@@ -1059,6 +1059,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <h3>Consoles</h3>
   <p>Console saves can't be copied to a computer. Tick your cards by hand instead.</p>
   <h3>Tips</h3>
+  <p>Is someone not standing where the map says? Fast travel to another signpost and come back. The game sometimes loads people late.</p>
   <p>Paste a path into the file dialog's address bar to go straight there.</p>
   <p>In Chrome or Edge, use "Choose your saves folder" once. "Load save" then opens your newest save, and the page looks for a newer one every 10 seconds. Click "Auto-load on" to stop that.</p>
   <p>The map follows Geralt, and zooming zooms in on him. Once you have moved the map, zooming works as usual and new saves leave the map where it is. Click "Go to Geralt" on the map to jump to him.</p>
@@ -2355,12 +2356,11 @@ function whenHtml(p) {
   const a = awayOf(p);
   if (a) return `<ul class="when"><li><b>${esc(a.label)}.</b> ${esc(a.t)}</li></ul>`;
   if (!p.at) return '';
-  const late = needMet(p) === true ? '' : '<li><b>Nobody standing here?</b> Fast travel to another signpost and come back. The game sometimes loads people late.</li>';
-  if (!p.at[0].h) return `<ul class="when"><li><b>Day and night</b> at this place</li>${late}</ul>`;
+  if (!p.at[0].h) return '';  // always there: nothing to say
   const [day, night] = p.at, t = SAVE && SAVE.clock;
   const rows = `<li><b>☀ ${hours(day.h)}</b> ${night ? 'at the gold ring' : 'at this place'}</li>`
     + (night ? `<li class="night"><b>☾ ${hours(night.h)}</b> at the blue ring, ${esc(night.t)}</li>` : `<li class="none"><b>☾ ${hours([day.h[1], day.h[0]])}</b> nowhere to be found: wait until ${hour(day.h[0])}</li>`);
-  return `<ul class="when">${rows}${t == null ? '' : `<li class="now">Your save is at ${clockText(t)}: ${inHours(day.h, t) ? 'the daytime place' : night ? 'the night place' : 'not there now'}.</li>`}${late}</ul>`;
+  return `<ul class="when">${rows}${t == null ? '' : `<li class="now">Your save is at ${clockText(t)}: ${inHours(day.h, t) ? 'the daytime place' : night ? 'the night place' : 'not there now'}.</li>`}</ul>`;
 }
 const playerUnsure = p => p.unsure ? `<div class="unsure">⚠ Unconfirmed: ${esc(p.unsure)}</div>` : '';
 const leavesHtml = p => p.leaves && !leftNow(p) && needMet(p) !== true ? `<div class="due">${ICO.missable}<span>${esc(p.leaves.until)}</span></div>` : '';
@@ -2770,7 +2770,7 @@ render();
 if (!new URLSearchParams(location.search).has('m')) showGeralt(false); else setMoved(true);
 
 // ---- new release: notice it and reload, without disturbing anyone ----
-const VERSION = '586e199c79', RELOAD = 'gwentReload';
+const VERSION = 'dce017e072', RELOAD = 'gwentReload';
 const session = (k, v) => { try { return v === undefined ? JSON.parse(sessionStorage.getItem(k) || 'null') : v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
 // after such a reload everything stands where it was
 { const r = session(RELOAD);
