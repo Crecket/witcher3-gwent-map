@@ -830,7 +830,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .pills { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 0; }
   .pill { --c:var(--missable); display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 9px 0 10px; border:1px solid color-mix(in srgb, var(--c) 50%, transparent); border-radius:999px; background:color-mix(in srgb, var(--c) 12%, transparent); color:var(--c); font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap; transition:background .12s, border-color .12s; }
   .pill.missed { --c:var(--missed); }
-  .pill.fix { --c:var(--gold); background:none; }
   .pill:hover, .pill[aria-expanded=true] { background:color-mix(in srgb, var(--c) 24%, transparent); border-color:var(--c); }
   .pill .chev { font-size:12px; }
   /* missed and missable cards: opens under its button, or from the bottom on a phone */
@@ -1989,12 +1988,11 @@ function saveInfo() {
   const geralt = p && p.manual ? `<div class="savefile">Geralt placed by you${savePos() ? ' · <a href="#" data-act="geralt">back to where you saved</a>' : ' · <a href="#" data-act="geralt">remove</a>'}</div>`
     : '';
   $('clearBtn').disabled = !(SAVE || manualPos || Object.keys(done).length || Object.keys(ticks).length);
-  const quest = CARDS.filter(c => c.q), qGot = quest.filter(c => hasCard(c.n)).length, bug = questBug();
+  const quest = CARDS.filter(c => c.q), qGot = quest.filter(c => hasCard(c.n)).length;
   const stat = (label, n, all, gone) => `<div class="stat"><span class="lab">${label}</span><span class="num">${n}</span> <span class="of">of ${all}</span><div class="bar"><div style="width:${100 * n / all}%"></div>${gone ? `<div class="lost" style="width:${100 * gone / all}%"></div>` : ''}</div></div>`;
-  const pills = pill('missed', lost, 'Cards you can no longer win: see which and why') + pill('missable', risk, 'Cards you can still get, but not forever: see how long you have')
-    + (bug === 'early' ? '<button class="pill fix" data-act="bug" aria-haspopup="dialog" title="Game version 5.02 keeps this quest from finishing. See how to fix your save.">Fix the quest bug</button>' : '');
+  const pills = pill('missed', lost, 'Cards you can no longer win: see which and why') + pill('missable', risk, 'Cards you can still get, but not forever: see how long you have');
   $('saveInfo').innerHTML = `<div class="stats">${stat(showDlc ? 'All cards' : 'Base game cards', got, list.length, lost)}${stat('Collect \'Em All', qGot, quest.length)}</div>`
-    + (pills ? `<div class="pills">${pills}</div>` : '') + dueHtml() + (bug === 'early' ? '' : bug) + news + geralt;
+    + (pills ? `<div class="pills">${pills}</div>` : '') + dueHtml() + questBug() + news + geralt;
   $('saveLine').innerHTML = head + folder;
   // screen readers hear only what changed, not the whole block
   const say = `${got} of ${list.length} cards` + (offer || fresh.length ? '. ' + $('saveInfo').querySelector('.newer, .fresh').textContent : '');
@@ -2006,7 +2004,7 @@ function questBug() {
   const f = 'gwint_all_cards_collected', need = CARDS.filter(c => c.q);
   if (!SAVE || !(SAVE.factList || []).includes(f) || SAVE.facts[f]) return '';
   const got = need.filter(c => SAVE.have.includes(c.n)).length;
-  if (got < need.length) return 'early';  // a small button is enough until the quest is really stuck
+  if (got < need.length) return '';  // nothing is wrong yet: the bug only shows once every card is there
   return `<div class="bug"><b>Collect 'Em All is stuck on a game bug</b><p>You have all ${need.length} cards it needs. Game version 5.02 keeps the quest and the Card Collector achievement from finishing.</p>`
     + `<button class="btn" data-act="bug">Fix my save</button></div>`;
 }
@@ -2839,7 +2837,7 @@ render();
 if (!new URLSearchParams(location.search).has('m')) showGeralt(false); else setMoved(true);
 
 // ---- new release: notice it and reload, without disturbing anyone ----
-const VERSION = 'f6ddc769dd', RELOAD = 'gwentReload';
+const VERSION = '9025ac64da', RELOAD = 'gwentReload';
 const session = (k, v) => { try { return v === undefined ? JSON.parse(sessionStorage.getItem(k) || 'null') : v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
 // after such a reload everything stands where it was
 { const r = session(RELOAD);
