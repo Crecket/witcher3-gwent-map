@@ -59,7 +59,7 @@
     ]
    },
    {
-    "t": "The Baron won't play during parts of these quests: Family Matters and Return to Crookback Bog. Carry on with the one you have started, then try again.",
+    "t": "First do the quest you have started (Family Matters or Return to Crookback Bog) until the Baron talks to you again. Then play him.",
     "off": [
      "baron_dd_stop"
     ]
@@ -206,7 +206,7 @@
   "missable": true,
   "needs": [
    {
-    "t": "Olivier won't play during part of the quest Now or Never. Carry on with that quest, then try again.",
+    "t": "First do the quest Now or Never until Olivier talks to you again. Then play him.",
     "off": [
      "olivier_dd_stop"
     ]
@@ -335,7 +335,7 @@
     ]
    },
    {
-    "t": "Dijkstra won't play during parts of these quests: Get Junior, Count Reuven's Treasure, A Matter of Life and Death, Now or Never, A Deadly Plot, Blindingly Obvious and Reason of State. Carry on with the one you have started, then try again.",
+    "t": "First do the quest you have started (Get Junior, Count Reuven's Treasure, A Matter of Life and Death, Now or Never, A Deadly Plot, Blindingly Obvious or Reason of State) until Dijkstra talks to you again. Then play him.",
     "off": [
      "dijkstra_dd_stop"
     ]
@@ -405,7 +405,7 @@
     ]
    },
    {
-    "t": "Zoltan won't play during parts of these quests: Broken Flowers, The Play's the Thing, A Dangerous Game, The Battle of Kaer Morhen and The Great Escape. Carry on with the one you have started, then try again.",
+    "t": "First do the quest you have started (Broken Flowers, The Play's the Thing, A Dangerous Game, The Battle of Kaer Morhen or The Great Escape) until Zoltan talks to you again. Then play him.",
     "off": [
      "zoltan_dd_stop"
     ]
@@ -435,7 +435,7 @@
     ]
    },
    {
-    "t": "Roche won't play during parts of these quests: Get Junior, An Eye for an Eye, A Deadly Plot, The Battle of Kaer Morhen and Reason of State. Carry on with the one you have started, then try again.",
+    "t": "First do the quest you have started (Get Junior, An Eye for an Eye, A Deadly Plot, The Battle of Kaer Morhen or Reason of State) until Roche talks to you again. Then play him.",
     "off": [
      "roche_dd_stop"
     ]
@@ -480,7 +480,7 @@
     ]
    },
    {
-    "t": "Lambert won't play during parts of these quests: Following the Thread, Ugly Baby and The Battle of Kaer Morhen. Carry on with the one you have started, then try again.",
+    "t": "First do the quest you have started (Following the Thread, Ugly Baby or The Battle of Kaer Morhen) until Lambert talks to you again. Then play him.",
     "off": [
      "lambert_dd_stop"
     ]
@@ -510,7 +510,7 @@
     ]
    },
    {
-    "t": "Thaler won't play during part of the quest Reason of State. Carry on with that quest, then try again.",
+    "t": "First do the quest Reason of State until Thaler talks to you again. Then play him.",
     "off": [
      "talar_dd_stop"
     ]
@@ -882,7 +882,7 @@
     ]
    },
    {
-    "t": "Ermion won't play during parts of these quests: Echoes of the Past, Coronation, The Battle of Kaer Morhen and The Sunstone. Carry on with the one you have started, then try again.",
+    "t": "First do the quest you have started (Echoes of the Past, Coronation, The Battle of Kaer Morhen or The Sunstone) until Ermion talks to you again. Then play him.",
     "off": [
      "mousesack_dd_stop"
     ],
@@ -959,7 +959,7 @@
     ]
    },
    {
-    "t": "Crach won't talk to you. This is often a game bug that starts after the feast at Kaer Trolde. Play King's Gambit, and try him again after the attack in the great hall.",
+    "t": "First do the quest King's Gambit until you have chosen to help Cerys, help Hjalmar or stay out of it. Then talk to Crach and play him. King's Gambit opens after you finish Possession and The Lord of Undvik.",
     "off": [
      "crach_dd_stop"
     ]
@@ -1012,7 +1012,7 @@
     ]
    },
    {
-    "t": "Madman Lugos won't play during part of the quest Stranger in a Strange Land. Carry on with that quest, then try again.",
+    "t": "First do the quest Stranger in a Strange Land until Madman Lugos talks to you again. Then play him.",
     "off": [
      "lugos_the_mad_dd_stop"
     ]

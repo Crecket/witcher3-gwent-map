@@ -31,7 +31,7 @@ These rules cover every text on the page and the guide pages: `note`, `needs`, `
 1. Every sentence helps the player get the card: what to do, who to talk to, where, what it costs, what can go wrong. Delete any other sentence.
 2. Never mention something the player doesn't need, not even to say so. Wrong: "You don't need the notice, which hangs in Gildorf." Right: leave the notice out.
 3. Say it once. Leave out what the page already shows next to the text: the card list, the place, the `needs`, Missable.
-4. Start with the action, in short sentences and plain words.
+4. Start with the action, in short sentences and plain words. When a quest comes first, write "First do the quest X until Y. Then play Z", where Y is something the player sees happen. Never "play" a quest (you play gwent), and never "carry on, then try again".
 5. Name the exact quest, and say how it starts or who gives it when the player can't know. Its name must become a link: if `data/wiki.json` lacks it, add it to `QUESTS` in `tools/build-wiki-links.mjs` and run that.
 6. No research story: nothing about game files, facts, saves, or what we did or didn't find. That goes in `docs/card-sources.md` and `data/checks.json`. `unsure` only says what is uncertain for the player.
 

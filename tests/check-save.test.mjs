@@ -68,7 +68,7 @@ test('writes the owned cards and facts for the map', () => {
 test('says when a quest has switched an opponent off, once nothing else is in the way', () => {
   const leshen = { index: index('Leshen') }, facts = { q201_landed_on_skellige: 1, crach_dd_stop: 1 };
   const draug = (list, f) => checked({ cards: list, facts: f }).match(/^ {2}- Draug: .*$/m)[0];
-  assert.match(draug([leshen], facts), /NOT NOW: Crach won't talk to you/);
+  assert.match(draug([leshen], facts), /NOT NOW: First do the quest King's Gambit until/);
   assert.doesNotMatch(draug([leshen], { q201_landed_on_skellige: 1 }), /NOT YET|NOT NOW/);
   assert.match(draug([decoy], facts), /NOT YET, needs: Beat Ermion[^;]*\)$/);
 });
