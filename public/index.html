@@ -882,6 +882,14 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .lempty .ico { display:block; margin:0 auto 10px; font-size:30px; color:var(--green); }
   .lempty b { display:block; font-size:15px; color:var(--text); }
   #list { overflow:auto; flex:1; padding:4px 0; }
+  .alldone { margin:10px 14px 12px; padding:22px 18px 20px; text-align:center; border:1px solid color-mix(in srgb, var(--green) 35%, var(--line)); border-radius:12px; background:radial-gradient(circle at 50% 0, color-mix(in srgb, var(--green) 13%, transparent), transparent 70%); color:var(--soft); font-size:14px; line-height:1.45; }
+  .alldone .fan { display:flex; justify-content:center; margin-bottom:14px; }
+  .alldone .fan img { width:52px; height:auto; aspect-ratio:200/374; border-radius:5px; box-shadow:0 3px 9px rgba(0,0,0,.6); margin:0 -7px; }
+  .alldone .fan img:first-child { transform:rotate(-9deg) translateY(4px); } .alldone .fan img:nth-child(2) { z-index:1; } .alldone .fan img:nth-child(3) { transform:rotate(9deg) translateY(4px); }
+  .alldone h2 { margin:0 0 4px; font-size:18px; color:var(--text); } .alldone h2 .ico { color:var(--green); margin-right:4px; }
+  .alldone p { margin:0; } .alldone p + p { margin-top:6px; }
+  .alldone button { margin-top:14px; padding:9px 16px; border:1px solid var(--gold); border-radius:9px; background:none; color:var(--gold); font:inherit; font-weight:600; cursor:pointer; }
+  .alldone button:hover { background:rgba(224,177,58,.12); }
   .item { display:flex; align-items:flex-start; gap:10px; padding:9px 14px; cursor:pointer; border-bottom:1px solid #2a231b; }
   .item:hover { background:#2a231b; }
   .item.done { opacity:.85; }
@@ -2617,15 +2625,36 @@ function groupHead(id, label, count) {
   return h;
 }
 
+const placesIn = m => SPOTS.filter(s => s.m === m && ($('optDlc').checked || !s.dlc));
+const placesLeft = m => placesIn(m).filter(s => !spotDone(s) && spotState(s) !== 'lost').length;
+// shown above a region's list once no place there has a card left to get, or null
+function regionDone(m) {
+  const places = placesIn(m);
+  if (!places.length || placesLeft(m)) return null;
+  const cards = [...new Map(places.flatMap(s => s.cards).map(cardName).map(n => [key(n), n])).values()];
+  const lost = places.filter(s => !spotDone(s)).flatMap(s => s.cards).filter(c => !hasCard(c)).length > 0;  // a lost opponent had a card you still lack
+  const next = ['w', 'v', 's', 't'].filter(k => k !== m).map(k => [k, placesLeft(k)]).find(([, n]) => n);
+  const random = $('optGeneric').checked && (places.some(randomWaits) || (GENERIC[m] || []).some(g => !allBeaten(g))) && CARDS.some(c => !c.d && isRandom(c) && !hasCard(c.n));
+  const art = cards.map(n => byName[key(n)]).filter(c => c && c.a && hasCard(c.n)).slice(0, 3), box = document.createElement('div');
+  box.className = 'alldone';
+  box.innerHTML = `${art.length ? `<div class="fan" aria-hidden="true">${art.map(c => `<img src="${esc(c.a)}" alt="">`).join('')}</div>` : ''}<h2>${ICO.ok}${lost ? `Nothing left to get in ${SHORT[m]}` : `${SHORT[m]} is complete`}</h2>`
+    + `<p>${lost ? 'You have every card you can still get from the places here.' : 'You have every card from the places here.'}</p>${random ? '<p>You can still win random cards from the ordinary players here.</p>' : ''}`
+    + (next ? `<button type="button">Go to ${SHORT[next[0]]}: ${next[1]} ${next[1] === 1 ? 'place' : 'places'} left</button>` : '');
+  if (next) box.querySelector('button').onclick = () => [...views.children].find(b => b.dataset.k === next[0]).click();
+  return box;
+}
+
 function renderSpots() {
-  const showDlc = $('optDlc').checked, hideDone = $('optHideDone').checked, list = $('list');
+  const hideDone = $('optHideDone').checked, list = $('list');
   const top = list.scrollTop;
   list.innerHTML = '';
   const pos = playerPos(), byDist = sortBy === 'near' && pos && pos.m === curMap;
   const order = byDist ? (a, b) => distTo(a, pos) - distTo(b, pos) : (a, b) => fullName(a).localeCompare(fullName(b));
   const players = $('optGeneric').checked ? (GENERIC[curMap] || []).filter(g => !hideDone || !allBeaten(g)) : [];
   // by distance the random card players sit between the places; by name they get a group of their own at the end
-  const list2 = [...SPOTS.filter(s => s.m === curMap && (showDlc || !s.dlc)), ...(byDist ? players : [])].sort(order);
+  const finished = regionDone(curMap);
+  if (finished) list.appendChild(finished);
+  const list2 = [...placesIn(curMap), ...(byDist ? players : [])].sort(order);
   for (const s of list2) {
     if (isPlayer(s)) { list.appendChild(playerRow(s, true)); continue; }
     const isDone = spotDone(s);
@@ -2904,7 +2933,7 @@ render();
 if (!new URLSearchParams(location.search).has('m')) showGeralt(false); else setMoved(true);
 
 // ---- new release: notice it and reload, without disturbing anyone ----
-const VERSION = 'b07285f6e2', RELOAD = 'gwentReload';
+const VERSION = '3b04ff15e9', RELOAD = 'gwentReload';
 const session = (k, v) => { try { return v === undefined ? JSON.parse(sessionStorage.getItem(k) || 'null') : v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
 // after such a reload everything stands where it was
 { const r = session(RELOAD);
