@@ -867,7 +867,7 @@
    "Leshen",
    "Emhyr var Emreis: The White Flame"
   ],
-  "note": "Part of Gwent: Skellige Style. Beat him for Leshen. The game shows no marker for him until he can play, and some main quests take him elsewhere for a while. You get The White Flame for finishing the quest. For that, beat Sjusta and Madman Lugos, or get their cards another way.",
+  "note": "Beat him for Leshen. You get The White Flame when you finish Gwent: Skellige Style.",
   "needs": [
    {
     "t": "Start Gwent: Skellige Style. Talk to Ermion, or read the notice in Kaer Trolde Harbor",
@@ -876,18 +876,42 @@
     ]
    },
    {
-    "t": "Finish Echoes of the Past, a main quest",
+    "t": "Leshen: Finish Echoes of the Past, a main quest",
+    "for": [
+     "Leshen"
+    ],
     "facts": [
      "q203_cataclysm_complete"
     ]
    },
    {
-    "t": "First do the quest you have started (Echoes of the Past, Coronation, The Battle of Kaer Morhen or The Sunstone) until Ermion talks to you again. Then play him.",
+    "t": "Leshen: First do the quest you have started (Echoes of the Past, Coronation, The Battle of Kaer Morhen or The Sunstone) until Ermion talks to you again. Then play him.",
+    "for": [
+     "Leshen"
+    ],
     "off": [
      "mousesack_dd_stop"
     ],
     "unless": [
      "q208_completed"
+    ]
+   },
+   {
+    "t": "The White Flame: Beat Sjusta at gwent, at Kaer Trolde Harbor",
+    "for": [
+     "Emhyr var Emreis: The White Flame"
+    ],
+    "cards": [
+     "Yaevinn"
+    ]
+   },
+   {
+    "t": "The White Flame: Beat Madman Lugos at gwent, at Kaer Muire",
+    "for": [
+     "Emhyr var Emreis: The White Flame"
+    ],
+    "cards": [
+     "Vampire: Katakan"
     ]
    }
   ]

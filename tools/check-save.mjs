@@ -50,7 +50,7 @@ const where = new Map();
 const addWhere = (k, v) => { if (!where.has(k)) where.set(k, []); where.get(k).push(v); };
 const ownedNorm = new Set(cards.filter(c => owned[c.index]).map(c => norm(c.name)));
 // what still has to happen before this card can be had here
-const unmet = (s, c) => { const left = waits(s, c); return left.length ? left : (s.needs || []).filter(n => n.off && talkOff(n, facts)).map(n => n.t); };
+const unmet = (s, c) => { const left = waits(s, c); return left.length ? left : (s.needs || []).filter(n => n.off && (!n.for || n.for.some(x => norm(x) === norm(c))) && talkOff(n, facts)).map(n => n.for ? n.t.replace(/^.*?: /, '') : n.t); };
 const waits = (s, c) => (s.needs || []).filter(n => !n.off && (!n.for || n.for.some(x => norm(x) === norm(c))) && !(n.cards || []).some(x => ownedNorm.has(norm(x))) && !(n.facts || []).some(x => facts[x])).map(n => n.for ? n.t.replace(/^.*?: /, '') : n.t);
 for (const s of spots) {
   if (s.dlc && !showDlc) continue;
