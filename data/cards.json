@@ -65,7 +65,12 @@
   "faction": "Neutral",
   "leader": false,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "hero": true,
+  "power": 15,
+  "rows": [
+   "Close combat"
+  ]
  },
  {
   "index": 8,
@@ -83,7 +88,13 @@
   "faction": "Neutral",
   "leader": false,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "hero": true,
+  "power": 7,
+  "rows": [
+   "Ranged combat"
+  ],
+  "effect": "EFFECT_NURSE"
  },
  {
   "index": 10,
@@ -92,7 +103,12 @@
   "faction": "Neutral",
   "leader": false,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "hero": true,
+  "power": 15,
+  "rows": [
+   "Close combat"
+  ]
  },
  {
   "index": 11,
@@ -101,7 +117,12 @@
   "faction": "Neutral",
   "leader": false,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "hero": true,
+  "power": 7,
+  "rows": [
+   "Close combat"
+  ]
  },
  {
   "index": 12,
@@ -146,7 +167,14 @@
   "faction": "Neutral",
   "leader": false,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "hero": true,
+  "power": 0,
+  "rows": [
+   "Close combat"
+  ],
+  "spy": true,
+  "effect": "EFFECT_DRAW_X2"
  },
  {
   "index": 17,
@@ -211,7 +239,13 @@
   "faction": "Neutral",
   "leader": false,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "hero": true,
+  "power": 15,
+  "rows": [
+   "Close combat"
+  ],
+  "effect": "EFFECT_SUMMON_CLONES"
  },
  {
   "index": 27,
@@ -220,7 +254,13 @@
   "faction": "Neutral",
   "leader": false,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "hero": true,
+  "power": 15,
+  "rows": [
+   "Close combat"
+  ],
+  "effect": "EFFECT_SUMMON_CLONES"
  },
  {
   "index": 28,
@@ -237,7 +277,12 @@
   "faction": "Northern Realms",
   "leader": false,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "hero": true,
+  "power": 10,
+  "rows": [
+   "Close combat"
+  ]
  },
  {
   "index": 101,
@@ -246,7 +291,12 @@
   "faction": "Northern Realms",
   "leader": false,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "hero": true,
+  "power": 10,
+  "rows": [
+   "Close combat"
+  ]
  },
  {
   "index": 102,
@@ -255,7 +305,12 @@
   "faction": "Northern Realms",
   "leader": false,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "hero": true,
+  "power": 10,
+  "rows": [
+   "Close combat"
+  ]
  },
  {
   "index": 103,
@@ -264,7 +319,12 @@
   "faction": "Northern Realms",
   "leader": false,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "hero": true,
+  "power": 10,
+  "rows": [
+   "Ranged combat"
+  ]
  },
  {
   "index": 105,
@@ -529,7 +589,12 @@
   "faction": "Nilfgaard",
   "leader": false,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "hero": true,
+  "power": 10,
+  "rows": [
+   "Close combat"
+  ]
  },
  {
   "index": 201,
@@ -538,7 +603,13 @@
   "faction": "Nilfgaard",
   "leader": false,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "hero": true,
+  "power": 10,
+  "rows": [
+   "Close combat"
+  ],
+  "effect": "EFFECT_NURSE"
  },
  {
   "index": 202,
@@ -547,7 +618,12 @@
   "faction": "Nilfgaard",
   "leader": false,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "hero": true,
+  "power": 10,
+  "rows": [
+   "Siege"
+  ]
  },
  {
   "index": 203,
@@ -556,7 +632,12 @@
   "faction": "Nilfgaard",
   "leader": false,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "hero": true,
+  "power": 10,
+  "rows": [
+   "Ranged combat"
+  ]
  },
  {
   "index": 205,
@@ -862,7 +943,12 @@
   "faction": "Scoia'tael",
   "leader": false,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "hero": true,
+  "power": 10,
+  "rows": [
+   "Ranged combat"
+  ]
  },
  {
   "index": 301,
@@ -871,7 +957,12 @@
   "faction": "Scoia'tael",
   "leader": false,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "hero": true,
+  "power": 10,
+  "rows": [
+   "Ranged combat"
+  ]
  },
  {
   "index": 302,
@@ -880,7 +971,13 @@
   "faction": "Scoia'tael",
   "leader": false,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "hero": true,
+  "power": 10,
+  "rows": [
+   "Close combat"
+  ],
+  "effect": "EFFECT_IMPROVE_NEIGHBOURS"
  },
  {
   "index": 303,
@@ -889,7 +986,12 @@
   "faction": "Scoia'tael",
   "leader": false,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "hero": true,
+  "power": 10,
+  "rows": [
+   "Ranged combat"
+  ]
  },
  {
   "index": 305,
@@ -1203,7 +1305,12 @@
   "faction": "Monsters",
   "leader": false,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "hero": true,
+  "power": 10,
+  "rows": [
+   "Close combat"
+  ]
  },
  {
   "index": 401,
@@ -1212,7 +1319,14 @@
   "faction": "Monsters",
   "leader": false,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "hero": true,
+  "power": 8,
+  "rows": [
+   "Close combat",
+   "Ranged combat"
+  ],
+  "effect": "EFFECT_IMPROVE_NEIGHBOURS"
  },
  {
   "index": 402,
@@ -1221,7 +1335,12 @@
   "faction": "Monsters",
   "leader": false,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "hero": true,
+  "power": 10,
+  "rows": [
+   "Close combat"
+  ]
  },
  {
   "index": 403,
@@ -1230,7 +1349,12 @@
   "faction": "Monsters",
   "leader": false,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "hero": true,
+  "power": 10,
+  "rows": [
+   "Ranged combat"
+  ]
  },
  {
   "index": 405,
@@ -1570,7 +1694,12 @@
   "name": "Hemdall",
   "faction": "Skellige",
   "leader": false,
-  "dlc": "bonus"
+  "dlc": "bonus",
+  "hero": true,
+  "power": 11,
+  "rows": [
+   "Close combat"
+  ]
  },
  {
   "index": 501,
@@ -1578,7 +1707,12 @@
   "name": "Hjalmar",
   "faction": "Skellige",
   "leader": false,
-  "dlc": "Blood and Wine"
+  "dlc": "Blood and Wine",
+  "hero": true,
+  "power": 10,
+  "rows": [
+   "Ranged combat"
+  ]
  },
  {
   "index": 502,
@@ -1586,7 +1720,13 @@
   "name": "Cerys",
   "faction": "Skellige",
   "leader": false,
-  "dlc": "Blood and Wine"
+  "dlc": "Blood and Wine",
+  "hero": true,
+  "power": 10,
+  "rows": [
+   "Close combat"
+  ],
+  "effect": "EFFECT_SUMMON_CLONES"
  },
  {
   "index": 503,
@@ -1594,7 +1734,13 @@
   "name": "Ermion",
   "faction": "Skellige",
   "leader": false,
-  "dlc": "Blood and Wine"
+  "dlc": "Blood and Wine",
+  "hero": true,
+  "power": 8,
+  "rows": [
+   "Ranged combat"
+  ],
+  "effect": "EFFECT_MUSHROOM"
  },
  {
   "index": 504,
@@ -1794,7 +1940,8 @@
   "name": "Foltest: King of Temeria",
   "faction": "Northern Realms",
   "leader": true,
-  "dlc": null
+  "dlc": null,
+  "effect": "CP_PICK_FOG_CARD"
  },
  {
   "index": 1002,
@@ -1803,7 +1950,8 @@
   "faction": "Northern Realms",
   "leader": true,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "effect": "CP_CLEAR_WEATHER"
  },
  {
   "index": 1003,
@@ -1812,7 +1960,8 @@
   "faction": "Northern Realms",
   "leader": true,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "effect": "CP_SIEGE_HORN"
  },
  {
   "index": 1004,
@@ -1821,7 +1970,8 @@
   "faction": "Northern Realms",
   "leader": true,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "effect": "CP_SIEGE_SCORCH"
  },
  {
   "index": 2001,
@@ -1829,7 +1979,8 @@
   "name": "Emhyr var Emreis: His Imperial Majesty",
   "faction": "Nilfgaard",
   "leader": true,
-  "dlc": null
+  "dlc": null,
+  "effect": "CP_PICK_RAIN_CARD"
  },
  {
   "index": 2002,
@@ -1838,7 +1989,8 @@
   "faction": "Nilfgaard",
   "leader": true,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "effect": "CP_VIEW_3_ENEMY_CARDS"
  },
  {
   "index": 2003,
@@ -1847,7 +1999,8 @@
   "faction": "Nilfgaard",
   "leader": true,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "effect": "CP_COUNTER_KING_ABLILITY"
  },
  {
   "index": 2004,
@@ -1856,7 +2009,8 @@
   "faction": "Nilfgaard",
   "leader": true,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "effect": "CP_RESURECT_FROM_ENEMY"
  },
  {
   "index": 3001,
@@ -1864,7 +2018,8 @@
   "name": "Francesca Findabair: Pureblood Elf",
   "faction": "Scoia'tael",
   "leader": true,
-  "dlc": null
+  "dlc": null,
+  "effect": "CP_PICK_FROST_CARD"
  },
  {
   "index": 3002,
@@ -1873,7 +2028,8 @@
   "faction": "Scoia'tael",
   "leader": true,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "effect": "CP_11TH_CARD"
  },
  {
   "index": 3003,
@@ -1882,7 +2038,8 @@
   "faction": "Scoia'tael",
   "leader": true,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "effect": "CP_RANGE_HORN"
  },
  {
   "index": 3004,
@@ -1891,7 +2048,8 @@
   "faction": "Scoia'tael",
   "leader": true,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "effect": "CP_MELEE_SCORCH"
  },
  {
   "index": 4001,
@@ -1899,7 +2057,8 @@
   "name": "Eredin: Commander of the Red Riders",
   "faction": "Monsters",
   "leader": true,
-  "dlc": null
+  "dlc": null,
+  "effect": "CP_MELEE_HORN"
  },
  {
   "index": 4002,
@@ -1908,7 +2067,8 @@
   "faction": "Monsters",
   "leader": true,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "effect": "CP_PICK_WEATHER_CARD"
  },
  {
   "index": 4003,
@@ -1917,7 +2077,8 @@
   "faction": "Monsters",
   "leader": true,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "effect": "CP_BIN2_PICK1"
  },
  {
   "index": 4004,
@@ -1926,7 +2087,8 @@
   "faction": "Monsters",
   "leader": true,
   "dlc": null,
-  "collect": true
+  "collect": true,
+  "effect": "CP_RESURECT_CARD"
  },
  {
   "index": 1005,
@@ -1934,7 +2096,8 @@
   "name": "Foltest: Son of Medell",
   "faction": "Northern Realms",
   "leader": true,
-  "dlc": "Hearts of Stone"
+  "dlc": "Hearts of Stone",
+  "effect": "EFFECT_RANGED_SCORCH"
  },
  {
   "index": 2005,
@@ -1942,7 +2105,8 @@
   "name": "Emhyr var Emreis: Invader of the North",
   "faction": "Nilfgaard",
   "leader": true,
-  "dlc": "Hearts of Stone"
+  "dlc": "Hearts of Stone",
+  "effect": "EFFECT_RANDOM_RESSURECT"
  },
  {
   "index": 3005,
@@ -1950,7 +2114,8 @@
   "name": "Francesca Findabair: Hope of the Aen Seidhe",
   "faction": "Scoia'tael",
   "leader": true,
-  "dlc": "Hearts of Stone"
+  "dlc": "Hearts of Stone",
+  "effect": "EFFECT_AGILE_REPOSITION"
  },
  {
   "index": 4005,
@@ -1958,7 +2123,8 @@
   "name": "Eredin Bréacc Glas: The Treacherous",
   "faction": "Monsters",
   "leader": true,
-  "dlc": "Hearts of Stone"
+  "dlc": "Hearts of Stone",
+  "effect": "EFFECT_DOUBLE_SPY"
  },
  {
   "index": 5001,
@@ -1966,7 +2132,8 @@
   "name": "King Bran",
   "faction": "Skellige",
   "leader": true,
-  "dlc": "Blood and Wine"
+  "dlc": "Blood and Wine",
+  "effect": "EFFECT_WEATHER_RESISTANT"
  },
  {
   "index": 5002,
@@ -1974,6 +2141,7 @@
   "name": "Crach_an_Craite",
   "faction": "Skellige",
   "leader": true,
-  "dlc": "Blood and Wine"
+  "dlc": "Blood and Wine",
+  "effect": "EFFECT_GRAVEYARD_SHUFFLE"
  }
 ]

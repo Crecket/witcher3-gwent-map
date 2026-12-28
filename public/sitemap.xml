@@ -1,4 +1,41 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://gwentm.app/</loc></url>
+  <url><loc>https://gwentm.app/gwent-cards</loc></url>
+  <url><loc>https://gwentm.app/missable-gwent-cards</loc></url>
+  <url><loc>https://gwentm.app/collect-em-all</loc></url>
+  <url><loc>https://gwentm.app/gwent-players</loc></url>
+  <url><loc>https://gwentm.app/card/geralt-of-rivia</loc></url>
+  <url><loc>https://gwentm.app/card/yennefer-of-vengerberg</loc></url>
+  <url><loc>https://gwentm.app/card/cirilla-fiona-elen-riannon</loc></url>
+  <url><loc>https://gwentm.app/card/triss-merigold</loc></url>
+  <url><loc>https://gwentm.app/card/mysterious-elf</loc></url>
+  <url><loc>https://gwentm.app/card/vernon-roche</loc></url>
+  <url><loc>https://gwentm.app/card/john-natalis</loc></url>
+  <url><loc>https://gwentm.app/card/esterad-thyssen</loc></url>
+  <url><loc>https://gwentm.app/card/philippa-eilhart</loc></url>
+  <url><loc>https://gwentm.app/card/letho-of-gulet</loc></url>
+  <url><loc>https://gwentm.app/card/menno-coehoorn</loc></url>
+  <url><loc>https://gwentm.app/card/morvran-voorhis</loc></url>
+  <url><loc>https://gwentm.app/card/tibor-eggebracht</loc></url>
+  <url><loc>https://gwentm.app/card/eithne</loc></url>
+  <url><loc>https://gwentm.app/card/saesenthessis</loc></url>
+  <url><loc>https://gwentm.app/card/isengrim-faoiltiarna</loc></url>
+  <url><loc>https://gwentm.app/card/iorveth</loc></url>
+  <url><loc>https://gwentm.app/card/draug</loc></url>
+  <url><loc>https://gwentm.app/card/kayran</loc></url>
+  <url><loc>https://gwentm.app/card/imlerith</loc></url>
+  <url><loc>https://gwentm.app/card/leshen</loc></url>
+  <url><loc>https://gwentm.app/card/foltest-lord-commander-of-the-north</loc></url>
+  <url><loc>https://gwentm.app/card/foltest-the-siegemaster</loc></url>
+  <url><loc>https://gwentm.app/card/foltest-the-steel-forged</loc></url>
+  <url><loc>https://gwentm.app/card/emhyr-var-emreis-emperor-of-nilfgaard</loc></url>
+  <url><loc>https://gwentm.app/card/emhyr-var-emreis-the-white-flame</loc></url>
+  <url><loc>https://gwentm.app/card/emhyr-var-emreis-the-relentless</loc></url>
+  <url><loc>https://gwentm.app/card/francesca-findabair-daisy-of-the-valley</loc></url>
+  <url><loc>https://gwentm.app/card/francesca-findabair-the-beautiful</loc></url>
+  <url><loc>https://gwentm.app/card/francesca-findabair-queen-of-dol-blathanna</loc></url>
+  <url><loc>https://gwentm.app/card/eredin-king-of-the-wild-hunt</loc></url>
+  <url><loc>https://gwentm.app/card/eredin-destroyer-of-worlds</loc></url>
+  <url><loc>https://gwentm.app/card/eredin-bringer-of-death</loc></url>
 </urlset>

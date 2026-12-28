@@ -18,6 +18,7 @@ createServer(async (req, res) => {
   try { path = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { path = null; }
   if (path === '/index.html') { res.writeHead(307, { Location: '/' }); res.end(); return; }  // same as Cloudflare
   if (path === '/') path = '/index.html';
+  else if (path && !extname(path)) path += '.html';  // guide pages have no .html in their address, as on Cloudflare
   const file = path && normalize(join(root, path));
   const type = file && types[extname(file).toLowerCase()];
   if (type && (file.startsWith(root + sep)) && (req.method === 'GET' || req.method === 'HEAD')) {

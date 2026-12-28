@@ -46,7 +46,7 @@ self.addEventListener('fetch', e => {
           e.waitUntil(caches.open(APP).then(c => c.put('./', copy)));
         }
         return r;
-      }).catch(() => caches.match('./')));  // network first for the page, so updates show at once; cache when offline
+      }).catch(() => req.url.split(/[?#]/)[0] === self.registration.scope ? caches.match('./') : Response.redirect('./')));  // network first for the page, so updates show at once; cache when offline (a guide page then leads to the map)
     return e.respondWith(caches.match(req, { ignoreSearch: true }).then(r => r || fetch(req)));
   }
 });

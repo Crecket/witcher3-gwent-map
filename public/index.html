@@ -757,6 +757,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .seg button.on, .seg label input:checked + span { background:var(--gold); color:#16130f; font-weight:600; }
   .seg button:not(.on):hover, .seg label span:hover { color:var(--text); }
   footer { border-top:1px solid var(--line); }
+  .guides { display:flex; flex-wrap:wrap; gap:2px 14px; padding:9px 14px 0; font-size:13px; }
+  .guides a { color:var(--gold); padding:2px 0; }
   .foot { display:flex; align-items:center; gap:8px; padding:4px 14px 10px; }
   .gh { margin-left:auto; flex:none; display:grid; place-items:center; width:32px; height:32px; border-radius:6px; color:var(--dim); }
   .gh:hover { color:var(--text); }
@@ -1089,7 +1091,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <section id="side" aria-label="Cards and places">
     <header>
       <div class="top">
-        <div class="left"><h1><img src="icons/favicon.svg" alt=""> Gwent cards</h1><button class="btn clear" id="clearBtn" title="Remove the loaded save and all ticks from this browser">Clear</button></div>
+        <div class="left"><h1><img src="icons/favicon.svg" alt=""> <span><span class="sr">Witcher 3 </span>Gwent card map</span></h1><button class="btn clear" id="clearBtn" title="Remove the loaded save and all ticks from this browser">Clear</button></div>
         <span class="right"><button class="btn info" id="helpBtn" title="Where to find your saves" aria-label="Where to find your saves">i</button><button class="btn load" id="loadBtn" title="Read a .sav file in your browser">Load save</button></span>
       </div>
       <input type="file" id="file" accept=".sav" hidden>
@@ -1114,6 +1116,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     </header>
     <div id="list"></div>
     <footer>
+      <nav class="guides" aria-label="Guides"><a href="gwent-cards">All cards</a><a href="missable-gwent-cards">Missable cards</a><a href="collect-em-all">Collect 'Em All</a><a href="gwent-players">Gwent players</a></nav>
       <div class="offmap" id="offmap"></div>
       <div class="foot">
         <div id="offline" aria-live="polite"></div>
@@ -2415,7 +2418,7 @@ function drawMarkers() {
   const showDlc = $('optDlc').checked, hideDone = $('optHideDone').checked;
   if ($('optGeneric').checked) for (const g of (GENERIC[curMap] || [])) {
     const p = g.p || [], beaten = allBeaten(g), name = g.t;
-    if (hideDone && beaten) continue;
+    if (hideDone && beaten && g.id !== shownSpot) continue;
     const mk = marker(g.c, 'player', null, beaten, tradeName(g)).bindPopup(() => `<h2>${esc(name)}</h2>${p.length ? '<div class="pp">Gwent player</div>' : ''}<div class="pn">Gives one random card the first time you win.</div>` + p.map(x => (p.length > 1 && x.at ? `<div class="pn">${esc(x.n)}</div>` : '') + whenHtml(x)).join('')
       + needsList(p.map(x => beatenRow(x, p.length > 1 ? x.n + ': ' : ''))) + p.map(sharedNote).join('') + p.filter(x => x.note).map(x => `<div class="pn">${esc(x.note)}</div>`).join('') + p.map(leavesHtml).join('') + p.map(playerUnsure).join('') + (p.length || !SAVE ? '' : '<div class="pn">Your save doesn\'t show whether you have beaten this player.</div>'))
       .addTo(layer);
@@ -2772,7 +2775,7 @@ render();
 if (!new URLSearchParams(location.search).has('m')) showGeralt(false); else setMoved(true);
 
 // ---- new release: notice it and reload, without disturbing anyone ----
-const VERSION = '1ec0e4c425', RELOAD = 'gwentReload';
+const VERSION = '1b9df2ba2e', RELOAD = 'gwentReload';
 const session = (k, v) => { try { return v === undefined ? JSON.parse(sessionStorage.getItem(k) || 'null') : v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
 // after such a reload everything stands where it was
 { const r = session(RELOAD);
@@ -2782,6 +2785,14 @@ const session = (k, v) => { try { return v === undefined ? JSON.parse(sessionSto
     geraltAt = r.geraltAt; setMoved(r.moved); zoomed = !!r.zoomed;
     $('list').scrollTop = r.list; $('side').scrollTop = r.side;
   } }
+// a link from a guide page: ?place=<spot id>, ?player=<map>,<lat>,<lng> (an ordinary player) or ?fix. The address is cleaned, so a reload doesn't go there again
+{ const q = new URLSearchParams(location.search), [m, ...at] = (q.get('player') || '').split(',');
+  const spot = SPOTS.find(s => s.id === q.get('place') && s.m), player = Object.hasOwn(GENERIC, m) && GENERIC[m].find(g => (g.home || g.c).join() === at.join());
+  if (player) $('optGeneric').checked = true;  // for this visit only: not stored
+  if (spot || player) { shownSpot = (spot || player).id; goTo(spot || player); }
+  if (q.has('fix')) { drawFix(); $('bugDlg').showModal(); }
+  if (spot || player || q.has('fix')) history.replaceState(null, '', location.pathname);
+}
 let release = null;  // the newer version, once seen
 // Chrome forgets the saves folder on a reload, unless the visitor chose to allow it on every visit: automatic loading would stop until a click
 const wouldStopAuto = () => !!saveDir && autoOn && autoState !== 'wait' && !keepsAccess;

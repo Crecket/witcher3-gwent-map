@@ -1,5 +1,5 @@
 // Service worker: keeps the app usable offline. build.mjs writes sw.js from this file with a fresh VERSION.
-const VERSION = '1ec0e4c425';
+const VERSION = '1b9df2ba2e';
 const APP = 'gwent-app-' + VERSION;       // the page itself, replaced on every build
 const ART = 'gwent-art-4';                // card pictures (kept across versions; the page removes replaced ones)
 const TILES = 'gwent-tiles';              // witcher3map tiles (kept across versions)
@@ -46,7 +46,7 @@ self.addEventListener('fetch', e => {
           e.waitUntil(caches.open(APP).then(c => c.put('./', copy)));
         }
         return r;
-      }).catch(() => caches.match('./')));  // network first for the page, so updates show at once; cache when offline
+      }).catch(() => req.url.split(/[?#]/)[0] === self.registration.scope ? caches.match('./') : Response.redirect('./')));  // network first for the page, so updates show at once; cache when offline (a guide page then leads to the map)
     return e.respondWith(caches.match(req, { ignoreSearch: true }).then(r => r || fetch(req)));
   }
 });

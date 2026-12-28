@@ -19,4 +19,4 @@ jobs:
       - run: npm test
       - run: npm run build
       - name: Check that the built files are committed
-        run: git diff --exit-code --stat -- public/index.html public/sw.js
+        run: git diff --exit-code --stat -- public

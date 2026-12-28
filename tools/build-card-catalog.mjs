@@ -1,5 +1,5 @@
 // Build cards.json from the installed game: every gwent card index (as the save's collection stores it),
-// its English name, faction, whether it belongs to an expansion, and whether Collect 'Em All counts it (`collect`). Only needs re-running after a game patch.
+// its English name, faction, whether it belongs to an expansion, whether Collect 'Em All counts it (`collect`), and the stats of heroes and leaders. Only needs re-running after a game patch.
 //
 //     node tools/build-card-catalog.mjs
 import fs from 'node:fs';
@@ -27,8 +27,19 @@ function* cardsIn(xml) {
   xml = xml.replace(/<!--[\s\S]*?-->/g, '');
   for (const m of xml.matchAll(/<card\s+index="(\d+)"([\s\S]*?)>/g)) {
     const attrs = Object.fromEntries([...m[2].matchAll(/(\w+)="([^"]*)"/g)].map(a => [a[1], a[2]]));
-    yield [parseInt(m[1], 10), attrs];
+    // the flags stand between this tag and the card's end
+    const flags = [...xml.slice(m.index, xml.indexOf('</card>', m.index)).matchAll(/<flag\s+name="(\w+)"/g)].map(a => a[1]);
+    yield [parseInt(m[1], 10), attrs, flags];
   }
+}
+
+// what the pages of the hero and leader cards show: strength, rows and the game's own name for the ability
+const ROWS = { TYPE_MELEE: 'Close combat', TYPE_RANGED: 'Ranged combat', TYPE_SIEGE: 'Siege' };
+function stats(flags, a) {
+  const effect = flags.find(f => /^(EFFECT|CP)_/.test(f) && f !== 'EFFECT_NONE');
+  if (flags.includes('TYPE_KING')) return { effect };
+  if (!flags.includes('TYPE_HERO')) return {};
+  return { hero: true, power: +a.power, rows: flags.filter(f => ROWS[f]).map(f => ROWS[f]), ...(flags.includes('TYPE_SPY') && { spy: true }), effect };
 }
 
 const g = gameDir();
@@ -49,7 +60,7 @@ const loc = readStrings(`${g}/content/content0/en.w3strings`);
 
 const out = [];
 for (const [kind, file] of Object.entries(FILES)) {
-  for (const [idx, a] of cardsIn(xml[file])) {
+  for (const [idx, a, flags] of cardsIn(xml[file])) {
     const key = a.title ?? '', short = a.name ?? '';
     let name = (loc(key) || key).replaceAll('<br>', ': ').trim();
     if (name.toLowerCase() === 'mysterious elf') name = 'Mysterious Elf';
@@ -62,7 +73,7 @@ for (const [kind, file] of Object.entries(FILES)) {
     else if (faction === 'Skellige' || BAW.has(base)) dlc = 'Blood and Wine';
     else if (HOS.has(base) || short.endsWith('_platinium')) dlc = 'Hearts of Stone';
     else dlc = null;
-    out.push({ index: idx, key: short, name, faction, leader, dlc, ...((counted.has(short) || counted.has(key)) && { collect: true }) });
+    out.push({ index: idx, key: short, name, faction, leader, dlc, ...((counted.has(short) || counted.has(key)) && { collect: true }), ...stats(flags, a) });
   }
 }
 

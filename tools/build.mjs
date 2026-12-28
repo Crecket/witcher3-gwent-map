@@ -1,10 +1,11 @@
 // Builds public/index.html (one self-contained page) from src/template.html, the data/ files, src/gwent-save.js,
-// src/game-coords.js, src/icons.js and vendor/leaflet, then public/sw.js from src/sw-template.js.
+// src/game-coords.js, src/icons.js and vendor/leaflet, then public/sw.js from src/sw-template.js, and the guide pages and sitemap (build-guides.mjs).
 import { existsSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cardFile } from './card-files.mjs';
+import { buildGuides } from './build-guides.mjs';
 import { loadPlayers, loadSpots } from './spot-needs.mjs';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..');  // project root
@@ -77,5 +78,6 @@ writeFileSync(join(pub, 'sw.js'), sub(sw, '__VERSION__', ver), 'utf8');
 // the page knows its own version and looks at version.json for a newer one
 writeFileSync(join(pub, 'index.html'), sub(t, '__VERSION__', ver), 'utf8');
 writeFileSync(join(pub, 'version.json'), JSON.stringify({ version: ver }) + '\n', 'utf8');
+const guides = buildGuides(art);
 const counts = Object.entries(generic).map(([k, v]) => `${k} ${v.length}`).join(', ');
-console.log(`cards: ${types.size}, random-player markers: ${counts}`);
+console.log(`cards: ${types.size}, random-player markers: ${counts}, guide pages: ${guides.length}`);
