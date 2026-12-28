@@ -94,8 +94,8 @@
   "id": "v-boatwright",
   "m": "v",
   "c": [
-   69.109,
-   75
+   69.006,
+   72.646
   ],
   "kind": "quest",
   "t": "Boatwright",
@@ -304,12 +304,12 @@
   "id": "v-dijkstra",
   "m": "v",
   "c": [
-   218.6,
-   98.8
+   214.494,
+   103.47
   ],
   "kind": "quest",
   "t": "Sigismund Dijkstra",
-  "place": "Sigismund's Bathhouse, Gildorf (approximate)",
+  "place": "Sigismund's Bathhouse, Gildorf",
   "cards": [
    "Esterad Thyssen"
   ],
@@ -346,12 +346,12 @@
   "id": "v-elfmerchant",
   "m": "v",
   "c": [
-   187.9,
-   85
+   186.673,
+   82.925
   ],
   "kind": "quest",
   "t": "Scoia'tael merchant",
-  "place": "Between Loggers' Hut and Lucian's Windmill (approximate)",
+  "place": "Between Loggers' Hut and Lucian's Windmill",
   "cards": [
    "Cirilla Fiona Elen Riannon"
   ],
@@ -416,8 +416,8 @@
   "id": "v-roche",
   "m": "v",
   "c": [
-   179.703,
-   174.922
+   179.13,
+   178.208
   ],
   "kind": "quest",
   "t": "Vernon Roche",
@@ -940,8 +940,8 @@
   "id": "s-crach",
   "m": "s",
   "c": [
-   3,
-   -40.2
+   -1.023,
+   -41.2
   ],
   "kind": "quest",
   "t": "Crach an Craite",
@@ -970,8 +970,8 @@
   "id": "s-sjusta",
   "m": "s",
   "c": [
-   -7.067,
-   -37.617
+   -3.438,
+   -34.183
   ],
   "kind": "quest",
   "t": "Sjusta",

@@ -33,6 +33,8 @@ for (const { m, c, n, facts, shared, note, at, away, leaves, unsure } of loadPla
   if (!g) generic[m].push(g = { c });
   (g.p ??= []).push({ n, facts, shared, note, at, away, leaves, unsure });
 }
+// a witcher3map marker right next to a named player is that same player, a few metres off
+for (const m in generic) generic[m] = generic[m].filter((g) => g.p || !generic[m].some((x) => x.p && Math.hypot(x.c[0] - g.c[0], x.c[1] - g.c[1]) < 0.5));
 
 // --- one entry per card type: name, faction (or Leader), expansion, art, and the collection indices that count ---
 // card pictures, from tools/fetch-card-art.mjs. The hash gives a changed picture a new address, so browsers can keep each one forever (_headers, sw.js)

@@ -1,5 +1,6 @@
 // Where and when the unmodded game places each ordinary gwent player of data/players.json: the evidence behind their `at` and `away`.
 //   node tools/player-schedules.mjs             writes data/player-schedules.json
+//   node tools/player-schedules.mjs --who <tag> ... prints where the game places anyone else, such as a quest opponent (writes nothing); add --mod <dir> to see it with that mod
 //   node tools/player-schedules.mjs --mod <dir> prints which players a mod's bundles place differently (writes nothing)
 // Only content/ and the game's two expansions are read, never mods/ or a mod's dlc folder. Needs the Steam install (W3_GAME).
 import fs from 'node:fs';
@@ -107,12 +108,23 @@ function schedules(files) {
 
 const game = gameDir();
 const base = load(OFFICIAL.map(d => path.join(game, d)));
+if (process.argv.includes('--who') && process.argv.includes('--mod')) for (const [f, raw] of load(process.argv.slice(process.argv.indexOf('--mod') + 1))) base.set(f, raw);  // --who with --mod: as the mod has it
 const wins = rewards(base);
-const tags = [...new Set([...players.flatMap(p => p.t.map(t => t.trim())), ...wins.flatMap(w => w.actor.split(' '))])].filter(Boolean).sort();
+const whoAt = process.argv.indexOf('--who'), rest = process.argv.slice(whoAt + 1), who = whoAt > 0 ? (rest.includes('--mod') ? rest.slice(0, rest.indexOf('--mod')) : rest) : null;
+const tags = who ?? [...new Set([...players.flatMap(p => p.t.map(t => t.trim())), ...wins.flatMap(w => w.actor.split(' '))])].filter(Boolean).sort();
 const found = schedules(base);
 const modAt = process.argv.indexOf('--mod');
 
-if (modAt > 0) {
+if (who) {
+  const ap = points(base);
+  for (const t of who) {
+    console.log(`\n${t}${found[t] ? '' : ': not placed by any spawn file'}`);
+    for (const e of found[t] || []) {
+      console.log(`  ${e.hours}${e.if ? ` if ${e.if.join(', ')}` : ''}  (${e.file.split('/').pop()})`);
+      for (const p of e.points) for (const { world, at } of ap[p] || [{}]) console.log(`    ${p}: ${at ? `${at.slice(0, 3).map(Math.round)} map ${JSON.stringify(toMap(world, at[0], at[1])?.c.map(v => +v.toFixed(3)))}` : 'no such point'}`);
+    }
+  }
+} else if (modAt > 0) {
   const dirs = process.argv.slice(modAt + 1);
   const mod = load(dirs), ap = points(base), modAp = points(mod);
   const now = schedules(new Map([...base, ...mod]));
