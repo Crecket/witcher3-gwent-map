@@ -221,7 +221,7 @@
   .alldone .fan img { width:52px; height:auto; aspect-ratio:200/374; border-radius:5px; box-shadow:0 3px 9px rgba(0,0,0,.6); margin:0 -7px; }
   .alldone .fan img:first-child { transform:rotate(-9deg) translateY(4px); } .alldone .fan img:nth-child(2) { z-index:1; } .alldone .fan img:nth-child(3) { transform:rotate(9deg) translateY(4px); }
   .alldone h2 { margin:0 0 4px; font-size:18px; color:var(--text); } .alldone h2 .ico { color:var(--green); margin-right:4px; }
-  .alldone p { margin:0; } .alldone p + p { margin-top:6px; }
+  .alldone p { margin:0; }
   .alldone button { margin-top:14px; padding:9px 16px; border:1px solid var(--gold); border-radius:9px; background:none; color:var(--gold); font:inherit; font-weight:600; cursor:pointer; }
   .alldone button:hover { background:rgba(224,177,58,.12); }
   .item { display:flex; align-items:flex-start; gap:10px; padding:9px 14px; cursor:pointer; border-bottom:1px solid #2a231b; }
@@ -1346,7 +1346,7 @@ function drawMarkers() {
   const showDlc = $('optDlc').checked, hideDone = $('optHideDone').checked;
   if ($('optGeneric').checked) for (const g of (GENERIC[curMap] || [])) {
     const p = g.p || [], beaten = allBeaten(g), name = g.t;
-    if (hideDone && beaten && g.id !== shownSpot) continue;
+    if (hideDone && playerOver(g) && g.id !== shownSpot) continue;
     const mk = marker(g.c, 'player', null, beaten, tradeName(g)).bindPopup(() => `<h2>${esc(name)}</h2>${p.length ? '<div class="pp">Gwent player</div>' : ''}<div class="pn">Gives one random card the first time you win.</div>` + seenHtml(g) + p.map(x => (p.length > 1 && x.at ? `<div class="pn">${esc(x.n)}</div>` : '') + whenHtml(x, g.seen)).join('')
       + needsList(p.map(x => beatenRow(x, p.length > 1 ? x.n + ': ' : ''))) + p.map(sharedNote).join('') + p.filter(x => x.note).map(x => `<div class="pn">${esc(x.note)}</div>`).join('') + p.map(leavesHtml).join('') + p.map(playerUnsure).join('') + (p.length || !SAVE ? '' : '<div class="pn">Your save doesn\'t show whether you have beaten this player.</div>'))
       .addTo(layer);
@@ -1406,6 +1406,7 @@ const distTo = (s, p) => map.project(s.c, 0).distanceTo(map.project(p.c, 0));
 const tradeName = g => g.p && g.p.length ? g.p[0].n : g.who || '';  // decides the icon
 const isPlayer = s => s.id.startsWith('rp-');
 const allBeaten = g => !!g.p && g.p.every(x => needMet(x) === true);
+const playerOver = g => !!g.p && g.p.every(x => needMet(x) === true || leftNow(x));  // beaten, or gone for good
 function playerRow(g, tag) {
   const p = g.p || [], n = p.filter(x => needMet(x) === true).length, known = p.length > 0 && p.every(x => needMet(x) !== null);
   const row = document.createElement('div');
@@ -1426,19 +1427,19 @@ function groupHead(id, label, count) {
 }
 
 const placesIn = m => SPOTS.filter(s => s.m === m && ($('optDlc').checked || !s.dlc));
-const placesLeft = m => placesIn(m).filter(s => !spotDone(s) && spotState(s) !== 'lost').length;
-// shown above a region's list once no place there has a card left to get, or null
+// places with something left to get; ordinary players count while "Track random cards" is on
+const placesLeft = m => placesIn(m).filter(s => !spotOver(s)).length + ($('optGeneric').checked ? (GENERIC[m] || []).filter(g => !playerOver(g)).length : 0);
+// shown above a region's list once nothing there is left to get, or null
 function regionDone(m) {
   const places = placesIn(m);
   if (!places.length || placesLeft(m)) return null;
   const cards = [...new Map(places.flatMap(s => s.cards).map(cardName).map(n => [key(n), n])).values()];
   const lost = places.filter(s => !spotDone(s)).flatMap(s => s.cards).filter(c => !hasCard(c)).length > 0;  // a lost opponent had a card you still lack
   const next = ['w', 'v', 's', 't'].filter(k => k !== m).map(k => [k, placesLeft(k)]).find(([, n]) => n);
-  const random = $('optGeneric').checked && (places.some(randomWaits) || (GENERIC[m] || []).some(g => !allBeaten(g))) && CARDS.some(c => !c.d && isRandom(c) && !hasCard(c.n));
   const art = cards.map(n => byName[key(n)]).filter(c => c && c.a && hasCard(c.n)).slice(0, 3), box = document.createElement('div');
   box.className = 'alldone';
   box.innerHTML = `${art.length ? `<div class="fan" aria-hidden="true">${art.map(c => `<img src="${esc(c.a)}" alt="">`).join('')}</div>` : ''}<h2>${ICO.ok}${lost ? `Nothing left to get in ${SHORT[m]}` : `${SHORT[m]} is complete`}</h2>`
-    + `<p>${lost ? 'You have every card you can still get from the places here.' : 'You have every card from the places here.'}</p>${random ? '<p>You can still win random cards from the ordinary players here.</p>' : ''}`
+    + `<p>${lost ? 'You have every card you can still get from the places here.' : 'You have every card from the places here.'}</p>`
     + (next ? `<button type="button">Go to ${SHORT[next[0]]}: ${next[1]} ${next[1] === 1 ? 'place' : 'places'} left</button>` : '');
   if (next) box.querySelector('button').onclick = () => [...views.children].find(b => b.dataset.k === next[0]).click();
   return box;
@@ -1450,7 +1451,7 @@ function renderSpots() {
   list.innerHTML = '';
   const pos = playerPos(), byDist = sortBy === 'near' && pos && pos.m === curMap;
   const order = byDist ? (a, b) => distTo(a, pos) - distTo(b, pos) : (a, b) => fullName(a).localeCompare(fullName(b));
-  const players = $('optGeneric').checked ? (GENERIC[curMap] || []).filter(g => !hideDone || !allBeaten(g)) : [];
+  const players = $('optGeneric').checked ? (GENERIC[curMap] || []).filter(g => !hideDone || !playerOver(g)) : [];
   // by distance the random card players sit between the places; by name they get a group of their own at the end
   const finished = regionDone(curMap);
   if (finished) list.appendChild(finished);
