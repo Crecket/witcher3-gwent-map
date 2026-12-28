@@ -1546,6 +1546,8 @@ const randomWaits = s => $('optGeneric').checked && !done[s.id] && !!s.player &&
 // nothing left to get at a place: its opponent is gone, or it is done and has no random card waiting
 const spotOver = s => spotState(s) === 'lost' || (spotDone(s) && !randomWaits(s));
 // line under a region's list: how many of its ordinary players are beaten
+// an ordinary player there still has a random card to give (or nobody knows, without a save)
+const randomLeft = m => (GENERIC[m] || []).some(g => !playerOver(g)) || SPOTS.some(s => s.m === m && s.player && s.player.random && needMet(s.player) !== true);
 function beatenCount(m) {
   if (!$('optGeneric').checked) return '';
   const all = [...(GENERIC[m] || []).flatMap(g => g.p || []), ...SPOTS.filter(s => s.m === m && s.player && s.player.random).map(s => s.player)];
@@ -1727,7 +1729,7 @@ function render() {
   drawMarkers();
   if (view === 'cards') renderCards(); else renderSpots();
   drawToGeralt();
-  $('offmap').innerHTML = (OFFMAP[view] || '') + beatenCount(view);
+  $('offmap').innerHTML = (GENERIC[view] || []).length && !randomLeft(view) ? '' : (OFFMAP[view] || '') + beatenCount(view);
   if (focused && focused.trim()) { const el = $('list').querySelector(focused); if (el) el.focus({ preventScroll: true }); }
 }
 render();
