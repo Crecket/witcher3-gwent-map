@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { cardFile } from '../tools/card-files.mjs';
 import { loadPlayers, loadSpots, readData } from '../tools/spot-needs.mjs';
 
-const { toMap } = createRequire(import.meta.url)('../src/game-coords.js');
+const { toMap, metres, movedTo } = createRequire(import.meta.url)('../src/game-coords.js');
 const { dueWarning } = createRequire(import.meta.url)('../src/gwent-save.js');
 const cards = readData('cards.json'), spots = loadSpots(), { _about, ...rules } = readData('missables.json');
 const names = new Set(cards.map((c) => c.name));
@@ -40,6 +40,19 @@ test('every missable rule belongs to a place', () => {
 
 test('every card that is not a bonus has a picture', () => {
   for (const c of cards) if (c.dlc !== 'bonus') assert.ok(existsSync(fileURLToPath(new URL(`../public/${cardFile(c.name)}`, import.meta.url))), c.name);
+});
+
+test('a player counts as moved from 10 m away of every known place', () => {
+  for (const [world, m] of [['novigrad', 'v'], ['skellige', 's'], ['bob', 't'], ['prolog_village', 'w']]) {
+    const home = toMap(world, 100, 100).c, at = (x) => ({ a: [{ world, x, y: 100 }] }), p = { t: ['a'] };
+    assert.ok(Math.abs(metres(m, home, toMap(world, 130, 140).c) - 50) < 0.01, world);
+    assert.equal(movedTo(p, m, [home], at(109)), null);
+    assert.deepEqual(movedTo(p, m, [home], at(111)), toMap(world, 111, 100).c);
+    assert.equal(movedTo(p, m, [home, toMap(world, 115, 100).c], at(111)), null);  // the night place
+    assert.equal(movedTo({ ...p, shared: 'x' }, m, [home], at(500)), null);
+    assert.equal(movedTo(p, m, [home], {}), null);
+  }
+  assert.equal(movedTo({ t: ['a'] }, 'v', [[0, 0]], { a: [{ world: 'skellige', x: 500, y: 500 }] }), null);  // another map
 });
 
 test('player tags are used once', () => {

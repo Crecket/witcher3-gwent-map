@@ -179,6 +179,35 @@
     return { world: m ? m[1] : world, path: world, x: pos.x, y: pos.y, z: pos.z };
   }
 
+  // Returns where the game last recorded each shopkeeper in `tags`: { tag: [{ world, x, y }] }. That is where they were when Geralt was last near,
+  // not a live position. Layout, per world: VL CachedWorldDataPath String, then for each shopkeeper VL CachedShopkeeperDataTag CName [u16 name] ...
+  // VL CachedShopkeeperDataPosition Vector (as Geralt's). The game writes 0, 0 for one it never placed: left out.
+  function readShopkeepers(buf, tags) {
+    const body = bodyOf(buf);
+    const { list, table } = names(body);
+    const iPath = list.indexOf('CachedWorldDataPath'), iTag = list.indexOf('CachedShopkeeperDataTag'), iPos = list.indexOf('CachedShopkeeperDataPosition');
+    const out = {};
+    if (iPath <= 0 || iTag <= 0 || iPos <= 0) return out;
+    const v = new DataView(body.buffer, body.byteOffset, body.byteLength), wanted = new Set(tags);
+    let world = null, tag = null;
+    for (let i = 0; i + 27 <= table; i++) {
+      if (body[i] !== 0x56 || body[i + 1] !== 0x4c) continue;
+      const k = v.getUint16(i + 2, true);
+      if (k === iPath) {
+        const at = i + 6, n = body[at] & 0x3f, long = body[at] & 0x40;  // 64 characters or more: a second length byte
+        const from = at + (long ? 2 : 1), len = long ? n + (body[at + 1] << 6) : n;
+        const m = String.fromCharCode(...body.subarray(from, from + len)).replace(/\//g, '\\').match(/([^\\]+)\\[^\\]+\.w2w$/);
+        world = m ? m[1] : null; tag = null;
+      } else if (k === iTag) tag = list[v.getUint16(i + 6, true)];
+      else if (k === iPos && tag) {
+        const x = v.getFloat32(i + 11, true), y = v.getFloat32(i + 19, true);
+        if (world && wanted.has(tag) && (x || y)) (out[tag] ||= []).push({ world, x, y });
+        tag = null;
+      }
+    }
+    return out;
+  }
+
   // Returns the game clock at the moment of saving in hours (13.5 = 13:30), or null.
   // Layout: BS timeManger > VL time GameTime [u8 0][u16 name m_seconds][u16 Int32][i32], seconds since the first midnight.
   function readClock(buf) {
@@ -210,7 +239,7 @@
   const needFacts = n => [...(n.facts || []), ...(n.off || []), ...(n.unless || [])];
   const talkOff = (n, facts) => (n.off || []).some(x => facts[x]) && !(n.unless || []).some(x => facts[x]);
 
-  const api = { needFacts, talkOff, ruleFacts, dueWarning, readCollection, readFacts, findFact, names, decompress, readPlayerPosition, readClock, awayNow, hasLeft, awayFacts };
+  const api = { needFacts, talkOff, ruleFacts, dueWarning, readCollection, readFacts, findFact, names, decompress, readPlayerPosition, readShopkeepers, readClock, awayNow, hasLeft, awayFacts };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.GwentSave = api;
 })(typeof window !== 'undefined' ? window : globalThis);

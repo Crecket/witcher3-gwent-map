@@ -1,5 +1,6 @@
 // Builds public/index.html (one self-contained page) from src/template.html, the data/ files, src/gwent-save.js,
 // src/game-coords.js, src/icons.js and vendor/leaflet, then public/sw.js from src/sw-template.js, and the guide pages and sitemap (build-guides.mjs).
+import { createRequire } from 'node:module';
 import { existsSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
@@ -14,6 +15,8 @@ const pub = join(here, 'public');  // everything the site serves
 const rd = (n) => readFileSync(join(here, n), 'utf8').replace(/\r\n?/g, '\n');
 const rj = (n) => JSON.parse(rd(n));
 
+const { metres } = createRequire(import.meta.url)('../src/game-coords.js');
+const SAME = 25;  // metres: witcher3map's markers are up to about 21 m from where the game places the same player
 // --- generic gwent player markers from witcher3map, minus the ones a spot already covers ---
 const spots = loadSpots();
 const mapkey = { hos_velen: 'v', skellige: 's', white_orchard: 'w', toussaint: 't' };
@@ -23,18 +26,18 @@ for (const x of rj('data/witcher3map-markers.json')) {
   const k = mapkey[x.map];
   const who = x.keys.length > 1 ? x.keys[1].split('.').at(-1) : 'player';
   for (const c of x.coords) {
-    const near = spots.some((s) => s.m === k && Math.hypot(s.c[0] - c[0], s.c[1] - c[1]) < 1.2);
+    const near = spots.some((s) => s.m === k && metres(k, s.c, c) < SAME);
     if (!near) generic[k].push({ c, who });
   }
 }
 // --- players the save can tell apart (data/players.json): on a witcher3map marker, or a marker of their own ---
-for (const { m, c, n, facts, shared, note, at, away, leaves, unsure } of loadPlayers().filter((p) => !p.spot)) {
+for (const { m, c, n, t, facts, shared, note, at, away, leaves, unsure } of loadPlayers().filter((p) => !p.spot)) {
   let g = generic[m].find((x) => x.c[0] === c[0] && x.c[1] === c[1]);
   if (!g) generic[m].push(g = { c });
-  (g.p ??= []).push({ n, facts, shared, note, at, away, leaves, unsure });
+  (g.p ??= []).push({ n, t, facts, shared, note, at, away, leaves, unsure });
 }
 // a witcher3map marker right next to a named player is that same player, a few metres off
-for (const m in generic) generic[m] = generic[m].filter((g) => g.p || !generic[m].some((x) => x.p && Math.hypot(x.c[0] - g.c[0], x.c[1] - g.c[1]) < 0.5));
+for (const m in generic) generic[m] = generic[m].filter((g) => g.p || !generic[m].some((x) => x.p && metres(m, x.c, g.c) < SAME));
 
 // --- one entry per card type: name, faction (or Leader), expansion, art, and the collection indices that count ---
 // card pictures, from tools/fetch-card-art.mjs. The hash gives a changed picture a new address, so browsers can keep each one forever (_headers, sw.js)

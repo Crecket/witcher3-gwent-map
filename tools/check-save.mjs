@@ -13,7 +13,7 @@ import { newestSave } from './w3lib.mjs';
 import { loadPlayers, loadSpots, readData } from './spot-needs.mjs';
 
 const require = createRequire(import.meta.url);
-const { dueWarning, ruleFacts: factsOf, decompress, readCollection, readFacts, readPlayerPosition, readClock, awayNow, hasLeft, awayFacts, needFacts, talkOff } = require('../src/gwent-save.js');
+const { dueWarning, ruleFacts: factsOf, decompress, readCollection, readFacts, readPlayerPosition, readShopkeepers, readClock, awayNow, hasLeft, awayFacts, needFacts, talkOff } = require('../src/gwent-save.js');
 const { toMap } = require('../src/game-coords.js');
 const HERE = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
@@ -27,7 +27,7 @@ const rules = readData('missables.json');
 const spots = loadSpots(), players = loadPlayers();
 const starter = readData('starter-cards.json');
 const ruleFacts = [...new Set(['gwint_all_cards_collected', ...Object.entries(rules).flatMap(([id, r]) => id === '_about' ? [] : factsOf(r)), ...spots.flatMap(s => (s.needs || []).flatMap(needFacts)), ...players.flatMap(p => p.facts), ...players.flatMap(awayFacts)])];
-let file, owned, facts, pos = null, clock = null;
+let file, owned, facts, pos = null, clock = null, seen = {};
 try {
   file = args[0] ?? newestSave();
   const body = decompress(fs.readFileSync(file));
@@ -36,6 +36,7 @@ try {
   const p = readPlayerPosition(body);
   pos = p && toMap(p.world, p.x, p.y);
   clock = readClock(body);
+  seen = readShopkeepers(body, players.flatMap(p => p.t));
 } catch (e) {
   console.error(e.message);
   process.exit(1);
@@ -117,5 +118,5 @@ if (missed.length) {
 const js = path.join(HERE, 'public', 'missing.js');
 // expansion cards too, with or without --dlc: the page has its own Expansions switch
 const ownedNames = [...new Set(cards.filter(c => c.dlc !== 'bonus' && owned[c.index]).map(c => c.name))].sort();
-fs.writeFileSync(js, 'window.GWENT_SAVE = ' + JSON.stringify({ save, date: when, time: Math.floor(d.getTime()), have: ownedNames, facts, factList: ruleFacts, pos, clock }) + ';\n');
+fs.writeFileSync(js, 'window.GWENT_SAVE = ' + JSON.stringify({ save, date: when, time: Math.floor(d.getTime()), have: ownedNames, facts, factList: ruleFacts, pos, clock, seen }) + ';\n');
 console.log(`Map data updated: ${js}`);

@@ -656,8 +656,8 @@
   "id": "v-claywich",
   "m": "v",
   "c": [
-   84,
-   70.125
+   83.511,
+   68.951
   ],
   "kind": "shop",
   "t": "Merchant (buy)",
@@ -685,8 +685,8 @@
   "id": "v-sevencats-shop",
   "m": "v",
   "c": [
-   199.3,
-   127.2
+   198.407,
+   126.815
   ],
   "kind": "shop",
   "t": "Innkeep (buy)",
@@ -828,12 +828,12 @@
   "id": "v-circus",
   "m": "v",
   "c": [
-   187,
-   152.4
+   187.798,
+   152.245
   ],
   "kind": "quest",
   "t": "Circus troupe merchant (HoS)",
-  "place": "Northwest of Carsten (approximate)",
+  "place": "Northwest of Carsten",
   "cards": [
    "Schirrú",
    "(buy) Emhyr var Emreis: Invader of the North",
@@ -911,8 +911,8 @@
   "id": "s-gremist",
   "m": "s",
   "c": [
-   -19.555,
-   17.514
+   -19.861,
+   17.112
   ],
   "kind": "quest",
   "t": "Gremist",
@@ -1109,8 +1109,8 @@
   "id": "t-pheasantry",
   "m": "t",
   "c": [
-   51.297,
-   60.781
+   51.328,
+   61.28
   ],
   "kind": "quest",
   "t": "Innkeep, The Pheasantry",
@@ -1536,8 +1536,8 @@
   "id": "t-ravello",
   "m": "t",
   "c": [
-   85.628,
-   53.734
+   85.278,
+   53.749
   ],
   "kind": "quest",
   "t": "Herbalist, Castel Ravello",

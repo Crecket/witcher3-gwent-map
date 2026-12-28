@@ -29,7 +29,24 @@
     return { m, c };
   }
 
-  const api = { toMap };
+  // Metres between two places on the same page map.
+  function metres(m, a, b) {
+    const [, k, , , merc] = Object.values(MAPS).find(M => M[0] === m);
+    const flat = ([lat, lng]) => merc ? [(lng + 180) / 360 * 256, Math.asinh(Math.tan(lat * D)) / Math.PI * 128] : [lng, lat];
+    const p = flat(a), q = flat(b);
+    return Math.hypot(p[0] - q[0], p[1] - q[1]) / k;
+  }
+
+  // Where a save has an ordinary player (data/players.json) when that is more than 10 m from every place in `known`, else null.
+  // found: readShopkeepers. A player who shares a tag with someone else (`shared`) is left out: the save doesn't say which of them it is.
+  const FAR = 10;
+  function movedTo(p, m, known, found) {
+    if (p.shared) return null;
+    const at = p.t.flatMap(t => found[t] || []).map(f => toMap(f.world, f.x, f.y)).filter(c => c && c.m === m).map(c => c.c);
+    return at.length && at.every(c => known.every(k => metres(m, c, k) > FAR)) ? at[0] : null;
+  }
+
+  const api = { toMap, metres, movedTo };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.GameCoords = api;
 })(typeof window !== 'undefined' ? window : globalThis);

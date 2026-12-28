@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { file, save } from './fake-save.mjs';
 
-const { awayNow, hasLeft, decompress, dueWarning, readCollection, readFacts, readClock, readPlayerPosition } = createRequire(import.meta.url)('../src/gwent-save.js');
+const { awayNow, hasLeft, decompress, dueWarning, readCollection, readFacts, readClock, readPlayerPosition, readShopkeepers } = createRequire(import.meta.url)('../src/gwent-save.js');
 
 test('reads cards and leaders, and adds up copies', () => {
   const got = readCollection(save({ cards: [{ index: 20 }, { index: 7, copies: 2 }, { index: 7 }, { index: 1001, leader: true }] }));
@@ -20,6 +20,13 @@ test("reads Geralt's position", () => {
   const world = 'levels\\novigrad\\novigrad.w2w';
   assert.deepEqual(readPlayerPosition(save({ at: { world, x: 1450.5, y: -2378, z: 27.5 } })), { world: 'novigrad', path: world, x: 1450.5, y: -2378, z: 27.5 });
   assert.equal(readPlayerPosition(save()), null);
+});
+
+test('reads where the game last had the shopkeepers asked for, per world', () => {
+  const world = 'levels\\novigrad\\novigrad.w2w', long = 'levels\\' + 'x'.repeat(60) + '\\skellige\\skellige.w2w';
+  const keepers = [{ world, tag: 'a', x: 10.5, y: -20 }, { world, tag: 'never_placed', x: 0, y: 0 }, { world, tag: 'not_asked', x: 1, y: 1 }, { world: long, tag: 'a', x: 3, y: 4 }];
+  assert.deepEqual(readShopkeepers(save({ keepers }), ['a', 'never_placed']), { a: [{ world: 'novigrad', x: 10.5, y: -20 }, { world: 'skellige', x: 3, y: 4 }] });
+  assert.deepEqual(readShopkeepers(save(), ['a']), {});
 });
 
 test('reads the game clock', () => {

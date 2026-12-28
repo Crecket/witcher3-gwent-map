@@ -581,6 +581,8 @@ const TAG = {
   missable: `<span class="tag miss" title="You can still get this, but not forever">${ICO.missable} Missable</span>`,
 };
 
+const PLAYER_TAGS = [...SPOTS.filter(s => s.player).map(s => s.player), ...Object.values(GENERIC).flat().flatMap(g => g.p || [])].flatMap(p => p.t);
+
 // ---- state ----
 const done = store('gwentDone') || {};          // spot id -> manually ticked
 const ticks = store('gwentCardTicks') || {};    // card name -> manual override (true/false)
@@ -591,7 +593,7 @@ if (SAVE && !Array.isArray(SAVE.have)) SAVE = null;
   const G = window.GWENT_SAVE;
   if (G && Array.isArray(G.have) && store('gwentCleared') !== G.save + G.date && (!SAVE || (SAVE.time && G.time > SAVE.time))) {
     const newer = !!SAVE;
-    SAVE = { save: G.save, date: G.date, time: G.time, have: G.have, facts: G.facts || {}, factList: G.factList, pos: G.pos || null, clock: G.clock ?? null };
+    SAVE = { save: G.save, date: G.date, time: G.time, have: G.have, facts: G.facts || {}, factList: G.factList, pos: G.pos || null, clock: G.clock ?? null, seen: G.seen || {} };
     if (newer) { empty(ticks); store('gwentCardTicks', ticks); store('gwentSave', SAVE); }
   }
 }
@@ -705,7 +707,7 @@ function playerFromSave(body) {
 async function readSave(file) {
   const body = GwentSave.decompress(await file.arrayBuffer()), owned = GwentSave.readCollection(body);
   const have = [...new Set(CARDS.filter(c => c.i.some(i => owned[i])).map(c => c.n))];
-  return { save: file.name, date: new Date(file.lastModified).toLocaleString(), time: file.lastModified, have, facts: GwentSave.readFacts(body, RULE_FACTS), factList: RULE_FACTS, pos: playerFromSave(body), clock: GwentSave.readClock(body) };
+  return { save: file.name, date: new Date(file.lastModified).toLocaleString(), time: file.lastModified, have, facts: GwentSave.readFacts(body, RULE_FACTS), factList: RULE_FACTS, pos: playerFromSave(body), clock: GwentSave.readClock(body), seen: GwentSave.readShopkeepers(body, PLAYER_TAGS) };
 }
 // cards the loaded save has and this one doesn't: then it is another playthrough, or an earlier point
 const lostCards = s => SAVE ? SAVE.have.filter(n => !s.have.includes(n)) : [];
@@ -937,7 +939,7 @@ const marker = (c, kind, s, isDone, name) => { const st = s && !isDone && spotSt
 const cardHtml = c => hasCard(c) ? `<s style="opacity:.85">${esc(nice(c))}</s>` : esc(nice(c));
 function popupHtml(s) {
   const imgs = s.cards.map(c => { const k = byName[key(cardName(c))]; return k && k.a ? `<figure class="${hasCard(c) ? 'have' : ''}"><img src="${esc(k.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="">${k && cardLocked({ n: c }, s) ? LOCK : ''}<figcaption>${esc(nice(c))}</figcaption></figure>` : `<figure>${cardHtml(c)}</figure>`; }).join('');
-  return `<h2>${wk(title(s), fullName(s))}${spotTag(s)}${dlcTag(s)}</h2><div class="pp">${placeHtml(s.place)}</div><div class="${s.cards.length === 1 ? 'pside' : ''}"><div class="pcards">${imgs}</div><div class="txt">` + needsHtml(s) + missHtml(s) + (s.player ? whenHtml(s.player) + playerUnsure(s.player) : '') + playerHtml(s)
+  return `<h2>${wk(title(s), fullName(s))}${spotTag(s)}${dlcTag(s)}</h2><div class="pp">${placeHtml(s.place)}</div><div class="${s.cards.length === 1 ? 'pside' : ''}"><div class="pcards">${imgs}</div><div class="txt">` + needsHtml(s) + missHtml(s) + seenHtml(s) + (s.player ? whenHtml(s.player, s.seen) + playerUnsure(s.player) : '') + playerHtml(s)
     + (spotNote(s) ? `<div class="pn">${linkify(spotNote(s))}</div>` : '') + unsureNote(s) + '</div></div>'
     + `<label>${doneBox(s)}> ${ownsAll(s) ? 'You own every card here' : 'Done'}</label>`;
 }
@@ -1246,34 +1248,43 @@ function openSpot(id) {
 // --- where a player is at which hour (`at` in players.json), or is held for now (`away`) ---
 const leftNow = p => !!SAVE && GwentSave.hasLeft(p, SAVE.facts || {});
 const awayOf = p => SAVE ? GwentSave.awayNow(p, SAVE.facts || {}) : null;
-// the grey marker stands where the player is now; `home` keeps the usual place
-function placePlayers() { for (const g of Object.values(GENERIC).flat()) { g.home = g.home || g.c; const a = (g.p || []).map(awayOf).find(Boolean); g.c = a ? a.c : g.home; } }
+// the marker stands where the player is now; `home` keeps the usual place, `seen` is where the save has someone who is away from every place we know
+function placePlayers() {
+  for (const s of [...Object.values(GENERIC).flat(), ...SPOTS.filter(x => x.player)]) {
+    const all = playersOf(s), p = all[0], a = all.map(awayOf).find(Boolean);
+    s.home = s.home || s.c;
+    s.seen = SAVE && SAVE.seen && all.length === 1 && !a && !leftNow(p) ? GameCoords.movedTo(p, s.m, [s.home, ...(p.at || []).map(x => x.c), p.away && p.away.c].filter(Boolean), SAVE.seen) : null;
+    s.c = a ? a.c : s.seen || s.home;
+  }
+}
+const seenHtml = s => s.seen ? `<ul class="when"><li><b>Look here first.</b> This is where your game last had this player. If nobody is here, try the usual place, ${Math.round(GameCoords.metres(s.m, s.home, s.seen))} m away.</li></ul>` : '';
 const hour = h => String(h).padStart(2, '0') + ':00', hours = h => `${hour(h[0])}–${hour(h[1])}`;
 const inHours = (h, t) => h[0] < h[1] ? t >= h[0] && t < h[1] : t >= h[0] || t < h[1];
 const clockText = t => { const m = Math.floor(t * 60); return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
 const playersOf = s => s.p || (s.player ? [s.player] : []);
 // the places to point at on the map: { c, label, night, off, now }; now: there at the time of the save (null without one)
 function placesOf(s) {
-  const out = [];
+  const out = s.seen ? [{ c: s.seen, label: 'Last seen here', now: true }] : [];
   for (const p of playersOf(s)) {
     if (leftNow(p)) continue;
     const a = awayOf(p), at = p.at || [{}];
     if (a) out.push({ c: a.c, label: a.label, now: true }, { c: s.home, label: 'Usual place, later', off: true, now: false });
-    else for (const x of at) if (!out.some(o => !o.night && !x.h && o.c === (x.c || s.c))) out.push({ c: x.c || s.c, label: x.h ? `${x.h[0] > x.h[1] ? '☾' : '☀'} ${hours(x.h)}` : '', always: !x.h, now: x.h && SAVE && SAVE.clock != null ? inHours(x.h, SAVE.clock) : null, night: !!x.h && x.h[0] > x.h[1] });
+    else if (s.seen && !at[0].h) out.push({ c: s.home, label: 'Usual place', off: true, now: false });
+    else for (const x of at) if (!out.some(o => !o.night && !x.h && o.c === (x.c || s.home || s.c))) out.push({ c: x.c || s.home || s.c, label: x.h ? `${x.h[0] > x.h[1] ? '☾' : '☀'} ${hours(x.h)}` : '', always: !x.h, now: s.seen ? false : x.h && SAVE && SAVE.clock != null ? inHours(x.h, SAVE.clock) : null, night: !!x.h && x.h[0] > x.h[1] });
   }
   return out;
 }
 // the same in words, for the popup and the list
-function whenHtml(p) {
+function whenHtml(p, seen) {  // seen: the marker is not at the usual place
   if (leftNow(p)) return needMet(p) === true ? '' : `<ul class="when"><li>${esc(p.leaves.gone)}</li></ul>`;
   const a = awayOf(p);
   if (a) return `<ul class="when"><li><b>${esc(a.label)}.</b> ${esc(a.t)}</li></ul>`;
   if (!p.at) return '';
   if (!p.at[0].h) return '';  // always there: nothing to say
   const [day, night] = p.at, t = SAVE && SAVE.clock;
-  const rows = `<li><b>☀ ${hours(day.h)}</b> ${night ? 'at the gold ring' : 'at this place'}</li>`
+  const rows = `<li><b>☀ ${hours(day.h)}</b> ${night || seen ? 'at the gold ring' : 'at this place'}</li>`
     + (night ? `<li class="night"><b>☾ ${hours(night.h)}</b> at the blue ring, ${esc(night.t)}</li>` : `<li class="none"><b>☾ ${hours([day.h[1], day.h[0]])}</b> nowhere to be found: wait until ${hour(day.h[0])}</li>`);
-  return `<ul class="when">${rows}${t == null ? '' : `<li class="now">Your save is at ${clockText(t)}: ${inHours(day.h, t) ? 'the daytime place' : night ? 'the night place' : 'not there now'}.</li>`}</ul>`;
+  return `<ul class="when">${rows}${t == null || seen ? '' : `<li class="now">Your save is at ${clockText(t)}: ${inHours(day.h, t) ? 'the daytime place' : night ? 'the night place' : 'not there now'}.</li>`}</ul>`;
 }
 const playerUnsure = p => p.unsure ? `<div class="unsure">⚠ Unconfirmed: ${esc(p.unsure)}</div>` : '';
 const leavesHtml = p => p.leaves && !leftNow(p) && needMet(p) !== true ? `<div class="due">${ICO.missable}<span>${esc(p.leaves.until)}</span></div>` : '';
@@ -1289,7 +1300,7 @@ let pulses = null, hoverId = null, openId = null;  // the place under the pointe
 function drawPulses() {
   if (pulses) pulses.remove();
   pulses = L.layerGroup().addTo(map);
-  const id = hoverId || openId, s = id && [...(GENERIC[curMap] || []), ...SPOTS.filter(x => x.m === curMap && x.player && x.player.at)].find(x => x.id === id);
+  const id = hoverId || openId, s = id && [...(GENERIC[curMap] || []), ...SPOTS.filter(x => x.m === curMap && x.player && (x.player.at || x.seen))].find(x => x.id === id);
   if (!s) return;
   let list = placesOf(s).filter(x => !x.always);  // someone who is always at the marker needs no ring
   if (list.length > 1 && gap(list, map.getZoom()) < 22) list = [{ ...list[0], now: null, label: list.map(x => x.label).join('<br>') + (list[1].night ? ', close by' : '') }];  // too close together to tell apart at this zoom
@@ -1328,7 +1339,7 @@ function drawMarkers() {
   if ($('optGeneric').checked) for (const g of (GENERIC[curMap] || [])) {
     const p = g.p || [], beaten = allBeaten(g), name = g.t;
     if (hideDone && beaten && g.id !== shownSpot) continue;
-    const mk = marker(g.c, 'player', null, beaten, tradeName(g)).bindPopup(() => `<h2>${esc(name)}</h2>${p.length ? '<div class="pp">Gwent player</div>' : ''}<div class="pn">Gives one random card the first time you win.</div>` + p.map(x => (p.length > 1 && x.at ? `<div class="pn">${esc(x.n)}</div>` : '') + whenHtml(x)).join('')
+    const mk = marker(g.c, 'player', null, beaten, tradeName(g)).bindPopup(() => `<h2>${esc(name)}</h2>${p.length ? '<div class="pp">Gwent player</div>' : ''}<div class="pn">Gives one random card the first time you win.</div>` + seenHtml(g) + p.map(x => (p.length > 1 && x.at ? `<div class="pn">${esc(x.n)}</div>` : '') + whenHtml(x, g.seen)).join('')
       + needsList(p.map(x => beatenRow(x, p.length > 1 ? x.n + ': ' : ''))) + p.map(sharedNote).join('') + p.filter(x => x.note).map(x => `<div class="pn">${esc(x.note)}</div>`).join('') + p.map(leavesHtml).join('') + p.map(playerUnsure).join('') + (p.length || !SAVE ? '' : '<div class="pn">Your save doesn\'t show whether you have beaten this player.</div>'))
       .addTo(layer);
     hoverable(mk, g.id); mk.spotId = g.id; mk.getElement().setAttribute('aria-label', name + (beaten ? ', beaten' : ''));
@@ -1392,7 +1403,7 @@ function playerRow(g, tag) {
   const row = document.createElement('div');
   row.className = 'item rp' + (allBeaten(g) ? ' done' : ''); asButton(row); row.dataset.id = g.id;
   const st = !known ? '' : n === p.length ? (p.some(x => x.shared) ? '✔ No card left' : '✔ Beaten') : p.every(x => leftNow(x) || needMet(x) === true) ? '✗ Gone' : n ? `${n} of ${p.length} beaten` : 'Not beaten yet';
-  row.innerHTML = `${GwentIcons.trade(tradeName(g)).replace('<svg ', '<svg class="rpt" ')}<div class="t">${esc(g.t)}${tag ? '<span class="tag rand" title="Gives one random card the first time you win">Random</span>' : ''}${[...new Set(p.map(hoursLine))].filter(Boolean).map(x => `<div class="hrs">${x}</div>`).join('')}</div>${st ? `<div class="st${allBeaten(g) ? ' ok' : ''}">${st}</div>` : ''}`;
+  row.innerHTML = `${GwentIcons.trade(tradeName(g)).replace('<svg ', '<svg class="rpt" ')}<div class="t">${esc(g.t)}${tag ? '<span class="tag rand" title="Gives one random card the first time you win">Random</span>' : ''}${[...new Set([g.seen ? 'Moved: last seen away from the usual place' : '', ...p.map(hoursLine)])].filter(Boolean).map(x => `<div class="hrs">${x}</div>`).join('')}</div>${st ? `<div class="st${allBeaten(g) ? ' ok' : ''}">${st}</div>` : ''}`;
   row.onclick = () => goTo(g);
   return row;
 }
@@ -1425,7 +1436,7 @@ function renderSpots() {
     const head = `<div class="t" role="heading" aria-level="2">${wk(title(s), fullName(s))}${spotTag(s)}${mode === 'grid' ? '' : unsureTag(s)}${s.kind === 'shop' ? '<span class="tag shop">Shop</span>' : ''}${dlcTag(s)}</div><div class="p">${placeHtml(s.place)}</div>`;
     if (mode === 'grid') {
       row.className += ' spotcards';
-      row.innerHTML = `${doneBox(s)} aria-label="Done: ${esc(title(s))}"><div class="in">${head}${s.cards.length < 3 ? `<div class="side${s.cards.length === 2 ? ' two' : ''}"><div class="grid mini"></div><div class="txt">` : ''}${needsHtml(s)}${missHtml(s)}${spotNote(s) ? `<div class="note${spotState(s) && !spotDone(s) ? ' ' + spotState(s) : ''}">${linkify(spotNote(s))}</div>` : ''}${unsureNote(s)}${s.player && s.player.at && s.player.at[0].h ? whenHtml(s.player) : ''}${playerHtml(s)}${s.cards.length < 3 ? '</div></div>' : '<div class="grid mini"></div>'}</div>`;
+      row.innerHTML = `${doneBox(s)} aria-label="Done: ${esc(title(s))}"><div class="in">${head}${s.cards.length < 3 ? `<div class="side${s.cards.length === 2 ? ' two' : ''}"><div class="grid mini"></div><div class="txt">` : ''}${needsHtml(s)}${missHtml(s)}${spotNote(s) ? `<div class="note${spotState(s) && !spotDone(s) ? ' ' + spotState(s) : ''}">${linkify(spotNote(s))}</div>` : ''}${unsureNote(s)}${s.player && s.player.at && s.player.at[0].h ? whenHtml(s.player, s.seen) : ''}${playerHtml(s)}${s.cards.length < 3 ? '</div></div>' : '<div class="grid mini"></div>'}</div>`;
       const g = row.querySelector('.grid');
       for (const name of s.cards) {
         const c = byName[key(cardName(name))];
