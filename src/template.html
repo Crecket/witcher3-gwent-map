@@ -1078,7 +1078,10 @@ function ensureMap(k) {
   const back = L.control({ position: 'bottomright' });
   back.onAdd = () => {
     const b = L.DomUtil.create('button', 'toGeralt'); b.type = 'button'; b.textContent = 'Go to Geralt';
-    L.DomEvent.disableClickPropagation(b); b.onclick = () => { showGeralt(true); $('map').focus({ preventScroll: true }); };
+    L.DomEvent.disableClickPropagation(b); b.onclick = () => {
+      map.closePopup(); showGeralt(true); $('map').focus({ preventScroll: true });
+      usedAt = 0;  // asking to follow him isn't being busy: the next save may move the map at once
+    };
     return b;
   };
   back.addTo(map); drawToGeralt();
