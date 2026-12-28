@@ -12,7 +12,7 @@
   "cards": [
    "Zoltan Chivay"
   ],
-  "note": "Teaches you gwent in your first match. He leaves when you collect the griffin reward. His card then lies at the Hanged Man's Tree in Velen.",
+  "note": "Teaches you gwent in your first match.",
   "missable": true
  },
  {
@@ -32,7 +32,7 @@
    "Catapult",
    "Decoy"
   ],
-  "note": "Only here during the prologue. Bram, the merchant in the village, stays and sells the same cards except Decoy. Only these two sell Lord Commander of the North.",
+  "note": "Only Elsa and Bram sell Lord Commander of the North.",
   "missable": true
  },
  {
@@ -48,7 +48,7 @@
   "cards": [
    "Sigismund Dijkstra"
   ],
-  "note": "Starts Gwent: Velen Players. Play him before you finish Family Matters, because he leaves Crow's Perch after it. If you miss him, his card is in his office once Return to Crookback Bog is over. Starting The Isle of Mists also ends that quest.",
+  "note": "Starts Gwent: Velen Players. Starting The Isle of Mists ends that quest.",
   "unsure": "After Family Matters he waits in Downwarren. We don't know if he plays there.",
   "missable": true,
   "needs": [
@@ -202,7 +202,7 @@
    "(buy) Havekar Smuggler",
    "(buy) Havekar Healer"
   ],
-  "note": "Part of Gwent: Playing Innkeeps. Win Tibor Eggebracht and buy the rest. Olivier dies in Now or Never if you help the two mages. His Tibor card is then in a small box in the room next to the bar, and other shops sell the rest.",
+  "note": "Part of Gwent: Playing Innkeeps. Win Tibor Eggebracht and buy the rest.",
   "missable": true,
   "needs": [
    {
@@ -280,7 +280,7 @@
    "Francesca Findabair: Queen of Dol Blathanna",
    "Eredin: Bringer of Death"
   ],
-  "note": "Talk to the scribe at the Passiflora. Entry costs 1000 crowns. If you lose once, you are out, so save first. You win one leader each from Bernard Tulle (The Steel-Forged), Sasha (The Relentless), Finneas (Queen of Dol Blathanna) and Count Tybalt (Bringer of Death). Stay in the Passiflora until the end, and don't play while Blindingly Obvious is active. Update the game to 5.02 first, or Tybalt's card could be missing.",
+  "note": "Talk to the scribe at the Passiflora. Entry costs 1000 crowns. You win one leader each from Bernard Tulle (The Steel-Forged), Sasha (The Relentless), Finneas (Queen of Dol Blathanna) and Count Tybalt (Bringer of Death). Stay in the Passiflora until the end. Update the game to 5.02 first, or Tybalt's card could be missing.",
   "unsure": "Some guides say the quest can fail if you meet Triss outside the Passiflora in Blindingly Obvious.",
   "missable": true,
   "needs": [
@@ -313,7 +313,7 @@
   "cards": [
    "Esterad Thyssen"
   ],
-  "note": "Part of Gwent: Big City Players. Play him before Final Preparations. If you miss him, you still get his card for beating Marquise Serenity.",
+  "note": "Part of Gwent: Big City Players.",
   "missable": true,
   "needs": [
    {
@@ -425,7 +425,7 @@
   "cards": [
    "Saesenthessis"
   ],
-  "note": "Part of Gwent: Old Pals. If he dies in Reason of State, the card is with his notes at this hideout.",
+  "note": "Part of Gwent: Old Pals.",
   "missable": true,
   "needs": [
    {
@@ -455,7 +455,7 @@
   "cards": [
    "Triss Merigold"
   ],
-  "note": "Part of Gwent: Old Pals. In Following the Thread he is at the Seven Cats Inn until the Vienne scene, then at The Nowhere Inn until you fetch Uma in Ugly Baby. After that he is at Kaer Morhen. If it's too late to play him, the card is in a small chest by the beds in the main hall there.",
+  "note": "Part of Gwent: Old Pals. In Following the Thread he is at the Seven Cats Inn until the Vienne scene, then at The Nowhere Inn until you fetch Uma in Ugly Baby. After that he is at Kaer Morhen.",
   "missable": true,
   "needs": [
    {
@@ -500,7 +500,7 @@
   "cards": [
    "Geralt of Rivia"
   ],
-  "note": "A Deadly Plot fails if you sail to the Isle of Mists before you finish it. If Thaler dies in Reason of State, the card is in a locker at the Seven Cats Inn. A game bug then keeps Gwent: Old Pals from finishing.",
+  "note": "If Thaler dies, a game bug keeps Gwent: Old Pals from finishing.",
   "missable": true,
   "needs": [
    {
@@ -532,7 +532,7 @@
    "Vampire: Bruxa",
    "Dandelion"
   ],
-  "note": "Part of A Matter of Life and Death. You play three games in a row, against Nilfgaard (Milva), Scoia'tael (Bruxa) and Monsters (Dandelion). If you lose, you can try again. Win all three before you leave the estate, because you can't come back for them. The quest also fails if you start The Isle of Mists first. You can also get Bruxa in Blood and Wine.",
+  "note": "Part of A Matter of Life and Death. You play three games in a row, against Nilfgaard (Milva), Scoia'tael (Bruxa) and Monsters (Dandelion). If you lose, you can try again.",
   "missable": true,
   "unsure": "Some guides say you can't go back to the card game after you sit down on the bench with Triss. Win all three games first.",
   "needs": [
@@ -669,7 +669,7 @@
    "Black Infantry Archer",
    "Crinfrid Reavers Dragon Hunter"
   ],
-  "note": "Deserters hold this trader in a cage southeast of Boatmakers' Hut. Open the cage and he moves to Claywich. This can go wrong, so save before you go to the camp and keep that save until he trades with you. If he is missing or won't talk, meditate until daylight, or fast travel away and back. Toussaint innkeeps also sell Sweers and Puttkammer.",
+  "note": "Deserters hold this trader in a cage southeast of Boatmakers' Hut. Open the cage and he moves to Claywich. If he is missing or won't talk, meditate until daylight, or fast travel away and back.",
   "missable": true,
   "needs": [
    {
@@ -949,7 +949,7 @@
   "cards": [
    "Draug"
   ],
-  "note": "Part of Gwent: Skellige Style. He dies in On Thin Ice. If you beat Ermion but not Crach, the game gives you Draug soon after that.",
+  "note": "Part of Gwent: Skellige Style.",
   "missable": true,
   "needs": [
    {
@@ -1002,7 +1002,7 @@
   "cards": [
    "Vampire: Katakan"
   ],
-  "note": "Part of Gwent: Skellige Style. He dies in The Sunstone unless Svanrige is king. If he dies, the card is in a small chest in his bedroom.",
+  "note": "Part of Gwent: Skellige Style.",
   "missable": true,
   "needs": [
    {
@@ -1574,7 +1574,7 @@
    "Vampire: Bruxa",
    "Barclay Els"
   ],
-  "note": "Another way to get Bruxa. Move Louis' urn out of the tomb, not Margot's. Margot then sends you to her stash, which holds both cards if you don't have them yet.",
+  "note": "Another way to get Bruxa. Margot's stash holds both cards if you don't have them yet.",
   "dlc": "Blood and Wine",
   "missable": true,
   "region": "t",

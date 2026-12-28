@@ -210,6 +210,7 @@
   .item:hover { background:#2a231b; }
   .item.done { opacity:.85; }
   .item.spotcards { padding:14px; }
+  .spotcards > .in { flex:1; min-width:0; container-type:inline-size; }
   .item .note { font-size:14px; color:var(--soft); margin-top:6px; max-width:62ch; }
   .grid.mini { padding:10px 0 2px; grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); }
   .gc.txt { font-size:12px; color:var(--dim); border:1px dashed var(--line); border-radius:6px; padding:8px; display:flex; align-items:center; justify-content:center; min-height:80px; cursor:default; }
@@ -262,6 +263,25 @@
   .leaflet-popup-content .wait li.need, #zoom .wait li.need { padding-left:0; text-indent:0; margin-left:0; }
   .wait li.need { padding-left:0; text-indent:0; color:var(--text); }
   .wait li.need + li.need { margin-top:5px; padding-top:5px; border-top:1px solid color-mix(in srgb, var(--wait) 22%, transparent); }
+  /* why a place is missable: the deadline, what happens then, and what is left after it */
+  .miss-why { margin:8px 0; padding:8px 11px 9px; border-left:3px solid var(--missable); border-radius:0 8px 8px 0; background:color-mix(in srgb, var(--missable) 11%, transparent); font-size:14px; line-height:1.45; color:var(--text); }
+  .miss-why.now { background:color-mix(in srgb, var(--missable) 22%, transparent); }
+  .miss-why .wh { display:flex; align-items:center; gap:6px; font-size:13px; font-weight:700; color:var(--missable); }
+  .miss-why .else { margin-top:5px; padding-top:5px; border-top:1px solid color-mix(in srgb, var(--missable) 25%, transparent); color:var(--soft); }
+  /* one or two cards: the picture on the left and the text next to it */
+  .side { display:flex; align-items:flex-start; gap:14px; margin-top:8px; }
+  .side > .grid { flex:none; width:112px; grid-template-columns:1fr; padding:0; }
+  .side.two > .grid { width:214px; grid-template-columns:1fr 1fr; }
+  .side > .txt { flex:1; min-width:0; }
+  .side > .txt > :first-child { margin-top:0; }
+  /* nothing left to get here: small pictures */
+  .item.done .side > .grid { width:72px; }
+  .item.done .side.two > .grid { width:154px; }
+  .item.done .grid.mini { grid-template-columns:repeat(auto-fill, minmax(72px, 72px)); }
+  .item.done .side > .grid.mini { grid-template-columns:repeat(auto-fit, 72px); }
+  .item.done .gc .nm { font-size:12px; }
+  .item.done .gc.have::after { top:4px; right:4px; width:18px; height:18px; font-size:12px; line-height:18px; }
+  @container (max-width:479px) { .side.two { flex-direction:column; } .side.two > .txt { order:-1; } }
   .tag.notyet { background:#3d3361; color:#e4dbff; font-weight:700; }
   .tag.rand { background:#4a4a4a; color:#f0f0f0; }
   .tag.unsure { background:none; box-shadow:inset 0 0 0 1px #6f6352; color:var(--soft); cursor:help; }
@@ -283,20 +303,25 @@
   .gc .badge ~ .warn { top:30px; }
   .gc.sel img { outline:2px solid var(--gold); }
   .card.sel { background:#2f271d; box-shadow:inset 3px 0 0 var(--gold); }
-  #zoom { position:fixed; z-index:2000; display:flex; gap:14px; width:min(500px, calc(100vw - 16px)); padding:14px; border-radius:14px; background:linear-gradient(#2c241b,#1d1813); max-height:calc(100vh - 16px); overflow:auto; border:1px solid #6b5a3a; box-shadow:0 18px 50px rgba(0,0,0,.85), 0 0 0 1px rgba(232,180,60,.15); opacity:0; transform:scale(.35); transition:transform .18s ease-out, opacity .18s ease-out; }
+  #zoom { position:fixed; z-index:2000; display:flex; gap:14px; width:min(540px, calc(100vw - 16px)); padding:16px; border-radius:14px; background:linear-gradient(#2c241b,#1d1813); max-height:calc(100vh - 16px); overflow:auto; border:1px solid #6b5a3a; box-shadow:0 18px 50px rgba(0,0,0,.85), 0 0 0 1px rgba(232,180,60,.15); opacity:0; transform:scale(.35); transition:transform .18s ease-out, opacity .18s ease-out; }
   #zoom.on { opacity:1; transform:none; }
   #zoom img { width:230px; max-width:48%; height:auto; align-self:flex-start; border-radius:10px; flex:none; box-shadow:0 6px 18px rgba(0,0,0,.7); }
-  #zoom .zi { min-width:0; }
+  #zoom .zi { flex:1; min-width:0; display:flex; flex-direction:column; }
+  #zoom .tags { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+  #zoom .tags > * { margin:0 !important; }
+  #zoom .zh { display:flex; align-items:flex-start; justify-content:space-between; }
+  #zoom .zh .close { order:1; float:none; flex:none; }
   #zoom .t { font-size:17px; line-height:1.3; font-weight:700; margin-bottom:6px; }
   #zoom .own { display:inline-block; font-size:12px; font-weight:700; padding:2px 8px; border-radius:999px; margin-bottom:8px; }
   #zoom .own.y { background:var(--green); color:#0c1a0c; }
   #zoom .own.n { background:#3a3127; color:var(--text); }
   #zoom .own.x { background:var(--missed); color:#1d0504; }
   #zoom .src { font-size:13px; color:var(--dim); }
-  #zoom .src .zs { display:block; margin-top:8px; font-size:14px; font-weight:600; color:var(--text); }
-  #zoom .src a.zs { display:block; color:#7dbcf0; cursor:pointer; font-size:14px; margin-top:8px; }
+  #zoom .zs { margin-top:12px; font-size:15px; font-weight:600; line-height:1.35; color:var(--text); }
+  #zoom .zs + .pl { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 10px; margin-bottom:8px; }
+  #zoom .zs ~ .zs { padding-top:12px; border-top:1px solid var(--line); }
   #zoom .zn { font-size:14px; color:var(--soft); margin-top:4px; }
-  #zoom .zt { display:flex; align-items:center; gap:8px; margin-top:14px; font-size:13px; cursor:pointer; }
+  #zoom .zt { display:flex; align-items:center; gap:8px; margin-top:14px; padding-top:12px; border-top:1px solid var(--line); font-size:14px; cursor:pointer; }
   .geralt div { width:26px; height:26px; border-radius:50%; background:radial-gradient(#f4efe6, #b9b3a8); border:2px solid #16130f; box-shadow:0 0 0 2px var(--gold), 0 2px 8px rgba(0,0,0,.8); color:#16130f; font:800 13px/22px system-ui; text-align:center; }
   .hl { pointer-events:none; }
   .hl div { width:100%; height:100%; border-radius:50%; border:3px solid var(--gold); box-shadow:0 0 14px 5px rgba(224,177,58,.85); animation:pulse 1.4s ease-out infinite; }
@@ -319,11 +344,18 @@
   .when .now { display:block; margin-top:5px; padding-top:5px; border-top:1px solid var(--line); color:var(--text); }
   .item .hrs { font-size:13px; color:var(--dim); }
   .pcards { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 2px; }
+  .pside { display:flex; align-items:flex-start; gap:16px; margin-top:10px; }
+  .pside > .pcards { flex:none; margin:0; }
+  .pside > .pcards figure, .pside > .pcards img { width:150px; }
+  .pside > .pcards img { border-radius:8px; box-shadow:0 6px 18px rgba(0,0,0,.7); }
+  .pside > .pcards figcaption { display:none; }  /* the picture is big enough to read its name */
+  .pside > .txt > :first-child { margin-top:0; }
+  .pside > .txt { flex:1; min-width:0; }
   .pcards:has(.lk) { padding:8px 0 0 8px; }  /* or the popup cuts the lock off */
   .pcards .lk { top:-8px; left:-8px; width:17px; height:17px; }
   .pcards .lk svg { width:10px; height:10px; }
-  .pcards figure { position:relative; margin:0; width:72px; text-align:center; font-size:12px; line-height:1.25; color:var(--dim); }
-  .pcards img { box-shadow:0 2px 6px rgba(0,0,0,.6); margin-bottom:3px; width:72px; height:auto; border-radius:4px; display:block; }
+  .pcards figure { position:relative; margin:0; width:94px; text-align:center; font-size:12px; line-height:1.25; color:var(--dim); }
+  .pcards img { box-shadow:0 2px 6px rgba(0,0,0,.6); margin-bottom:3px; width:94px; height:auto; border-radius:4px; display:block; }
   .pcards .have img { filter:grayscale(.7) brightness(.55); }
   .pcards .have { color:var(--dim); text-decoration:line-through; }
   .offmap { padding:9px 14px 0; font-size:13px; color:var(--dim); }
@@ -334,7 +366,7 @@
   .leaflet-popup-content-wrapper { background:linear-gradient(#2c241b,#1d1813); color:var(--text); border:1px solid #6b5a3a; border-radius:12px; box-shadow:0 14px 40px rgba(0,0,0,.8); }
   .leaflet-popup-tip { background:#1d1813; border:1px solid #6b5a3a; box-shadow:none; }
   .leaflet-popup-content { margin:12px 14px; font:14px/1.5 system-ui, sans-serif; min-width:220px; max-height:min(62vh, 520px); overflow:auto; }
-  .leaflet-popup-content h2 { margin:0 0 2px; font-size:15px; font-weight:700; padding-right:14px; }
+  .leaflet-popup-content h2 { margin:0 0 2px; font-size:17px; font-weight:700; padding-right:14px; }
   .leaflet-popup-content .pp { color:var(--dim); font-size:13px; }
   .leaflet-popup-content .pn { color:var(--soft); font-size:14px; margin-top:6px; }
   .leaflet-popup-content h2 .tag { margin-left:6px; vertical-align:2px; }
@@ -362,6 +394,10 @@
     .tabs button { font-size:12px; }
     .orow { gap:10px 14px; }
     .leaflet-popup-content { max-height:24vh; }
+    .pside { display:block; }
+    .pside > .txt { margin-top:6px; }
+    .pside > .pcards figure { width:auto; }
+    .pside > .pcards figcaption { display:block; }
     .pcards img, .pcards .lk { display:none; }
     .pcards:has(.lk) { padding:0; }
     .pcards figure { width:auto; font-size:13px; color:var(--text); }
@@ -877,9 +913,9 @@ const marker = (c, kind, s, isDone, name) => { const st = s && !isDone && spotSt
 
 const cardHtml = c => hasCard(c) ? `<s style="opacity:.85">${esc(nice(c))}</s>` : esc(nice(c));
 function popupHtml(s) {
-  const imgs = s.cards.map(c => { const k = byName[key(cardName(c))]; return k && k.a ? `<figure class="${hasCard(c) ? 'have' : ''}"><img src="${esc(k.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="">${k && cardLocked({ n: c }, s) ? LOCK : ''}${esc(nice(c))}</figure>` : `<figure>${cardHtml(c)}</figure>`; }).join('');
-  return `<h2>${wk(title(s), fullName(s))}${spotTag(s)}${dlcTag(s)}</h2><div class="pp">${placeHtml(s.place)}</div><div class="pcards">${imgs}</div>` + needsHtml(s) + (s.player ? whenHtml(s.player) + playerUnsure(s.player) : '') + playerHtml(s)
-    + (spotNote(s) ? `<div class="pn">${linkify(spotNote(s))}</div>` : '') + warnHtml(s) + unsureNote(s)
+  const imgs = s.cards.map(c => { const k = byName[key(cardName(c))]; return k && k.a ? `<figure class="${hasCard(c) ? 'have' : ''}"><img src="${esc(k.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="">${k && cardLocked({ n: c }, s) ? LOCK : ''}<figcaption>${esc(nice(c))}</figcaption></figure>` : `<figure>${cardHtml(c)}</figure>`; }).join('');
+  return `<h2>${wk(title(s), fullName(s))}${spotTag(s)}${dlcTag(s)}</h2><div class="pp">${placeHtml(s.place)}</div><div class="${s.cards.length === 1 ? 'pside' : ''}"><div class="pcards">${imgs}</div><div class="txt">` + needsHtml(s) + missHtml(s) + (s.player ? whenHtml(s.player) + playerUnsure(s.player) : '') + playerHtml(s)
+    + (spotNote(s) ? `<div class="pn">${linkify(spotNote(s))}</div>` : '') + unsureNote(s) + '</div></div>'
     + `<label>${doneBox(s)}> ${ownsAll(s) ? 'You own every card here' : 'Done'}</label>`;
 }
 
@@ -1117,21 +1153,21 @@ function selectCard(c) {
 }
 let zoomAt = 0;  // scroll position when the enlarged card opened
 const markSelected = () => document.querySelectorAll('#list [data-n]').forEach(e => e.classList.toggle('sel', e.dataset.n === selCard));
-// the selected card, enlarged in place over its own tile; closes on a click elsewhere, scrolling or Esc
+// "All cards" only: the selected card, enlarged in place over its own tile, with where to get it; closes on a click elsewhere, scrolling or Esc
 function showZoom(c) {
   hideZoom(true);
   const anchor = [...document.querySelectorAll('#list [data-n]')].find(e => e.dataset.n === c.n);
   if (!anchor) return hideZoom();  // its tile was just hidden: drop the selection too
   const { src, text } = cardSources(c), own = hasCard(c.n), st = cardStatus(c);
   const z = document.createElement('div'); z.id = 'zoom'; z.tabIndex = -1; z.setAttribute('role', 'dialog'); z.setAttribute('aria-label', nice(c.n));
-  z.innerHTML = `<img src="${esc(c.a)}" alt=""><div class="zi"><button class="close" aria-label="Close">×</button><div class="t">${wk(nice(c.n), 'card:' + c.n)}</div>`
-    + `<span class="own ${own ? 'y' : st === 'missed' ? 'x' : 'n'}">${own ? '✔ Owned' : st === 'missed' ? ICO.missed + ' Missed' : 'Missing'}</span>${own || st === 'missed' ? '' : statusTag(st)}${cardLocked(c) ? NOT_YET : ''}${dlcTag(c)}`
-    + `<div class="src">${src.length ? src.map((s, i) => `<${MAPS[s.m] ? 'a href="#"' : 'span'} class="zs" data-i="${i}">${how(s)}: ${esc(title(s))}, ${esc(s.place)}</${MAPS[s.m] ? 'a' : 'span'}>${needsHtml(s, c.n)}${spotNote(s) ? `<div class="zn">${linkify(spotNote(s))}</div>` : ''}${warnHtml(s)}${unsureNote(s)}`).join('') : esc(text)}</div>`
+  z.innerHTML = `<img src="${esc(c.a)}" alt=""><div class="zi"><div class="zh"><button class="close" aria-label="Close">×</button><div class="t">${wk(nice(c.n), 'card:' + c.n)}</div></div><div class="tags">`
+    + `<span class="own ${own ? 'y' : st === 'missed' ? 'x' : 'n'}">${own ? '✔ Owned' : st === 'missed' ? ICO.missed + ' Missed' : 'Missing'}</span>${own || st === 'missed' ? '' : statusTag(st)}${cardLocked(c) ? NOT_YET : ''}${dlcTag(c)}</div>`
+    + `<div class="src">${src.length ? src.map((s, i) => `<div class="zs">${how(s)}: ${esc(title(s))}</div><div class="pl"><span>${esc(s.place)}</span>${MAPS[s.m] ? `<button class="btn" data-i="${i}" aria-label="Show ${esc(title(s))} on the map">Show on map</button>` : ''}</div>${needsHtml(s, c.n)}${hasCard(c.n) ? '' : missHtml(s)}${spotNote(s) ? `<div class="zn">${linkify(spotNote(s))}</div>` : ''}${unsureNote(s)}`).join('') : esc(text)}</div>`
     + `<label class="zt"><input type="checkbox" ${own ? 'checked' : ''}> I have this card</label></div>`;
   document.body.appendChild(z);
   z.querySelector('.close').onclick = () => hideZoom();
   z.querySelector('input').onchange = e => { ticks[c.n] = e.target.checked; store('gwentCardTicks', ticks); render(); showZoom(c); const box = document.querySelector('#zoom input'); if (box) box.focus({ preventScroll: true }); };
-  z.querySelectorAll('a[data-i]').forEach(a => a.onclick = e => {
+  z.querySelectorAll('button[data-i]').forEach(a => a.onclick = e => {
     e.preventDefault();
     const s = src[+a.dataset.i];
     if (view !== 'cards' && s.m !== view) goTo(s); else focusSpots([s], true);  // another region: switch tab and list as well
@@ -1278,7 +1314,7 @@ function drawMarkers() {
     const isDone = spotDone(s), hl = selCard && s.cards.some(x => key(cardName(x)) === key(selCard));
     if (hl) L.marker(s.c, { icon: L.divIcon({ className: 'hl', html: '<div></div>', iconSize: [64, 64], iconAnchor: [32, s.kind === 'shop' ? 32 : 49] }), interactive: false, keyboard: false, zIndexOffset: -1000 }).addTo(layer).isHl = true;
     if (hideDone && !hl && s.id !== shownSpot && spotOver(s)) continue;
-    const m = marker(s.c, s.kind === 'shop' ? 'shop' : 'quest', s, isDone).bindTooltip(esc(s.t)).bindPopup(() => popupHtml(s)).addTo(layer);
+    const m = marker(s.c, s.kind === 'shop' ? 'shop' : 'quest', s, isDone).bindTooltip(esc(s.t)).bindPopup(() => popupHtml(s), { maxWidth: Math.min(430, innerWidth - 50), minWidth: Math.min(s.cards.length > 3 || s.cards.length === 1 ? 430 : 330, innerWidth - 50) }).addTo(layer);
     hoverable(m, s.id); m.spotId = s.id; m.getElement().setAttribute('aria-label', title(s) + ', ' + s.place + (isDone ? '' : spotState(s) === 'lost' ? ', missed' : s.missable && !spotState(s) ? ', missable' : '') + (!isDone && !spotState(s) && spotLocked(s) ? ', not yet available' : ''));
   }
 }
@@ -1299,11 +1335,13 @@ const badge = tag => tag.replace('class="tag', 'class="badge tag');  // a tag pl
 // one card picture tile: grey with a green tick when owned, red frame when missing and missable
 function cardTile(c, spot) {
   const st = cardStatus(c), locked = cardLocked(c, spot), el = document.createElement('div');
-  el.className = 'gc ' + st + (selCard === c.n ? ' sel' : ''); el.dataset.n = c.n; asButton(el);
+  el.className = 'gc ' + st + (!spot && selCard === c.n ? ' sel' : '');
   el.title = c.n + { have: ' (owned)', missed: ' (missed: can no longer be won)', missable: ' (missing, missable)', need: ' (missing)' }[st] + (locked ? '\nFirst: ' + cardReasons(c, spot).join('\n') : '');
   el.setAttribute('aria-label', el.title.replace(/\n/g, '. '));
   el.innerHTML = `<div class="pic"><img src="${esc(c.a)}" loading="lazy" onerror="this.classList.add('broken')" alt=""></div>${locked ? LOCK : ''}${badge((!spot || st === 'missed') && statusTag(st) || (locked || spot ? '' : randomTag(c)))}${st !== 'have' && st !== 'missed' && cardUnsure(c) ? '<span class="warn" title="Unconfirmed source: see where to get it">⚠</span>' : ''}<div class="nm">${esc(nice(c.n))}</div>`;
-  el.onclick = e => { e.stopPropagation(); selectCard(c); };
+  // in a region's list the click goes to the row, which shows the place on the map; only "All cards" opens the card itself
+  if (spot) el.setAttribute('role', 'img');
+  else { el.dataset.n = c.n; asButton(el); el.onclick = () => selectCard(c); }
   return el;
 }
 
@@ -1364,7 +1402,7 @@ function renderSpots() {
     const head = `<div class="t" role="heading" aria-level="2">${wk(title(s), fullName(s))}${spotTag(s)}${mode === 'grid' ? '' : unsureTag(s)}${s.kind === 'shop' ? '<span class="tag shop">Shop</span>' : ''}${dlcTag(s)}</div><div class="p">${placeHtml(s.place)}</div>`;
     if (mode === 'grid') {
       row.className += ' spotcards';
-      row.innerHTML = `${doneBox(s)} aria-label="Done: ${esc(title(s))}"><div style="flex:1">${head}${needsHtml(s)}${spotNote(s) ? `<div class="note${spotState(s) && !spotDone(s) ? ' ' + spotState(s) : ''}">${linkify(spotNote(s))}</div>` : ''}${warnHtml(s)}${unsureNote(s)}${s.player && s.player.at && s.player.at[0].h ? whenHtml(s.player) : ''}${playerHtml(s)}<div class="grid mini"></div></div>`;
+      row.innerHTML = `${doneBox(s)} aria-label="Done: ${esc(title(s))}"><div class="in">${head}${s.cards.length < 3 ? `<div class="side${s.cards.length === 2 ? ' two' : ''}"><div class="grid mini"></div><div class="txt">` : ''}${needsHtml(s)}${missHtml(s)}${spotNote(s) ? `<div class="note${spotState(s) && !spotDone(s) ? ' ' + spotState(s) : ''}">${linkify(spotNote(s))}</div>` : ''}${unsureNote(s)}${s.player && s.player.at && s.player.at[0].h ? whenHtml(s.player) : ''}${playerHtml(s)}${s.cards.length < 3 ? '</div></div>' : '<div class="grid mini"></div>'}</div>`;
       const g = row.querySelector('.grid');
       for (const name of s.cards) {
         const c = byName[key(cardName(name))];
@@ -1481,6 +1519,12 @@ const NOT_YET = `<span class="tag notyet" title="Something else has to happen fi
 const spotWarn = s => s.missable && SAVE && !spotState(s) && !spotDone(s) && s.cards.some(c => !hasCard(c)) ? GwentSave.dueWarning(RULES[s.id], SAVE.facts || {}) : null;
 // `link`: a button that names the place and goes there, for outside the place itself
 const warnHtml = (s, link) => { const w = spotWarn(s), go = link && MAPS[s.m]; return w ? `<${go ? `button type="button" data-act="due-${s.id}" title="Show on the map"` : 'div'} class="due${w.now ? ' now' : ''}">${ICO.missable}<span><b>${link ? esc(title(s)) + '. ' : ''}${w.now ? 'Do this now' : 'Do this soon'}:</b> ${esc(w.t)}</span>${go ? '<span class="chev" aria-hidden="true">›</span></button>' : '</div>'}` : ''; };
+// inside the place itself: why it is missable, or what to do now once the deadline is close, and what is left if you are late
+function missHtml(s) {
+  const r = RULES[s.id], w = spotWarn(s);
+  if (!s.missable || !r || spotState(s) || spotDone(s) || ownsAll(s)) return '';
+  return `<div class="miss-why${w && w.now ? ' now' : ''}"><div class="wh">${ICO.missable}${w ? (w.now ? 'Missable: do this now' : 'Missable: do this soon') : 'Why it\'s missable'}</div><div>${linkify(w ? w.t : r.until + '.')}</div>${r.miss ? `<div class="else"><b>If you miss it:</b> ${linkify(r.miss)}</div>` : ''}</div>`;
+}
 const spotNote = s => spotState(s) === 'moved' ? RULES[s.id].note : spotState(s) === 'lost' && !spotDone(s) ? RULES[s.id].gone : (s.note || '');
 
 function cardSources(c) {
@@ -1527,7 +1571,7 @@ let lossTab = 'missed';
 const keepsCard = s => { const st = spotState(s), r = RULES[s.id]; return st !== 'lost' && (!s.missable || st === 'moved' || (!!r.moved && (!r.lost || (r.unless || []).some(x => SAVE && SAVE.facts && SAVE.facts[x])))); };
 function lossBlock(kind, places, cards) {
   const src = s => `<div class="src"><div class="row"><div><div class="nm">${how(s)}: ${esc(title(s))}${kind === 'missable' && spotLocked(s) ? NOT_YET : ''}${dlcTag(s)}</div><div class="pl">${esc(s.place)}</div></div>${MAPS[s.m] ? `<button class="btn" data-go="${s.id}" aria-label="Show ${esc(title(s))} on the map">Show on map</button>` : ''}</div>`
-    + `<div class="why">${ICO[kind]}<span>${esc(RULES[s.id][kind === 'missed' ? 'gone' : 'until'])}</span></div>${kind === 'missable' ? warnHtml(s) : ''}</div>`;
+    + `<div class="why">${ICO[kind]}<span>${esc(kind === 'missed' ? RULES[s.id].gone : RULES[s.id].until + '.')}</span></div>${kind === 'missable' ? (RULES[s.id].miss ? `<div class="tip"><b>If you miss it:</b> ${esc(RULES[s.id].miss)}</div>` : '') + warnHtml(s) : ''}</div>`;
   const card = c => {
     // with Expansions off, a place there can still have it
     const other = kind === 'missed' && (sources[key(c.n)] || []).find(s => s.dlc && spotState(s) !== 'lost');

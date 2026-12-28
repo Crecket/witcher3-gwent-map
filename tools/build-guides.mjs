@@ -119,7 +119,7 @@ ${body}
     if (needs.length) b += `\n<h2>Before you can get it</h2>\n<ul>${needs.map((n) => `<li>${link(n)}</li>`).join('')}</ul>`;
     const tips = g.tips ?? [];
     if (tips.length) b += `\n<h2>Good to know</h2>\n<ul>${tips.map((x) => `<li>${link(x)}</li>`).join('')}</ul>`;
-    if (main?.id === 'v-highstakes') b += `\n<h2>How the tournament works</h2>\n<p>${link(base(main.note).replace(/ Update the game.*$/, ''))} You can't win these leaders anywhere else.</p>`;
+    if (main?.id === 'v-highstakes') b += `\n<h2>How the tournament works</h2>\n<p>${link(base(main.note).replace(/ Update the game.*$/, ''))} ${link(rules[main.id].until)}. You can't win these leaders anywhere else.</p>`;
     const r = main && main.missable && missable(name) && rules[main.id];
     if (r && main.id !== 'v-highstakes') b += `\n<h2>How long you have</h2>\n<p>${link(r.until)}.</p>` + (r.note ? `\n<h3>If you missed him</h3>\n<p>${link(base(r.note))}</p>` : '') + (r.gone ? `\n<h3>When the card is lost</h3>\n<p>${link(r.gone)}</p>` : '');
     for (const s of src) if (s.unsure && !(s.id === 'v-highstakes' && src.length > 1)) b += `\n<p class="unsure">⚠ Unconfirmed: ${link(s.unsure)}</p>`;
@@ -163,7 +163,7 @@ ${FACTIONS.map((f) => `<h2 id="${fid(f)}">${esc(f)} cards</h2>\n<div class="scro
   const uniq = (s) => s.cards.map(bare).filter((n) => placesOf(n).every((x) => x.missable) && !guide.pool[n]);
   const item = (id) => {
     const s = spotOf[id], r = rules[id], names = uniq(s).length ? uniq(s) : s.cards.map(bare);
-    return `<div class="item" id="${id}">${pic(names[0])}<div><h3>${esc(title(s))}: ${names.map(cardLink).join(', ')}</h3>${id === 'v-claywich' ? '' : `<p><b>${link(r.until)}.</b></p>`}${r.note ? `<p>If you missed him: ${link(base(r.note))}</p>`.replace('him: Elsa', 'her: Elsa') : ''}${r.gone ? `<p>When the cards are lost: ${link(r.gone)}</p>`.replace('cards are', names.length > 1 ? 'cards are' : 'card is') : ''}${id === 'v-claywich' ? `<p>${link(base(s.note))}</p>` : ''}<p class="note">${esc(place(s))}. ${mapLink(id)}</p></div></div>`;
+    return `<div class="item" id="${id}">${pic(names[0])}<div><h3>${esc(title(s))}: ${names.map(cardLink).join(', ')}</h3>${id === 'v-claywich' ? '' : `<p><b>${link(r.until)}.</b></p>`}${r.note ? `<p>If you missed him: ${link(base(r.note))}</p>`.replace('him: Elsa', 'her: Elsa') : ''}${r.gone ? `<p>When the cards are lost: ${link(r.gone)}</p>`.replace('cards are', names.length > 1 ? 'cards are' : 'card is') : ''}${id === 'v-claywich' ? `<p>${link(base(s.note))}</p><p><b>${link(r.until)}.</b></p>` : ''}<p class="note">${esc(place(s))}. ${mapLink(id)}</p></div></div>`;
   };
   const order = guide.order, gone = order.filter(lost), moved = order.filter((id) => !lost(id) && id !== 'v-claywich');
   const leaving = players.filter((p) => p.leaves);

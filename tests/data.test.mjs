@@ -106,14 +106,14 @@ test('texts for players are short, only say what is needed, and link the quests 
   const wiki = readData('wiki.json'), texts = [];
   const add = (who, ...all) => { for (const t of all) if (t) texts.push([who, t]); };
   for (const s of readData('spots.json')) add(s.id, s.note, s.unsure, ...(s.needs ?? []).map((n) => n.t));
-  for (const [id, r] of Object.entries(rules)) add(id, r.until, r.gone, r.note, ...(r.warn ?? []).map((w) => w.t));
+  for (const [id, r] of Object.entries(rules)) add(id, r.until, r.miss, r.gone, r.note, ...(r.warn ?? []).map((w) => w.t));
   for (const p of readData('players.json')) add(p.n ?? p.spot, p.note, p.shared, p.unsure, p.leaves?.until, p.leaves?.gone, p.away?.t);
   for (const [who, t] of texts) {
     assert.doesNotMatch(t, /(don't|do not|won't) need (the|a|an|to|any)\b|not needed|no need to|game files|quest files|in a save\b|we (only )?(found|haven't found)/i, `${who}: leave out what the player doesn't need: ${t}`);
     assert.ok(t.length <= 420, `${who}: ${t.length} characters is too long: ${t}`);
-    // names after "these quests:", "the quest" and "main quest" (only a capital letter starts a name)
+    // names after "quest you have started", "the quest" and "main quest" (only a capital letter starts a name)
     const linked = (x) => Object.keys(wiki).some((k) => x.startsWith(k));
-    const lists = [...t.matchAll(/these quests: ([^.]+)\./g)].map((m) => Object.keys(wiki).sort((x, y) => y.length - x.length).reduce((rest, k) => rest.replaceAll(k, ''), m[1]));
+    const lists = [...t.matchAll(/quest you have started \(([^)]+)\)/g)].map((m) => Object.keys(wiki).sort((x, y) => y.length - x.length).reduce((rest, k) => rest.replaceAll(k, ''), m[1]));
     for (const rest of lists) assert.doesNotMatch(rest, /[A-Z]/, `${who}: no link for a quest in: ${rest}`);
     for (const m of t.matchAll(/\b(?:the|main) quest (?=[A-Z])/g)) assert.ok(linked(t.slice(m.index + m[0].length)), `${who}: no link for the quest in: ${t.slice(m.index)}`);
   }

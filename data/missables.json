@@ -6,7 +6,8 @@
     ],
     "why": "q002_emhyr: after the griffin reward the game removes the scholar's spawnset (q001_academic) and sets q002_inn_brawl_started.",
     "note": "Aldert is gone. His Zoltan card is with his unfinished book at the Hanged Man's Tree in Velen. If only the book is there, update the game: patch 5.02 fixed that.",
-    "until": "Before you collect the griffin reward from the Nilfgaardian commander",
+    "until": "Play him before you collect the griffin reward from the Nilfgaardian commander. He leaves after that",
+    "miss": "His card then lies at the Hanged Man's Tree in Velen.",
     "warn": [
       {
         "facts": [
@@ -23,7 +24,8 @@
     ],
     "why": "Set when you leave White Orchard for Vizima. Elsa is a prologue-only shop. Bram (prologue_griffon_merchant_01) has no check on this fact and players bought from him afterwards.",
     "note": "Elsa is gone. Bram, the merchant in White Orchard village, still sells the same cards except Decoy, which other shops sell.",
-    "until": "Before you leave White Orchard for Vizima. Bram stays",
+    "until": "Buy her cards before you leave White Orchard for Vizima. She is only here during the prologue",
+    "miss": "Bram, the merchant in the village, sells the same cards except Decoy.",
     "warn": [
       {
         "facts": [
@@ -49,7 +51,8 @@
     ],
     "why": "cg100_no_mans_land waits for Return to Crookback Bog to end (q107_complete or q107_failed) or for the story to move past it (q402_escort_completed, set when you sail to the Isle of Mists). If you promised to help the children (q105_will_help_children) it waits further for the hanging (q107_baron_hanged). Family Matters alone does not end it.",
     "note": "The Baron is gone. His card is in a locker with his notes, in his rooms at Crow's Perch. If you helped the children, it only appears after you learn that he hanged himself.",
-    "until": "Before you finish Family Matters. He leaves Crow's Perch after it",
+    "until": "Play him before you finish Family Matters. He leaves Crow's Perch after it",
+    "miss": "His card is in his office once Return to Crookback Bog is over.",
     "warn": [
       {
         "facts": [
@@ -72,7 +75,8 @@
     ],
     "why": "Set when Olivier dies in Now or Never and Geralt sees the body.",
     "note": "Olivier is dead. His Tibor card is in a small box on a cabinet in the room next to the bar. Other shops sell the rest of his cards. The new innkeep plays for a random card.",
-    "until": "Before Now or Never. He dies in it if you help the two mages",
+    "until": "Play him before you start Now or Never. He dies in it if you help the two mages",
+    "miss": "His Tibor card is in a small box in the room next to the bar. Other shops sell the rest.",
     "warn": [
       {
         "facts": [
@@ -107,7 +111,8 @@
     ],
     "why": "Set in Reason of State when Roche and Thaler are killed (siding with Dijkstra). cg300_talar_omitted only means Roche was beaten before A Deadly Plot; Thaler then gets his own quest (Gwent: Playing Thaler) and is still playable. Lost: q402_escort_completed (sailing to the Isle of Mists) fails sq315_talar, and both Thaler phases wait for sq315_fdb_quest_complete. Traced through the graph links, not only strings.",
     "note": "Thaler is dead. His Geralt card is in a locker at the Seven Cats Inn. A game bug then keeps Gwent: Old Pals from finishing.",
-    "until": "Finish A Deadly Plot before you sail to the Isle of Mists. After that, play him before Reason of State",
+    "until": "Finish A Deadly Plot before you sail to the Isle of Mists, or he never plays. Then play him before you start Reason of State, because he can die in it",
+    "miss": "If he dies, his card is in a locker at the Seven Cats Inn. If you sail before you finish A Deadly Plot, the card is gone for good.",
     "gone": "You sailed to the Isle of Mists without finishing A Deadly Plot, so Thaler never plays.",
     "warn": [
       {
@@ -206,7 +211,8 @@
     ],
     "why": "Set in Reason of State when Roche and Thaler are killed.",
     "note": "Roche is dead. His Saesenthessis card is with his notes in a stash at the Temerian Partisan Hideout.",
-    "until": "Before Reason of State, where he can die",
+    "until": "Play him before you start Reason of State. He can die in it",
+    "miss": "His card is with his notes at this hideout.",
     "warn": [
       {
         "facts": [
@@ -240,7 +246,8 @@
     ],
     "why": "cg300_novigrad gives Esterad Thyssen automatically (a failsafe, together with Francesca: The Beautiful) when Dijkstra dies, when Roche and Thaler die, when Dijkstra is crippled in Blindingly Obvious, or at the end of the game, once Vivaldi and Serenity are already beaten.",
     "note": "It's too late to play Dijkstra. Beat Vimme Vivaldi and Marquise Serenity, and you still get Esterad Thyssen and Francesca: The Beautiful.",
-    "until": "Before Final Preparations. After that, you can lose him for good in Blindingly Obvious or Reason of State",
+    "until": "Play him before you start Final Preparations. After that, you can lose him for good in Blindingly Obvious or Reason of State",
+    "miss": "Beat Vimme Vivaldi and Marquise Serenity, and you still get his card.",
     "warn": [
       {
         "facts": [
@@ -283,7 +290,8 @@
     ],
     "why": "cg_card_minigame_meta moves Lambert's card when he dies in The Battle of Kaer Morhen, when Keira saved him there and the battle is over, or when the game ends.",
     "note": "It's too late to play Lambert. His Triss card is in a small chest by the beds in the main hall of Kaer Morhen.",
-    "until": "Before The Battle of Kaer Morhen, where he can die",
+    "until": "Play him before you start The Battle of Kaer Morhen. He can die in it",
+    "miss": "His card is in a small chest by the beds in the main hall of Kaer Morhen.",
     "warn": [
       {
         "facts": [
@@ -312,7 +320,8 @@
       "sq306_candlelight_dinner"
     ],
     "why": "sq306_completed is set at the end of High Stakes on every path: win, lose or give up. The four leaders are only won there; the quest also fails if you leave the Passiflora mid-tournament. Guides say an active Blindingly Obvious can break it; sq306_maverick has no such check. A finished 2017 playthrough has no sq306_completed but does have sq306_candlelight_dinner, the dinner with Sasha after the tournament, so that counts too.",
-    "until": "Before High Stakes ends. Win all four games, and don't play it while Blindingly Obvious is active",
+    "until": "Save before you enter, then win all four games. If you lose one, you are out. Don't play while Blindingly Obvious is active",
+    "miss": "You can't win these leaders anywhere else.",
     "gone": "High Stakes is over. You can't win its leaders anywhere else.",
     "warn": [
       {
@@ -332,7 +341,8 @@
       "q402_escort_completed"
     ],
     "why": "The three games are only played during the Vegelbud party in A Matter of Life and Death (sq301_cards_won1..3). Leaving the estate for good (sq301_tr_left_dawn_for_good) despawns the card master with the rest of the party (sq301_events_after); sq301_completed is set when the party phase ends and sq301_failed if the quest fails; there is no failsafe or locker. q402_escort_completed (sailing to the Isle of Mists) fails the quest if it is unfinished.",
-    "until": "Before you sit on the bench with Triss at the masquerade, and before you sail to the Isle of Mists",
+    "until": "Win all three games before you sit on the bench with Triss at the masquerade. You can't come back for them. The quest also fails if you sail to the Isle of Mists first",
+    "miss": "Milva and Dandelion are gone for good. You can still get Bruxa in Blood and Wine.",
     "gone": "The Vegelbud masquerade is over, or the quest failed when you sailed to the Isle of Mists.",
     "warn": [
       {
@@ -367,7 +377,8 @@
   "v-claywich": {
     "lost": [],
     "why": "No game fact ends this shop. The trader becomes the Claywich merchant after you open his cage (lw_cp13_cage_door_opened) or the encounter completes, and stays. The risk is only the encounter bug before he arrives. Sweers and Puttkammer are also sold by every Blood and Wine innkeep in Toussaint.",
-    "until": "His rescue can go wrong, so save before you go to the bandit camp"
+    "until": "Save before you go to the deserters' camp, and keep that save until he trades with you. His rescue can go wrong",
+    "miss": "Toussaint innkeeps also sell Sweers and Puttkammer."
   },
   "s-crach": {
     "moved": [
@@ -375,7 +386,8 @@
     ],
     "why": "Set early in Tedd Deireadh, The Final Age (q502_avallach). Crach dies just before, in On Thin Ice.",
     "note": "Crach is dead. If you have beaten Ermion, the game gives you Draug.",
-    "until": "Before On Thin Ice, where he dies",
+    "until": "Play him before you start On Thin Ice. He dies in it",
+    "miss": "If you have beaten Ermion, the game gives you Draug soon after On Thin Ice.",
     "warn": [
       {
         "facts": [
@@ -398,7 +410,8 @@
     ],
     "why": "Set during The Sunstone (quest file q210_precanaris), where Madman Lugos dies unless Svanrige is king.",
     "note": "Madman Lugos is dead. His Katakan card is in a small chest in his bedroom at Kaer Muire.",
-    "until": "Before Battle Preparations. He dies in The Sunstone unless Svanrige is king",
+    "until": "Play him before you start Battle Preparations. He dies soon after, in The Sunstone, unless Svanrige is king",
+    "miss": "His card is in a small chest in his bedroom.",
     "warn": [
       {
         "facts": [
@@ -433,7 +446,7 @@
       "mq7001_margot_moved"
     ],
     "why": "mq7001_rest_in_peace runs its \"Margot reward\" phase (the stash with Bruxa and Barclay Els) for Margot, who only stays when Louis' urn is moved. Moving hers sets mq7001_margot_moved.",
-    "until": "Move Louis' urn, not Margot's, in Till Death Do You Part",
+    "until": "Move Louis' urn out of the tomb, not Margot's, in Till Death Do You Part. If you move Margot's, she never sends you to her stash",
     "gone": "You moved Margot's urn, so she never sends you to her stash.",
     "warn": [
       {
