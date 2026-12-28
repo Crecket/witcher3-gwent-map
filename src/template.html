@@ -817,18 +817,26 @@ function dueHtml() {
   const due = SPOTS.filter(s => spotWarn(s) && risk.some(c => activeSources(c).includes(s))).sort((a, b) => !!spotWarn(b).now - !!spotWarn(a).now);
   return due.slice(0, 2).map(s => warnHtml(s, true)).join('') + (due.length > 2 ? `<div class="savefile"><a href="#" data-act="missable">${due.length - 2} more to get soon</a></div>` : '');
 }
+// Date and time as the visitor reads them. A page can't see the 12 or 24 hour setting of the device: browsers only follow
+// their language, and many people outside the US have theirs in US English. Then the time zone decides.
+const ZONES_12H = /^(America|Australia)\/|^Pacific\/(Honolulu|Auckland)|^Asia\/(Kolkata|Calcutta|Karachi|Dhaka|Manila|Riyadh|Dubai|Amman|Baghdad|Kuwait|Qatar|Bahrain|Muscat|Kuala_Lumpur|Seoul)|^Africa\/Cairo|^Europe\/(Athens|Tirane)/;
+function when(s) {
+  if (!s.time) return s.date;
+  const { locale, timeZone } = Intl.DateTimeFormat().resolvedOptions();
+  return new Date(s.time).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short', ...(/^en(-US)?$/.test(locale) && !ZONES_12H.test(timeZone || 'America/') && { hourCycle: 'h23' }) });
+}
 function saveInfo() {
   const showDlc = $('optDlc').checked;
   const list = CARDS.filter(c => showDlc || !c.d);
   const got = list.filter(c => hasCard(c.n)).length, lost = lossCards('missed').length, risk = lossCards('missable').length;
   const pill = (k, n, tip) => n ? `<button class="pill ${k}" data-act="${k}" aria-haspopup="dialog" title="${tip}">${ICO[k]}${n} ${k}<span class="chev" aria-hidden="true">▾</span></button>` : '';
   // the date without seconds; the file name is in the tooltip
-  const head = SAVE ? `<span title="${esc(SAVE.save)}">Save from <b>${esc(SAVE.time ? new Date(SAVE.time).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : SAVE.date)}</b></span>`
+  const head = SAVE ? `<span title="${esc(SAVE.save)}">Save from <b>${esc(when(SAVE))}</b></span>`
     : 'Load your save to see which cards you\'re missing. It stays on your computer.';
   const folder = !FS ? '' : '<br>' + (saveDir
     ? `Folder: <span title="Load save takes the newest .sav in here">${esc(saveDir.name)}</span> · <a href="#" data-act="folder">change</a> · <a href="#" data-act="forget">forget</a>`
     : '<a href="#" data-act="folder">Choose your saves folder</a> to load the newest save in one click.');
-  const news = offer ? `<div class="newer">There is a newer save (${esc(offer.s.date)}), but it has ${offer.lost} fewer of your cards. Is it another playthrough? <a href="#" data-act="newer">Load it</a> · <a href="#" data-act="later">Not now</a></div>`
+  const news = offer ? `<div class="newer">There is a newer save (${esc(when(offer.s))}), but it has ${offer.lost} fewer of your cards. Is it another playthrough? <a href="#" data-act="newer">Load it</a> · <a href="#" data-act="later">Not now</a></div>`
     : fresh.length ? `<div class="fresh">${fresh.length} new card${fresh.length > 1 ? 's' : ''}: ${esc(fresh.slice(0, 5).map(nice).join(', '))}${fresh.length > 5 ? ` and ${fresh.length - 5} more` : ''}</div>` : '';
   const p = playerPos();
   const geralt = p && p.manual ? `<div class="savefile">Geralt placed by you${savePos() ? ' · <a href="#" data-act="geralt">back to where you saved</a>' : ' · <a href="#" data-act="geralt">remove</a>'}</div>`
