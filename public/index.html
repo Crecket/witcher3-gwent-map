@@ -727,6 +727,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
   /* two counts side by side, each with its own bar */
   .stats { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
   .stat .lab { display:block; font-size:12px; color:var(--dim); }
+  .stat .lab a { color:inherit; text-decoration:underline dotted rgba(232,223,207,.45) 1px; text-underline-offset:3px; }
+  .stat .lab a:hover { color:var(--gold); text-decoration-color:var(--gold); }
   .stat .num { font-size:22px; line-height:1.25; font-weight:700; color:var(--gold); }
   .stat .of { color:var(--dim); }
   /* the loaded save, with everything that belongs to it on one line */
@@ -1999,7 +2001,7 @@ function saveInfo() {
   const quest = CARDS.filter(c => c.q), qGot = quest.filter(c => hasCard(c.n)).length;
   const stat = (label, n, all, gone) => `<div class="stat"><span class="lab">${label}</span><span class="num">${n}</span> <span class="of">of ${all}</span><div class="bar"><div style="width:${100 * n / all}%"></div>${gone ? `<div class="lost" style="width:${100 * gone / all}%"></div>` : ''}</div></div>`;
   const pills = pill('missed', lost, 'Cards you can no longer win: see which and why') + pill('missable', risk, 'Cards you can still get, but not forever: see how long you have');
-  $('saveInfo').innerHTML = `<div class="stats">${stat(showDlc ? 'All cards' : 'Base game cards', got, list.length, lost)}${stat('Collect \'Em All', qGot, quest.length)}</div>`
+  $('saveInfo').innerHTML = `<div class="stats">${stat(showDlc ? 'All cards' : 'Base game cards', got, list.length, lost)}${stat('<a href="collect-em-all" title="How to finish this quest">Collect \'Em All</a>', qGot, quest.length)}</div>`
     + (pills ? `<div class="pills">${pills}</div>` : '') + dueHtml() + questBug() + news + geralt;
   $('saveLine').innerHTML = head + folder;
   // screen readers hear only what changed, not the whole block
@@ -2845,7 +2847,7 @@ render();
 if (!new URLSearchParams(location.search).has('m')) showGeralt(false); else setMoved(true);
 
 // ---- new release: notice it and reload, without disturbing anyone ----
-const VERSION = '997183e7d6', RELOAD = 'gwentReload';
+const VERSION = '9f760504a2', RELOAD = 'gwentReload';
 const session = (k, v) => { try { return v === undefined ? JSON.parse(sessionStorage.getItem(k) || 'null') : v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
 // after such a reload everything stands where it was
 { const r = session(RELOAD);
