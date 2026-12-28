@@ -121,6 +121,9 @@
   .due { display:flex; gap:7px; margin:7px 0 2px; padding:7px 9px; border:1px solid color-mix(in srgb, var(--missable) 45%, transparent); border-radius:8px; color:var(--text); font-size:13px; line-height:1.4; white-space:normal; }
   .due .ico { margin-top:2px; font-size:14px; color:var(--missable); }
   .due b { color:var(--missable); }
+  button.due { width:100%; background:none; font-family:inherit; text-align:left; cursor:pointer; }
+  button.due .chev { margin-left:auto; align-self:center; color:var(--missable); font-size:18px; line-height:1; }
+  button.due:hover { border-color:var(--missable); }
   .bug { margin:9px 0 4px; padding:10px 12px; border:1px solid var(--gold); border-left-width:4px; border-radius:8px; background:rgba(224,177,58,.1); color:var(--text); line-height:1.45; }
   #saveInfo .bug b { display:block; font-size:14px; color:var(--gold); }
   .bug p { margin:4px 0 9px; }
@@ -619,6 +622,7 @@ document.addEventListener('click', e => {
   const a = e.target.closest('[data-act]'); if (!a) return;
   e.preventDefault();
   if (a.dataset.act === 'missed' || a.dataset.act === 'missable') return openLoss(a.dataset.act);
+  if (a.dataset.act.startsWith('due-')) { shownSpot = a.dataset.act.slice(4); return goTo(SPOTS.find(s => s.id === shownSpot)); }
   if (a.dataset.act === 'bug') { drawFix(); return $('bugDlg').showModal(); }
   if (a.dataset.act === 'folder') pickFolder();
   if (a.dataset.act === 'geralt') resetGeralt();
@@ -767,7 +771,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) chec
 function dueHtml() {
   const risk = lossCards('missable').filter(c => !activeSources(c).some(keepsCard));
   const due = SPOTS.filter(s => spotWarn(s) && risk.some(c => activeSources(c).includes(s))).sort((a, b) => !!spotWarn(b).now - !!spotWarn(a).now);
-  return due.slice(0, 2).map(s => warnHtml(s).replace('<b>', `<b>${esc(title(s))}. `)).join('') + (due.length > 2 ? `<div class="savefile"><a href="#" data-act="missable">${due.length - 2} more to get soon</a></div>` : '');
+  return due.slice(0, 2).map(s => warnHtml(s, true)).join('') + (due.length > 2 ? `<div class="savefile"><a href="#" data-act="missable">${due.length - 2} more to get soon</a></div>` : '');
 }
 function saveInfo() {
   const showDlc = $('optDlc').checked;
@@ -1475,7 +1479,8 @@ const LOCK = `<span class="lk" title="Something else has to happen first">${ICO.
 const NOT_YET = `<span class="tag notyet" title="Something else has to happen first">${ICO.lock} Not yet</span>`;
 // how close the save is to losing this place: { t, now }, or null when nothing is due or nothing is left to get here
 const spotWarn = s => s.missable && SAVE && !spotState(s) && !spotDone(s) && s.cards.some(c => !hasCard(c)) ? GwentSave.dueWarning(RULES[s.id], SAVE.facts || {}) : null;
-const warnHtml = s => { const w = spotWarn(s); return w ? `<div class="due${w.now ? ' now' : ''}">${ICO.missable}<span><b>${w.now ? 'Do this now' : 'Do this soon'}:</b> ${esc(w.t)}</span></div>` : ''; };
+// `link`: a button that names the place and goes there, for outside the place itself
+const warnHtml = (s, link) => { const w = spotWarn(s), go = link && MAPS[s.m]; return w ? `<${go ? `button type="button" data-act="due-${s.id}" title="Show on the map"` : 'div'} class="due${w.now ? ' now' : ''}">${ICO.missable}<span><b>${link ? esc(title(s)) + '. ' : ''}${w.now ? 'Do this now' : 'Do this soon'}:</b> ${esc(w.t)}</span>${go ? '<span class="chev" aria-hidden="true">›</span></button>' : '</div>'}` : ''; };
 const spotNote = s => spotState(s) === 'moved' ? RULES[s.id].note : spotState(s) === 'lost' && !spotDone(s) ? RULES[s.id].gone : (s.note || '');
 
 function cardSources(c) {
