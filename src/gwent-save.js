@@ -235,11 +235,20 @@
   const ruleFacts = r => [...(r.lost || []), ...(r.unless || []), ...(r.moved || []), ...(r.warn || []).flatMap(w => [...w.facts, ...(w.unless || [])])];
   const dueWarning = (r, facts) => (r.warn || []).find(w => w.facts.some(x => facts[x]) && !(w.unless || []).some(x => facts[x])) || null;
 
+  // Whether a place's cards stay within reach whatever happens: it never closes, or its card is left somewhere else (`moved`). `r` is its rule.
+  const keepsCard = (s, r, facts) => {
+    const any = l => (l || []).some(x => facts[x]);
+    if (!s.missable && !r) return true;
+    r = r || {};
+    if (any(r.lost) && !any(r.unless)) return false;
+    return !s.missable || any(r.moved) || (!!(r.moved || []).length && (!(r.lost || []).length || any(r.unless)));
+  };
+
   // needs of a place: needFacts is every fact one looks at. talkOff: a quest has switched the opponent's conversation off in this save.
   const needFacts = n => [...(n.facts || []), ...(n.off || []), ...(n.unless || [])];
   const talkOff = (n, facts) => (n.off || []).some(x => facts[x]) && !(n.unless || []).some(x => facts[x]);
 
-  const api = { needFacts, talkOff, ruleFacts, dueWarning, readCollection, readFacts, findFact, names, decompress, readPlayerPosition, readShopkeepers, readClock, awayNow, hasLeft, awayFacts };
+  const api = { keepsCard, needFacts, talkOff, ruleFacts, dueWarning, readCollection, readFacts, findFact, names, decompress, readPlayerPosition, readShopkeepers, readClock, awayNow, hasLeft, awayFacts };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.GwentSave = api;
 })(typeof window !== 'undefined' ? window : globalThis);

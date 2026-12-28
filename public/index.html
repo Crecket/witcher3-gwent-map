@@ -1420,11 +1420,20 @@ svg.leaflet-image-layer.leaflet-interactive path {
   const ruleFacts = r => [...(r.lost || []), ...(r.unless || []), ...(r.moved || []), ...(r.warn || []).flatMap(w => [...w.facts, ...(w.unless || [])])];
   const dueWarning = (r, facts) => (r.warn || []).find(w => w.facts.some(x => facts[x]) && !(w.unless || []).some(x => facts[x])) || null;
 
+  // Whether a place's cards stay within reach whatever happens: it never closes, or its card is left somewhere else (`moved`). `r` is its rule.
+  const keepsCard = (s, r, facts) => {
+    const any = l => (l || []).some(x => facts[x]);
+    if (!s.missable && !r) return true;
+    r = r || {};
+    if (any(r.lost) && !any(r.unless)) return false;
+    return !s.missable || any(r.moved) || (!!(r.moved || []).length && (!(r.lost || []).length || any(r.unless)));
+  };
+
   // needs of a place: needFacts is every fact one looks at. talkOff: a quest has switched the opponent's conversation off in this save.
   const needFacts = n => [...(n.facts || []), ...(n.off || []), ...(n.unless || [])];
   const talkOff = (n, facts) => (n.off || []).some(x => facts[x]) && !(n.unless || []).some(x => facts[x]);
 
-  const api = { needFacts, talkOff, ruleFacts, dueWarning, readCollection, readFacts, findFact, names, decompress, readPlayerPosition, readShopkeepers, readClock, awayNow, hasLeft, awayFacts };
+  const api = { keepsCard, needFacts, talkOff, ruleFacts, dueWarning, readCollection, readFacts, findFact, names, decompress, readPlayerPosition, readShopkeepers, readClock, awayNow, hasLeft, awayFacts };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.GwentSave = api;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -2025,7 +2034,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) chec
 
 // deadlines this save is close to, for cards that would be gone for good: the most urgent first
 function dueHtml() {
-  const risk = lossCards('missable').filter(c => !activeSources(c).some(keepsCard));
+  const risk = lossCards('missable');
   const due = SPOTS.filter(s => spotWarn(s) && risk.some(c => activeSources(c).includes(s))).sort((a, b) => !!spotWarn(b).now - !!spotWarn(a).now);
   return due.slice(0, 2).map(s => warnHtml(s, true)).join('') + (due.length > 2 ? `<div class="savefile"><a href="#" data-act="missable">${due.length - 2} more to get soon</a></div>` : '');
 }
@@ -2142,13 +2151,13 @@ document.querySelectorAll('input[name=sort]').forEach(r => { r.checked = r.value
   $(id).onchange = () => { store(id, $(id).checked); render(); };
 });
 
-const marker = (c, kind, s, isDone, name) => { const st = s && !isDone && spotState(s); return L.marker(c, { icon: GwentIcons[kind]({ name: name || (s && s.t), missable: !!s && !isDone && !st && !!s.missable, lost: st === 'lost', locked: !!s && !isDone && !st && spotLocked(s), unsure: !!(s && s.unsure), done: isDone }) }); };
+const marker = (c, kind, s, isDone, name) => { const st = s && !isDone && spotState(s); return L.marker(c, { icon: GwentIcons[kind]({ name: name || (s && s.t), missable: !!s && !isDone && !st && atRisk(s), lost: st === 'lost', locked: !!s && !isDone && !st && spotLocked(s), unsure: !!(s && s.unsure), done: isDone }) }); };
 
 const cardHtml = c => hasCard(c) ? `<s style="opacity:.85">${esc(nice(c))}</s>` : esc(nice(c));
 function popupHtml(s) {
   const imgs = s.cards.map(c => { const k = byName[key(cardName(c))]; return k && k.a ? `<figure class="${hasCard(c) ? 'have' : ''}"><img src="${esc(k.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="">${k && cardLocked({ n: c }, s) ? LOCK : ''}<figcaption>${esc(nice(c))}</figcaption></figure>` : `<figure>${cardHtml(c)}</figure>`; }).join('');
   return `<h2>${wk(title(s), fullName(s))}${spotTag(s)}${dlcTag(s)}</h2><div class="pp">${placeHtml(s.place)}</div><div class="${s.cards.length === 1 ? 'pside' : ''}"><div class="pcards">${imgs}</div><div class="txt">` + needsHtml(s) + missHtml(s) + seenHtml(s) + (s.player ? whenHtml(s.player, s.seen) + playerUnsure(s.player) : '') + playerHtml(s)
-    + (spotNote(s) ? `<div class="pn">${linkify(spotNote(s))}</div>` : '') + unsureNote(s) + '</div></div>'
+    + (spotNote(s) ? `<div class="pn">${linkify(spotNote(s))}</div>` : '') + lateHtml(s) + unsureNote(s) + '</div></div>'
     + `<label>${doneBox(s)}> ${ownsAll(s) ? 'You own every card here' : 'Done'}</label>`;
 }
 
@@ -2398,7 +2407,7 @@ function showZoom(c) {
   const z = document.createElement('div'); z.id = 'zoom'; z.tabIndex = -1; z.setAttribute('role', 'dialog'); z.setAttribute('aria-label', nice(c.n));
   z.innerHTML = `<img src="${esc(c.a)}" alt=""><div class="zi"><div class="zh"><button class="close" aria-label="Close">×</button><div class="t">${wk(nice(c.n), 'card:' + c.n)}</div></div><div class="tags">`
     + `<span class="own ${own ? 'y' : st === 'missed' ? 'x' : 'n'}">${own ? '✔ Owned' : st === 'missed' ? ICO.missed + ' Missed' : 'Missing'}</span>${own || st === 'missed' ? '' : statusTag(st)}${cardLocked(c) ? NOT_YET : ''}${dlcTag(c)}</div>`
-    + `<div class="src">${src.length ? src.map((s, i) => `<div class="zs">${how(s)}: ${esc(title(s))}</div><div class="pl"><span>${esc(s.place)}</span>${MAPS[s.m] ? `<button class="btn" data-i="${i}" aria-label="Show ${esc(title(s))} on the map">Show on map</button>` : ''}</div>${needsHtml(s, c.n)}${hasCard(c.n) ? '' : missHtml(s)}${spotNote(s) ? `<div class="zn">${linkify(spotNote(s))}</div>` : ''}${unsureNote(s)}`).join('') : esc(text)}</div>`
+    + `<div class="src">${src.length ? src.map((s, i) => `<div class="zs">${how(s)}: ${esc(title(s))}</div><div class="pl"><span>${esc(s.place)}</span>${MAPS[s.m] ? `<button class="btn" data-i="${i}" aria-label="Show ${esc(title(s))} on the map">Show on map</button>` : ''}</div>${needsHtml(s, c.n)}${hasCard(c.n) ? '' : missHtml(s)}${spotNote(s) ? `<div class="zn">${linkify(spotNote(s))}</div>` : ''}${lateHtml(s)}${unsureNote(s)}`).join('') : esc(text)}</div>`
     + `<label class="zt"><input type="checkbox" ${own ? 'checked' : ''}> I have this card</label></div>`;
   document.body.appendChild(z);
   z.querySelector('.close').onclick = () => hideZoom();
@@ -2560,7 +2569,7 @@ function drawMarkers() {
     if (hl) L.marker(s.c, { icon: L.divIcon({ className: 'hl', html: '<div></div>', iconSize: [64, 64], iconAnchor: [32, s.kind === 'shop' ? 32 : 49] }), interactive: false, keyboard: false, zIndexOffset: -1000 }).addTo(layer).isHl = true;
     if (hideDone && !hl && s.id !== shownSpot && spotOver(s)) continue;
     const m = marker(s.c, s.kind === 'shop' ? 'shop' : 'quest', s, isDone).bindTooltip(esc(s.t)).bindPopup(() => popupHtml(s), { maxWidth: Math.min(430, innerWidth - 50), minWidth: Math.min(s.cards.length > 3 || s.cards.length === 1 ? 430 : 330, innerWidth - 50) }).addTo(layer);
-    hoverable(m, s.id); m.spotId = s.id; m.getElement().setAttribute('aria-label', title(s) + ', ' + s.place + (isDone ? '' : spotState(s) === 'lost' ? ', missed' : s.missable && !spotState(s) ? ', missable' : '') + (!isDone && !spotState(s) && spotLocked(s) ? ', not yet available' : ''));
+    hoverable(m, s.id); m.spotId = s.id; m.getElement().setAttribute('aria-label', title(s) + ', ' + s.place + (isDone ? '' : spotState(s) === 'lost' ? ', missed' : atRisk(s) ? ', missable' : '') + (!isDone && !spotState(s) && spotLocked(s) ? ', not yet available' : ''));
   }
 }
 
@@ -2669,7 +2678,7 @@ function renderSpots() {
     const head = `<div class="t" role="heading" aria-level="2">${wk(title(s), fullName(s))}${spotTag(s)}${mode === 'grid' ? '' : unsureTag(s)}${s.kind === 'shop' ? '<span class="tag shop">Shop</span>' : ''}${dlcTag(s)}</div><div class="p">${placeHtml(s.place)}</div>`;
     if (mode === 'grid') {
       row.className += ' spotcards';
-      row.innerHTML = `${doneBox(s)} aria-label="Done: ${esc(title(s))}"><div class="in">${head}${s.cards.length < 3 ? `<div class="side${s.cards.length === 2 ? ' two' : ''}"><div class="grid mini"></div><div class="txt">` : ''}${needsHtml(s)}${missHtml(s)}${spotNote(s) ? `<div class="note${spotState(s) && !spotDone(s) ? ' ' + spotState(s) : ''}">${linkify(spotNote(s))}</div>` : ''}${unsureNote(s)}${s.player && s.player.at && s.player.at[0].h ? whenHtml(s.player, s.seen) : ''}${playerHtml(s)}${s.cards.length < 3 ? '</div></div>' : '<div class="grid mini"></div>'}</div>`;
+      row.innerHTML = `${doneBox(s)} aria-label="Done: ${esc(title(s))}"><div class="in">${head}${s.cards.length < 3 ? `<div class="side${s.cards.length === 2 ? ' two' : ''}"><div class="grid mini"></div><div class="txt">` : ''}${needsHtml(s)}${missHtml(s)}${spotNote(s) ? `<div class="note${spotState(s) && !spotDone(s) ? ' ' + spotState(s) : ''}">${linkify(spotNote(s))}</div>` : ''}${lateHtml(s)}${unsureNote(s)}${s.player && s.player.at && s.player.at[0].h ? whenHtml(s.player, s.seen) : ''}${playerHtml(s)}${s.cards.length < 3 ? '</div></div>' : '<div class="grid mini"></div>'}</div>`;
       const g = row.querySelector('.grid');
       for (const name of s.cards) {
         const c = byName[key(cardName(name))];
@@ -2703,13 +2712,16 @@ function cardStatus(c) {
   if (hasCard(c.n)) return 'have';
   const src = activeSources(c);
   if (src.length && src.every(s => spotState(s) === 'lost')) return 'missed';
-  return src.some(s => s.missable && !spotState(s)) ? 'missable' : 'need';  // once moved, the card stays where it went
+  return src.length && !src.some(keepsCard) ? 'missable' : 'need';  // missable: it can be gone for good. A card that is left somewhere else when its opponent is gone isn't
 }
+const keepsCard = s => GwentSave.keepsCard(s, RULES[s.id], (SAVE && SAVE.facts) || {});
+// a place that can take a card you still need with it
+const atRisk = s => !!s.missable && !spotState(s) && !spotDone(s) && s.cards.some(n => { const c = byName[key(cardName(n))]; return !!c && cardStatus(c) === 'missable'; });
 // no listed place: only the first win against ordinary players gives it
 const isRandom = c => !c.s && !sources[key(c.n)];
 const randomTag = c => isRandom(c) && !hasCard(c.n) ? '<span class="tag rand" title="Random reward from ordinary gwent players">Random</span>' : '';
 const statusTag = st => TAG[st] || '';
-const spotTag = s => { const st = spotState(s); return (spotDone(s) ? '' : st === 'lost' ? TAG.missed : st === 'moved' ? '<span class="tag moved">Moved</span>' : s.missable ? TAG.missable : '') + (spotLocked(s) && !spotDone(s) ? NOT_YET : ''); };
+const spotTag = s => { const st = spotState(s); return (spotDone(s) ? '' : st === 'lost' ? TAG.missed : st === 'moved' ? '<span class="tag moved">Moved</span>' : atRisk(s) ? TAG.missable : '') + (spotLocked(s) && !spotDone(s) ? NOT_YET : ''); };
 // sources we couldn't confirm from the game files (GitHub issue #1): s.unsure says what is in doubt
 const unsureTag = s => s.unsure && spotState(s) !== 'lost' ? `<span class="tag unsure" title="${esc(s.unsure)}">⚠ Unconfirmed</span>` : '';
 const unsureNote = s => s.unsure && spotState(s) !== 'lost' ? `<div class="unsure">⚠ Unconfirmed: ${esc(s.unsure)}</div>` : '';
@@ -2785,15 +2797,17 @@ const cardLocked = (c, spot) => { if (hasCard(c.n)) return false; const src = sp
 const LOCK = `<span class="lk" title="Something else has to happen first">${ICO.lock}</span>`;  // on the picture's top left corner
 const NOT_YET = `<span class="tag notyet" title="Something else has to happen first">${ICO.lock} Not yet</span>`;
 // how close the save is to losing this place: { t, now }, or null when nothing is due or nothing is left to get here
-const spotWarn = s => s.missable && SAVE && !spotState(s) && !spotDone(s) && s.cards.some(c => !hasCard(c)) ? GwentSave.dueWarning(RULES[s.id], SAVE.facts || {}) : null;
+const spotWarn = s => SAVE && atRisk(s) ? GwentSave.dueWarning(RULES[s.id], SAVE.facts || {}) : null;
 // `link`: a button that names the place and goes there, for outside the place itself
 const warnHtml = (s, link) => { const w = spotWarn(s), go = link && MAPS[s.m]; return w ? `<${go ? `button type="button" data-act="due-${s.id}" title="Show on the map"` : 'div'} class="due${w.now ? ' now' : ''}">${ICO.missable}<span><b>${link ? esc(title(s)) + '. ' : ''}${w.now ? 'Do this now' : 'Do this soon'}:</b> ${esc(w.t)}</span>${go ? '<span class="chev" aria-hidden="true">›</span></button>' : '</div>'}` : ''; };
 // inside the place itself: why it is missable, or what to do now once the deadline is close, and what is left if you are late
 function missHtml(s) {
   const r = RULES[s.id], w = spotWarn(s);
-  if (!s.missable || !r || spotState(s) || spotDone(s) || ownsAll(s)) return '';
+  if (!r || !atRisk(s)) return '';
   return `<div class="miss-why${w && w.now ? ' now' : ''}"><div class="wh">${ICO.missable}${w ? (w.now ? 'Missable: do this now' : 'Missable: do this soon') : 'Why it\'s missable'}</div><div>${linkify(w ? w.t : r.until + '.')}</div>${r.miss ? `<div class="else"><b>If you miss it:</b> ${linkify(r.miss)}</div>` : ''}</div>`;
 }
+// not missable, because the card is left somewhere else: say where, below the note
+const lateHtml = (s, r = RULES[s.id]) => s.missable && r && r.miss && !atRisk(s) && !spotState(s) && !spotDone(s) ? `<div class="pn note"><b>If it's too late here:</b> ${linkify(r.miss)}</div>` : '';
 const spotNote = s => spotState(s) === 'moved' ? RULES[s.id].note : spotState(s) === 'lost' && !spotDone(s) ? RULES[s.id].gone : (s.note || '');
 
 function cardSources(c) {
@@ -2836,8 +2850,6 @@ function renderCards() {
 const lossDlg = $('lossDlg'), LOSS = ['missed', 'missable'];
 const lossCards = kind => CARDS.filter(c => ($('optDlc').checked || !c.d) && cardStatus(c) === kind);
 let lossTab = 'missed';
-// a place that keeps the card within reach when its opponent leaves, or that never closes
-const keepsCard = s => { const st = spotState(s), r = RULES[s.id]; return st !== 'lost' && (!s.missable || st === 'moved' || (!!r.moved && (!r.lost || (r.unless || []).some(x => SAVE && SAVE.facts && SAVE.facts[x])))); };
 function lossBlock(kind, places, cards) {
   const src = s => `<div class="src"><div class="row"><div><div class="nm">${how(s)}: ${esc(title(s))}${kind === 'missable' && spotLocked(s) ? NOT_YET : ''}${dlcTag(s)}</div><div class="pl">${esc(s.place)}</div></div>${MAPS[s.m] ? `<button class="btn" data-go="${s.id}" aria-label="Show ${esc(title(s))} on the map">Show on map</button>` : ''}</div>`
     + `<div class="why">${ICO[kind]}<span>${esc(kind === 'missed' ? RULES[s.id].gone : RULES[s.id].until + '.')}</span></div>${kind === 'missable' ? (RULES[s.id].miss ? `<div class="tip"><b>If you miss it:</b> ${esc(RULES[s.id].miss)}</div>` : '') + warnHtml(s) : ''}</div>`;
@@ -2867,12 +2879,7 @@ function drawLoss() {
   const cards = lossCards(lossTab), body = $('lossBody');
   if (!cards.length) body.innerHTML = `<div class="lempty">${ICO.ok}<b>${lossTab === 'missed' ? 'Nothing missed' : 'Nothing left to miss'}</b>${lossTab === 'missed' && !SAVE ? 'Load your save to check your own game.' : lossTab === 'missed' ? 'You can still get every card you need.' : 'You can get the cards you still need at any time.'}</div>`;
   else if (lossTab === 'missed') body.innerHTML = '<p class="lintro">You can\'t get these any more in this playthrough.</p>' + lossBlocks('missed', cards) + '<p class="lnote">To get one back, load an older save.</p>';
-  else {
-    const safe = cards.filter(c => activeSources(c).some(keepsCard)), risk = cards.filter(c => !safe.includes(c));
-    body.innerHTML = ''
-      + (risk.length ? '<h3 class="lgrp">Get these in time</h3><p>If you miss these, you can\'t get them later.</p>' + lossBlocks('missable', risk) : '')
-      + (safe.length ? '<h3 class="lgrp">Easier to get now</h3><p>If you miss these, you can still get them somewhere else.</p>' + lossBlocks('missable', safe) : '');
-  }
+  else body.innerHTML = '<p class="lintro">Get these in time. If you miss them, you can\'t get them later.</p>' + lossBlocks('missable', cards);
   body.scrollTop = 0;
 }
 function placeLoss() {
@@ -2939,7 +2946,7 @@ render();
 if (!new URLSearchParams(location.search).has('m')) showGeralt(false); else setMoved(true);
 
 // ---- new release: notice it and reload, without disturbing anyone ----
-const VERSION = '6ac0a7818a', RELOAD = 'gwentReload';
+const VERSION = '6c008f1e5c', RELOAD = 'gwentReload';
 const session = (k, v) => { try { return v === undefined ? JSON.parse(sessionStorage.getItem(k) || 'null') : v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
 // after such a reload everything stands where it was
 { const r = session(RELOAD);

@@ -49,7 +49,7 @@ const lost = (id) => !!rules[id]?.lost?.length;
 // a card is only gone for good when each of its places can be lost, and it isn't a random card
 const canLose = (name) => !guide.pool[name] && !starter[name] && placesOf(name).length > 0 && placesOf(name).every((s) => lost(s.id));
 const missable = (name) => !guide.pool[name] && !starter[name] && placesOf(name).length > 0 && placesOf(name).every((s) => s.missable && s.id !== 'wo-elsa');  // Bram keeps selling Elsa's
-const tag = (name) => canLose(name) ? ' <span class="tag lost">Can be lost for good</span>' : missable(name) ? ' <span class="tag missable">Missable</span>' : '';
+const tag = (name) => canLose(name) ? ' <span class="tag lost">Can be lost for good</span>' : missable(name) && !placesOf(name).some((s) => rules[s.id]?.moved?.length) ? ' <span class="tag missable">Missable</span>' : '';
 
 function how(s, name) {
   const own = guide.how[`${s.id}|${name}`] ?? guide.how[s.id];

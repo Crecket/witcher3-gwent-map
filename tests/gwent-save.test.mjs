@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { file, save } from './fake-save.mjs';
 
-const { awayNow, hasLeft, decompress, dueWarning, readCollection, readFacts, readClock, readPlayerPosition, readShopkeepers } = createRequire(import.meta.url)('../src/gwent-save.js');
+const { keepsCard, awayNow, hasLeft, decompress, dueWarning, readCollection, readFacts, readClock, readPlayerPosition, readShopkeepers } = createRequire(import.meta.url)('../src/gwent-save.js');
 
 test('reads cards and leaders, and adds up copies', () => {
   const got = readCollection(save({ cards: [{ index: 20 }, { index: 7, copies: 2 }, { index: 7 }, { index: 1001, leader: true }] }));
@@ -41,6 +41,19 @@ test('a player is held elsewhere until the fact that frees them', () => {
   assert.equal(awayNow({}, {}), null);
   assert.equal(hasLeft({ leaves: { facts: ['a', 'b'] } }, { b: 1 }), true);
   assert.equal(hasLeft({}, { b: 1 }), false);
+});
+
+test('a card is only missable when nothing is left of it', () => {
+  const s = { missable: true };
+  assert.equal(keepsCard({}, undefined, {}), true);
+  assert.equal(keepsCard(s, { moved: ['dead'] }, {}), true);  // Lambert: his card is left in a chest
+  assert.equal(keepsCard(s, { moved: ['dead'] }, { dead: 1 }), true);
+  assert.equal(keepsCard(s, { lost: ['over'] }, {}), false);  // High Stakes
+  assert.equal(keepsCard(s, {}, {}), false);
+  const thaler = { lost: ['sailed'], unless: ['plot_done'], moved: ['dead'] };
+  assert.equal(keepsCard(s, thaler, {}), false);
+  assert.equal(keepsCard(s, thaler, { plot_done: 1 }), true);
+  assert.equal(keepsCard(s, thaler, { sailed: 1 }), false);
 });
 
 test('unpacks LZ4 matches, also when they overlap', () => {

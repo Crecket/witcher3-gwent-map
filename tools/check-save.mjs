@@ -13,7 +13,7 @@ import { newestSave } from './w3lib.mjs';
 import { loadPlayers, loadSpots, readData } from './spot-needs.mjs';
 
 const require = createRequire(import.meta.url);
-const { dueWarning, ruleFacts: factsOf, decompress, readCollection, readFacts, readPlayerPosition, readShopkeepers, readClock, awayNow, hasLeft, awayFacts, needFacts, talkOff } = require('../src/gwent-save.js');
+const { keepsCard, dueWarning, ruleFacts: factsOf, decompress, readCollection, readFacts, readPlayerPosition, readShopkeepers, readClock, awayNow, hasLeft, awayFacts, needFacts, talkOff } = require('../src/gwent-save.js');
 const { toMap } = require('../src/game-coords.js');
 const HERE = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
@@ -52,6 +52,8 @@ const ownedNorm = new Set(cards.filter(c => owned[c.index]).map(c => norm(c.name
 // what still has to happen before this card can be had here
 const unmet = (s, c) => { const left = waits(s, c); return left.length ? left : (s.needs || []).filter(n => n.off && (!n.for || n.for.some(x => norm(x) === norm(c))) && talkOff(n, facts)).map(n => n.for ? n.t.replace(/^.*?: /, '') : n.t); };
 const waits = (s, c) => (s.needs || []).filter(n => !n.off && (!n.for || n.for.some(x => norm(x) === norm(c))) && !(n.cards || []).some(x => ownedNorm.has(norm(x))) && !(n.facts || []).some(x => facts[x])).map(n => n.for ? n.t.replace(/^.*?: /, '') : n.t);
+// a card that can still be gone for good: no place keeps it within reach
+const atRisk = c => !spots.some(s => (showDlc || !s.dlc) && s.cards.some(x => norm(x) === norm(c)) && keepsCard(s, rules[s.id], facts));
 for (const s of spots) {
   if (s.dlc && !showDlc) continue;
   for (const c of s.cards) {
@@ -59,7 +61,7 @@ for (const s of spots) {
     const st = spotState(s);
     if (!srcStates.has(norm(c))) srcStates.set(norm(c), []);
     srcStates.get(norm(c)).push(st);
-    const missTag = st === 'lost' ? ' (MISSED)' : st === 'moved' ? ` (MOVED: ${rules[s.id].note})` : s.missable ? ' (MISSABLE)' : '';
+    const missTag = st === 'lost' ? ' (MISSED)' : st === 'moved' ? ` (MOVED: ${rules[s.id].note})` : s.missable && atRisk(c) ? ' (MISSABLE)' : '';
     addWhere(norm(c), `${how}: ${s.t.replaceAll(' (buy)', '')}, ${s.place}${missTag}${!st && unmet(s, c).length ? ` (${waits(s, c).length ? 'NOT YET, needs' : 'NOT NOW'}: ${unmet(s, c).join('; ')})` : ''}${s.unsure ? ` (UNCONFIRMED: ${s.unsure})` : ''}`);
   }
 }
@@ -91,10 +93,10 @@ if (held.length) console.log('Not at their usual place yet\n' + held.map(p => ` 
 // a bug in game version 5.02: docs/card-sources.md, "Collect 'Em All"
 if (!facts.gwint_all_cards_collected && cards.every(c => !c.collect || ownedNorm.has(norm(c.name)))) console.log("Every card for Collect 'Em All is owned. If the quest is still active, that is a bug in game version 5.02, not a missing card; on PC \"Fix my save\" on https://gwentm.app/ repairs a copy of the save, or a mod can fix it (nexusmods.com/witcher3/mods/13133 or nexusmods.com/witcher3/mods/11260).\n");
 // missable places whose deadline this save is close to, most urgent first
-const due = spots.filter(s => s.missable && (showDlc || !s.dlc) && !spotState(s)).map(s => ({ s, w: dueWarning(rules[s.id], facts), left: s.cards.filter(c => !ownedNorm.has(norm(c))) })).filter(x => x.w && x.left.length).sort((a, b) => !!b.w.now - !!a.w.now);
+const due = spots.filter(s => s.missable && (showDlc || !s.dlc) && !spotState(s)).map(s => ({ s, w: dueWarning(rules[s.id], facts), left: s.cards.filter(c => !ownedNorm.has(norm(c)) && atRisk(c)) })).filter(x => x.w && x.left.length).sort((a, b) => !!b.w.now - !!a.w.now);
 if (due.length) {
   console.log('Deadlines close by');
-  for (const { s, w, left } of due) console.log(`  - ${w.now ? 'NOW' : 'SOON'}: ${w.t} (${s.t.replaceAll(' (buy)', '')}: ${left.map(c => c.replace(/^\(buy\) /, '')).join(', ')})${rules[s.id].moved && !rules[s.id].lost ? ' The card can still be had afterwards.' : ''}`);
+  for (const { s, w, left } of due) console.log(`  - ${w.now ? 'NOW' : 'SOON'}: ${w.t} (${s.t.replaceAll(' (buy)', '')}: ${left.map(c => c.replace(/^\(buy\) /, '')).join(', ')})`);
   console.log();
 }
 for (const f of ['Leader', 'Neutral', 'Northern Realms', 'Nilfgaard', "Scoia'tael", 'Monsters', 'Skellige']) {
