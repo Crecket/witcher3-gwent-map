@@ -808,7 +808,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   #autoBtn .left { stroke:var(--gold); stroke-dasharray:var(--left, 0) 60; }
   #autoText { min-width:78px; text-align:left; }
   #autoBtn.on { color:var(--text); }
-  #autoBtn.wait { color:var(--gold); border-color:var(--gold); }
+  #autoBtn.wait, #autoBtn.paused { color:var(--gold); border-color:var(--gold); }
   #autoBtn:hover { background:rgba(224,177,58,.14); border-color:var(--gold); color:var(--gold); }
   .auto .swtip { left:auto; width:260px; color:var(--text); }
   .auto:has(:focus-visible) .swtip { visibility:visible; opacity:1; }
@@ -1182,7 +1182,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <h3>Tips</h3>
   <p>Is someone not standing where the map says? Fast travel to another signpost and come back. The game sometimes loads people late.</p>
   <p>Paste a path into the file dialog's address bar to go straight there.</p>
-  <p>In Chrome or Edge, use "Choose your saves folder" once. The page then looks for a newer save every 10 seconds. Click "Refresh" to load it at once, or "Auto-load on" to stop looking.</p>
+  <p>In Chrome or Edge, use "Choose your saves folder" once. The page then looks for a newer save every 10 seconds. Click "Refresh" to load it at once, or "Auto-load on" to stop looking. If you open a file yourself, new saves wait until you click "Refresh".</p>
   <p>The map follows Geralt, and zooming zooms in on him. Once you have moved the map, zooming works as usual and new saves leave the map where it is. Click the round target button on the map to follow him again.</p>
   <h3>Credits</h3>
   <p>Map tiles and markers: witcher3map.com, CC BY-NC-SA. Card pictures: The Witcher Wiki. An unofficial fan project, not affiliated with CD PROJEKT RED.</p>
@@ -1211,7 +1211,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <button type="button" id="foldBtn" aria-expanded="true"><span id="foldCount"></span><span class="fw"><span id="foldText"></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 10.5L8 6l4.5 4.5"/></svg></span></button>
       <div class="top">
         <div class="left"><h1><img src="icons/favicon.svg" alt=""> <span><span class="sr">Witcher 3 </span>Gwent card map</span></h1></div>
-        <span class="right"><button class="btn info" id="helpBtn" title="Where to find your saves" aria-label="Where to find your saves">i</button><button class="btn pick" id="pickBtn" title="Open another save, for example an older one" aria-label="Open file" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 12.5v-9h4.2l1.6 2h6.2v2M1.5 12.5l2.2-5h11l-2.2 5z"/></svg><span>Open file</span></button><button class="btn load" id="loadBtn" title="Read a .sav file in your browser">Load save</button></span>
+        <span class="right"><button class="btn info" id="helpBtn" title="Where to find your saves" aria-label="Where to find your saves">i</button><button class="btn pick" id="pickBtn" title="Open another save, for example an older one. New saves wait until you click Refresh" aria-label="Open file" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 12.5v-9h4.2l1.6 2h6.2v2M1.5 12.5l2.2-5h11l-2.2 5z"/></svg><span>Open file</span></button><button class="btn load" id="loadBtn" title="Read a .sav file in your browser">Load save</button></span>
       </div>
       <input type="file" id="file" accept=".sav" hidden>
       <div id="saveBox">
@@ -1945,21 +1945,24 @@ async function pickFolder() {
   try {
     const dir = await showDirectoryPicker({ id: 'w3saves', startIn: saveDir || 'documents', mode: 'read' });
     useDir(dir); await setDir(dir);
-    autoState = 'on'; restartTimer();
+    setPaused(false); autoState = 'on'; restartTimer();
     loadSave(await newestIn(dir));
   } catch (e) { if (e.name !== 'AbortError') showError(e); }
 }
 $('loadBtn').onclick = async () => {
   if (!FS) return $('file').click();
   try {
-    if (saveDir && await askRead(saveDir)) { autoState = 'on'; restartTimer(); return loadSave(await newestIn(saveDir)); }
+    if (saveDir && await askRead(saveDir)) { const f = await newestIn(saveDir); setPaused(false); autoState = 'on'; restartTimer(); return loadSave(f); }
     await pickFile();
   } catch (e) { if (e.name !== 'AbortError') showError(e); }
 };
-// one save by hand: it stays until the game makes a newer one, or "Refresh" goes back to the newest
+// one save by hand: it stays, with automatic loading paused, until "Refresh" goes back to the newest in the folder
+async function openFile(file) {
+  if (await loadSave(file) && dirName) setPaused(true);
+}
 async function pickFile() {
   const [h] = await showOpenFilePicker({ id: 'w3saves', startIn: saveDir || 'documents', types: [{ description: 'Witcher 3 save', accept: { 'application/octet-stream': ['.sav'] } }] });
-  loadSave(await h.getFile());
+  openFile(await h.getFile());
 }
 $('pickBtn').onclick = () => pickFile().catch(e => { if (e.name !== 'AbortError') showError(e); });
 document.addEventListener('click', e => {
@@ -1980,7 +1983,7 @@ document.addEventListener('click', e => {
   if (a.dataset.act === 'bug') { drawFix(); return $('bugDlg').showModal(); }
   if (a.dataset.act === 'folder') pickFolder();
   if (a.dataset.act === 'geralt') resetGeralt();
-  if (a.dataset.act === 'forget') { useDir(null); offer = null; setDir(null).catch(() => {}); saveInfo(); drawAuto(); }
+  if (a.dataset.act === 'forget') { useDir(null); setPaused(false); offer = null; setDir(null).catch(() => {}); saveInfo(); drawAuto(); }
   if (a.dataset.act === 'newer') $('loadBtn').click();
   if (a.dataset.act === 'later') { offer = null; store('gwentSeen', seen); saveInfo(); }
   if (a.dataset.act !== 'folder') $('loadBtn').focus();  // the link itself is gone
@@ -1991,6 +1994,7 @@ $('clearDlg').onclose = () => {
   if ($('clearDlg').returnValue !== 'yes') return;
   empty(done); empty(ticks);
   SAVE = null; manualPos = null; selCard = null; offer = null; fresh = [];
+  setPaused(false);
   markSeen(Date.now());  // or the next check would load the same save again
   for (const k of ['gwentSave', 'gwentDone', 'gwentCardTicks', 'gwentGeralt']) localStorage.removeItem(k);
   if (window.GWENT_SAVE) store('gwentCleared', GWENT_SAVE.save + GWENT_SAVE.date);
@@ -1999,12 +2003,12 @@ $('clearDlg').onclose = () => {
 $('nearInfo').onclick = () => { const tip = $('nearTip'); tip.hidden = !tip.hidden; $('nearInfo').setAttribute('aria-expanded', !tip.hidden); };
 $('helpBtn').onclick = $('helpLink').onclick = () => $('saveHelp').showModal();
 for (const id of ['saveHelp', 'bugDlg']) $(id).addEventListener('click', e => { if (e.target === $(id)) $(id).close(); });  // click outside closes
-$('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadSave(f); };  // cleared so the same file can be picked again
+$('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) openFile(f); };  // cleared so the same file can be picked again
 let dragDepth = 0;
 addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; document.body.classList.add('dragging'); });
 addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; document.body.classList.remove('dragging'); } });
 addEventListener('dragover', e => e.preventDefault());
-addEventListener('drop', e => { e.preventDefault(); dragDepth = 0; document.body.classList.remove('dragging'); const f = e.dataTransfer.files[0]; if (f) loadSave(f); });
+addEventListener('drop', e => { e.preventDefault(); dragDepth = 0; document.body.classList.remove('dragging'); const f = e.dataTransfer.files[0]; if (f) openFile(f); });
 
 // where Geralt was when the save was made, as { m, c } on one of our maps, or null (Kaer Morhen, Fables...)
 function playerFromSave(body) {
@@ -2030,10 +2034,12 @@ async function loadSave(file) {
     empty(ticks);  // a fresh save replaces manual overrides
     store('gwentCardTicks', ticks);
     recompute(); render(); if (!moved) showGeralt(true);
+    return true;
   } catch (err) {
     reading = ''; showError(err);
+  } finally {
+    $('saveLine').style.minHeight = '';
   }
-  $('saveLine').style.minHeight = '';
 }
 
 // ---- new saves by themselves ----
@@ -2041,6 +2047,8 @@ async function loadSave(file) {
 // compared; a save is read when it is newer than the loaded one and than anything seen before.
 const CHECK_EVERY = 10000;
 let autoOn = store('gwentAuto') !== false;  // the visitor's choice, remembered
+let paused = store('gwentPaused') === true;  // a save was opened by hand: nothing loads by itself until "Refresh"
+function setPaused(v) { paused = v; store('gwentPaused', v); drawAuto(); }
 let autoState = 'on';                       // 'on', 'wait' (the browser wants a click before it gives access) or 'error' (folder can't be read now)
 let seen = store('gwentSeen') || 0;         // time up to which saves in the folder are dealt with
 let nextCheck = Date.now() + CHECK_EVERY, checking = false, updatedAt = 0;
@@ -2052,11 +2060,11 @@ function markSeen(time) { seen = Math.max(seen, time); store('gwentSeen', seen);
 function restartTimer(ms = CHECK_EVERY) { nextCheck = Date.now() + ms; drawAuto(); }
 async function checkFolder() {
   const dir = saveDir;
-  if (!dir || !autoOn || checking) return;
+  if (!dir || !autoOn || paused || reading || checking) return;
   checking = true; restartTimer();
   try {
     if (!(await canRead(dir))) { autoState = 'wait'; return; }
-    const f = await newestIn(dir), old = () => dir !== saveDir || !autoOn || f.lastModified <= Math.max(seen, (SAVE && SAVE.time) || 0);
+    const f = await newestIn(dir), old = () => dir !== saveDir || !autoOn || paused || reading || f.lastModified <= Math.max(seen, (SAVE && SAVE.time) || 0);
     autoState = 'on';
     if (old()) return;
     const age = Date.now() - f.lastModified;
@@ -2107,22 +2115,23 @@ function drawAuto() {
   const b = $('autoBtn'), left = Math.max(0, Math.min(60, Math.ceil((nextCheck - Date.now()) / 1000) * 60000 / CHECK_EVERY));  // of the ring's 60 parts
   $('auto').hidden = !dirName;
   if (!dirName) return;
-  const st = autoOn ? autoState : 'off';
-  b.className = st; b.setAttribute('aria-pressed', autoOn);
+  const st = !autoOn ? 'off' : paused ? 'paused' : autoState;
+  b.className = st; b.setAttribute('aria-pressed', autoOn && !paused);
   b.style.setProperty('--left', st === 'on' || st === 'error' ? left : 0);
-  $('autoText').textContent = st === 'off' ? 'Auto-load off' : st === 'wait' ? 'Resume auto-load' : Date.now() - updatedAt < 5000 ? 'Updated' : st === 'error' ? 'Retrying' : 'Auto-load on';
-  const tip = { on: 'Looks for a new save every 10 seconds. Click to turn it off.', off: 'Click to load new saves automatically.',
+  $('autoText').textContent = st === 'off' ? 'Auto-load off' : st === 'paused' ? 'Auto-load paused' : st === 'wait' ? 'Resume auto-load' : Date.now() - updatedAt < 5000 ? 'Updated' : st === 'error' ? 'Retrying' : 'Auto-load on';
+  const tip = { on: 'Looks for a new save every 10 seconds. Click to turn it off.', off: 'Click to load new saves automatically.', paused: 'You opened a save yourself, so new saves wait. Click to load the newest one and follow new saves again.',
     wait: 'Your browser needs your OK to read the saves folder again. Click to allow it.', error: "Can't read the saves folder right now. Trying again every 10 seconds. Click to turn it off." }[st];
   if ($('autoTip').textContent !== tip) $('autoTip').textContent = tip;
 }
 $('autoBtn').onclick = async () => {
+  if (autoOn && paused) return $('loadBtn').click();  // the same as Refresh
   if (!autoOn || autoState !== 'wait') { autoOn = !autoOn; store('gwentAuto', autoOn); }
   drawAuto();
   if (!autoOn || !saveDir) return;
   try { if (await askRead(saveDir)) { autoState = 'on'; checkFolder(); } } catch { }  // no access: the button keeps offering it
   drawAuto();
 };
-setInterval(() => { if (!saveDir || !autoOn) return; if (Date.now() >= nextCheck) checkFolder(); else if (!document.hidden) drawAuto(); }, 1000);
+setInterval(() => { if (!saveDir || !autoOn || paused) return; if (Date.now() >= nextCheck) checkFolder(); else if (!document.hidden) drawAuto(); }, 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkFolder(); });
 
 // deadlines this save is close to, for cards that would be gone for good: the most urgent first
@@ -3090,7 +3099,7 @@ render();
 if (!new URLSearchParams(location.search).has('m')) showGeralt(false); else setMoved(true);
 
 // ---- new release: notice it and reload, without disturbing anyone ----
-const VERSION = '1993aafbf9', RELOAD = 'gwentReload';
+const VERSION = '95d4a169d4', RELOAD = 'gwentReload';
 const session = (k, v) => { try { return v === undefined ? JSON.parse(sessionStorage.getItem(k) || 'null') : v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
 // after such a reload everything stands where it was
 { const r = session(RELOAD);
@@ -3110,7 +3119,7 @@ const session = (k, v) => { try { return v === undefined ? JSON.parse(sessionSto
 }
 let release = null;  // the newer version, once seen
 // Chrome forgets the saves folder on a reload, unless the visitor chose to allow it on every visit: automatic loading would stop until a click
-const wouldStopAuto = () => !!saveDir && autoOn && autoState !== 'wait' && !keepsAccess;
+const wouldStopAuto = () => !!saveDir && autoOn && !paused && autoState !== 'wait' && !keepsAccess;
 async function checkRelease() {
   if (release || !navigator.onLine) return;
   try {
