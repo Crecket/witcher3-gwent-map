@@ -493,7 +493,7 @@
   <h3>Tips</h3>
   <p>Is someone not standing where the map says? Fast travel to another signpost and come back. The game sometimes loads people late.</p>
   <p>Paste a path into the file dialog's address bar to go straight there.</p>
-  <p>In Chrome or Edge, use "Choose your saves folder" once. "Load save" then opens your newest save, and the page looks for a newer one every 10 seconds. Click "Auto-load on" to stop that.</p>
+  <p>In Chrome or Edge, use "Choose your saves folder" once. The page then looks for a newer save every 10 seconds. Click "Refresh" to load it at once, or "Auto-load on" to stop looking.</p>
   <p>The map follows Geralt, and zooming zooms in on him. Once you have moved the map, zooming works as usual and new saves leave the map where it is. Click "Go to Geralt" on the map to jump to him.</p>
   <h3>Credits</h3>
   <p>Map tiles and markers: witcher3map.com, CC BY-NC-SA. Card pictures: The Witcher Wiki. An unofficial fan project, not affiliated with CD PROJEKT RED.</p>
@@ -907,7 +907,7 @@ function saveInfo() {
   const head = reading ? `Reading <b>${esc(reading)}</b>…` : SAVE ? `<span title="${esc(SAVE.save)}">Save from <b>${esc(when(SAVE))}</b></span>`
     : 'Load your save to see which cards you\'re missing. It stays on your computer.';
   const folder = !FS ? '' : '<br>' + (dirName
-    ? `Folder: <span title="Load save takes the newest .sav in here">${esc(dirName)}</span> · <a href="#" data-act="folder">change</a> · <a href="#" data-act="forget">forget</a>`
+    ? `Folder: <span title="Your newest save is loaded from here">${esc(dirName)}</span> · <a href="#" data-act="folder">change</a> · <a href="#" data-act="forget">forget</a>`
     : '<a href="#" data-act="folder">Choose your saves folder</a> to load the newest save in one click.');
   const news = offer ? `<div class="newer">There is a newer save (${esc(when(offer.s))}), but it has ${offer.lost} fewer of your cards. Is it another playthrough? <a href="#" data-act="newer">Load it</a> · <a href="#" data-act="later">Not now</a></div>`
     : fresh.length ? `<div class="fresh" title="${esc(fresh.map(nice).join(", "))}">${fresh.length} new card${fresh.length > 1 ? 's' : ''}: ${esc(fresh.slice(0, 5).map(nice).join(', '))}${fresh.length > 5 ? ` and ${fresh.length - 5} more` : ''}</div>` : '';
@@ -927,6 +927,9 @@ function saveInfo() {
   const pills = pill('missed', lost, 'Cards you can no longer win: see which and why') + pill('missable', risk, 'Cards you can still get, but not forever: see how long you have');
   $('saveInfo').innerHTML = `<div class="stats" role="group" aria-label="Cards to show">${stat(true, 'Everything', 'Show every card, also from Hearts of Stone and Blood and Wine')}${stat(false, 'Collect \'Em All', 'Show only the cards this quest needs', '<a class="mini-i" href="collect-em-all" title="How to finish this quest" aria-label="How to finish Collect \'Em All">?</a>')}</div>`
     + last + (pills ? `<div class="pills">${pills}</div>` : '') + dueHtml() + questBug() + news + geralt;
+  const again = !!(SAVE && dirName);  // the button takes the newest save from the folder, in place of the one shown
+  $('loadBtn').textContent = again ? 'Refresh' : 'Load save';
+  $('loadBtn').title = dirName ? 'Load the newest save from your saves folder' : 'Read a .sav file in your browser';
   $('saveLine').innerHTML = `<span class="head">${head}</span>` + folder;
   $('saveBox').classList.toggle('loading', !!reading); $('saveBox').setAttribute('aria-busy', !!reading);
   // screen readers hear only what changed, not the whole block
