@@ -69,6 +69,12 @@ Layout: `src/` holds the page source (`template.html`, `sw-template.js`, `gwent-
 
 Collect 'Em All counts the base game only. The catalog has 143 base card types; the quest counts the 119 marked `collect` in `data/cards.json` (from the item tag `GwintCollectorAchievement`), and the other 24 come with the starter decks. In game version 5.02 the quest can't finish because of a bug; the page and `check-save.mjs` say so once all 119 are owned (`docs/card-sources.md`, "Collect 'Em All").
 
+## Save story (local experiment)
+
+`node tools/save-story.mjs` reads every save in the saves folder and writes `.claude/preview/save-story/index.html`: a recap of each playthrough and a timeline of what changed from save to save, with a search that names the last save before something happened. It is not part of the site, and its output holds the user's own save data, so never commit or publish it. The page is `tools/save-story.html`. `data/quests.json` names the quests by the id a save stores (`node tools/quest-names.mjs`, needs the Steam install).
+
+Every quest fact holds the play time in seconds at which it was set. Quest states are `SJournalEntryStatus` records: a chain of ids, the last one being the entry itself, then `status` (`JS_Active`, `JS_Success`, `JS_Failed`) without a time. The level is the `level` just before `points` in `levelManager`, and Geralt's crowns are the first `Crowns` item after it. The choices the page names (`CHOICES`) come from facts that `character_journal_entries.w2phase` or the quest's own graph tests; add one only after finding it there.
+
 ## Deploying
 
 The site is at https://gwentm.app/, set as a custom domain in `wrangler.jsonc`. The old workers.dev address stays on, because saves and offline maps are stored in the browser per address. The address is also in the canonical link, the link preview (`og:`) tags and the JSON-LD in `src/template.html`, and in `robots.txt` and `sitemap.xml`. The preview picture is `icons/social-2.jpg`, a 1200x630 screenshot of `src/social.html`; chat apps cache it, so give a changed picture a new file name.

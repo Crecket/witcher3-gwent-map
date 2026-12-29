@@ -3,7 +3,7 @@ const u16 = (n) => { const b = Buffer.alloc(2); b.writeUInt16LE(n & 0xffff); ret
 const u32 = (n) => { const b = Buffer.alloc(4); b.writeUInt32LE(n >>> 0); return b; };
 const f32 = (n) => { const b = Buffer.alloc(4); b.writeFloatLE(n); return b; };
 const s = (t) => Buffer.from(t, 'latin1');
-const NAMES = ['cardIndex', 'numCopies', 'SBCollectionCard', 'SBLeaderCollectionCard', 'int', 'worldInfo', 'world', 'String', 'universe', 'Player', 'position', 'Vector', 'Float', 'X', 'Y', 'Z', 'W', 'timeManger', 'time', 'GameTime', 'm_seconds', 'Int32', 'CachedWorldDataPath', 'CachedShopkeeperDataTag', 'CName', 'CachedShopkeeperDataPosition'];
+const NAMES = ['cardIndex', 'numCopies', 'SBCollectionCard', 'SBLeaderCollectionCard', 'int', 'worldInfo', 'world', 'String', 'universe', 'Player', 'position', 'Vector', 'Float', 'X', 'Y', 'Z', 'W', 'timeManger', 'time', 'GameTime', 'm_seconds', 'Int32', 'CachedWorldDataPath', 'CachedShopkeeperDataTag', 'CName', 'CachedShopkeeperDataPosition', 'facts'];
 const ix = (name) => u16(NAMES.indexOf(name) + 1);
 const intVar = (name, n) => [s('VL'), ix(name), ix('int'), u32(n)];
 
@@ -29,7 +29,7 @@ const item = ([name, n], names) => Buffer.concat([u16(names.indexOf(name) + 1), 
 
 export function body({ cards = [], facts = {}, at, clock, items = [], keepers = [] } = {}) {
   const names = [...NAMES, ...new Set([...items.map(([n]) => n), ...keepers.map((k) => k.tag)])];
-  return Buffer.concat([s('SAV3'), Buffer.alloc(12), ...cards.flatMap(card), Buffer.alloc(items.length && 2000), ...items.map((x) => item(x, names)), Buffer.alloc(items.length && 2000), ...Object.entries(facts).flatMap(fact), ...(at ? place(at) : []), ...keepers.flatMap((k) => keeper(k, names)), ...(clock === undefined ? [] : gameTime(clock)), Buffer.alloc(32),
+  return Buffer.concat([s('SAV3'), Buffer.alloc(12), ...cards.flatMap(card), Buffer.alloc(items.length && 2000), ...items.map((x) => item(x, names)), Buffer.alloc(items.length && 2000), s('BS'), ix('facts'), ...Object.entries(facts).flatMap(fact), ...(at ? place(at) : []), ...keepers.flatMap((k) => keeper(k, names)), ...(clock === undefined ? [] : gameTime(clock)), Buffer.alloc(32),
     s('MANU'), u32(names.length), u32(0), ...names.flatMap((n) => [Buffer.from([n.length]), s(n)])]);
 }
 

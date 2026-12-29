@@ -143,8 +143,10 @@ export function readStrings(file) {
     return dec.decode(out.subarray(0, raw.length));
   }
 
-  return key => {
+  const lookup = key => {
     const sid = keys.get(keyHash(key));
     return sid !== undefined ? text(sid) : null;
   };
+  lookup.byId = sid => loc.has(sid) ? text(sid) : null;  // for the LocalizedString numbers in CR2W files
+  return lookup;
 }

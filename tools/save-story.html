@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Save story</title>
+<style>
+:root{color-scheme:dark;--bg:#16130f;--panel:#201b15;--line:#3a3127;--text:#e8dfcf;--dim:#b5a892;--gold:#e0b13a;--blue:#5aa9e6;--red:#ff7a6b;--green:#7cc576}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:20px 20px 100px}h1{font:600 30px/1.2 Georgia,serif;margin:0}h2{font:600 21px/1.3 Georgia,serif;margin:40px 0 12px}p{margin:4px 0}
+button,input,select{font:inherit;color:var(--text);background:#2b241c;border:1px solid #57493a;border-radius:6px;padding:6px 12px}button{cursor:pointer}button:hover{border-color:#8a7d66}:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1a1408;font-weight:600}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}.bar>div{max-width:1000px;margin:auto;padding:10px 20px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bar input{flex:1;min-width:180px}
+.dim{color:var(--dim)}.gold{color:var(--gold)}.small{font-size:13px}
+.day{margin:34px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line);font:600 18px Georgia,serif;display:flex;justify-content:space-between;gap:12px}.day span{font:14px system-ui;color:var(--dim)}
+.save{display:grid;grid-template-columns:152px 1fr;gap:16px;padding:14px 0;border-bottom:1px solid #2a231b}.save img,.noshot{width:152px;height:86px;object-fit:cover;border-radius:6px;background:var(--panel);display:block}
+.save.lost{opacity:.62}.save.hit{background:#2b2415;box-shadow:0 0 0 8px #2b2415;border-radius:4px}.head{display:flex;gap:4px 14px;flex-wrap:wrap;align-items:baseline}.head b{font-size:16px}.head button{margin-left:auto;padding:2px 10px;font-size:13px}
+.reload{color:var(--dim);font-size:14px;padding:10px 0 0}ul{list-style:none;margin:6px 0 0;padding:0}li{margin:3px 0;overflow-wrap:anywhere}.t{display:inline-block;min-width:62px;color:var(--dim);font-variant-numeric:tabular-nums;font-size:13px}
+.k{display:inline-block;min-width:84px;font-size:13px;color:var(--dim)}.S{color:var(--green)}.F{color:var(--red)}.A{color:var(--blue)}.C{color:var(--gold)}
+details{margin-top:6px}summary{cursor:pointer;color:var(--dim);font-size:13px}details ul{max-height:260px;overflow:auto;font:12px/1.6 ui-monospace,monospace}
+.stats{display:flex;flex-wrap:wrap;gap:22px 44px;margin:24px 0 0}.stats b{display:block;font:600 34px/1.1 Georgia,serif;color:var(--gold)}.stats span{color:var(--dim);font-size:14px}
+.hero{position:relative;border-radius:10px;overflow:hidden;padding:120px 26px 26px;background:var(--panel)}.hero .strip{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,1fr);opacity:.42}.hero .strip img{width:100%;height:100%;object-fit:cover}.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(#16130f55,#16130ff2 75%)}.hero>div:last-child{position:relative;z-index:1}
+.choices{display:grid;gap:12px}.choice{display:grid;grid-template-columns:64px 1fr;gap:12px}.choice p{margin:0}.other{color:var(--dim);font-size:14px}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--dim);font:12px system-ui}.cols{columns:2;column-gap:36px}.cols li{break-inside:avoid}
+#cmp{position:fixed;inset:auto 0 0 0;max-height:60vh;overflow:auto;background:var(--panel);border-top:2px solid var(--gold);padding:14px 20px;z-index:6}#cmp>div{max-width:960px;margin:auto}#cmp .head{margin-bottom:6px}
+@media(max-width:640px){.save{grid-template-columns:88px 1fr;gap:12px}.save img,.noshot{width:88px;height:50px}.cols{columns:1}.head button{margin-left:0}.hero{padding:80px 18px 20px}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style></head><body>
+<div class="bar"><div><button id="vR">Recap</button><button id="vT">Timeline</button><select id="run" aria-label="Playthrough"></select><input id="find" type="search" placeholder="Find a quest, choice, card or fact" aria-label="Find a quest, choice, card or fact"></div></div>
+<main id="out"></main><div id="cmp" hidden></div>
+<script>
+const D=/*DATA*/null, $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// What a fact says about the player's choices, read from its name and from the game's own journal conditions (character_journal_entries.w2phase); options of one group exclude each other.
+const CHOICES=[
+ ['Family Matters',{q103_baron_carries_botch:'You had the Baron name and bury the botchling',q103_killed_botch:'You killed the botchling'}],
+ ['The Whispering Hillock',{q105_evil_spirit_released:'You freed the spirit in the hillock',q105_evil_spirit_destroyed:'You destroyed the spirit in the hillock'}],
+ ['Keira Metz',{sq101_keira_had_sex:'You spent the night with Keira'}],
+ ['For the Advancement of Learning',{q109_keira_to_km:'You sent Keira to Kaer Morhen'}],
+ ["Count Reuven's Treasure",{q303_triss_killed_menge:'Triss went through with the torture and killed Menge',q303_geralt_killed_menge:'You stepped in and killed Menge yourself'}],
+ ['A Matter of Life and Death',{sq301_kissed_triss:'You kissed Triss at the masquerade'}],
+ ['Now or Never',{q309_triss_lover:'You told Triss you love her, and she stayed'}],
+ ['Get Junior',{q302_whoreson_dead:'You killed Whoreson Junior',q302_fdb_whoreson_spared:'You spared Whoreson Junior'}],
+ ['The Last Wish',{sq202_yen_girlfriend:'You told Yennefer you love her'}],
+ ['The Lord of Undvik',{q202_vigi_saved:'Vigi the Loon made it out alive',q202_vigi_dead:'Vigi the Loon died'}],
+ ['Skellige has a new ruler',{q206_cerys_queen:'You helped Cerys become queen',q208_hjalmar_won:'Hjalmar became king'}],
+ ['Gathering allies for Kaer Morhen',{q402_allies_gathered:'You finished gathering allies'}],
+ ['The Battle of Kaer Morhen',{q403_keira_saved_lambert:'Keira saved Lambert',q403_geralt_saved_lambert:'You saved Lambert',q403_lambert_dead:'Lambert died'}],
+ ['Blood on the Battlefield',{q110_ciri_hit_by_snowball:'You had a snowball fight with Ciri'}],
+ ['Blood on the Battlefield',{q110_didnt_visit_emhyr:"You didn't take Ciri to Emhyr first",q110_visited_emhyr:'You took Ciri to Emhyr first'}],
+ ['It Takes Three to Tango',{q310_triss_yennefer_payback:'Triss and Yennefer got even with you'}],
+ ['Child of the Elder Blood',{q210_cs_ciri_destroy_lab:"You let Ciri wreck Avallac'h's laboratory"}],
+ ['The end',{q502_ciri_survives:'Ciri survived'}],
+ ['Dead Man\'s Party',{q602_had_sex_with_shani:'You spent the night with Shani'}],
+ ['Blood and Wine',{q704_syanna_lives_dettlaff_dies:'Dettlaff died and Syanna lived'}]];
+const FACT={};CHOICES.forEach(([q,o],g)=>{for(const f in o)FACT[f]=[g,q,o[f]]});
+const TYPES={Chapter:'Main quests',Story:'Main quests',Side:'Side quests',MonsterHunt:'Contracts',TreasureHunt:'Treasure hunts'},WORLD={novigrad:'Velen and Novigrad',skellige:'Skellige',prolog_village:'White Orchard',bob:'Toussaint',kaer_morhen:'Kaer Morhen',wyzima_castle:'Vizima',prolog_village_winter:'White Orchard in winter'};
+const STATE={A:'Started',S:'Finished',F:'Failed'};
+const hm=s=>{s=Math.max(0,Math.round(s/60));return Math.floor(s/60)+'h '+String(s%60).padStart(2,'0')+'m'},day=t=>new Date(t).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}),clock=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),num=n=>n==null?'?':n.toLocaleString('en-US');
+const runName=r=>{const a=new Date(r[0].at);return a.toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
+let runs=D.runs.map((r,i)=>({r,i})).sort((a,b)=>b.r.at(-1).at-a.r.at(-1).at),R=runs[0].r,view='recap',mark=null;
+$('run').innerHTML=runs.map(x=>`<option value="${x.i}">Playthrough of ${runName(x.r)}</option>`).join('');
+const chain=s=>{const l=[];for(;s;s=s.from==null?null:R[s.from])l.unshift(s);return l};
+const choicesOf=r=>{const l=[];let s=r.at(-1);const c=[];for(;s;s=s.from==null?null:r[s.from])c.unshift(s);const seen=new Set;for(const x of c)for(const f of x.facts)if(FACT[f[1]]&&f[2]>0&&!seen.has(f[1])){seen.add(f[1]);l.push([f[0],f[1]])}return l.sort((a,b)=>a[0]-b[0])};
+// what changed in a save since the one it grew out of
+function changes(s){const p=s.from==null?null:R[s.from],l=[];
+ const seen=new Set;for(const f of s.facts)if(FACT[f[1]]&&f[2]>0&&!seen.has(f[1])){seen.add(f[1]);l.push(`<li><span class="k C">Choice</span>${esc(FACT[f[1]][2])} <span class="dim small">at ${hm(f[0])}</span></li>`)}
+ for(const st of ['S','F','A'])for(const g in s.quests)if(s.quests[g]===st&&!(st==='A'&&!p))l.push(`<li><span class="k ${st}">${STATE[st]}</span>${esc(D.quests[g][0])}</li>`);
+ const nw=s.cards.filter(c=>c[2]).map(c=>c[0]);if(p&&nw.length)l.push(`<li><span class="k">New cards</span>${esc(nw.join(', '))}</li>`);
+ const d=p?s.crowns-p.crowns:0,b=[];if(p&&s.level>p.level)b.push(`Reached level ${s.level}`);if(p&&Math.abs(d)>=100)b.push(`${b.length?(d>0?'gained':'spent'):(d>0?'Gained':'Spent')} ${num(Math.abs(d))} crowns`);if(b.length)l.push(`<li><span class="k">Geralt</span>${b.join(', ')}</li>`);
+ return l}
+function timeline(){let h='<h1>Timeline</h1><p class="dim">Each save shows what happened since the one before it. Faded saves are stretches you reloaded away.</p><p><button data-go="'+R.at(-1).id+'">Go to the newest save</button></p>',d='',prev=null;
+ for(const s of R){const n=day(s.at);if(n!==d){const l=R.filter(x=>day(x.at)===n);h+=`<div class="day">${n}<span>${l.length} save${l.length>1?'s':''}</span></div>`;d=n}
+  if(prev&&s.from!==prev.id&&s.from!=null){const back=prev.played-R[s.from].played;if(back>30)h+=`<p class="reload">Went back ${hm(back)} to the save of ${day(R[s.from].at)}, ${clock(R[s.from].at)}</p>`}
+  const c=changes(s),p=s.from==null?null:R[s.from];
+  h+=`<article class="save${s.main?'':' lost'}" id="s${s.id}">${s.shot?`<img loading="lazy" src="shots/${s.file}.png" alt="">`:'<div class="noshot"></div>'}<div><div class="head"><b>${clock(s.at)}</b><span>${hm(s.played)} played</span><span class="dim">Level ${s.level??'?'}</span><span class="dim">${num(s.crowns)} crowns</span><span class="dim">${esc(WORLD[s.world]||s.world||'')}</span><button data-cmp="${s.id}">${mark===s.id?'Chosen':'Compare'}</button></div>
+  <ul>${c.join('')||(p?'<li class="dim">Nothing notable</li>':'<li class="dim">First save of this playthrough that is still there</li>')}</ul>${s.facts.length&&p?`<details data-f="${s.id}"><summary>${s.facts.length} game fact${s.facts.length>1?'s':''} set, in order</summary></details>`:''}</div></article>`;prev=s}
+ $('out').innerHTML=h}
+function line(pts,key,label,color){const W=960,H=170,m={l:52,r:12,t:26,b:26},X=pts.at(-1).played||1,Y=Math.max(...pts.map(p=>p[key]||0))||1,x=v=>m.l+v/X*(W-m.l-m.r),y=v=>H-m.b-v/Y*(H-m.t-m.b);
+ const step=X/3600>20?5:X/3600>8?2:1;let t='';for(let i=0;i*3600<=X;i+=step)t+=`<text x="${x(i*3600)}" y="${H-6}" text-anchor="middle">${i}h</text>`;
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label} over play time, up to ${num(Y)}"><text x="0" y="14">${label}</text><line x1="${m.l}" x2="${W-m.r}" y1="${y(0)}" y2="${y(0)}" stroke="#3a3127"/><line x1="${m.l}" x2="${W-m.r}" y1="${y(Y)}" y2="${y(Y)}" stroke="#2a231b"/><text x="${m.l-8}" y="${y(Y)+4}" text-anchor="end">${num(Y)}</text><text x="${m.l-8}" y="${y(0)+4}" text-anchor="end">0</text>${t}<polyline fill="none" stroke="${color}" stroke-width="2" points="${pts.map(p=>x(p.played).toFixed(1)+','+y(p[key]||0).toFixed(1)).join(' ')}"/></svg>`}
+function recap(){const s=R.at(-1),c=chain(s),st={};for(const x of c)Object.assign(st,x.quests);
+ const by=(k)=>Object.keys(st).filter(g=>st[g]===k),done=by('S'),fail=by('F'),n={};for(const g of done){const t=TYPES[D.quests[g][1]]||'Other';n[t]=(n[t]||0)+1}
+ // play time that was thrown away: what each abandoned save had on top of the save it grew out of
+ const lost=R.filter(x=>!x.main&&x.from!=null).reduce((m,x)=>m+Math.max(0,x.played-R[x.from].played),0);
+ const all=c.flatMap(x=>x.facts),cnt=f=>all.filter(x=>x[1]===f).reduce((m,x)=>m+x[2],0),days=new Set(R.map(x=>day(x.at)));
+ const cards=new Set(c.flatMap(x=>x.cards.map(y=>y[0])));
+ const stat=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`,shots=c.filter(x=>x.shot),pick=Array.from({length:Math.min(24,shots.length)},(_,i)=>shots[Math.floor(i*shots.length/Math.min(24,shots.length))]);
+ let h=`<section class="hero"><div class="strip">${pick.map(x=>`<img src="shots/${x.file}.png" alt="">`).join('')}</div><div><p class="gold">${day(R[0].at)} to ${day(s.at)}</p><h1>Your path of ${runName(R)}</h1><p>${hm(s.played)} played, saved on ${days.size} days. Geralt is level ${s.level}, last seen in ${esc(WORLD[s.world]||s.world)}.</p></div></section>
+ <div class="stats">${stat(done.length,'quests finished')}${stat(fail.length,'quests failed')}${stat(cards.size,'different gwent cards')}${stat(num(s.crowns),'crowns in your pocket')}${stat(num(cnt('statistic_read_books')),'books and letters read')}${stat(num(cnt('consumed_food_cnt')),'times you ate or drank')}${stat(R.length,'saves')}${lost>60?stat(hm(lost),'reloaded away, at least'):''}</div>`;
+ const mine=choicesOf(R),others=runs.filter(x=>x.r!==R).map(x=>[runName(x.r),new Set(choicesOf(x.r).map(y=>FACT[y[1]][0]+'|'+y[1])),x]);
+ const m=new Set(mine.map(x=>x[1]));if(m.has('q309_triss_lover')&&m.has('sq202_yen_girlfriend')&&!m.has('q310_triss_yennefer_payback'))h+=`<h2>Watch out</h2><p>You told both Triss and Yennefer that you love them. They will find out, and you end up with neither.</p>`;
+ if(mine.length)h+=`<h2>The choices you made</h2><div class="choices">${mine.map(([t,f])=>{const [g,q,x]=FACT[f],diff=others.flatMap(([n,o])=>{const k=[...o].find(k=>k.startsWith(g+'|')&&k!==g+'|'+f);return k?[`In ${n}: ${FACT[k.split('|')[1]][2].replace(/^You /,'you ')}.`]:[]});return `<div class="choice"><span class="t">${hm(t)}</span><div><p>${esc(x)}</p><p class="other">${esc(q)}${diff.length?'. '+esc(diff.join(' ')):''}</p></div></div>`}).join('')}</div>`;
+ h+=`<h2>How Geralt grew</h2>${line(c,'level','Level','#e0b13a')}${line(c,'crowns','Crowns','#5aa9e6')}`;
+ h+=`<h2>Quests finished</h2><p class="dim">${Object.entries(n).map(([k,v])=>`${v} ${v===1?k.toLowerCase().slice(0,-1):k.toLowerCase()}`).join(', ')}</p><details><summary>Show all ${done.length}</summary><ul class="cols" style="font:14px/1.5 system-ui;max-height:none">${done.map(g=>`<li>${esc(D.quests[g][0])}</li>`).join('')}</ul></details>`;
+ if(fail.length)h+=`<h2>Quests failed</h2><ul class="cols">${fail.map(g=>`<li>${esc(D.quests[g][0])}</li>`).join('')}</ul>`;
+ $('out').innerHTML=h}
+function search(q){q=q.toLowerCase();const l=[];for(const s of chain(R.at(-1))){const p=s.from==null?null:R[s.from];
+  for(const g in s.quests)if(D.quests[g][0].toLowerCase().includes(q))l.push([s,p,STATE[s.quests[g]]+': '+D.quests[g][0],0]);
+  for(const c of s.cards)if(c[2]&&c[0].toLowerCase().includes(q))l.push([s,p,'New card: '+c[0],0]);
+  for(const f of s.facts){const x=FACT[f[1]];if(x&&(x[2]+x[1]).toLowerCase().includes(q))l.push([s,p,'Choice: '+x[2],f[0]]);else if(f[1].toLowerCase().includes(q))l.push([s,p,f[1]+(f[2]===1?'':' = '+f[2]),f[0]])}}
+ l.sort((a,b)=>/^\w+: /.test(b[2])-/^\w+: /.test(a[2])||/^New card: /.test(a[2])-/^New card: /.test(b[2]));
+ $('out').innerHTML=`<h1>${l.length} found</h1><p class="dim">Only the current line of saves is searched, not what you reloaded away.</p><ul>${l.slice(0,200).map(([s,p,t,at])=>`<li style="margin:12px 0"><div>${esc(t)}${at?` <span class="dim small">at ${hm(at)}</span>`:''}</div><div class="small dim">${p?`Last save before it: <button data-go="${p.id}" style="padding:1px 8px">${day(p.at)}, ${clock(p.at)}</button>`:'Before your first save'}</div></li>`).join('')}</ul>${l.length>200?'<p class="dim">Showing the first 200.</p>':''}`}
+function compare(a,b){a=R[a];b=R[b];if(a.played>b.played)[a,b]=[b,a];
+ const A=chain(a),B=chain(b),st=l=>Object.assign({},...l.map(s=>s.quests)),fk=l=>new Map(l.flatMap(s=>s.facts.map(f=>[f[1]+'@'+f[0],f]))),qa=st(A),qb=st(B),fa=fk(A),fb=fk(B),cs=l=>new Set(l.flatMap(s=>s.cards.map(c=>c[0]))),ca=cs(A),cb=cs(B);
+ const li=(k,c,t)=>`<li><span class="k ${c}">${k}</span>${esc(t)}</li>`,out=[];
+ for(const [k,f] of fb)if(!fa.has(k)&&FACT[f[1]])out.push(li('Choice','C',FACT[f[1]][2]));for(const x of 'SFA')for(const g in qb)if(qb[g]===x&&qa[g]!==x)out.push(li(STATE[x],x,D.quests[g][0]));
+ for(const g in qa)if(!qb[g])out.push(li('Only in first','',D.quests[g][0]));const nc=[...cb].filter(c=>!ca.has(c));if(nc.length)out.push(li('New cards','',nc.join(', ')));
+ const nf=[...fb].filter(([k])=>!fa.has(k)).map(x=>x[1]).sort((x,y)=>x[0]-y[0]);
+ $('cmp').hidden=false;$('cmp').innerHTML=`<div><div class="head"><b>${day(a.at)}, ${clock(a.at)} to ${day(b.at)}, ${clock(b.at)}</b><button data-close>Close</button></div><p class="dim">${hm(b.played-a.played)} of play. Level ${a.level} to ${b.level}, ${num(a.crowns)} to ${num(b.crowns)} crowns.</p><ul>${out.join('')||'<li>No quest, choice or card changed.</li>'}</ul><details><summary>${nf.length} game facts set in between</summary><ul>${nf.map(fact).join('')}</ul></details></div>`}
+const fact=f=>`<li>${hm(f[0])}  ${esc(f[1])}${f[2]===1?'':' = '+f[2]}</li>`;
+function draw(){$('vR').setAttribute('aria-pressed',view==='recap');$('vT').setAttribute('aria-pressed',view==='timeline');const q=$('find').value.trim();q.length>1?search(q):view==='recap'?recap():timeline()}
+const show=v=>{view=v;$('find').value='';draw();scrollTo(0,0)};$('vR').onclick=()=>show('recap');$('vT').onclick=()=>show('timeline');
+$('run').onchange=e=>{R=D.runs[e.target.value];mark=null;$('cmp').hidden=true;draw();scrollTo(0,0)};$('find').oninput=()=>{draw();scrollTo(0,0)};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.go){show('timeline');const el=$('s'+b.dataset.go);el.classList.add('hit');el.scrollIntoView({block:'center'})}
+ else if('close' in b.dataset){$('cmp').hidden=true}
+ else if(b.dataset.cmp){const id=+b.dataset.cmp;if(mark==null){mark=id;b.textContent='Chosen';$('cmp').hidden=false;$('cmp').innerHTML='<div>Now choose Compare on another save.</div>'}else{document.querySelector(`[data-cmp="${mark}"]`).textContent='Compare';if(mark===id)$('cmp').hidden=true;else compare(mark,id);mark=null}}});
+document.addEventListener('toggle',e=>{const id=e.target.dataset?.f;if(id&&e.target.open&&!e.target.querySelector('ul'))e.target.insertAdjacentHTML('beforeend',`<ul>${R[id].facts.map(fact).join('')}</ul>`)},true);
+if(location.hash==='#timeline')view='timeline';draw();
+</script></body></html>
