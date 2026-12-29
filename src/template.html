@@ -59,6 +59,10 @@
   #saveInfo { font-size:13px; color:var(--dim); }
   #saveInfo b { color:var(--text); }
   /* two counts side by side, each with its own bar; clicking one shows only its cards */
+  .btn.info[hidden], .btn.pick[hidden] { display:none; }
+  .btn.pick { display:flex; align-items:center; gap:6px; }
+  @media (max-width:1300px) { .btn.pick { width:32px; padding:0; justify-content:center; } .btn.pick span { display:none; } }  /* no room for the words beside the title */
+  .btn.pick svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linejoin:round; }
   .stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .stat { position:relative; }
   .stat button { display:block; width:100%; height:100%; padding:7px 10px 10px; text-align:left; font:inherit; color:inherit; background:none; border:1px solid var(--line); border-radius:8px; cursor:pointer; }
@@ -115,8 +119,11 @@
   footer { border-top:1px solid var(--line); }
   .guides { display:flex; flex-wrap:wrap; gap:2px 14px; padding:9px 14px 0; font-size:13px; }
   .guides a { color:var(--gold); padding:2px 0; }
+  .help { margin-left:auto; padding:6px 4px; background:none; border:0; color:var(--gold); font:inherit; font-size:13px; text-decoration:underline; cursor:pointer; }
+  .help[hidden] { display:none; }
   .foot { display:flex; align-items:center; gap:8px; padding:4px 14px 10px; }
   .gh { margin-left:auto; flex:none; display:grid; place-items:center; width:32px; height:32px; border-radius:6px; color:var(--dim); }
+  .help:not([hidden]) + .gh { margin-left:0; }
   .gh:hover { color:var(--text); }
   .gh svg { width:20px; height:20px; fill:currentColor; }
   #newVer { display:block; margin:8px 0 0; padding:7px 12px; border:1px solid var(--gold); border-radius:8px; background:none; color:var(--gold); font:600 13px system-ui; cursor:pointer; }
@@ -423,13 +430,28 @@
   .leaflet-container .leaflet-bar a { background:#201b15; color:var(--text); border-color:var(--line); }
   .leaflet-container .leaflet-bar a:hover { background:#2f271d; color:var(--gold); }
   .leaflet-container .leaflet-bar a.leaflet-disabled { background:#201b15; color:#6b5f4e; }
-  .leaflet-container .toGeralt { padding:9px 14px; border:1px solid var(--gold); border-radius:20px; background:rgba(22,19,15,.94); color:var(--gold); font:600 13px system-ui; cursor:pointer; }
+  .leaflet-container .toGeralt { display:grid; place-items:center; width:36px; height:36px; margin-right:8px; padding:0; border:1px solid var(--gold); border-radius:50%; background:rgba(22,19,15,.94); color:var(--gold); cursor:pointer; }
+  .toGeralt svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; }
+  .toGeralt .dot { fill:currentColor; stroke:none; }
   .leaflet-container .toGeralt:hover { background:#3a2f1c; }
   .leaflet-container .toGeralt[hidden] { display:none; }
   .leaflet-container .leaflet-control-attribution { background:rgba(22,19,15,.8); color:var(--dim); }
   .leaflet-container .leaflet-control-attribution a { color:var(--soft); }
   /* phones: map on top, everything else scrolls below it */
+  #foldBtn { display:none; }  /* phones only */
   @media (max-width:800px) {
+    #foldBtn { display:flex; align-items:center; justify-content:space-between; gap:10px; height:40px; margin:-12px -12px -6px; padding:0 14px; background:none; border:0; color:var(--dim); font:inherit; font-size:13px; cursor:pointer; }
+    #foldBtn .fw { display:flex; align-items:center; gap:6px; margin-left:auto; color:var(--gold); }
+    #foldBtn svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    #foldCount b { color:var(--gold); }
+    #app:not(.folded) #foldCount { visibility:hidden; }
+    .folded #foldBtn svg { transform:rotate(180deg); }
+    .folded :is(.top, #saveBox, .opts) { display:none; }
+    .folded #side header { position:sticky; top:0; z-index:5; gap:6px; padding-bottom:8px; background:var(--panel); }  /* the regions stay in reach while the list scrolls */
+    .folded #foldBtn { margin-bottom:0; }
+    #app.folded #map { height:55vh; height:55dvh; }
+    /* something in the folded part wants attention: a deadline, an error, a question or an update */
+    .folded header:has(.due, .newer, .err, .bug, #newVer:not([hidden])) .fw::before { content:''; width:8px; height:8px; border-radius:50%; background:var(--missable); }
     #app { flex-direction:column-reverse; }
     #side { width:100%; flex:1; min-height:0; overflow:auto; border-right:0; border-top:1px solid var(--line); }
     #map { flex:none; height:38vh; }
@@ -441,6 +463,7 @@
     .auto { position:static; }  /* its tip hangs under the whole row, so it stays on the screen */
     .auto .swtip { left:0; right:auto; max-width:100%; }
     #saveLine { flex:1 1 180px; }  /* the buttons go below the text when there is no room beside it */
+    .saverow:has(.auto:not([hidden])) #saveLine { flex-basis:min(100%, 420px); }  /* both buttons move down together */
     .orow { gap:10px 14px; }
     .leaflet-popup-content { max-height:24vh; }
     .pside { display:block; }
@@ -494,7 +517,7 @@
   <p>Is someone not standing where the map says? Fast travel to another signpost and come back. The game sometimes loads people late.</p>
   <p>Paste a path into the file dialog's address bar to go straight there.</p>
   <p>In Chrome or Edge, use "Choose your saves folder" once. The page then looks for a newer save every 10 seconds. Click "Refresh" to load it at once, or "Auto-load on" to stop looking.</p>
-  <p>The map follows Geralt, and zooming zooms in on him. Once you have moved the map, zooming works as usual and new saves leave the map where it is. Click "Go to Geralt" on the map to jump to him.</p>
+  <p>The map follows Geralt, and zooming zooms in on him. Once you have moved the map, zooming works as usual and new saves leave the map where it is. Click the round target button on the map to follow him again.</p>
   <h3>Credits</h3>
   <p>Map tiles and markers: witcher3map.com, CC BY-NC-SA. Card pictures: The Witcher Wiki. An unofficial fan project, not affiliated with CD PROJEKT RED.</p>
 </dialog>
@@ -519,9 +542,10 @@
 <main id="app">
   <section id="side" aria-label="Cards and places">
     <header>
+      <button type="button" id="foldBtn" aria-expanded="true"><span id="foldCount"></span><span class="fw"><span id="foldText"></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 10.5L8 6l4.5 4.5"/></svg></span></button>
       <div class="top">
         <div class="left"><h1><img src="icons/favicon.svg" alt=""> <span><span class="sr">Witcher 3 </span>Gwent card map</span></h1></div>
-        <span class="right"><button class="btn info" id="helpBtn" title="Where to find your saves" aria-label="Where to find your saves">i</button><button class="btn load" id="loadBtn" title="Read a .sav file in your browser">Load save</button></span>
+        <span class="right"><button class="btn info" id="helpBtn" title="Where to find your saves" aria-label="Where to find your saves">i</button><button class="btn pick" id="pickBtn" title="Open another save, for example an older one" aria-label="Open file" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 12.5v-9h4.2l1.6 2h6.2v2M1.5 12.5l2.2-5h11l-2.2 5z"/></svg><span>Open file</span></button><button class="btn load" id="loadBtn" title="Read a .sav file in your browser">Load save</button></span>
       </div>
       <input type="file" id="file" accept=".sav" hidden>
       <div id="saveBox">
@@ -548,6 +572,7 @@
       <div class="offmap" id="offmap"></div>
       <div class="foot">
         <div id="offline" aria-live="polite"></div>
+        <button type="button" class="help" id="helpLink" aria-haspopup="dialog" hidden>Help</button>
         <a class="gh" href="https://github.com/Crecket/witcher3-gwent-map" target="_blank" rel="noopener" title="Source code on GitHub" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
       </div>
     </footer>
@@ -719,10 +744,15 @@ $('loadBtn').onclick = async () => {
   if (!FS) return $('file').click();
   try {
     if (saveDir && await askRead(saveDir)) { autoState = 'on'; restartTimer(); return loadSave(await newestIn(saveDir)); }
-    const [h] = await showOpenFilePicker({ id: 'w3saves', startIn: saveDir || 'documents', types: [{ description: 'Witcher 3 save', accept: { 'application/octet-stream': ['.sav'] } }] });
-    loadSave(await h.getFile());
+    await pickFile();
   } catch (e) { if (e.name !== 'AbortError') showError(e); }
 };
+// one save by hand: it stays until the game makes a newer one, or "Refresh" goes back to the newest
+async function pickFile() {
+  const [h] = await showOpenFilePicker({ id: 'w3saves', startIn: saveDir || 'documents', types: [{ description: 'Witcher 3 save', accept: { 'application/octet-stream': ['.sav'] } }] });
+  loadSave(await h.getFile());
+}
+$('pickBtn').onclick = () => pickFile().catch(e => { if (e.name !== 'AbortError') showError(e); });
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-act]'); if (!a) return;
   e.preventDefault();
@@ -758,7 +788,7 @@ $('clearDlg').onclose = () => {
   recompute(); render();
 };
 $('nearInfo').onclick = () => { const tip = $('nearTip'); tip.hidden = !tip.hidden; $('nearInfo').setAttribute('aria-expanded', !tip.hidden); };
-$('helpBtn').onclick = () => $('saveHelp').showModal();
+$('helpBtn').onclick = $('helpLink').onclick = () => $('saveHelp').showModal();
 for (const id of ['saveHelp', 'bugDlg']) $(id).addEventListener('click', e => { if (e.target === $(id)) $(id).close(); });  // click outside closes
 $('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadSave(f); };  // cleared so the same file can be picked again
 let dragDepth = 0;
@@ -928,8 +958,10 @@ function saveInfo() {
   $('saveInfo').innerHTML = `<div class="stats" role="group" aria-label="Cards to show">${stat(true, 'Everything', 'Show every card, also from Hearts of Stone and Blood and Wine')}${stat(false, 'Collect \'Em All', 'Show only the cards this quest needs', '<a class="mini-i" href="collect-em-all" title="How to finish this quest" aria-label="How to finish Collect \'Em All">?</a>')}</div>`
     + last + (pills ? `<div class="pills">${pills}</div>` : '') + dueHtml() + questBug() + news + geralt;
   const again = !!(SAVE && dirName);  // the button takes the newest save from the folder, in place of the one shown
+  $('helpBtn').hidden = again; $('pickBtn').hidden = $('helpLink').hidden = !again;  // where to find your saves matters less then, so Help moves to the footer
   $('loadBtn').textContent = again ? 'Refresh' : 'Load save';
   $('loadBtn').title = dirName ? 'Load the newest save from your saves folder' : 'Read a .sav file in your browser';
+  $('foldCount').innerHTML = `<b>${got}</b> of ${list.length} cards`;
   $('saveLine').innerHTML = `<span class="head">${head}</span>` + folder;
   $('saveBox').classList.toggle('loading', !!reading); $('saveBox').setAttribute('aria-busy', !!reading);
   // screen readers hear only what changed, not the whole block
@@ -997,6 +1029,16 @@ async function pickFix() {
   $('fixFile').click();
 }
 $('fixFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) drawFix(f); };
+
+// ---- phones: fold away the save panel and the options, for a bigger map above the regions and the list ----
+let folded = store('gwentFolded') === true;
+function drawFold() {
+  $('app').classList.toggle('folded', folded);
+  $('foldBtn').setAttribute('aria-expanded', !folded);
+  $('foldText').textContent = folded ? 'Save and options' : 'Hide save and options';
+}
+$('foldBtn').onclick = () => { folded = !folded; store('gwentFolded', folded); drawFold(); if (!folded) $('side').scrollTop = 0; };
+drawFold();
 
 // ---- views ----
 const views = $('views');
@@ -1140,6 +1182,11 @@ function fitMap(reset) {
   map.fire('zoomlevelschange');  // updates the - button
 }
 new ResizeObserver(() => { if (map) { map.invalidateSize({ pan: false }); fitMap(); } }).observe($('map'));
+// phones start with the map filling its box, without black bars; zooming out still shows all of it (rounded up to zoomSnap, or it falls short)
+function fillMap(bounds) {
+  const box = map.getSize(), size = map.project(bounds.getSouthEast(), 0).subtract(map.project(bounds.getNorthWest(), 0));
+  if (box.x && box.y) map.setView(map.getCenter(), Math.min(map.getMaxZoom(), Math.ceil(2 * Math.log2(Math.max(box.x / size.x, box.y / size.y))) / 2), { animate: false });
+}
 function ensureMap(k) {
   if (curMap === k) return;
   if (map) map.remove();
@@ -1149,7 +1196,8 @@ function ensureMap(k) {
   L.control.zoom({ position: 'bottomright' }).addTo(map);
   const back = L.control({ position: 'bottomright' });
   back.onAdd = () => {
-    const b = L.DomUtil.create('button', 'toGeralt'); b.type = 'button'; b.textContent = 'Go to Geralt';
+    const b = L.DomUtil.create('button', 'toGeralt'); b.type = 'button'; b.title = 'Follow Geralt'; b.setAttribute('aria-label', 'Follow Geralt');
+    b.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4.8"/><circle class="dot" cx="8" cy="8" r="2"/><path d="M8 .8v2.4M8 12.8v2.4M.8 8h2.4M12.8 8h2.4"/></svg>';
     L.DomEvent.disableClickPropagation(b); b.onclick = () => {
       map.closePopup(); showGeralt(true); $('map').focus({ preventScroll: true });
       usedAt = 0;  // asking to follow him isn't being busy: the next save may move the map at once
@@ -1184,6 +1232,7 @@ function ensureMap(k) {
   L.control.attribution({ position: 'bottomleft', prefix: false }).addAttribution('Map: <a href="https://witcher3map.com/" target="_blank" rel="noopener">witcher3map.com</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA</a>)').addTo(map);
   map.setView(bounds.getCenter(), 2);
   fitMap(true);
+  if (matchMedia('(max-width:800px)').matches) fillMap(bounds);
   map.on('zoomend', () => { if (map.getZoom() <= map.getMinZoom()) fitMap(true); });  // zoomed all the way out: show the whole map, not a shifted part
   pulses = null; hoverId = openId = null;
   map.on('zoomend', drawPulses);
@@ -1207,7 +1256,7 @@ function ensureMap(k) {
 }
 
 // shows the region Geralt is in, a little closer than the whole map; the "All cards" list stays, only its map moves
-let moved = false;     // the visitor chose what the map shows: loading a save leaves it alone until "Go to Geralt"
+let moved = false;     // the visitor chose what the map shows: loading a save leaves it alone until "Follow Geralt"
 let geraltAt = '';     // the position last shown
 let usedAt = 0;        // last click, key or scroll anywhere on the page
 let zoomed = false;    // the visitor zoomed while the map followed Geralt: a new save keeps that zoom
@@ -1221,13 +1270,15 @@ function zoomTarget() {
 }
 // the button shows when the map isn't where a save would put it
 function drawToGeralt() { const b = document.querySelector('.toGeralt'), p = playerPos(); if (b) b.hidden = !p || (!moved && geraltAt === p.m + p.c); }
+const PHONE = matchMedia('(max-width:800px)');
+const closer = () => PHONE.matches ? 2 : 1;  // zoom steps in from the whole map; a phone shows it so small that it needs more
 function showGeralt(animate) {
   const p = playerPos();
   if (!p) return;  // no save, or saved somewhere without a map here (Kaer Morhen, Vizima...)
-  const other = curMap !== p.m, near = map && map.getZoom() > map.getMinZoom() + 1 ? map.getZoom() : 0;  // zoomed in further: stay that close, also in another region
+  const other = curMap !== p.m, near = map && map.getZoom() > map.getMinZoom() + closer() ? map.getZoom() : 0;  // zoomed in further: stay that close, also in another region
   if (view !== 'cards' && view !== p.m) { view = p.m; store('gwentView', view); render(); $('list').scrollTop = 0; }
   else if (other) { ensureMap(p.m); drawMarkers(); }
-  const keep = zoomed && !moved && !other, z = keep ? map.getZoom() : Math.min(Math.max(near, map.getMinZoom() + 1), map.getMaxZoom());
+  const keep = zoomed && !moved && !other, z = keep ? map.getZoom() : Math.min(Math.max(near, map.getMinZoom() + closer()), map.getMaxZoom());
   if (keep && z <= map.getMinZoom()) ;  // zoomed out to the whole map: he is on it already
   else if (other || !animate) map.setView(p.c, z, { animate: false }); else map.flyTo(p.c, z, { duration: .6, animate: !CALM.matches });
   geraltAt = p.m + p.c; setMoved(false);
