@@ -764,17 +764,17 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .orow { position:relative; display:flex; align-items:center; gap:8px 18px; flex-wrap:wrap; }
   .olab { font-size:12px; color:var(--dim); flex:none; }
   .ogrp { display:flex; align-items:center; gap:8px; }
-  .sw { display:inline-flex; align-items:center; gap:7px; font-size:13px; color:var(--soft); cursor:pointer; user-select:none; position:relative; }
-  .sw input, .seg label input { position:absolute; opacity:0; width:1px; height:1px; }
-  .sw i { position:relative; width:30px; height:16px; border-radius:8px; background:#4a3f32; transition:background .15s; flex:none; }
-  .sw i::after { content:''; position:absolute; top:2px; left:2px; width:12px; height:12px; border-radius:50%; background:#b5a892; transition:transform .15s, background .15s; }
-  .sw input:checked + i { background:rgba(224,177,58,.35); }
-  .sw input:checked + i::after { transform:translateX(14px); background:var(--gold); }
-  .sw input:checked ~ b { color:var(--text); }
-  .sw b { font-weight:400; }
+  .filt { flex:1; display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:5px 10px; background:none; border:1px solid var(--line); border-radius:6px; color:var(--soft); font-size:13px; line-height:20px; white-space:nowrap; cursor:pointer; }
+  .filt:hover { border-color:#8a7d66; color:var(--text); }
+  .filt[aria-pressed=true] { border-color:var(--gold); background:rgba(224,177,58,.08); color:var(--gold); }
+  .filt[hidden] { display:none; }
+  .filt svg { width:16px; height:16px; flex:none; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linecap:round; }
+  .filt .dot { fill:currentColor; stroke:none; }
+  .filt[aria-pressed=true] .slash { display:none; }
+  .seg label input { position:absolute; opacity:0; width:1px; height:1px; }
   .swtip { position:absolute; z-index:20; top:calc(100% + 6px); left:0; right:0; padding:9px 12px; background:#1d1813; color:var(--text); border:1px solid #6b5a3a; border-radius:6px; box-shadow:0 4px 12px rgba(0,0,0,.6); font-size:13px; line-height:1.45; visibility:hidden; opacity:0; pointer-events:none; }
-  .sw:has(:focus-visible) + .swtip { visibility:visible; opacity:1; }
-  @media (hover:hover) { .sw:hover + .swtip { visibility:visible; opacity:1; transition:opacity .12s .2s, visibility 0s .2s; } }
+  .filt:focus-visible + .swtip { visibility:visible; opacity:1; }
+  @media (hover:hover) { .filt:hover + .swtip { visibility:visible; opacity:1; transition:opacity .12s .2s, visibility 0s .2s; } }
   .mini-i { width:24px; height:24px; padding:0; border-radius:50%; border:1px solid #8a7d66; background:none; color:var(--dim); font:700 12px/22px Georgia, serif; cursor:pointer; flex:none; }
   .mini-i:hover, .mini-i[aria-expanded=true] { border-color:var(--gold); color:var(--gold); }
   .otip { font-size:13px; color:var(--soft); border-top:1px solid var(--line); padding-top:7px; }
@@ -1222,8 +1222,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <nav class="tabs" id="views" aria-label="Region"></nav>
       <div class="opts">
         <div class="orow">
-          <label class="sw"><input type="checkbox" id="optGeneric" aria-describedby="optGenericTip"><i></i><b>Track random cards</b></label><span class="swtip" id="optGenericTip" role="tooltip">Shows ordinary gwent players. Each gives one random card the first time you beat them.</span>
-          <label class="sw"><input type="checkbox" id="optHideDone" aria-describedby="optHideDoneTip"><i></i><b>Hide owned/missed</b></label><span class="swtip" id="optHideDoneTip" role="tooltip">Shows only what you can still get.</span>
+          <button type="button" class="filt" id="diceBtn" aria-describedby="diceTip"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.7" y="1.7" width="12.6" height="12.6" rx="2.6"/><g class="dot"><circle cx="5" cy="5" r="1.2"/><circle cx="11" cy="5" r="1.2"/><circle cx="8" cy="8" r="1.2"/><circle cx="5" cy="11" r="1.2"/><circle cx="11" cy="11" r="1.2"/></g></svg><span id="diceText"></span></button><span class="swtip" id="diceTip" role="tooltip"></span>
+          <button type="button" class="filt" id="eyeBtn" aria-describedby="eyeTip"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.2 8S3.7 3.6 8 3.6 14.8 8 14.8 8 12.3 12.4 8 12.4 1.2 8 1.2 8z"/><circle cx="8" cy="8" r="1.9"/><path class="slash" d="M2.5 13.5l11-11"/></svg><span>Owned &amp; missed</span></button><span class="swtip" id="eyeTip" role="tooltip">Shows cards you own or missed, finished places and players you have beaten.</span>
         </div>
         <div class="orow">
           <span class="ogrp" id="viewGrp"><span class="olab">View</span><span class="seg" id="mode" role="group" aria-label="View"><button data-m="grid" title="Card pictures">▦ Cards</button><button data-m="list" title="Compact list">☰ List</button></span></span>
@@ -1821,7 +1821,7 @@ const OFFMAP = {
   v: '<b>Grey markers</b> are ordinary players. Each gives one random card the first time you win. Beat about 80% of them to get every random card.',
   s: '<b>Grey markers</b> are ordinary players. Each gives one random card the first time you win.',
   t: 'You don\'t need any of these cards for Collect \'Em All.',
-  cards: 'Click a card to see where to get it, or to tick it off. You can still miss the orange cards. The red ones are already missed.',
+  cards: 'Click a card to see where to get it, or to tick it off. You can still miss the orange cards.',
 };
 const FACTION_ORDER = ['Leader','Neutral','Northern Realms','Nilfgaard',"Scoia'tael",'Monsters','Skellige'];
 const $ = id => document.getElementById(id);
@@ -1852,6 +1852,9 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const store = (k, v) => { try { return v === undefined ? JSON.parse(localStorage.getItem(k) || 'null') : localStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
 // the two counts above the tabs are the filter: every card, or only what Collect 'Em All counts
 let showAll = store('optDlc') !== false;
+// the two filter buttons: ordinary players (only offered while they matter, see playersMatter), and what is owned, missed or beaten
+let showPlayers = store('optPlayers') !== false, showDone = store('optFinished') === true;
+let playerLink = false;  // a guide page linked to an ordinary player: they show for this visit
 const shown = (c, all = showAll) => all || !!c.q;
 const empty = o => { for (const k of Object.keys(o)) delete o[k]; };
 
@@ -1882,7 +1885,7 @@ if (SAVE && !Array.isArray(SAVE.have)) SAVE = null;
 const SHORT = { w:'White Orchard', v:'Velen', s:'Skellige', t:'Toussaint', cards:'All cards' };
 let view = [new URLSearchParams(location.search).get('m'), store('gwentView')].find(k => k && Object.hasOwn(SHORT, k)) || 'v';
 let map, layer, curMap = null;
-let shownSpot = null;  // a place opened from the missed cards panel: on the map even while "Hide owned/missed" is on
+let shownSpot = null;  // a place opened from the missed cards panel: on the map even while finished places are hidden
 
 const cardName = c => c.replace(/^\(buy\) /, '');
 const key = n => n.toLowerCase();
@@ -2269,10 +2272,15 @@ for (const [k, label] of Object.entries(SHORT)) {
 // region list order: 'az' by name, or 'near' by distance from Geralt (falls back to A–Z without a position)
 let sortBy = store('gwentSort') || 'az';
 document.querySelectorAll('input[name=sort]').forEach(r => { r.checked = r.value === sortBy; r.onchange = () => { sortBy = r.value; store('gwentSort', sortBy); render(); }; });
-['optGeneric','optHideDone'].forEach(id => {
-  const v = store(id); if (v !== null) $(id).checked = v;
-  $(id).onchange = () => { store(id, $(id).checked); render(); };
-});
+$('diceBtn').onclick = () => { showPlayers = !trackRandom(); playerLink = false; store('optPlayers', showPlayers); render(); };
+$('eyeBtn').onclick = () => { showDone = !showDone; store('optFinished', showDone); render(); };
+function drawFilters() {
+  const n = randomMissing().length;
+  $('diceBtn').hidden = !playersMatter(); $('diceBtn').setAttribute('aria-pressed', trackRandom());
+  $('diceText').textContent = n ? `${n} random ${n === 1 ? 'card' : 'cards'}` : 'Other players';
+  $('diceTip').textContent = n ? 'Shows ordinary gwent players. Each gives one random card the first time you beat them.' : 'Shows ordinary gwent players you can still beat for the first time. You have every random card.';
+  $('eyeBtn').setAttribute('aria-pressed', showDone);
+}
 
 const marker = (c, kind, s, isDone, name) => { const st = s && !isDone && spotState(s); return L.marker(c, { icon: GwentIcons[kind]({ name: name || (s && s.t), missable: !!s && !isDone && !st && atRisk(s), lost: st === 'lost', locked: !!s && !isDone && !st && spotLocked(s), unsure: !!(s && s.unsure), done: isDone }) }); };
 
@@ -2687,8 +2695,8 @@ function drawMarkers() {
     g.getElement().setAttribute('aria-label', 'Geralt');
     g.on('dragend', () => setGeralt(g.getLatLng()));
   }
-  const hideDone = $('optHideDone').checked;
-  if ($('optGeneric').checked) for (const g of (GENERIC[curMap] || [])) {
+  const hideDone = !showDone;
+  if (trackRandom()) for (const g of (GENERIC[curMap] || [])) {
     const p = g.p || [], beaten = allBeaten(g), name = g.t;
     if (hideDone && playerOver(g) && g.id !== shownSpot) continue;
     const mk = marker(g.c, 'player', null, beaten, tradeName(g)).bindPopup(() => `<h2>${esc(name)}</h2>${p.length ? '<div class="pp">Gwent player</div>' : ''}<div class="pn">Gives one random card the first time you win.</div>` + seenHtml(g) + p.map(x => (p.length > 1 && x.at ? `<div class="pn">${esc(x.n)}</div>` : '') + whenHtml(x, g.seen)).join('')
@@ -2770,18 +2778,19 @@ function groupHead(id, label, count) {
   return h;
 }
 
-// a card that ordinary players can give (c.r) is still missing
-const randomNeeded = () => CARDS.some(c => c.r && !hasCard(c.n));
-const trackRandom = () => $('optGeneric').checked;  // every player to beat once, also when the cards they give are all owned
+// missing cards that only a first win against an ordinary player can still give: no place that has them is left
+const randomMissing = () => CARDS.filter(c => c.r && !c.s && shown(c) && !hasCard(c.n) && activeSources(c).every(s => spotState(s) === 'lost'));
+// Collect 'Em All needs ordinary players only for those cards; under "Everything" each of them is there to beat once
+const playersMatter = () => playerLink || showAll || randomMissing().length > 0;
+const trackRandom = () => playerLink || (showPlayers && playersMatter());
 // a place that is on no map stands in the list of its `region`, or only under "All cards" when it has none
 const placesIn = m => SPOTS.filter(s => (s.m || s.region) === m && (showAll || !s.dlc));
-// places with something left to get; ordinary players count while "Track random cards" is on
+// places with something left to get; ordinary players count while they show
 const placesLeft = m => placesIn(m).filter(s => !spotOver(s)).length + (trackRandom() ? (GENERIC[m] || []).filter(g => !playerOver(g)).length : 0);
-// how many cards of the current selection you can still get there: the number on each tab
+// how many cards of the current selection the places there still have: the number on each tab. Random cards belong to no region, so only "All cards" counts them
 function cardsLeft(m) {
   if (m === 'cards') return CARDS.filter(c => shown(c) && !hasCard(c.n) && cardStatus(c) !== 'missed').length;
   const names = placesIn(m).filter(s => !spotOver(s)).flatMap(s => s.cards).map(cardName);
-  if (trackRandom() && randomLeft(m)) names.push(...CARDS.filter(c => c.r && shown(c)).map(c => c.n));
   return new Set(names.filter(n => !hasCard(n)).map(key)).size;
 }
 // shown above a region's list once nothing there is left to get, or null
@@ -2801,7 +2810,7 @@ function regionDone(m) {
 }
 
 function renderSpots() {
-  const hideDone = $('optHideDone').checked, list = $('list');
+  const hideDone = !showDone, list = $('list');
   const top = list.scrollTop;
   list.innerHTML = '';
   const pos = playerPos(), byDist = sortBy === 'near' && pos && pos.m === curMap;
@@ -2818,7 +2827,7 @@ function renderSpots() {
   const first = s => !s.m && !spotOver(s);  // no marker shows it, so it goes on top while it has a card left
   const list2 = [...placesIn(curMap), ...(byDist ? players : [])].sort((a, b) => first(b) - first(a) || order(a, b));
   for (const s of list2) {
-    if (isPlayer(s)) { list.appendChild(playerRow(s, true)); continue; }
+    if (isPlayer(s)) { list.appendChild(playerRow(s, randomMissing().length > 0)); continue; }
     const isDone = spotDone(s);
     if (hideDone && spotOver(s)) continue;
     const row = document.createElement('div');
@@ -2840,7 +2849,7 @@ function renderSpots() {
     list.appendChild(row);
   }
   if (!byDist && players.length) {
-    list.appendChild(groupHead('random', 'Random card players', players.length));
+    list.appendChild(groupHead('random', randomMissing().length ? 'Random card players' : 'Other players', players.length));
     if (!collapsed.random) players.sort(order).forEach(g => list.appendChild(playerRow(g)));
   }
   list.scrollTop = top;
@@ -2903,7 +2912,7 @@ const needRow = (text, m) => `<li class="need ${m === true ? 'ok' : m === false 
 const beatenRow = (p, who = '') => { const m = needMet(p); return needRow(who + (m === true ? (p.shared ? 'no card left here' : 'beaten, card won') : m === false ? (leftNow(p) ? 'gone, never beaten' : 'not beaten yet') : 'load your save to see if you have beaten them').replace(/^./, c => who ? c : c.toUpperCase()), m); };
 // a slip in the game: these four set the same fact, so the first win counts for all of them
 const sharedNote = p => p.shared ? `<div class="pn">${esc(p.shared)}</div>` : '';
-// a random card is only mentioned while "Track random cards" is on; Toussaint's players give a listed card, so theirs always shows
+// a random card is only mentioned while ordinary players show; Toussaint's players give a listed card, so theirs always shows
 const playerHtml = s => s.player && (!s.player.random || trackRandom()) ? (s.player.random ? `<div class="pn">${esc(s.player.note || 'Also gives one random card the first time you win.')}</div>` : '') + needsList([beatenRow(s.player)]) + sharedNote(s.player) : '';
 // every listed card is owned, but the first win here still gives a random card
 const randomWaits = s => trackRandom() && !done[s.id] && !!s.player && s.player.random && needMet(s.player) === false;
@@ -2913,7 +2922,7 @@ const spotOver = s => spotState(s) === 'lost' || (spotDone(s) && !randomWaits(s)
 // an ordinary player there still has a random card to give (or nobody knows, without a save)
 const randomLeft = m => (GENERIC[m] || []).some(g => !playerOver(g)) || SPOTS.some(s => s.m === m && s.player && s.player.random && needMet(s.player) !== true);
 function beatenCount(m) {
-  if (!$('optGeneric').checked) return '';
+  if (!trackRandom()) return '';
   const all = [...(GENERIC[m] || []).flatMap(g => g.p || []), ...SPOTS.filter(s => s.m === m && s.player && s.player.random).map(s => s.player)];
   const p = [...new Map(all.map(x => [x.facts[0], x])).values()];  // players that share a fact count once
   if (!p.length || p.some(x => needMet(x) === null)) return '';
@@ -2965,9 +2974,15 @@ function cardSources(c) {
 }
 
 function renderCards() {
-  const hideDone = $('optHideDone').checked, list = $('list');
+  const hideDone = !showDone, list = $('list');
   const top = list.scrollTop;
   list.innerHTML = '';
+  if (hideDone && !cardsLeft('cards')) {
+    const box = document.createElement('div'); box.className = 'alldone';
+    box.innerHTML = `<h2>${ICO.ok}${CARDS.some(c => shown(c) && !hasCard(c.n)) ? 'Nothing left to get' : 'You have every card'}</h2><button type="button">Show owned &amp; missed</button>`;
+    box.querySelector('button').onclick = () => $('eyeBtn').click();
+    list.appendChild(box);
+  }
   for (const f of FACTION_ORDER) {
     const group = CARDS.filter(c => c.f === f && shown(c)).sort((a, b) => a.n.localeCompare(b.n));
     if (!group.length) continue;
@@ -3087,11 +3102,14 @@ function render() {
   $('nearChip').style.display = playerPos() ? '' : 'none';
   ensureMap(view === 'cards' ? (curMap || 'v') : view);
   saveInfo();
+  drawFilters();
   drawMarkers();
   if (view === 'cards') renderCards(); else renderSpots();
   drawToGeralt();
   $('offmap').innerHTML = ((GENERIC[view] || []).length && !randomLeft(view)) || (view !== 'cards' && !placesIn(view).length) ? ''
-    : (GENERIC[view] || []).length && !randomNeeded() ? (trackRandom() ? '<b>Grey markers</b> are ordinary players. You have every random card, so they only give you duplicates.' + beatenCount(view) : '') : (OFFMAP[view] || '') + beatenCount(view);
+    : (GENERIC[view] || []).length && !trackRandom() ? ''
+    : ((GENERIC[view] || []).length && !randomMissing().length ? '<b>Grey markers</b> are ordinary players. You have every random card, so they only give you duplicates.' : OFFMAP[view] || '')
+      + (view === 'cards' && showDone ? ' The red ones are already missed.' : '') + beatenCount(view);
   if (focused && focused.trim()) { const el = $('list').querySelector(focused); if (el) el.focus({ preventScroll: true }); }
 }
 drawAuto();
@@ -3099,7 +3117,7 @@ render();
 if (!new URLSearchParams(location.search).has('m')) showGeralt(false); else setMoved(true);
 
 // ---- new release: notice it and reload, without disturbing anyone ----
-const VERSION = '95d4a169d4', RELOAD = 'gwentReload';
+const VERSION = 'e10a1200b9', RELOAD = 'gwentReload';
 const session = (k, v) => { try { return v === undefined ? JSON.parse(sessionStorage.getItem(k) || 'null') : v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
 // after such a reload everything stands where it was
 { const r = session(RELOAD);
@@ -3112,7 +3130,7 @@ const session = (k, v) => { try { return v === undefined ? JSON.parse(sessionSto
 // a link from a guide page: ?place=<spot id>, ?player=<map>,<lat>,<lng> (an ordinary player) or ?fix. The address is cleaned, so a reload doesn't go there again
 { const q = new URLSearchParams(location.search), [m, ...at] = (q.get('player') || '').split(',');
   const spot = SPOTS.find(s => s.id === q.get('place') && s.m), player = Object.hasOwn(GENERIC, m) && GENERIC[m].find(g => (g.home || g.c).join() === at.join());
-  if (player) $('optGeneric').checked = true;  // for this visit only: not stored
+  if (player) playerLink = true;
   if (spot || player) { shownSpot = (spot || player).id; goTo(spot || player); }
   if (q.has('fix')) { drawFix(); $('bugDlg').showModal(); }
   if (spot || player || q.has('fix')) history.replaceState(null, '', location.pathname);
