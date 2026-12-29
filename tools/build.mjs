@@ -47,12 +47,14 @@ const art = (name) => {
   return `${file}?v=${createHash('sha1').update(readFileSync(join(pub, file))).digest('hex').slice(0, 8)}`;
 };
 const starter = rj('data/starter-cards.json'); // cards that come with a deck: name -> where from
+const { pool } = rj('data/guide.json');
 const types = new Map();
 for (const c of rj('data/cards.json')) {
   if (c.dlc === 'bonus') continue;
   if (!types.has(c.name)) types.set(c.name, { n: c.name, f: c.leader ? 'Leader' : c.faction, d: c.dlc, a: art(c.name), s: starter[c.name], i: [] });
   types.get(c.name).i.push(c.index);
   if (c.collect) types.get(c.name).q = 1;  // Collect 'Em All counts it
+  if (pool[c.name]) types.get(c.name).r = 1;  // ordinary players can give it
 }
 
 // only what the page uses: `why` is for maintainers
