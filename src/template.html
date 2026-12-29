@@ -58,13 +58,22 @@
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   #saveInfo { font-size:13px; color:var(--dim); }
   #saveInfo b { color:var(--text); }
-  /* two counts side by side, each with its own bar */
-  .stats { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  /* two counts side by side, each with its own bar; clicking one shows only its cards */
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .stat { position:relative; }
+  .stat button { display:block; width:100%; height:100%; padding:7px 10px 10px; text-align:left; font:inherit; color:inherit; background:none; border:1px solid var(--line); border-radius:8px; cursor:pointer; }
+  .stat button:hover { border-color:#8a7d66; background:rgba(255,255,255,.03); }
+  .stat.on button { border-color:var(--gold); background:rgba(224,177,58,.08); }
   .stat .lab { display:block; font-size:12px; color:var(--dim); }
-  .stat .lab a { color:inherit; text-decoration:underline dotted rgba(232,223,207,.45) 1px; text-underline-offset:3px; }
-  .stat .lab a:hover { color:var(--gold); text-decoration-color:var(--gold); }
-  .stat .num { font-size:22px; line-height:1.25; font-weight:700; color:var(--gold); }
+  .stat.on .lab { color:var(--text); }
+  .stat .row { display:flex; align-items:baseline; gap:5px; }
+  .stat .num { font-size:22px; line-height:1.25; font-weight:700; color:var(--soft); }
+  .stat.on .num { color:var(--gold); }
   .stat .of { color:var(--dim); }
+  .stat .now { margin-left:auto; font-size:12px; color:var(--dim); }
+  .stat.on .now { color:var(--gold); }
+  .stat:not(.on) .bar > span { opacity:.55; }
+  .stat .mini-i { position:absolute; top:5px; right:6px; text-align:center; text-decoration:none; }
   /* the loaded save, with everything that belongs to it on one line */
   .saverow { display:flex; align-items:center; gap:8px; margin-top:10px; padding-top:9px; border-top:1px solid var(--line); font-size:13px; line-height:1.4; color:var(--dim); }
   #saveLine { flex:1; min-width:0; }
@@ -160,7 +169,7 @@
   .item .t a.wk, .item .p a.wk { display:inline-block; padding:3px 0; }
   .item .p a.wk, .item .note a.wk, .pn a.wk, .zn a.wk { text-decoration-color:rgba(232,223,207,.3); }  /* big enough to tap */
   .bar { height:4px; background:#2b241c; border-radius:2px; margin-top:4px; overflow:hidden; display:flex; }
-  .bar > div { height:100%; background:var(--gold); }
+  .bar > div, .bar > span { height:100%; background:var(--gold); }
   .bar > .lost { background:var(--missed); min-width:3px; }
   .ico { width:1em; height:1em; flex:none; vertical-align:-.125em; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
   .pills { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 0; }
@@ -220,6 +229,7 @@
   .alldone .fan { display:flex; justify-content:center; margin-bottom:14px; }
   .alldone .fan img { width:52px; height:auto; aspect-ratio:200/374; border-radius:5px; box-shadow:0 3px 9px rgba(0,0,0,.6); margin:0 -7px; }
   .alldone .fan img:first-child { transform:rotate(-9deg) translateY(4px); } .alldone .fan img:nth-child(2) { z-index:1; } .alldone .fan img:nth-child(3) { transform:rotate(9deg) translateY(4px); }
+  .alldone.none { border-color:var(--line); background:none; }
   .alldone h2 { margin:0 0 4px; font-size:18px; color:var(--text); } .alldone h2 .ico { color:var(--green); margin-right:4px; }
   .alldone p { margin:0; }
   .alldone button { margin-top:14px; padding:9px 16px; border:1px solid var(--gold); border-radius:9px; background:none; color:var(--gold); font:inherit; font-weight:600; cursor:pointer; }
@@ -495,7 +505,6 @@
       <div class="opts">
         <div class="orow">
           <label class="sw"><input type="checkbox" id="optGeneric" aria-describedby="optGenericTip"><i></i><b>Track random cards</b></label><span class="swtip" id="optGenericTip" role="tooltip">Shows ordinary gwent players. Each gives one random card the first time you beat them.</span>
-          <label class="sw"><input type="checkbox" id="optDlc" aria-describedby="optDlcTip" checked><i></i><b>Expansions</b></label><span class="swtip" id="optDlcTip" role="tooltip">Shows Hearts of Stone and Blood and Wine. You don't need them for Collect 'Em All.</span>
           <label class="sw"><input type="checkbox" id="optHideDone" aria-describedby="optHideDoneTip"><i></i><b>Hide owned/missed</b></label><span class="swtip" id="optHideDoneTip" role="tooltip">Shows only what you can still get.</span>
         </div>
         <div class="orow">
@@ -579,6 +588,9 @@ const title = s => s.t.replace(/ \((?:buy|HoS)\)/g, '');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // browser storage; a broken stored value reads as null, and a full or blocked storage only means nothing is remembered
 const store = (k, v) => { try { return v === undefined ? JSON.parse(localStorage.getItem(k) || 'null') : localStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
+// the two counts above the tabs are the filter: every card, or only what Collect 'Em All counts
+let showAll = store('optDlc') !== false;
+const shown = (c, all = showAll) => all || !!c.q;
 const empty = o => { for (const k of Object.keys(o)) delete o[k]; };
 
 // missed = red cross, missable = orange clock, everywhere on the page (map markers: icons.js)
@@ -629,6 +641,13 @@ const doneBox = s => `<input type="checkbox" data-id="${s.id}" ${spotDone(s) ? '
 const sources = {};
 for (const s of SPOTS) for (const c of s.cards) (sources[key(cardName(c))] ||= []).push(s);
 recompute();
+// a place in the base game can also sell a card the quest doesn't count
+for (const s of SPOTS) s.stock = s.cards;
+function setShowAll(on) {
+  showAll = on;
+  for (const s of SPOTS) s.cards = s.dlc ? s.stock : s.stock.filter(n => { const c = byName[key(cardName(n))]; return !c || shown(c); });
+}
+setShowAll(showAll);
 
 // ---- save upload ----
 // Chrome and Edge: remember the gamesaves folder (handle in IndexedDB) and load its newest .sav in one click;
@@ -679,6 +698,10 @@ document.addEventListener('click', e => {
   e.preventDefault();
   if (a.dataset.act === 'missed' || a.dataset.act === 'missable') return openLoss(a.dataset.act);
   if (a.dataset.act.startsWith('due-')) { shownSpot = a.dataset.act.slice(4); return goTo(SPOTS.find(s => s.id === shownSpot)); }
+  if (a.dataset.act === 'show-quest' || a.dataset.act === 'show-all') {
+    setShowAll(a.dataset.act === 'show-all'); store('optDlc', showAll); render();
+    return document.querySelector(`#saveInfo [data-act=${a.dataset.act}]`).focus({ preventScroll: true });
+  }
   if (a.dataset.act === 'bug') { drawFix(); return $('bugDlg').showModal(); }
   if (a.dataset.act === 'folder') pickFolder();
   if (a.dataset.act === 'geralt') resetGeralt();
@@ -838,9 +861,7 @@ function when(s) {
   return new Date(s.time).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short', ...(/^en(-US)?$/.test(locale) && !ZONES_12H.test(timeZone || 'America/') && { hourCycle: 'h23' }) });
 }
 function saveInfo() {
-  const showDlc = $('optDlc').checked;
-  const list = CARDS.filter(c => showDlc || !c.d);
-  const got = list.filter(c => hasCard(c.n)).length, lost = lossCards('missed').length, risk = lossCards('missable').length;
+  const list = CARDS.filter(c => shown(c)), got = list.filter(c => hasCard(c.n)).length, lost = lossCards('missed').length, risk = lossCards('missable').length;
   const pill = (k, n, tip) => n ? `<button class="pill ${k}" data-act="${k}" aria-haspopup="dialog" title="${tip}">${ICO[k]}${n} ${k}<span class="chev" aria-hidden="true">▾</span></button>` : '';
   // the date without seconds; the file name is in the tooltip
   const head = SAVE ? `<span title="${esc(SAVE.save)}">Save from <b>${esc(when(SAVE))}</b></span>`
@@ -854,10 +875,14 @@ function saveInfo() {
   const geralt = p && p.manual ? `<div class="savefile">Geralt placed by you${savePos() ? ' · <a href="#" data-act="geralt">back to where you saved</a>' : ' · <a href="#" data-act="geralt">remove</a>'}</div>`
     : '';
   $('clearBtn').disabled = !(SAVE || manualPos || Object.keys(done).length || Object.keys(ticks).length);
-  const quest = CARDS.filter(c => c.q), qGot = quest.filter(c => hasCard(c.n)).length;
-  const stat = (label, n, all, gone) => `<div class="stat"><span class="lab">${label}</span><span class="num">${n}</span> <span class="of">of ${all}</span><div class="bar"><div style="width:${100 * n / all}%"></div>${gone ? `<div class="lost" style="width:${100 * gone / all}%"></div>` : ''}</div></div>`;
+  const pct = (n, all) => `style="width:${100 * n / all}%"`;
+  const stat = (all, label, tip, more = '') => {
+    const cards = CARDS.filter(c => shown(c, all)), n = cards.filter(c => hasCard(c.n)).length, gone = cards.filter(c => cardStatus(c, all) === 'missed').length, on = all === showAll;
+    return `<div class="stat${on ? ' on' : ''}"><button type="button" data-act="show-${all ? 'all' : 'quest'}" aria-pressed="${on}" title="${tip}"><span class="lab">${label}</span><span class="row"><span class="num">${n}</span> <span class="of">of ${cards.length}</span><span class="now" aria-hidden="true">${on ? 'Showing' : 'Show'}</span></span>`
+      + `<span class="bar"><span ${pct(n, cards.length)}></span>${gone ? `<span class="lost" ${pct(gone, cards.length)}></span>` : ''}</span></button>${more}</div>`;
+  };
   const pills = pill('missed', lost, 'Cards you can no longer win: see which and why') + pill('missable', risk, 'Cards you can still get, but not forever: see how long you have');
-  $('saveInfo').innerHTML = `<div class="stats">${stat(showDlc ? 'All cards' : 'Base game cards', got, list.length, lost)}${stat('<a href="collect-em-all" title="How to finish this quest">Collect \'Em All</a>', qGot, quest.length)}</div>`
+  $('saveInfo').innerHTML = `<div class="stats" role="group" aria-label="Cards to show">${stat(false, 'Collect \'Em All', 'Show only the cards this quest needs', '<a class="mini-i" href="collect-em-all" title="How to finish this quest" aria-label="How to finish Collect \'Em All">?</a>')}${stat(true, 'With expansions', 'Show every card, also from Hearts of Stone and Blood and Wine')}</div>`
     + (pills ? `<div class="pills">${pills}</div>` : '') + dueHtml() + questBug() + news + geralt;
   $('saveLine').innerHTML = head + folder;
   // screen readers hear only what changed, not the whole block
@@ -937,7 +962,7 @@ for (const [k, label] of Object.entries(SHORT)) {
 // region list order: 'az' by name, or 'near' by distance from Geralt (falls back to A–Z without a position)
 let sortBy = store('gwentSort') || 'az';
 document.querySelectorAll('input[name=sort]').forEach(r => { r.checked = r.value === sortBy; r.onchange = () => { sortBy = r.value; store('gwentSort', sortBy); render(); }; });
-['optGeneric','optDlc','optHideDone'].forEach(id => {
+['optGeneric','optHideDone'].forEach(id => {
   const v = store(id); if (v !== null) $(id).checked = v;
   $(id).onchange = () => { store(id, $(id).checked); render(); };
 });
@@ -1346,7 +1371,7 @@ function drawMarkers() {
     g.getElement().setAttribute('aria-label', 'Geralt');
     g.on('dragend', () => setGeralt(g.getLatLng()));
   }
-  const showDlc = $('optDlc').checked, hideDone = $('optHideDone').checked;
+  const hideDone = $('optHideDone').checked;
   if ($('optGeneric').checked) for (const g of (GENERIC[curMap] || [])) {
     const p = g.p || [], beaten = allBeaten(g), name = g.t;
     if (hideDone && playerOver(g) && g.id !== shownSpot) continue;
@@ -1355,7 +1380,7 @@ function drawMarkers() {
       .addTo(layer);
     hoverable(mk, g.id); mk.spotId = g.id; mk.getElement().setAttribute('aria-label', name + (beaten ? ', beaten' : ''));
   }
-  for (const s of SPOTS.filter(s => s.m === curMap && (showDlc || !s.dlc))) {
+  for (const s of SPOTS.filter(s => s.m === curMap && (showAll || !s.dlc))) {
     const isDone = spotDone(s), hl = selCard && s.cards.some(x => key(cardName(x)) === key(selCard));
     if (hl) L.marker(s.c, { icon: L.divIcon({ className: 'hl', html: '<div></div>', iconSize: [64, 64], iconAnchor: [32, s.kind === 'shop' ? 32 : 49] }), interactive: false, keyboard: false, zIndexOffset: -1000 }).addTo(layer).isHl = true;
     if (hideDone && !hl && s.id !== shownSpot && spotOver(s)) continue;
@@ -1429,7 +1454,7 @@ function groupHead(id, label, count) {
   return h;
 }
 
-const placesIn = m => SPOTS.filter(s => s.m === m && ($('optDlc').checked || !s.dlc));
+const placesIn = m => SPOTS.filter(s => s.m === m && (showAll || !s.dlc));
 // places with something left to get; ordinary players count while "Track random cards" is on
 const placesLeft = m => placesIn(m).filter(s => !spotOver(s)).length + ($('optGeneric').checked ? (GENERIC[m] || []).filter(g => !playerOver(g)).length : 0);
 // shown above a region's list once nothing there is left to get, or null
@@ -1458,6 +1483,11 @@ function renderSpots() {
   // by distance the random card players sit between the places; by name they get a group of their own at the end
   const finished = regionDone(curMap);
   if (finished) list.appendChild(finished);
+  if (!placesIn(curMap).length) {
+    const box = document.createElement('div'); box.className = 'alldone none';
+    box.innerHTML = `<h2>No cards for Collect 'Em All in ${SHORT[curMap]}</h2><button type="button" data-act="show-all">Show expansion cards</button>`;
+    list.appendChild(box);
+  }
   const list2 = [...placesIn(curMap), ...(byDist ? players : [])].sort(order);
   for (const s of list2) {
     if (isPlayer(s)) { list.appendChild(playerRow(s, true)); continue; }
@@ -1498,10 +1528,10 @@ function spotState(s) {
 }
 // have / missed (every source lost) / missable / need
 // (without the expansions their places don't count: a card only they still offer is missed)
-const activeSources = c => (sources[key(c.n)] || []).filter(s => $('optDlc').checked || !s.dlc);
-function cardStatus(c) {
+const activeSources = (c, all = showAll) => (sources[key(c.n)] || []).filter(s => all || !s.dlc);
+function cardStatus(c, all = showAll) {
   if (hasCard(c.n)) return 'have';
-  const src = activeSources(c);
+  const src = activeSources(c, all);
   if (src.length && src.every(s => spotState(s) === 'lost')) return 'missed';
   return src.length && !src.some(keepsCard) ? 'missable' : 'need';  // missable: it can be gone for good. A card that is left somewhere else when its opponent is gone isn't
 }
@@ -1607,11 +1637,11 @@ function cardSources(c) {
 }
 
 function renderCards() {
-  const showDlc = $('optDlc').checked, hideDone = $('optHideDone').checked, list = $('list');
+  const hideDone = $('optHideDone').checked, list = $('list');
   const top = list.scrollTop;
   list.innerHTML = '';
   for (const f of FACTION_ORDER) {
-    const group = CARDS.filter(c => c.f === f && (showDlc || !c.d)).sort((a, b) => a.n.localeCompare(b.n));
+    const group = CARDS.filter(c => c.f === f && shown(c)).sort((a, b) => a.n.localeCompare(b.n));
     if (!group.length) continue;
     const have = group.filter(c => hasCard(c.n)).length;
     const shut = !!collapsed[f];
@@ -1639,15 +1669,15 @@ function renderCards() {
 
 // ---- missed and missable cards: one panel with two tabs, opened from the buttons under the progress bar ----
 const lossDlg = $('lossDlg'), LOSS = ['missed', 'missable'];
-const lossCards = kind => CARDS.filter(c => ($('optDlc').checked || !c.d) && cardStatus(c) === kind);
+const lossCards = kind => CARDS.filter(c => shown(c) && cardStatus(c) === kind);
 let lossTab = 'missed';
 function lossBlock(kind, places, cards) {
   const src = s => `<div class="src"><div class="row"><div><div class="nm">${how(s)}: ${esc(title(s))}${kind === 'missable' && spotLocked(s) ? NOT_YET : ''}${dlcTag(s)}</div><div class="pl">${esc(s.place)}</div></div>${MAPS[s.m] ? `<button class="btn" data-go="${s.id}" aria-label="Show ${esc(title(s))} on the map">Show on map</button>` : ''}</div>`
     + `<div class="why">${ICO[kind]}<span>${esc(kind === 'missed' ? RULES[s.id].gone : RULES[s.id].until + '.')}</span></div>${kind === 'missable' ? (RULES[s.id].miss ? `<div class="tip"><b>If you miss it:</b> ${esc(RULES[s.id].miss)}</div>` : '') + warnHtml(s) : ''}</div>`;
   const card = c => {
-    // with Expansions off, a place there can still have it
+    // while only Collect 'Em All shows, a place in an expansion can still have it
     const other = kind === 'missed' && (sources[key(c.n)] || []).find(s => s.dlc && spotState(s) !== 'lost');
-    return `<li><label><img src="${esc(c.a)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span class="n">${esc(nice(c.n))}${dlcTag(c)}<small>${esc(c.f)}</small>${other ? `<small>Still available in ${esc(dlcOf(other))}: switch on Expansions.</small>` : ''}</span><span class="own">I have it <input type="checkbox" data-card="${esc(c.n)}"></span></label></li>`;
+    return `<li><label><img src="${esc(c.a)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span class="n">${esc(nice(c.n))}${dlcTag(c)}<small>${esc(c.f)}</small>${other ? `<small>Still available in ${esc(dlcOf(other))}: choose With expansions to see where.</small>` : ''}</span><span class="own">I have it <input type="checkbox" data-card="${esc(c.n)}"></span></label></li>`;
   };
   return `<section class="loss ${kind}">${places.map(src).join('')}<ul class="cards">${cards.map(card).join('')}</ul></section>`;
 }
@@ -1730,7 +1760,7 @@ function render() {
   drawMarkers();
   if (view === 'cards') renderCards(); else renderSpots();
   drawToGeralt();
-  $('offmap').innerHTML = (GENERIC[view] || []).length && !randomLeft(view) ? '' : (OFFMAP[view] || '') + beatenCount(view);
+  $('offmap').innerHTML = ((GENERIC[view] || []).length && !randomLeft(view)) || (view !== 'cards' && !placesIn(view).length) ? '' : (OFFMAP[view] || '') + beatenCount(view);
   if (focused && focused.trim()) { const el = $('list').querySelector(focused); if (el) el.focus({ preventScroll: true }); }
 }
 render();

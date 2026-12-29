@@ -118,7 +118,7 @@ if (missed.length) {
 }
 
 const js = path.join(HERE, 'public', 'missing.js');
-// expansion cards too, with or without --dlc: the page has its own Expansions switch
+// expansion cards too, with or without --dlc: the page has its own filter for them
 const ownedNames = [...new Set(cards.filter(c => c.dlc !== 'bonus' && owned[c.index]).map(c => c.name))].sort();
 fs.writeFileSync(js, 'window.GWENT_SAVE = ' + JSON.stringify({ save, date: when, time: Math.floor(d.getTime()), have: ownedNames, facts, factList: ruleFacts, pos, clock, seen }) + ';\n');
 console.log(`Map data updated: ${js}`);
