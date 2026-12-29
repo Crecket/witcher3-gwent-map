@@ -2617,7 +2617,7 @@ function drawMarkers() {
   const hideDone = $('optHideDone').checked;
   if ($('optGeneric').checked) for (const g of (GENERIC[curMap] || [])) {
     const p = g.p || [], beaten = allBeaten(g), name = g.t;
-    if ((!randomNeeded() || (hideDone && playerOver(g))) && g.id !== shownSpot) continue;
+    if (hideDone && playerOver(g) && g.id !== shownSpot) continue;
     const mk = marker(g.c, 'player', null, beaten, tradeName(g)).bindPopup(() => `<h2>${esc(name)}</h2>${p.length ? '<div class="pp">Gwent player</div>' : ''}<div class="pn">Gives one random card the first time you win.</div>` + seenHtml(g) + p.map(x => (p.length > 1 && x.at ? `<div class="pn">${esc(x.n)}</div>` : '') + whenHtml(x, g.seen)).join('')
       + needsList(p.map(x => beatenRow(x, p.length > 1 ? x.n + ': ' : ''))) + p.map(sharedNote).join('') + p.filter(x => x.note).map(x => `<div class="pn">${esc(x.note)}</div>`).join('') + p.map(leavesHtml).join('') + p.map(playerUnsure).join('') + (p.length || !SAVE ? '' : '<div class="pn">Your save doesn\'t show whether you have beaten this player.</div>'))
       .addTo(layer);
@@ -2697,9 +2697,9 @@ function groupHead(id, label, count) {
   return h;
 }
 
-// ordinary players only matter while a card they can give (c.r) is missing
+// a card that ordinary players can give (c.r) is still missing
 const randomNeeded = () => CARDS.some(c => c.r && !hasCard(c.n));
-const trackRandom = () => $('optGeneric').checked && randomNeeded();
+const trackRandom = () => $('optGeneric').checked;  // every player to beat once, also when the cards they give are all owned
 // a place that is on no map stands in the list of its `region`
 const placesIn = m => SPOTS.filter(s => (s.m || s.region) === m && (showAll || !s.dlc));
 // places with something left to get; ordinary players count while "Track random cards" is on
@@ -2832,7 +2832,7 @@ const beatenRow = (p, who = '') => { const m = needMet(p); return needRow(who + 
 const sharedNote = p => p.shared ? `<div class="pn">${esc(p.shared)}</div>` : '';
 // a random card is only mentioned while "Track random cards" is on; Toussaint's players give a listed card, so theirs always shows
 const playerHtml = s => s.player && (!s.player.random || trackRandom()) ? (s.player.random ? `<div class="pn">${esc(s.player.note || 'Also gives one random card the first time you win.')}</div>` : '') + needsList([beatenRow(s.player)]) + sharedNote(s.player) : '';
-// every listed card is owned, but the first win here still gives a random card and some of those are missing
+// every listed card is owned, but the first win here still gives a random card
 const randomWaits = s => trackRandom() && !done[s.id] && !!s.player && s.player.random && needMet(s.player) === false;
 // nothing left to get at a place: its opponent is gone, or it is done and has no random card waiting
 const spotOver = s => spotState(s) === 'lost' || (spotDone(s) && !randomWaits(s));
@@ -3017,7 +3017,8 @@ function render() {
   drawMarkers();
   if (view === 'cards') renderCards(); else renderSpots();
   drawToGeralt();
-  $('offmap').innerHTML = (GENERIC[view] || []).length && !randomNeeded() ? ($('optGeneric').checked ? 'You have every random card, so ordinary players are hidden.' : '') : ((GENERIC[view] || []).length && !randomLeft(view)) || (view !== 'cards' && !placesIn(view).length) ? '' : (OFFMAP[view] || '') + beatenCount(view);
+  $('offmap').innerHTML = ((GENERIC[view] || []).length && !randomLeft(view)) || (view !== 'cards' && !placesIn(view).length) ? ''
+    : (GENERIC[view] || []).length && !randomNeeded() ? (trackRandom() ? '<b>Grey markers</b> are ordinary players. You have every random card, so they only give you duplicates.' + beatenCount(view) : '') : (OFFMAP[view] || '') + beatenCount(view);
   if (focused && focused.trim()) { const el = $('list').querySelector(focused); if (el) el.focus({ preventScroll: true }); }
 }
 drawAuto();
@@ -3025,7 +3026,7 @@ render();
 if (!new URLSearchParams(location.search).has('m')) showGeralt(false); else setMoved(true);
 
 // ---- new release: notice it and reload, without disturbing anyone ----
-const VERSION = 'c5d8a2df8e', RELOAD = 'gwentReload';
+const VERSION = 'a6d85090d9', RELOAD = 'gwentReload';
 const session = (k, v) => { try { return v === undefined ? JSON.parse(sessionStorage.getItem(k) || 'null') : v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
 // after such a reload everything stands where it was
 { const r = session(RELOAD);
