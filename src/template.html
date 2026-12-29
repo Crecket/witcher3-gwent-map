@@ -893,7 +893,7 @@ function saveInfo() {
   const left = list.filter(c => !hasCard(c.n) && cardStatus(c) !== 'missed');
   const last = left.length && left.length <= 3 ? `<div class="last">Still to get: ${left.map(c => `<a href="#" data-act="card" data-name="${esc(c.n)}">${esc(nice(c.n))}</a>`).join(', ')}</div>` : '';
   const pills = pill('missed', lost, 'Cards you can no longer win: see which and why') + pill('missable', risk, 'Cards you can still get, but not forever: see how long you have');
-  $('saveInfo').innerHTML = `<div class="stats" role="group" aria-label="Cards to show">${stat(false, 'Collect \'Em All', 'Show only the cards this quest needs', '<a class="mini-i" href="collect-em-all" title="How to finish this quest" aria-label="How to finish Collect \'Em All">?</a>')}${stat(true, 'Everything', 'Show every card, also from Hearts of Stone and Blood and Wine')}</div>`
+  $('saveInfo').innerHTML = `<div class="stats" role="group" aria-label="Cards to show">${stat(true, 'Everything', 'Show every card, also from Hearts of Stone and Blood and Wine')}${stat(false, 'Collect \'Em All', 'Show only the cards this quest needs', '<a class="mini-i" href="collect-em-all" title="How to finish this quest" aria-label="How to finish Collect \'Em All">?</a>')}</div>`
     + last + (pills ? `<div class="pills">${pills}</div>` : '') + dueHtml() + questBug() + news + geralt;
   $('saveLine').innerHTML = head + folder;
   // screen readers hear only what changed, not the whole block
