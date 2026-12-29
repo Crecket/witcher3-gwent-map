@@ -833,7 +833,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .mods a:hover, .mods a:focus-visible { border-color:var(--gold); }
   .mods b { display:block; color:var(--gold); }
   .due.now { background:color-mix(in srgb, var(--missable) 16%, transparent); border-color:var(--missable); }
-  .fresh { height:1.5em; line-height:1.5; margin-top:4px; color:var(--green); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }  /* one line, also when empty: new cards don't push the page down */
+  .fresh { height:1.5em; line-height:1.5; margin-top:4px; color:var(--green); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   /* placeholders: before the first draw, and over the old numbers while a save is read */
   #saveInfo:empty { height:73px; border-radius:8px; background:#2b241c; }
   .tabs:empty { height:39px; }
@@ -2122,7 +2122,7 @@ function saveInfo() {
     ? `Folder: <span title="Load save takes the newest .sav in here">${esc(dirName)}</span> · <a href="#" data-act="folder">change</a> · <a href="#" data-act="forget">forget</a>`
     : '<a href="#" data-act="folder">Choose your saves folder</a> to load the newest save in one click.');
   const news = offer ? `<div class="newer">There is a newer save (${esc(when(offer.s))}), but it has ${offer.lost} fewer of your cards. Is it another playthrough? <a href="#" data-act="newer">Load it</a> · <a href="#" data-act="later">Not now</a></div>`
-    : fresh.length ? `<div class="fresh" title="${esc(fresh.map(nice).join(", "))}">${fresh.length} new card${fresh.length > 1 ? 's' : ''}: ${esc(fresh.slice(0, 5).map(nice).join(', '))}${fresh.length > 5 ? ` and ${fresh.length - 5} more` : ''}</div>` : SAVE && dirName && autoOn ? '<div class="fresh"></div>' : '';
+    : fresh.length ? `<div class="fresh" title="${esc(fresh.map(nice).join(", "))}">${fresh.length} new card${fresh.length > 1 ? 's' : ''}: ${esc(fresh.slice(0, 5).map(nice).join(', '))}${fresh.length > 5 ? ` and ${fresh.length - 5} more` : ''}</div>` : '';
   const p = playerPos();
   const geralt = p && p.manual ? `<div class="savefile">Geralt placed by you${savePos() ? ' · <a href="#" data-act="geralt">back to where you saved</a>' : ' · <a href="#" data-act="geralt">remove</a>'}</div>`
     : '';
@@ -3039,7 +3039,7 @@ render();
 if (!new URLSearchParams(location.search).has('m')) showGeralt(false); else setMoved(true);
 
 // ---- new release: notice it and reload, without disturbing anyone ----
-const VERSION = '5fd351b55e', RELOAD = 'gwentReload';
+const VERSION = '468380863f', RELOAD = 'gwentReload';
 const session = (k, v) => { try { return v === undefined ? JSON.parse(sessionStorage.getItem(k) || 'null') : v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
 // after such a reload everything stands where it was
 { const r = session(RELOAD);
