@@ -1580,6 +1580,7 @@
   "kind": "quest",
   "t": "Nilfgaardian nobleman",
   "place": "Royal Palace garden, Vizima (not on the map)",
+  "region": "w",
   "cards": [
    "Foltest: The Siegemaster"
   ],

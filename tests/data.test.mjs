@@ -16,6 +16,10 @@ test('every place has its own id and lists cards that exist', () => {
   for (const s of spots) for (const c of s.cards) assert.ok(names.has(c.replace(/^\(buy\) /, '')), `${s.id}: ${c}`);
 });
 
+test('a place on no map says which region lists it', () => {
+  for (const s of spots) if (!s.m) assert.ok('wvst'.includes(s.region ?? '-'), `${s.id} has no region`);
+});
+
 test('every "needs" entry can be met', () => {
   for (const s of spots) for (const n of s.needs ?? []) {
     assert.ok(n.t && (n.off ? n.off.length : n.facts?.length || n.cards?.length), `${s.id}: ${JSON.stringify(n)}`);
