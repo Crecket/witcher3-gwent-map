@@ -1491,7 +1491,7 @@ function groupHead(id, label, count) {
 // a card that ordinary players can give (c.r) is still missing
 const randomNeeded = () => CARDS.some(c => c.r && !hasCard(c.n));
 const trackRandom = () => $('optGeneric').checked;  // every player to beat once, also when the cards they give are all owned
-// a place that is on no map stands in the list of its `region`
+// a place that is on no map stands in the list of its `region`, or only under "All cards" when it has none
 const placesIn = m => SPOTS.filter(s => (s.m || s.region) === m && (showAll || !s.dlc));
 // places with something left to get; ordinary players count while "Track random cards" is on
 const placesLeft = m => placesIn(m).filter(s => !spotOver(s)).length + (trackRandom() ? (GENERIC[m] || []).filter(g => !playerOver(g)).length : 0);
