@@ -85,9 +85,11 @@
   .savefile { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:4px; }
   .savefile a { color:var(--gold); }
   .tabs { display:flex; background:#16130f; border:1px solid var(--line); border-radius:8px; padding:3px; gap:2px; }
-  .tabs button { flex:auto; background:none; border:0; color:var(--soft); padding:7px 2px; border-radius:6px; cursor:pointer; font-size:13px; white-space:nowrap; }
+  .tabs button { position:relative; flex:auto; background:none; border:0; color:var(--soft); padding:7px 2px; border-radius:6px; cursor:pointer; font-size:13px; white-space:nowrap; }
   .tabs button:hover { color:var(--text); }
   .tabs button.on { background:var(--gold); color:#16130f; font-weight:600; }
+  .tabs .left { position:absolute; top:-9px; right:0; min-width:17px; padding:0 4px; box-sizing:border-box; border:1px solid var(--gold); border-radius:9px; background:#16130f; color:var(--gold); font-size:10.5px; font-weight:600; line-height:15px; text-align:center; pointer-events:none; }
+  .tabs .left.none { border-color:var(--line); color:var(--soft); }
   /* options: "Show" switches, then "Sort" and "View" segmented controls */
   .opts { display:flex; flex-direction:column; gap:10px; padding:10px 12px; background:#16130f; border:1px solid var(--line); border-radius:8px; }
   .orow { position:relative; display:flex; align-items:center; gap:8px 18px; flex-wrap:wrap; }
@@ -967,7 +969,7 @@ const views = $('views');
 let mode = store('gwentMode') || 'grid';
 document.querySelectorAll('#mode button').forEach(b => b.onclick = () => { mode = b.dataset.m; store('gwentMode', mode); render(); });
 for (const [k, label] of Object.entries(SHORT)) {
-  const b = document.createElement('button'); b.textContent = label; b.dataset.k = k;
+  const b = document.createElement('button'); b.innerHTML = `${label}<span class="left" aria-hidden="true"></span>`; b.dataset.k = k;
   b.onclick = () => { const same = view === k; if (!same && k !== 'cards') setMoved(true); view = k; store('gwentView', k); render(); if (!same) $('list').scrollTop = 0; }; views.appendChild(b);
 }
 // region list order: 'az' by name, or 'near' by distance from Geralt (falls back to A–Z without a position)
@@ -1471,6 +1473,13 @@ const trackRandom = () => $('optGeneric').checked && randomNeeded();
 const placesIn = m => SPOTS.filter(s => s.m === m && (showAll || !s.dlc));
 // places with something left to get; ordinary players count while "Track random cards" is on
 const placesLeft = m => placesIn(m).filter(s => !spotOver(s)).length + (trackRandom() ? (GENERIC[m] || []).filter(g => !playerOver(g)).length : 0);
+// how many cards of the current selection you can still get there: the number on each tab
+function cardsLeft(m) {
+  if (m === 'cards') return CARDS.filter(c => shown(c) && !hasCard(c.n) && cardStatus(c) !== 'missed').length;
+  const names = placesIn(m).filter(s => !spotOver(s)).flatMap(s => s.cards).map(cardName);
+  if (trackRandom() && randomLeft(m)) names.push(...CARDS.filter(c => c.r && shown(c)).map(c => c.n));
+  return new Set(names.filter(n => !hasCard(n)).map(key)).size;
+}
 // shown above a region's list once nothing there is left to get, or null
 function regionDone(m) {
   const places = placesIn(m);
@@ -1764,7 +1773,9 @@ function listFocus() {
 function render() {
   hideZoom(true);
   const focused = listFocus();
-  [...views.children].forEach(b => { b.classList.toggle('on', b.dataset.k === view); b.setAttribute('aria-pressed', b.dataset.k === view); });
+  [...views.children].forEach(b => { b.classList.toggle('on', b.dataset.k === view); b.setAttribute('aria-pressed', b.dataset.k === view);
+    const n = cardsLeft(b.dataset.k), el = b.querySelector('.left'), tip = `${n} ${n === 1 ? 'card' : 'cards'} left to get`;
+    el.textContent = n; el.classList.toggle('none', !n); b.title = tip; b.setAttribute('aria-label', `${SHORT[b.dataset.k]}, ${tip}`); });
   document.querySelectorAll('#mode button').forEach(b => { b.classList.toggle('on', b.dataset.m === mode); b.setAttribute('aria-pressed', b.dataset.m === mode); });
   $('sortChips').style.display = view !== 'cards' ? '' : 'none';
   if (view === 'cards') { $('nearTip').hidden = true; $('nearInfo').setAttribute('aria-expanded', false); }

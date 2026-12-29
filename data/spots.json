@@ -1583,8 +1583,15 @@
   "cards": [
    "Foltest: The Siegemaster"
   ],
-  "note": "He is easiest to reach in the prologue. If you missed him, the story takes you back to the palace in Ugly Baby, and in Blood on the Battlefield if you take Ciri to Emhyr.",
-  "unsure": "Guides disagree on how long he stays, and on whether you can fast travel to the palace.",
+  "note": "To come back later, go to any signpost, open the world map and fast travel to the Royal Palace in Vizima. He sits in the palace garden and stays there for the rest of the game.",
+  "needs": [
+   {
+    "t": "Talk to Yennefer in the palace during Imperial Audience",
+    "facts": [
+     "q002_talked_to_yennefer"
+    ]
+   }
+  ],
   "missable": false
  },
  {

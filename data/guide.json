@@ -23,7 +23,7 @@
   "Imlerith": { "lead": "Beat ordinary gwent players, such as merchants, smiths and innkeeps. Imlerith is one of the random cards they give for your first win." },
   "Leshen": { "lead": "Beat Ermion at gwent at Gedyneith, on Ard Skellig. He is also called Mousesack.", "tips": ["The game shows no marker for him until he can play. Some main quests take him elsewhere for a while."] },
   "Foltest: Lord Commander of the North": { "lead": "Buy it in White Orchard, from Elsa at the inn or from Bram in the village.", "spots": ["wo-elsa"], "tips": ["Nobody else sells this card.", "Bram stays all game, so you can come back for it."] },
-  "Foltest: The Siegemaster": { "lead": "Beat the Nilfgaardian nobleman at gwent in the garden of the Royal Palace in Vizima. Do it in the prologue, before you leave for Velen." },
+  "Foltest: The Siegemaster": { "lead": "Beat the Nilfgaardian nobleman at gwent in the garden of the Royal Palace in Vizima. He sits there once you have talked to Yennefer. You can fast travel back to the palace later." },
   "Foltest: The Steel-Forged": { "lead": "Beat Bernard Tulle in High Stakes, the gwent tournament at the Passiflora in Novigrad. He is your first opponent.", "spots": ["v-highstakes"] },
   "Emhyr var Emreis: Emperor of Nilfgaard": { "lead": "Buy it from the innkeep of the Inn at the Crossroads, in Velen.", "tips": ["The innkeep in Lindenvale sells it too."] },
   "Emhyr var Emreis: The White Flame": { "lead": "Finish Gwent: Skellige Style. You get this card on top of the ones you win from each opponent.", "tips": ["Did you miss Crach an Craite or Madman Lugos? You can still finish the quest, because the game leaves their cards for you."] },
