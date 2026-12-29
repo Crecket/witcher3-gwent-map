@@ -201,6 +201,7 @@ ${item('v-claywich')}
 <p>The quest counts Eredin's leader cards under the wrong name. It waits for three cards that don't exist, so it stays at 119 of 122. You don't get the Card Collector achievement either.</p>
 <p>On PC you can repair this in a copy of your save. The copy gets three spare leader cards that make up the difference, in place of three stacks of cheap crafting items. Your own save doesn't change. Do it at any time: the quest then finishes when you get your last card.</p>
 <p><a class="go" href="/?fix">Fix my save</a></p>
+<p>In New Game Plus you keep your deck, but the quest only counts cards you get in that playthrough. Get all ${collect.length} again to finish it.</p>
 <h2>Best order to collect them</h2>
 <ol>
 <li><b>White Orchard.</b> Beat Aldert Geert at the inn, and buy every card from Elsa.</li>

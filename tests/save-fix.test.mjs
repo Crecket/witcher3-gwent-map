@@ -54,3 +54,9 @@ test('the file name carries the date the game sorts by', () => {
   assert.equal(Fix.fileName('ManualSave_106e1d_7ea5e400_4225954.sav', new Date(2026, 11, 26, 16, 34, 22, 340)), 'ManualSave_106e1d_7ea5e400_4225954.sav');
   assert.equal(Fix.fileName('renamed (1).sav', new Date(2027, 0, 1, 0, 0, 0, 0)), 'ManualSave_1_7eb00000_0.sav');
 });
+
+test('counts the card items Geralt has, not his collection', () => {
+  const cards = Fix.cardItems(Save.decompress(file()));
+  assert.deepEqual([...cards].sort(), ['eredin_bronze', 'fiend', 'scorch']);
+  assert.equal(Fix.cardItems(Save.decompress(file({ items: [] }))).size, 0);  // as after New Game Plus: the collection is still there
+});

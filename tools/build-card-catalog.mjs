@@ -49,14 +49,21 @@ for (const [n, b] of readBundle(`${g}/content/content0/bundles/xml.bundle`, n =>
   xml[n] = new TextDecoder('utf-8').decode(b); // strips a leading BOM, like utf-8-sig
 }
 // the quest counts items with this tag, not cards; a few items have another internal name than their card, so the shown name counts too
-const counted = new Set();
+const counted = new Set(), items = new Map();  // items: name without gwint_card_ -> its name key
 for (const [, b] of readBundle(`${g}/content/content0/bundles/xml.bundle`, n => /\\def_item_gwint\.xml$/.test(n))) {
   const text = new TextDecoder(b[0] === 0xff ? 'utf-16le' : 'utf-8').decode(b).replace(/<!--[\s\S]*?-->/g, '');
   for (const m of text.matchAll(/<item\s+name="gwint_card_([^"]+)"([\s\S]*?)<\/item>/g)) {
-    if (m[2].includes('GwintCollectorAchievement')) counted.add(m[1]).add(m[2].match(/localisation_key_name\s*=\s*"([^"]*)"/)?.[1]);
+    if (m[2].includes('GwintCollectorAchievement')) {
+      const key = m[2].match(/localisation_key_name\s*=\s*"([^"]*)"/)?.[1];
+      counted.add(m[1]).add(key); items.set(m[1], key);
+    }
   }
 }
 const loc = readStrings(`${g}/content/content0/en.w3strings`);
+
+// the item of a counted card, when it is not named after the card
+const digits = s => s.match(/\d*$/)[0], shorts = new Set(Object.values(FILES).flatMap(f => [...cardsIn(xml[f])].map(([, a]) => a.name)));
+const itemOf = (short, key) => items.has(short) ? undefined : [...items].find(([n, k]) => k === key && !shorts.has(n) && digits(n) === digits(short))?.[0];
 
 const out = [];
 for (const [kind, file] of Object.entries(FILES)) {
@@ -73,7 +80,7 @@ for (const [kind, file] of Object.entries(FILES)) {
     else if (faction === 'Skellige' || BAW.has(base)) dlc = 'Blood and Wine';
     else if (HOS.has(base) || short.endsWith('_platinium')) dlc = 'Hearts of Stone';
     else dlc = null;
-    out.push({ index: idx, key: short, name, faction, leader, dlc, ...((counted.has(short) || counted.has(key)) && { collect: true }), ...stats(flags, a) });
+    out.push({ index: idx, key: short, name, faction, leader, dlc, ...((counted.has(short) || counted.has(key)) && { collect: true, item: itemOf(short, key) }), ...stats(flags, a) });
   }
 }
 

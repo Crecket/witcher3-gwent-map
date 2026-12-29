@@ -535,10 +535,10 @@
   <div id="fixBox"></div>
   <input type="file" id="fixFile" accept=".sav" hidden>
   <h3>Or use a mod</h3>
-  <p>Either of these should fix it too. Make a new save first.</p>
+  <p>Make a new save before you install one.</p>
   <div class="mods">
     <a href="https://www.nexusmods.com/witcher3/mods/13133" target="_blank" rel="noopener"><b>Missing Gwent Cards Tracker And Trader Remaster ↗</b>Its author says it finishes the quest and unlocks the achievement once you have all 119 cards.</a>
-    <a href="https://www.nexusmods.com/witcher3/mods/11260" target="_blank" rel="noopener"><b>Brothers In Arms ↗</b>A mod that changes much more than gwent. It includes a workaround for this bug.</a>
+    <a href="https://www.nexusmods.com/witcher3/mods/11260" target="_blank" rel="noopener"><b>Brothers In Arms ↗</b>With it, the quest finishes when you get your last card. Do you already have all 119? Then fix your save instead. The mod also changes much more than gwent.</a>
   </div>
 </dialog>
 <dialog id="lossDlg" class="dlg" aria-label="Missed and missable cards">
@@ -653,6 +653,8 @@ let showAll = store('optDlc') !== false;
 let showPlayers = store('optPlayers') !== false, showDone = store('optFinished') === true;
 let playerLink = false;  // a guide page linked to an ordinary player: they show for this visit
 const shown = (c, all = showAll) => all || !!c.q;
+// how many of the quest's cards the game counts in a save: the ones whose item Geralt has (src/save-fix.js)
+const questCount = body => { const items = SaveFix.cardItems(body); return CARDS.filter(c => c.q && c.m.some(m => items.has(m))).length; };
 const empty = o => { for (const k of Object.keys(o)) delete o[k]; };
 
 // missed = red cross, missable = orange clock, everywhere on the page (map markers: icons.js)
@@ -675,7 +677,7 @@ if (SAVE && !Array.isArray(SAVE.have)) SAVE = null;
   const G = window.GWENT_SAVE;
   if (G && Array.isArray(G.have) && store('gwentCleared') !== G.save + G.date && (!SAVE || (SAVE.time && G.time > SAVE.time))) {
     const newer = !!SAVE;
-    SAVE = { save: G.save, date: G.date, time: G.time, have: G.have, facts: G.facts || {}, factList: G.factList, pos: G.pos || null, clock: G.clock ?? null, seen: G.seen || {} };
+    SAVE = { save: G.save, date: G.date, time: G.time, have: G.have, counted: G.counted, facts: G.facts || {}, factList: G.factList, pos: G.pos || null, clock: G.clock ?? null, seen: G.seen || {} };
     if (newer) { empty(ticks); store('gwentCardTicks', ticks); store('gwentSave', SAVE); }
   }
 }
@@ -817,7 +819,7 @@ function playerFromSave(body) {
 async function readSave(file) {
   const body = GwentSave.decompress(await file.arrayBuffer()), owned = GwentSave.readCollection(body);
   const have = [...new Set(CARDS.filter(c => c.i.some(i => owned[i])).map(c => c.n))];
-  return { save: file.name, date: new Date(file.lastModified).toLocaleString(), time: file.lastModified, have, facts: GwentSave.readFacts(body, RULE_FACTS), factList: RULE_FACTS, pos: playerFromSave(body), clock: GwentSave.readClock(body), seen: GwentSave.readShopkeepers(body, PLAYER_TAGS) };
+  return { save: file.name, date: new Date(file.lastModified).toLocaleString(), time: file.lastModified, have, counted: questCount(body), facts: GwentSave.readFacts(body, RULE_FACTS), factList: RULE_FACTS, pos: playerFromSave(body), clock: GwentSave.readClock(body), seen: GwentSave.readShopkeepers(body, PLAYER_TAGS) };
 }
 // cards the loaded save has and this one doesn't: then it is another playthrough, or an earlier point
 const lostCards = s => SAVE ? SAVE.have.filter(n => !s.have.includes(n)) : [];
@@ -988,11 +990,13 @@ function saveInfo() {
 }
 
 // Collect 'Em All can't finish in game version 5.02: it wants 122 names and only 119 exist (docs/card-sources.md)
+const AGAIN = 'The quest only counts cards you got in this playthrough. New Game Plus keeps your deck, but you have to get those cards again for the quest.';
 function questBug() {
   const f = 'gwint_all_cards_collected', need = CARDS.filter(c => c.q);
   if (!SAVE || !(SAVE.factList || []).includes(f) || SAVE.facts[f]) return '';
   const got = need.filter(c => SAVE.have.includes(c.n)).length;
   if (got < need.length) return '';  // nothing is wrong yet: the bug only shows once every card is there
+  if (SAVE.counted < need.length) return `<div class="bug"><b>Collect 'Em All needs some cards again</b><p>${AGAIN} Only ${SAVE.counted} of your ${need.length} cards count.</p></div>`;
   return `<div class="bug"><b>Collect 'Em All is stuck on a game bug</b><p>You have all ${need.length} cards it needs. Game version 5.02 keeps the quest and the Card Collector achievement from finishing.</p>`
     + `<button class="btn" data-act="bug">Fix my save</button></div>`;
 }
@@ -1006,9 +1010,12 @@ async function drawFix(file = saveFile) {
   say('<p>Reading ' + esc(file.name) + '…</p>');
   try {
     const buf = await file.arrayBuffer(), info = SaveFix.inspect(buf), owned = GwentSave.readCollection(info.body);
-    const need = CARDS.filter(c => c.q), got = need.filter(c => c.i.some(i => owned[i])).length, all = got === need.length, f = 'gwint_all_cards_collected';
-    const from = `<p>From <b>${esc(file.name)}</b>, with ${got} of ${need.length} cards.</p>`;
+    const need = CARDS.filter(c => c.q), got = questCount(info.body), kept = need.filter(c => c.i.some(i => owned[i])).length > got, all = got === need.length, f = 'gwint_all_cards_collected';
+    const from = `<p>From <b>${esc(file.name)}</b>, with ${got} of ${need.length} cards${kept ? ' that count' : ''}.</p>` + (kept ? `<p>${AGAIN}</p>` : '');
     if (GwentSave.readFacts(info.body, [f])[f]) return say(from + '<p>The quest is already finished in this save.</p>' + pick);
+    // a card Geralt doesn't own: with only a few cards a shop's stock looks like his inventory (geraltItems)
+    const items = SaveFix.cardItems(info.body);
+    if (need.some(c => c.m.some(m => items.has(m)) && !c.i.some(i => owned[i]))) return say(`<p>This save has too few cards to fix. Collect more cards, save again and choose that save.</p>` + pick);
     if (!all && info.mod) return say(from + '<p>You use the mod Brothers In Arms, which already fixes this. Just keep collecting.</p>' + pick);
     if (!all && !info.need) return say(from + '<p>This save is already fixed. The quest finishes when you get your last card.</p>' + pick);
     if (info.items.length < info.need || (info.need && !info.leader)) return say(from + `<p>We can't fix this save. It needs ${info.need} stacks of crafting items like feathers, twine or iron ore to swap. Collect some, save again and choose that save.</p>` + pick);

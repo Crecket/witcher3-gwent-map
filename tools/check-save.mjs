@@ -13,6 +13,7 @@ import { newestSave } from './w3lib.mjs';
 import { loadPlayers, loadSpots, readData } from './spot-needs.mjs';
 
 const require = createRequire(import.meta.url);
+const { cardItems } = require('../src/save-fix.js');
 const { keepsCard, dueWarning, ruleFacts: factsOf, decompress, readCollection, readFacts, readPlayerPosition, readShopkeepers, readClock, awayNow, hasLeft, awayFacts, needFacts, talkOff } = require('../src/gwent-save.js');
 const { toMap } = require('../src/game-coords.js');
 const HERE = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -27,11 +28,12 @@ const rules = readData('missables.json');
 const spots = loadSpots(), players = loadPlayers();
 const starter = readData('starter-cards.json');
 const ruleFacts = [...new Set(['gwint_all_cards_collected', ...Object.entries(rules).flatMap(([id, r]) => id === '_about' ? [] : factsOf(r)), ...spots.flatMap(s => (s.needs || []).flatMap(needFacts)), ...players.flatMap(p => p.facts), ...players.flatMap(awayFacts)])];
-let file, owned, facts, pos = null, clock = null, seen = {};
+let file, owned, items, facts, pos = null, clock = null, seen = {};
 try {
   file = args[0] ?? newestSave();
   const body = decompress(fs.readFileSync(file));
   owned = readCollection(body);
+  items = cardItems(body);
   facts = readFacts(body, ruleFacts);
   const p = readPlayerPosition(body);
   pos = p && toMap(p.world, p.x, p.y);
@@ -90,8 +92,12 @@ if (left.length) console.log(`Gone for good, never beaten: ${left.map(p => p.n).
 // players who are held somewhere else for now
 const held = players.filter(p => awayNow(p, facts) && !p.facts.some(f => facts[f]));
 if (held.length) console.log('Not at their usual place yet\n' + held.map(p => `  ${p.n}: ${p.away.t}`).join('\n') + '\n');
+// the quest counts items, and New Game Plus removes those
+const questCards = [...new Set(cards.filter(c => c.collect).map(c => c.name))], counted = questCards.filter(n => cards.some(c => c.name === n && c.collect && items.has(c.item ?? c.key))).length;
+const allOwned = questCards.every(n => ownedNorm.has(norm(n)));
+if (!facts.gwint_all_cards_collected && allOwned && counted < questCards.length) console.log(`Every card for Collect 'Em All is in the collection, but only ${counted} of ${questCards.length} count. The quest only counts cards got in this playthrough, and New Game Plus keeps the deck without them: get the others again.\n`);
 // a bug in game version 5.02: docs/card-sources.md, "Collect 'Em All"
-if (!facts.gwint_all_cards_collected && cards.every(c => !c.collect || ownedNorm.has(norm(c.name)))) console.log("Every card for Collect 'Em All is owned. If the quest is still active, that is a bug in game version 5.02, not a missing card; on PC \"Fix my save\" on https://gwentm.app/ repairs a copy of the save, or a mod can fix it (nexusmods.com/witcher3/mods/13133 or nexusmods.com/witcher3/mods/11260).\n");
+if (!facts.gwint_all_cards_collected && allOwned && counted === questCards.length) console.log("Every card for Collect 'Em All is owned. If the quest is still active, that is a bug in game version 5.02, not a missing card; on PC \"Fix my save\" on https://gwentm.app/ repairs a copy of the save, or a mod can fix it (nexusmods.com/witcher3/mods/13133 or nexusmods.com/witcher3/mods/11260).\n");
 // missable places whose deadline this save is close to, most urgent first
 const due = spots.filter(s => s.missable && (showDlc || !s.dlc) && !spotState(s)).map(s => ({ s, w: dueWarning(rules[s.id], facts), left: s.cards.filter(c => !ownedNorm.has(norm(c)) && atRisk(c)) })).filter(x => x.w && x.left.length).sort((a, b) => !!b.w.now - !!a.w.now);
 if (due.length) {
@@ -120,5 +126,5 @@ if (missed.length) {
 const js = path.join(HERE, 'public', 'missing.js');
 // expansion cards too, with or without --dlc: the page has its own filter for them
 const ownedNames = [...new Set(cards.filter(c => c.dlc !== 'bonus' && owned[c.index]).map(c => c.name))].sort();
-fs.writeFileSync(js, 'window.GWENT_SAVE = ' + JSON.stringify({ save, date: when, time: Math.floor(d.getTime()), have: ownedNames, facts, factList: ruleFacts, pos, clock, seen }) + ';\n');
+fs.writeFileSync(js, 'window.GWENT_SAVE = ' + JSON.stringify({ save, date: when, time: Math.floor(d.getTime()), have: ownedNames, counted, facts, factList: ruleFacts, pos, clock, seen }) + ';\n');
 console.log(`Map data updated: ${js}`);

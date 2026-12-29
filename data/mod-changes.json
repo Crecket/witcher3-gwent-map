@@ -22,7 +22,7 @@
     { "who": "Elihal", "tags": ["elihal"], "game": "At default_elihal; at q304_elihal_start during the Dandelion quest.", "mod": "One more place, nov_dandelions_post_elihal (Dandelion's brothel).", "status": "read" },
     { "who": "Blacksmith, Rudnik", "tags": ["rudnik_blacksmith_01"], "game": "Also placed as a merchant on Bald Mountain (bald_mountain_vendors.w2comm).", "mod": "Not on Bald Mountain any more. His normal place and hours are the same.", "status": "read" },
     { "who": "Loan shark, Novigrad", "tags": ["novi_poor_dist_loan_shark"], "game": "At 848.9,1944.99.", "mod": "Stands 1.3 m further.", "status": "read" },
-    { "who": "Collect 'Em All", "tags": [], "game": "Can't finish in version 5.02.", "mod": "Has a workaround; the page says so when it finds a bia_ name in the save (src/save-fix.js).", "status": "read" }
+    { "who": "Collect 'Em All", "tags": [], "game": "Can't finish in version 5.02.", "mod": "Finishes when the 119th card is added: the three Eredin leaders get their old shared name key during the count (bia_gwint_functions.ws). Does nothing for a save that already had all 119. The page says so when it finds a bia_ name in the save (src/save-fix.js).", "status": "seen: 118 cards without the fact, then 119 with it, no extra leader stacks (saves of 2026-12-29)" }
    ]
   }
  ],

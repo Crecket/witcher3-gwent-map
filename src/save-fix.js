@@ -13,14 +13,14 @@
   const SIZE = 30, NEAR = 1000;  // bytes of a plain item record; a larger step than NEAR is another inventory
 
   // item record: [u16 name][u16 id][3 flags][6 zero][u16 name][u16 type][u16 quantity][f32 -1][...]
-  function geraltItems(body) {
+  const isCard = x => /^gwint_card_/.test(x.name) && x.name !== 'gwint_card_dummy';
+  function geraltRun(body) {
     const { list, table } = Save.names(body), v = new DataView(body.buffer, body.byteOffset, body.byteLength), all = [];
     for (let i = 19; i + 11 <= table; i++) {
       if (body[i] || body[i + 1] || body[i + 2] !== 0x80 || body[i + 3] !== 0xbf) continue;
       const at = i - 19, name = list[v.getUint16(at, true)];
       if (name && /^[\w' -]{3,}$/.test(name) && v.getUint16(at + 17, true)) all.push({ at, name, n: v.getUint16(at + 17, true) });
     }
-    const isCard = x => /^gwint_card_/.test(x.name) && x.name !== 'gwint_card_dummy';
     let best = [], run = [];
     const cards = r => r.filter(isCard).length;
     for (const x of all) {
@@ -29,9 +29,14 @@
     }
     if (cards(run) > cards(best)) best = run;
     best.forEach((x, i) => { x.plain = !!best[i + 1] && best[i + 1].at - x.at === SIZE; });
-    // up to his last card, everything is surely his
-    return best.slice(0, best.findLastIndex(isCard) + 1);
+    return best;
   }
+  // up to his last card, everything is surely his
+  const geraltItems = body => { const run = geraltRun(body); return run.slice(0, run.findLastIndex(isCard) + 1); };
+
+  // The quest counts card items in Geralt's inventory, not his collection. New Game Plus removes the items and keeps the collection.
+  // Returns the item names, without gwint_card_. Decoy (gwint_card_dummy) can stand after his last other card
+  const cardItems = body => new Set(geraltRun(body).filter(x => /^gwint_card_/.test(x.name)).map(x => x.name.slice(11)));
 
   // What a fix would do: { items: [{ at, name, n }] that can be given up, need: how many, leader, marker: where it is or -1, mod: Brothers In Arms was used }
   function inspect(buf) {
@@ -109,7 +114,7 @@
     return `ManualSave_${id}_${day.toString(16)}_${time.toString(16)}.sav`;
   }
 
-  const api = { inspect, fix, fileName };
+  const api = { cardItems, inspect, fix, fileName };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.SaveFix = api;
 })(typeof window !== 'undefined' ? window : globalThis);

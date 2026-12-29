@@ -81,11 +81,16 @@ test('warns about a deadline while the card is missing', () => {
 });
 
 test("says that Collect 'Em All is broken once every card it counts is owned", () => {
-  const all = cards.filter((c) => c.collect), says = (list, facts) => /that is a bug in game version 5\.02/.test(checked({ cards: list, facts }));
+  const all = cards.filter((c) => c.collect), items = (list) => list.map((c) => ['gwint_card_' + (c.item ?? c.key), 1]);
+  const says = (list, facts) => /that is a bug in game version 5\.02/.test(checked({ cards: list, facts, items: items(list) }));
   assert.equal(types(all), 119);
   assert.equal(says(all), true);
   assert.equal(says(all.filter((c) => c.name !== 'Eredin: Destroyer of Worlds')), false);
   assert.equal(says(all, { gwint_all_cards_collected: 1 }), false);
+  // New Game Plus keeps the collection without the items, which are what the quest counts
+  const plus = checked({ cards: all, items: items(all.filter((c) => ['Decoy', 'Griffin'].includes(c.name))) });
+  assert.match(plus, /only 2 of 119 count/);
+  assert.doesNotMatch(plus, /that is a bug/);
 });
 
 test('lists a lost card as missed, not as missing', () => {
