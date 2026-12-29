@@ -31,10 +31,10 @@ for (const x of rj('data/witcher3map-markers.json')) {
   }
 }
 // --- players the save can tell apart (data/players.json): on a witcher3map marker, or a marker of their own ---
-for (const { m, c, n, t, facts, shared, note, at, away, leaves, unsure } of loadPlayers().filter((p) => !p.spot)) {
+for (const { m, c, n, t, icon, facts, shared, note, at, away, leaves, unsure } of loadPlayers().filter((p) => !p.spot)) {
   let g = generic[m].find((x) => x.c[0] === c[0] && x.c[1] === c[1]);
   if (!g) generic[m].push(g = { c });
-  (g.p ??= []).push({ n, t, facts, shared, note, at, away, leaves, unsure });
+  (g.p ??= []).push({ n, t, icon, facts, shared, note, at, away, leaves, unsure });
 }
 // a witcher3map marker right next to a named player is that same player, a few metres off
 for (const m in generic) generic[m] = generic[m].filter((g) => g.p || !generic[m].some((x) => x.p && metres(m, x.c, g.c) < SAME));

@@ -1406,7 +1406,7 @@ function resetGeralt() { manualPos = null; store('gwentGeralt', null); render();
 const distTo = (s, p) => map.project(s.c, 0).distanceTo(map.project(p.c, 0));
 
 // a grey marker's players: beaten when the save has a first win against each of them
-const tradeName = g => g.p && g.p.length ? g.p[0].n : g.who || '';  // decides the icon
+const tradeName = g => g.p && g.p.length ? g.p[0].icon || g.p[0].n : g.who || '';  // decides the icon
 const isPlayer = s => s.id.startsWith('rp-');
 const allBeaten = g => !!g.p && g.p.every(x => needMet(x) === true);
 const playerOver = g => !!g.p && g.p.every(x => needMet(x) === true || leftNow(x));  // beaten, or gone for good
