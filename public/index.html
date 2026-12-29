@@ -735,7 +735,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .stat .row { display:flex; align-items:baseline; gap:5px; }
   .stat .num { font-size:22px; line-height:1.25; font-weight:700; color:var(--soft); }
   .stat.on .num { color:var(--gold); }
-  .stat .of { color:var(--dim); }
+  .stat .of { color:var(--dim); white-space:nowrap; }
   .last { margin-top:8px; }
   .last a { color:var(--gold); }
   .stat .now { margin-left:auto; font-size:12px; color:var(--dim); }
@@ -1103,7 +1103,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
     #map { flex:none; height:38vh; }
     #side header { flex:none; padding:12px; }
     #list { flex:none; overflow:visible; }
-    .tabs button { font-size:12px; }
+    .tabs button { font-size:12px; padding:11px 2px; }
+    .tabs:empty { height:47px; }
+    .saverow { flex-wrap:wrap; position:relative; }
+    .auto { position:static; }  /* its tip hangs under the whole row, so it stays on the screen */
+    .auto .swtip { left:0; right:auto; max-width:100%; }
+    #saveLine { flex:1 1 180px; }  /* the buttons go below the text when there is no room beside it */
     .orow { gap:10px 14px; }
     .leaflet-popup-content { max-height:24vh; }
     .pside { display:block; }
@@ -1121,6 +1126,14 @@ svg.leaflet-image-layer.leaflet-interactive path {
     .lbody { padding-bottom:max(18px, env(safe-area-inset-bottom)); }
     .ltabs button, .lclose { height:44px; }
     .pill { height:36px; padding:0 12px; }
+  }
+  /* the narrowest phones */
+  @media (max-width:380px) {
+    .stat .now { display:none; }
+    .top h1 { font-size:16px; }
+    .top .left, .top .right { gap:6px; }
+    .tabs button { font-size:11px; }
+    .tabs .left { font-size:9.5px; min-width:15px; padding:0 3px; }
   }
   @media (max-width:420px) { h1 img { display:none; } .btn.load { padding:0 10px; } }
   #zoom:focus, .leaflet-popup-content:focus { outline:none; }
@@ -3026,7 +3039,7 @@ render();
 if (!new URLSearchParams(location.search).has('m')) showGeralt(false); else setMoved(true);
 
 // ---- new release: notice it and reload, without disturbing anyone ----
-const VERSION = 'de30d63d23', RELOAD = 'gwentReload';
+const VERSION = '5fd351b55e', RELOAD = 'gwentReload';
 const session = (k, v) => { try { return v === undefined ? JSON.parse(sessionStorage.getItem(k) || 'null') : v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
 // after such a reload everything stands where it was
 { const r = session(RELOAD);
