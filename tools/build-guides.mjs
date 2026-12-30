@@ -147,8 +147,8 @@ ${body}`}
     return `<tr id="${slug(c.name)}"><td class="pic">${pic(c.name)}</td><td>${cardLink(c.name)}${c.leader ? ' <span class="note">Leader</span>' : c.hero ? ' <span class="note">Hero</span>' : ''}${tag(c.name)}</td><td>${out.join('')}</td></tr>`;
   };
   const fid = (f) => f.toLowerCase().replace(/[^a-z]+/g, '-');
-  page('gwent-cards', 'All Witcher 3 Gwent card locations: where to get every card', `Where to get all ${all.length} base game Gwent cards in The Witcher 3, by deck. The ${collect.length} cards you need for Collect 'Em All, with opponents, shops and map links.`, 'All Gwent card locations in The Witcher 3',
-    `<p class="lead">The base game has ${all.length} different gwent cards. You start with some of them, and <a href="/collect-em-all">Collect 'Em All</a> asks for the other ${collect.length}.</p>
+  page('gwent-cards', 'Witcher 3 Gwent card database: where to get every card', `Gwent database for The Witcher 3: all ${all.length} base game cards by deck, and where to get each one. With opponents, shops and map links for Collect 'Em All.`, 'All Gwent card locations in The Witcher 3',
+    `<p class="lead">This gwent database lists all ${all.length} base game cards by deck, and where to get each one. You start with some of them, and <a href="/collect-em-all">Collect 'Em All</a> asks for the other ${collect.length}.</p>
 <p><a class="go" href="/">Open the interactive map</a></p>
 <ul class="toc"><li><a href="#ways">Ways to get cards</a></li><li><a href="#heroes">Heroes and leaders</a></li><li><a href="#quests">Gwent quests</a></li>${FACTIONS.map((f) => `<li><a href="#${fid(f)}">${esc(f)}</a></li>`).join('')}</ul><!--/hero-->
 <h2 id="ways">Ways to get cards</h2>
