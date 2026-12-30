@@ -1512,7 +1512,8 @@ function drawMarkers() {
     const isDone = spotDone(s), hl = selCard && s.cards.some(x => key(cardName(x)) === key(selCard));
     if (hl) L.marker(s.c, { icon: L.divIcon({ className: 'hl', html: '<div></div>', iconSize: [64, 64], iconAnchor: [32, s.kind === 'shop' ? 32 : 49] }), interactive: false, keyboard: false, zIndexOffset: -1000 }).addTo(layer).isHl = true;
     if (hideDone && !hl && s.id !== shownSpot && spotOver(s)) continue;
-    const m = marker(s.c, s.kind === 'shop' ? 'shop' : 'quest', s, isDone).bindTooltip(esc(s.t)).bindPopup(() => popupHtml(s), { maxWidth: Math.min(430, innerWidth - 50), minWidth: Math.min(s.cards.length > 3 || s.cards.length === 1 ? 430 : 330, innerWidth - 50) }).addTo(layer);
+    // a shop with nothing left to buy looks like any other player, greyed once beaten
+    const m = (s.kind === 'shop' && isDone && s.player ? marker(s.c, 'player', null, !randomWaits(s), title(s)) : marker(s.c, s.kind === 'shop' ? 'shop' : 'quest', s, isDone)).bindTooltip(esc(s.t)).bindPopup(() => popupHtml(s), { maxWidth: Math.min(430, innerWidth - 50), minWidth: Math.min(s.cards.length > 3 || s.cards.length === 1 ? 430 : 330, innerWidth - 50) }).addTo(layer);
     hoverable(m, s.id); m.spotId = s.id; m.getElement().setAttribute('aria-label', title(s) + ', ' + s.place + (isDone ? '' : spotState(s) === 'lost' ? ', missed' : atRisk(s) ? ', missable' : '') + (!isDone && !spotState(s) && spotLocked(s) ? ', not yet available' : ''));
   }
 }

@@ -74,7 +74,7 @@
   // The kind of glyph for a name such as "Smith, Svorlag"; a card when there is none for it.
   function roleOf(name) {
     return /armou?rer|fergus|yoana/i.test(name) ? 'armorer' : /smith/i.test(name) ? 'smith' : /innkeep|crippledKate/i.test(name) ? 'innkeep' : /herb|alchem/i.test(name) ? 'herbalist' :
-      /trader|merchant|shopkeep|store|seller|quartermaster|loan ?shark|tailor/i.test(name) ? 'trader' : 'card';
+      /trader|merchant|shopkeep|store|seller|quartermaster|loan ?shark|tailor|dulla/i.test(name) ? 'trader' : 'card';
   }
 
   window.GwentIcons = {
@@ -96,16 +96,11 @@
       }, opts, 35);
     },
 
-    // Merchant: blue/silver coin stack; innkeep: blue mug.
+    // Shop that still sells a card you need: the disc of an ordinary player in blue, and a little larger.
     shop: function (opts) {
       return make(26, 26, function (o) {
-        var coin = function (y) {
-          return '<ellipse cx="13" cy="' + (y + 2) + '" rx="8" ry="3" fill="#3d7fb3"/>' +
-            '<ellipse cx="13" cy="' + y + '" rx="8" ry="3" fill="#5aa9e6" stroke="#cfe3f3" stroke-width=".8"/>';
-        };
-        return '<g class="gw-body"><circle cx="13" cy="13" r="12" fill="#16130f" stroke="#5aa9e6" stroke-width="1.2" opacity=".85"/>' +
-          (roleOf(o.name || '') === 'innkeep' ? '<g transform="translate(3 3)">' + GLYPH.innkeep('#8cc6f2') + '</g></g>' : coin(17) + coin(13) + coin(9) +
-          '<ellipse cx="13" cy="9" rx="4" ry="1.3" fill="none" stroke="#e8f2fa" stroke-width=".8"/></g>') +
+        return '<g class="gw-body"><circle cx="13" cy="13" r="12" fill="#1a2833" stroke="#5aa9e6" stroke-width="1.6"/>' +
+          '<g transform="translate(2 2) scale(1.1)">' + GLYPH[roleOf(o.name || '')]('#8cc6f2') + '</g></g>' +
           corner(o, 21, 5, 5) + lock(o, 5, 5, 5) +
           (o.unsure ? warn(4, 21, 4) : '');
       }, opts, 13);

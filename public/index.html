@@ -1759,7 +1759,7 @@ if (location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].include
   // The kind of glyph for a name such as "Smith, Svorlag"; a card when there is none for it.
   function roleOf(name) {
     return /armou?rer|fergus|yoana/i.test(name) ? 'armorer' : /smith/i.test(name) ? 'smith' : /innkeep|crippledKate/i.test(name) ? 'innkeep' : /herb|alchem/i.test(name) ? 'herbalist' :
-      /trader|merchant|shopkeep|store|seller|quartermaster|loan ?shark|tailor/i.test(name) ? 'trader' : 'card';
+      /trader|merchant|shopkeep|store|seller|quartermaster|loan ?shark|tailor|dulla/i.test(name) ? 'trader' : 'card';
   }
 
   window.GwentIcons = {
@@ -1781,16 +1781,11 @@ if (location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].include
       }, opts, 35);
     },
 
-    // Merchant: blue/silver coin stack; innkeep: blue mug.
+    // Shop that still sells a card you need: the disc of an ordinary player in blue, and a little larger.
     shop: function (opts) {
       return make(26, 26, function (o) {
-        var coin = function (y) {
-          return '<ellipse cx="13" cy="' + (y + 2) + '" rx="8" ry="3" fill="#3d7fb3"/>' +
-            '<ellipse cx="13" cy="' + y + '" rx="8" ry="3" fill="#5aa9e6" stroke="#cfe3f3" stroke-width=".8"/>';
-        };
-        return '<g class="gw-body"><circle cx="13" cy="13" r="12" fill="#16130f" stroke="#5aa9e6" stroke-width="1.2" opacity=".85"/>' +
-          (roleOf(o.name || '') === 'innkeep' ? '<g transform="translate(3 3)">' + GLYPH.innkeep('#8cc6f2') + '</g></g>' : coin(17) + coin(13) + coin(9) +
-          '<ellipse cx="13" cy="9" rx="4" ry="1.3" fill="none" stroke="#e8f2fa" stroke-width=".8"/></g>') +
+        return '<g class="gw-body"><circle cx="13" cy="13" r="12" fill="#1a2833" stroke="#5aa9e6" stroke-width="1.6"/>' +
+          '<g transform="translate(2 2) scale(1.1)">' + GLYPH[roleOf(o.name || '')]('#8cc6f2') + '</g></g>' +
           corner(o, 21, 5, 5) + lock(o, 5, 5, 5) +
           (o.unsure ? warn(4, 21, 4) : '');
       }, opts, 13);
@@ -2726,7 +2721,8 @@ function drawMarkers() {
     const isDone = spotDone(s), hl = selCard && s.cards.some(x => key(cardName(x)) === key(selCard));
     if (hl) L.marker(s.c, { icon: L.divIcon({ className: 'hl', html: '<div></div>', iconSize: [64, 64], iconAnchor: [32, s.kind === 'shop' ? 32 : 49] }), interactive: false, keyboard: false, zIndexOffset: -1000 }).addTo(layer).isHl = true;
     if (hideDone && !hl && s.id !== shownSpot && spotOver(s)) continue;
-    const m = marker(s.c, s.kind === 'shop' ? 'shop' : 'quest', s, isDone).bindTooltip(esc(s.t)).bindPopup(() => popupHtml(s), { maxWidth: Math.min(430, innerWidth - 50), minWidth: Math.min(s.cards.length > 3 || s.cards.length === 1 ? 430 : 330, innerWidth - 50) }).addTo(layer);
+    // a shop with nothing left to buy looks like any other player, greyed once beaten
+    const m = (s.kind === 'shop' && isDone && s.player ? marker(s.c, 'player', null, !randomWaits(s), title(s)) : marker(s.c, s.kind === 'shop' ? 'shop' : 'quest', s, isDone)).bindTooltip(esc(s.t)).bindPopup(() => popupHtml(s), { maxWidth: Math.min(430, innerWidth - 50), minWidth: Math.min(s.cards.length > 3 || s.cards.length === 1 ? 430 : 330, innerWidth - 50) }).addTo(layer);
     hoverable(m, s.id); m.spotId = s.id; m.getElement().setAttribute('aria-label', title(s) + ', ' + s.place + (isDone ? '' : spotState(s) === 'lost' ? ', missed' : atRisk(s) ? ', missable' : '') + (!isDone && !spotState(s) && spotLocked(s) ? ', not yet available' : ''));
   }
 }
@@ -3135,7 +3131,7 @@ render();
 if (!new URLSearchParams(location.search).has('m')) showGeralt(false); else setMoved(true);
 
 // ---- new release: notice it and reload, without disturbing anyone ----
-const VERSION = '99ecd05a67', RELOAD = 'gwentReload';
+const VERSION = '6c738f4c4e', RELOAD = 'gwentReload';
 const session = (k, v) => { try { return v === undefined ? JSON.parse(sessionStorage.getItem(k) || 'null') : v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
 // after such a reload everything stands where it was
 { const r = session(RELOAD);
