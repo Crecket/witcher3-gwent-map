@@ -215,7 +215,7 @@ ${item('v-claywich')}
 <p>Check the <a href="/missable-gwent-cards">deadlines of missable cards</a> before each big main quest.</p>
 <h2>Stuck on the last cards?</h2>
 <ul>
-<li>Is it a random card? Look for players you haven't beaten. Your save remembers who you beat, and the map shows who is left. If they don't show, click the dice button above the list.</li>
+<li>Is it a random card? Look for players you haven't beaten. Your save remembers who you beat, and the map shows who is left. If they don't show, click Players above the list.</li>
 <li>Is it a shop card? Most shops sell several cards, and it's easy to leave one behind. <a href="/gwent-cards">Look up the card</a> to see who sells it.</li>
 <li>Is it an opponent who won't play? First do the quest you have started until they talk to you again. Then play them.</li>
 <li>Is someone not where they should be? Fast travel to another signpost and come back.</li>
@@ -235,6 +235,7 @@ ${item('v-claywich')}
   const poolNames = Object.keys(guide.pool).sort((a, b) => a.localeCompare(b, 'en'));
   page('gwent-players', 'Witcher 3 Gwent players: locations and hours for random cards', `Where to find ${players.length} ordinary Gwent players in Velen, Novigrad and Skellige, at which hours they are there, and all random cards you can win from them.`, 'Gwent players who give random cards',
     `<p class="lead">Merchants, smiths and innkeeps give one random card the first time you beat them. After that they only give crafting items, so always look for someone new.</p>
+<p>Once you have won all ${POOL} random cards, new players give nothing.</p>
 <p>There are ${POOL} random cards, and you never get the same one more often than the list below says. Most players go home at night, so visit them between 05:00 and 19:00.</p>
 <ul class="toc"><li><a href="#cards">Random cards</a></li><li><a href="#velen">Velen and Novigrad</a></li><li><a href="#skellige">Skellige</a></li></ul>
 <h2 id="cards">All random cards</h2>

@@ -47,7 +47,7 @@ const art = (name) => {
   return `${file}?v=${createHash('sha1').update(readFileSync(join(pub, file))).digest('hex').slice(0, 8)}`;
 };
 const starter = rj('data/starter-cards.json'); // cards that come with a deck: name -> where from
-const { pool } = rj('data/guide.json');
+const { pool, poolItems } = rj('data/guide.json');
 const types = new Map();
 for (const c of rj('data/cards.json')) {
   if (c.dlc === 'bonus') continue;
@@ -69,6 +69,7 @@ const sub = (t, a, b) => t.replaceAll(a, () => b);
 let t = rd('src/template.html');
 t = sub(t, '/*SPOTS*/[]', json(spots));
 t = sub(t, '/*GENERIC*/{}', json(generic));
+t = sub(t, '/*POOL*/[]', json(poolItems));
 t = sub(t, '/*CARDS*/[]', json([...types.values()]));
 t = sub(t, '/*WIKI*/{}', json(rj('data/wiki.json')));
 t = sub(t, '/*RULES*/{}', json(rules));

@@ -562,7 +562,7 @@
       <nav class="tabs" id="views" aria-label="Region"></nav>
       <div class="opts">
         <div class="orow">
-          <button type="button" class="filt" id="diceBtn" aria-describedby="diceTip"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.7" y="1.7" width="12.6" height="12.6" rx="2.6"/><g class="dot"><circle cx="5" cy="5" r="1.2"/><circle cx="11" cy="5" r="1.2"/><circle cx="8" cy="8" r="1.2"/><circle cx="5" cy="11" r="1.2"/><circle cx="11" cy="11" r="1.2"/></g></svg><span id="diceText"></span></button><span class="swtip" id="diceTip" role="tooltip"></span>
+          <button type="button" class="filt" id="playersBtn" aria-describedby="playersTip"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5" r="2.8"/><path d="M2.6 14.3c.4-3.1 2.5-4.8 5.4-4.8s5 1.7 5.4 4.8"/></svg><span id="playersText"></span></button><span class="swtip" id="playersTip" role="tooltip"></span>
           <button type="button" class="filt" id="eyeBtn" aria-describedby="eyeTip"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.2 8S3.7 3.6 8 3.6 14.8 8 14.8 8 12.3 12.4 8 12.4 1.2 8 1.2 8z"/><circle cx="8" cy="8" r="1.9"/><path class="slash" d="M2.5 13.5l11-11"/></svg><span>Owned &amp; missed</span></button><span class="swtip" id="eyeTip" role="tooltip">Shows cards you own or missed, finished places and players you have beaten.</span>
         </div>
         <div class="orow">
@@ -596,12 +596,13 @@ if (location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].include
 const SPOTS = /*SPOTS*/[];
 const GENERIC = /*GENERIC*/{};
 for (const [m, all] of Object.entries(GENERIC)) all.forEach((g, i) => Object.assign(g, { m, id: `rp-${m}-${i}`, t: (g.p || []).map(p => p.n).join(' / ') || 'Gwent player' }));
+const POOL_FACTS = /*POOL*/[].map(k => `merchant_card_gwint_card_${k}_already_given`);  // set for each random card that was handed out
 const CARDS = /*CARDS*/[];
 const WIKI = /*WIKI*/{};    // wiki.json: term -> witcher.fandom.com page title
 const RULES = /*RULES*/{};  // missables.json: save facts that end (lost) or relocate (moved) a missable opponent
 // save facts to read: missable rules plus spot requirements (needs)
 const RULE_FACTS = [...new Set([...Object.values(RULES).flatMap(GwentSave.ruleFacts), ...SPOTS.flatMap(s => (s.needs || []).flatMap(GwentSave.needFacts)),
-  'gwint_all_cards_collected', ...[...SPOTS.filter(s => s.player).map(s => s.player), ...Object.values(GENERIC).flat().flatMap(g => g.p || [])].flatMap(p => p.facts),
+  'gwint_all_cards_collected', ...POOL_FACTS, ...[...SPOTS.filter(s => s.player).map(s => s.player), ...Object.values(GENERIC).flat().flatMap(g => g.p || [])].flatMap(p => p.facts),
   ...Object.values(GENERIC).flat().flatMap(g => g.p || []).flatMap(GwentSave.awayFacts)])];  // and ordinary players already beaten, or held somewhere else
 // map tiles (zoom 0-4) from witcher3map's tile repo (CC BY-NC-SA, untamed0 and contributors): R2 via src/worker.mjs, or tiles/ locally
 const TILE = 'tiles/';
@@ -649,8 +650,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const store = (k, v) => { try { return v === undefined ? JSON.parse(localStorage.getItem(k) || 'null') : localStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
 // the two counts above the tabs are the filter: every card, or only what Collect 'Em All counts
 let showAll = store('optDlc') !== false;
-// the two filter buttons: ordinary players (only offered while they matter, see playersMatter), and what is owned, missed or beaten
-let showPlayers = store('optPlayers') !== false, showDone = store('optFinished') === true;
+// the two filter buttons: ordinary players (one choice for while they have cards to give, one for after), and what is owned, missed or beaten
+let showPlayers = store('optPlayers') !== false, showPlayersAfter = store('optPlayersAfter') === true, showDone = store('optFinished') === true;
 let playerLink = false;  // a guide page linked to an ordinary player: they show for this visit
 const shown = (c, all = showAll) => all || !!c.q;
 // how many of the quest's cards the game counts in a save: the ones whose item Geralt has (src/save-fix.js)
@@ -1076,13 +1077,17 @@ for (const [k, label] of Object.entries(SHORT)) {
 // region list order: 'az' by name, or 'near' by distance from Geralt (falls back to A–Z without a position)
 let sortBy = store('gwentSort') || 'az';
 document.querySelectorAll('input[name=sort]').forEach(r => { r.checked = r.value === sortBy; r.onchange = () => { sortBy = r.value; store('gwentSort', sortBy); render(); }; });
-$('diceBtn').onclick = () => { showPlayers = !trackRandom(); playerLink = false; store('optPlayers', showPlayers); render(); };
+$('playersBtn').onclick = () => {
+  const on = !trackRandom(); playerLink = false;
+  if (poolEmpty()) store('optPlayersAfter', showPlayersAfter = on); else store('optPlayers', showPlayers = on);
+  render();
+};
 $('eyeBtn').onclick = () => { showDone = !showDone; store('optFinished', showDone); render(); };
 function drawFilters() {
-  const n = randomMissing().length;
-  $('diceBtn').hidden = !playersMatter(); $('diceBtn').setAttribute('aria-pressed', trackRandom());
-  $('diceText').textContent = n ? `${n} random ${n === 1 ? 'card' : 'cards'}` : 'Other players';
-  $('diceTip').textContent = n ? 'Shows ordinary gwent players. Each gives one random card the first time you beat them.' : 'Shows ordinary gwent players you can still beat for the first time. You have every random card.';
+  const n = randomToWin(), extra = !randomMissing().length;
+  $('playersBtn').setAttribute('aria-pressed', trackRandom());
+  $('playersText').textContent = n ? `Players: ${n} ${n === 1 ? 'card' : 'cards'} left` : 'Players';
+  $('playersTip').textContent = 'Shows ordinary gwent players. ' + (poolEmpty() ? 'They have no cards left to give.' : 'Each gives one random card the first time you beat them.') + (extra && !poolEmpty() ? ' You already have one of each, so these are extra copies.' : '');
   $('eyeBtn').setAttribute('aria-pressed', showDone);
 }
 
@@ -1501,19 +1506,19 @@ function drawMarkers() {
   }
   const hideDone = !showDone;
   if (trackRandom()) for (const g of (GENERIC[curMap] || [])) {
-    const p = g.p || [], beaten = allBeaten(g), name = g.t;
-    if (hideDone && playerOver(g) && g.id !== shownSpot) continue;
-    const mk = marker(g.c, 'player', null, beaten, tradeName(g)).bindPopup(() => `<h2>${esc(name)}</h2>${p.length ? '<div class="pp">Gwent player</div>' : ''}<div class="pn">Gives one random card the first time you win.</div>` + seenHtml(g) + p.map(x => (p.length > 1 && x.at ? `<div class="pn">${esc(x.n)}</div>` : '') + whenHtml(x, g.seen)).join('')
-      + needsList(p.map(x => beatenRow(x, p.length > 1 ? x.n + ': ' : ''))) + p.map(sharedNote).join('') + p.filter(x => x.note).map(x => `<div class="pn">${esc(x.note)}</div>`).join('') + p.map(leavesHtml).join('') + p.map(playerUnsure).join('') + (p.length || !SAVE ? '' : '<div class="pn">Your save doesn\'t show whether you have beaten this player.</div>'))
+    const p = g.p || [], beaten = allBeaten(g) && !poolEmpty(), name = g.t;
+    if (hideDone && playerHidden(g) && g.id !== shownSpot) continue;
+    const mk = marker(g.c, 'player', null, beaten, tradeName(g)).bindPopup(() => `<h2>${esc(name)}</h2>${p.length ? '<div class="pp">Gwent player</div>' : ''}<div class="pn">${poolEmpty() ? 'Has no card left to give.' : 'Gives one random card the first time you win.'}</div>` + seenHtml(g) + p.map(x => (p.length > 1 && x.at ? `<div class="pn">${esc(x.n)}</div>` : '') + whenHtml(x, g.seen)).join('')
+      + (poolEmpty() ? '' : needsList(p.map(x => beatenRow(x, p.length > 1 ? x.n + ': ' : ''))) + p.map(sharedNote).join('')) + p.filter(x => x.note).map(x => `<div class="pn">${esc(x.note)}</div>`).join('') + p.map(leavesHtml).join('') + p.map(playerUnsure).join('') + (p.length || !SAVE || poolEmpty() ? '' : '<div class="pn">Your save doesn\'t show whether you have beaten this player.</div>'))
       .addTo(layer);
     hoverable(mk, g.id); mk.spotId = g.id; mk.getElement().setAttribute('aria-label', name + (beaten ? ', beaten' : ''));
   }
   for (const s of SPOTS.filter(s => s.m === curMap && (showAll || !s.dlc))) {
     const isDone = spotDone(s), hl = selCard && s.cards.some(x => key(cardName(x)) === key(selCard));
     if (hl) L.marker(s.c, { icon: L.divIcon({ className: 'hl', html: '<div></div>', iconSize: [64, 64], iconAnchor: [32, s.kind === 'shop' ? 32 : 49] }), interactive: false, keyboard: false, zIndexOffset: -1000 }).addTo(layer).isHl = true;
-    if (hideDone && !hl && s.id !== shownSpot && spotOver(s)) continue;
+    if (hideDone && !hl && s.id !== shownSpot && spotOver(s) && !justPlays(s)) continue;
     // a shop with nothing left to buy looks like any other player, greyed once beaten
-    const m = (s.kind === 'shop' && isDone && s.player ? marker(s.c, 'player', null, !randomWaits(s), title(s)) : marker(s.c, s.kind === 'shop' ? 'shop' : 'quest', s, isDone)).bindTooltip(esc(s.t)).bindPopup(() => popupHtml(s), { maxWidth: Math.min(430, innerWidth - 50), minWidth: Math.min(s.cards.length > 3 || s.cards.length === 1 ? 430 : 330, innerWidth - 50) }).addTo(layer);
+    const m = (s.kind === 'shop' && isDone && s.player ? marker(s.c, 'player', null, !randomWaits(s) && !justPlays(s), title(s)) : marker(s.c, s.kind === 'shop' ? 'shop' : 'quest', s, isDone)).bindTooltip(esc(s.t)).bindPopup(() => popupHtml(s), { maxWidth: Math.min(430, innerWidth - 50), minWidth: Math.min(s.cards.length > 3 || s.cards.length === 1 ? 430 : 330, innerWidth - 50) }).addTo(layer);
     hoverable(m, s.id); m.spotId = s.id; m.getElement().setAttribute('aria-label', title(s) + ', ' + s.place + (isDone ? '' : spotState(s) === 'lost' ? ', missed' : atRisk(s) ? ', missable' : '') + (!isDone && !spotState(s) && spotLocked(s) ? ', not yet available' : ''));
   }
 }
@@ -1563,12 +1568,13 @@ const distTo = (s, p) => !s.c ? 1e9 : map.project(s.c, 0).distanceTo(map.project
 const tradeName = g => g.p && g.p.length ? g.p[0].icon || g.p[0].n : g.who || '';  // decides the icon
 const isPlayer = s => s.id.startsWith('rp-');
 const allBeaten = g => !!g.p && g.p.every(x => needMet(x) === true);
+const playerHidden = g => poolEmpty() ? !!g.p && g.p.every(leftNow) : playerOver(g);  // with no cards left it no longer matters who is beaten
 const playerOver = g => !!g.p && g.p.every(x => needMet(x) === true || leftNow(x));  // beaten, or gone for good
 function playerRow(g, tag) {
   const p = g.p || [], n = p.filter(x => needMet(x) === true).length, known = p.length > 0 && p.every(x => needMet(x) !== null);
   const row = document.createElement('div');
-  row.className = 'item rp' + (allBeaten(g) ? ' done' : ''); asButton(row); row.dataset.id = g.id;
-  const st = !known ? '' : n === p.length ? (p.some(x => x.shared) ? '✔ No card left' : '✔ Beaten') : p.every(x => leftNow(x) || needMet(x) === true) ? '✗ Gone' : n ? `${n} of ${p.length} beaten` : 'Not beaten yet';
+  row.className = 'item rp' + (allBeaten(g) && !poolEmpty() ? ' done' : ''); asButton(row); row.dataset.id = g.id;
+  const st = !known || (poolEmpty() && !p.every(leftNow)) ? '' : n === p.length ? (p.some(x => x.shared) ? '✔ No card left' : '✔ Beaten') : p.every(x => leftNow(x) || needMet(x) === true) ? '✗ Gone' : n ? `${n} of ${p.length} beaten` : 'Not beaten yet';
   row.innerHTML = `${GwentIcons.trade(tradeName(g)).replace('<svg ', '<svg class="rpt" ')}<div class="t">${esc(g.t)}${tag ? '<span class="tag rand" title="Gives one random card the first time you win">Random</span>' : ''}${[...new Set([g.seen ? 'Moved: last seen away from the usual place' : '', ...p.map(hoursLine)])].filter(Boolean).map(x => `<div class="hrs">${x}</div>`).join('')}</div>${st ? `<div class="st${allBeaten(g) ? ' ok' : ''}">${st}</div>` : ''}`;
   row.onclick = () => goTo(g);
   return row;
@@ -1585,13 +1591,20 @@ function groupHead(id, label, count) {
 
 // missing cards that only a first win against an ordinary player can still give: no place that has them is left
 const randomMissing = () => CARDS.filter(c => c.r && !c.s && shown(c) && !hasCard(c.n) && activeSources(c).every(s => spotState(s) === 'lost'));
-// Collect 'Em All needs ordinary players only for those cards; under "Everything" each of them is there to beat once
-const playersMatter = () => playerLink || showAll || randomMissing().length > 0;
-const trackRandom = () => playerLink || (showPlayers && playersMatter());
+// every random card is handed out: from then on a first win against an ordinary player gives nothing, and the save doesn't record it
+const poolEmpty = () => !!(SAVE && SAVE.facts) && POOL_FACTS.every(f => SAVE.facts[f]);
+// how many random cards the button counts: under "Everything" all that are not handed out yet, copies too; 0 when the save was read before the page looked for them
+const randomToWin = () => !showAll ? randomMissing().length : !SAVE ? POOL_FACTS.length : (SAVE.factList || []).includes(POOL_FACTS[0]) ? POOL_FACTS.filter(f => !SAVE.facts[f]).length : randomMissing().length;
+// ordinary players show as long as they have cards to give; after that only when the visitor asks for them (a choice of its own, off by default)
+const trackRandom = () => playerLink || (poolEmpty() ? showPlayersAfter : showPlayers);
+// they keep a region from being complete only while they can give something you need: under "Collect 'Em All" a missing card, under "Everything" any card
+const playersMatter = () => trackRandom() && !poolEmpty() && (showAll || randomMissing().length > 0);
+// a bought-out shop that shows because its keeper still plays, although there is no card left to win
+const justPlays = s => poolEmpty() && trackRandom() && s.kind === 'shop' && !!s.player && s.player.random && !leftNow(s.player);
 // a place that is on no map stands in the list of its `region`, or only under "All cards" when it has none
 const placesIn = m => SPOTS.filter(s => (s.m || s.region) === m && (showAll || !s.dlc));
 // places with something left to get; ordinary players count while they show
-const placesLeft = m => placesIn(m).filter(s => !spotOver(s)).length + (trackRandom() ? (GENERIC[m] || []).filter(g => !playerOver(g)).length : 0);
+const placesLeft = m => placesIn(m).filter(s => !spotOver(s)).length + (playersMatter() ? (GENERIC[m] || []).filter(g => !playerOver(g)).length : 0);
 // how many cards of the current selection the places there still have: the number on each tab. Random cards belong to no region, so only "All cards" counts them
 function cardsLeft(m) {
   if (m === 'cards') return CARDS.filter(c => shown(c) && !hasCard(c.n) && cardStatus(c) !== 'missed').length;
@@ -1620,7 +1633,7 @@ function renderSpots() {
   list.innerHTML = '';
   const pos = playerPos(), byDist = sortBy === 'near' && pos && pos.m === curMap;
   const order = byDist ? (a, b) => distTo(a, pos) - distTo(b, pos) : (a, b) => fullName(a).localeCompare(fullName(b));
-  const players = trackRandom() ? (GENERIC[curMap] || []).filter(g => !hideDone || !playerOver(g)) : [];
+  const players = trackRandom() ? (GENERIC[curMap] || []).filter(g => !hideDone || !playerHidden(g)) : [];
   // by distance the random card players sit between the places; by name they get a group of their own at the end
   const finished = regionDone(curMap);
   if (finished) list.appendChild(finished);
@@ -1634,7 +1647,7 @@ function renderSpots() {
   for (const s of list2) {
     if (isPlayer(s)) { list.appendChild(playerRow(s, randomMissing().length > 0)); continue; }
     const isDone = spotDone(s);
-    if (hideDone && spotOver(s)) continue;
+    if (hideDone && spotOver(s) && !justPlays(s)) continue;
     const row = document.createElement('div');
     row.className = 'item' + (isDone ? ' done' : '') + (s.m ? '' : ' offmap'); if (s.m) row.tabIndex = 0; row.dataset.id = s.id;
     row.setAttribute('role', 'group'); row.setAttribute('aria-label', `${title(s)}, ${s.place}${s.m ? '. Press Enter to show it on the map' : ''}`);
@@ -1654,7 +1667,7 @@ function renderSpots() {
     list.appendChild(row);
   }
   if (!byDist && players.length) {
-    list.appendChild(groupHead('random', randomMissing().length ? 'Random card players' : 'Other players', players.length));
+    list.appendChild(groupHead('random', 'Random card players', players.length));
     if (!collapsed.random) players.sort(order).forEach(g => list.appendChild(playerRow(g)));
   }
   list.scrollTop = top;
@@ -1718,16 +1731,16 @@ const beatenRow = (p, who = '') => { const m = needMet(p); return needRow(who + 
 // a slip in the game: these four set the same fact, so the first win counts for all of them
 const sharedNote = p => p.shared ? `<div class="pn">${esc(p.shared)}</div>` : '';
 // a random card is only mentioned while ordinary players show; Toussaint's players give a listed card, so theirs always shows
-const playerHtml = s => s.player && (!s.player.random || trackRandom()) ? (s.player.random ? `<div class="pn">${esc(s.player.note || 'Also gives one random card the first time you win.')}</div>` : '') + needsList([beatenRow(s.player)]) + sharedNote(s.player) : '';
+const playerHtml = s => s.player && (!s.player.random || (trackRandom() && !poolEmpty())) ? (s.player.random ? `<div class="pn">${esc(s.player.note || 'Also gives one random card the first time you win.')}</div>` : '') + needsList([beatenRow(s.player)]) + sharedNote(s.player) : '';
 // every listed card is owned, but the first win here still gives a random card
-const randomWaits = s => trackRandom() && !done[s.id] && !!s.player && s.player.random && needMet(s.player) === false;
+const randomWaits = s => playersMatter() && !done[s.id] && !!s.player && s.player.random && needMet(s.player) === false;
 // nothing left to get at a place: its opponent is gone, or it is done and has no random card waiting
 const spotOver = s => spotState(s) === 'lost' || (spotDone(s) && !randomWaits(s));
 // line under a region's list: how many of its ordinary players are beaten
 // an ordinary player there still has a random card to give (or nobody knows, without a save)
 const randomLeft = m => (GENERIC[m] || []).some(g => !playerOver(g)) || SPOTS.some(s => s.m === m && s.player && s.player.random && needMet(s.player) !== true);
 function beatenCount(m) {
-  if (!trackRandom()) return '';
+  if (!trackRandom() || poolEmpty()) return '';
   const all = [...(GENERIC[m] || []).flatMap(g => g.p || []), ...SPOTS.filter(s => s.m === m && s.player && s.player.random).map(s => s.player)];
   const p = [...new Map(all.map(x => [x.facts[0], x])).values()];  // players that share a fact count once
   if (!p.length || p.some(x => needMet(x) === null)) return '';
@@ -1912,8 +1925,8 @@ function render() {
   if (view === 'cards') renderCards(); else renderSpots();
   drawToGeralt();
   $('offmap').innerHTML = ((GENERIC[view] || []).length && !randomLeft(view)) || (view !== 'cards' && !placesIn(view).length) ? ''
-    : (GENERIC[view] || []).length && !trackRandom() ? ''
-    : ((GENERIC[view] || []).length && !randomMissing().length ? '<b>Grey markers</b> are ordinary players. You have every random card, so they only give you duplicates.' : OFFMAP[view] || '')
+    : (GENERIC[view] || []).length && (!trackRandom() || poolEmpty()) ? ''
+    : ((GENERIC[view] || []).length && !randomMissing().length ? '<b>Grey markers</b> are ordinary players. You already have one of each random card, so they only give extra copies.' : OFFMAP[view] || '')
       + (view === 'cards' && showDone ? ' The red ones are already missed.' : '') + beatenCount(view);
   if (focused && focused.trim()) { const el = $('list').querySelector(focused); if (el) el.focus({ preventScroll: true }); }
 }

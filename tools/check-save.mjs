@@ -27,7 +27,8 @@ const showDlc = argv.includes('--dlc');
 const rules = readData('missables.json');
 const spots = loadSpots(), players = loadPlayers();
 const starter = readData('starter-cards.json');
-const ruleFacts = [...new Set(['gwint_all_cards_collected', ...Object.entries(rules).flatMap(([id, r]) => id === '_about' ? [] : factsOf(r)), ...spots.flatMap(s => (s.needs || []).flatMap(needFacts)), ...players.flatMap(p => p.facts), ...players.flatMap(awayFacts)])];
+const poolFacts = readData('guide.json').poolItems.map(k => `merchant_card_gwint_card_${k}_already_given`);
+const ruleFacts = [...new Set(['gwint_all_cards_collected', ...poolFacts, ...Object.entries(rules).flatMap(([id, r]) => id === '_about' ? [] : factsOf(r)), ...spots.flatMap(s => (s.needs || []).flatMap(needFacts)), ...players.flatMap(p => p.facts), ...players.flatMap(awayFacts)])];
 let file, owned, items, facts, pos = null, clock = null, seen = {};
 try {
   file = args[0] ?? newestSave();
@@ -86,7 +87,7 @@ console.log(`Save: ${save} (${when})`);
 console.log(`Have ${have.length} of ${types.size} ${showDlc ? 'card types' : 'base-game card types'}; missing ${miss.length}${missed.length ? `, missed for good ${missed.length}` : ''}.`);
 // one per fact: a few players share one in the game
 const ordinary = [...new Map(players.filter(p => !p.spot || p.random).map(p => [p.facts[0], p])).values()];
-console.log(`Ordinary players beaten: ${ordinary.filter(p => p.facts.some(f => facts[f])).length} of the ${ordinary.length} the save can tell apart (each gives one random card).\n`);
+console.log(`Ordinary players beaten: ${ordinary.filter(p => p.facts.some(f => facts[f])).length} of the ${ordinary.length} the save can tell apart (${poolFacts.every(f => facts[f]) ? 'all 51 random cards are won, so the others give nothing' : 'each gives one random card'}).\n`);
 const left = ordinary.filter(p => hasLeft(p, facts) && !p.facts.some(f => facts[f]));
 if (left.length) console.log(`Gone for good, never beaten: ${left.map(p => p.n).join(', ')}.\n`);
 // players who are held somewhere else for now
