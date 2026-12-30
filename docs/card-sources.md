@@ -28,6 +28,10 @@ The page offers this as "Fix my save" (`src/save-fix.js`). Three extra stacks on
 
 The PC debug console has `addfact(gwint_all_cards_collected)` for the quest and `achieve(EA_GwintCollector)` for the achievement; player reports on whether they work are mixed. The second calls the same `AddAchievement` as the card check. Steam's part is no obstacle: its schema for the game (`appcache/stats/UserGameStatsSchema_292030.bin`) has no progress rule or write restriction on any of the 78 achievements, so the game alone decides, and another achievement did unlock on 5.02 with script mods installed.
 
+## Copies
+
+`data/copies.json` counts the copies in the starter deck plus the limit of each separate item (`max_card_<n>` in `def_item_gwint.xml`, where shops stop selling). With one for every other card this makes 199 base-game and 55 expansion cards. New Game Plus can give more, so the page never counts above the maximum.
+
 ## Neutral
 
 ### Decoy

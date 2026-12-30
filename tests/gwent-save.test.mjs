@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { file, save } from './fake-save.mjs';
 
-const { keepsCard, awayNow, hasLeft, decompress, dueWarning, readCollection, readFacts, readClock, readPlayerPosition, readShopkeepers } = createRequire(import.meta.url)('../src/gwent-save.js');
+const { keepsCard, awayNow, hasLeft, decompress, dueWarning, readCollection, readFacts, readGiven, readClock, readPlayerPosition, readShopkeepers } = createRequire(import.meta.url)('../src/gwent-save.js');
 
 test('reads cards and leaders, and adds up copies', () => {
   const got = readCollection(save({ cards: [{ index: 20 }, { index: 7, copies: 2 }, { index: 7 }, { index: 1001, leader: true }] }));
@@ -66,6 +66,13 @@ test('says what is wrong with a bad file', () => {
   assert.throws(() => decompress(Buffer.from('not a save at all')), /not a Witcher 3 save/);
   assert.throws(() => decompress(save({ cards: [{ index: 1 }] }).subarray(0, 150)), /damaged/);
   assert.throws(() => readCollection(save()), /No gwent collection/);
+});
+
+test('a random card names the player whose first win came at the same moment, unless that is more than one', () => {
+  const card = 'merchant_card_gwint_card_ghoul_already_given', a = 'merchant_card_smith_card_already_given', b = 'merchant_card_innkeep_card_already_given';
+  assert.deepEqual(readGiven(save({ facts: { [card]: 1, [a]: 1 } }), ['ghoul', 'nekker'], [a, b]), { ghoul: a });
+  assert.deepEqual(readGiven(save({ facts: { [card]: 1, [a]: 1, [b]: 1 } }), ['ghoul'], [a, b]), { ghoul: '' });
+  assert.deepEqual(readGiven(save({ facts: { [a]: 1 } }), ['ghoul'], [a, b]), {});
 });
 
 test('a deadline warning is the first stage reached, unless it no longer applies', () => {

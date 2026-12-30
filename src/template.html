@@ -354,6 +354,8 @@
   .gc.have img { filter:grayscale(.85) brightness(.45); }
   .gc.have::after { content:'✔'; position:absolute; top:6px; right:6px; width:22px; height:22px; border-radius:50%; background:var(--green); color:#0c1a0c; font-size:14px; font-weight:800; line-height:22px; box-shadow:0 0 0 2px #16130f; }
   .gc.need .nm, .gc.missable .nm { color:var(--text); }
+  .cp { color:var(--dim); font-weight:400; white-space:nowrap; }
+  .cp.some { color:var(--gold); }
   .lk { position:absolute; top:-6px; left:-6px; width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--wait); color:#16130f; box-shadow:0 0 0 2px #16130f; }
   .lk svg { width:12px; height:12px; margin:0; }
   .gc .badge { position:absolute; top:4px; right:4px; margin:0; }  /* right: the card's strength is top left */
@@ -378,6 +380,7 @@
   #zoom .zs + .pl { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 10px; margin-bottom:8px; }
   #zoom .zs ~ .zs { padding-top:12px; border-top:1px solid var(--line); }
   #zoom .zn { font-size:14px; color:var(--soft); margin-top:4px; }
+  #zoom .lnk { font:inherit; padding:0; border:0; background:none; color:var(--gold); text-align:left; text-decoration:underline; text-underline-offset:2px; cursor:pointer; }
   #zoom .zt { display:flex; align-items:center; gap:8px; margin-top:14px; padding-top:12px; border-top:1px solid var(--line); font-size:14px; cursor:pointer; }
   .geralt div { width:26px; height:26px; border-radius:50%; background:radial-gradient(#f4efe6, #b9b3a8); border:2px solid #16130f; box-shadow:0 0 0 2px var(--gold), 0 2px 8px rgba(0,0,0,.8); color:#16130f; font:800 13px/22px system-ui; text-align:center; }
   .hl { pointer-events:none; }
@@ -667,7 +670,8 @@ const TAG = {
   missable: `<span class="tag miss" title="You can still get this, but not forever">${ICO.missable} Missable</span>`,
 };
 
-const PLAYER_TAGS = [...SPOTS.filter(s => s.player).map(s => s.player), ...Object.values(GENERIC).flat().flatMap(g => g.p || [])].flatMap(p => p.t);
+const PLAYERS = [...SPOTS.filter(s => s.player).map(s => s.player), ...Object.values(GENERIC).flat().flatMap(g => g.p || [])];
+const PLAYER_TAGS = PLAYERS.flatMap(p => p.t);
 
 // ---- state ----
 const done = store('gwentDone') || {};          // spot id -> manually ticked
@@ -679,7 +683,7 @@ if (SAVE && !Array.isArray(SAVE.have)) SAVE = null;
   const G = window.GWENT_SAVE;
   if (G && Array.isArray(G.have) && store('gwentCleared') !== G.save + G.date && (!SAVE || (SAVE.time && G.time > SAVE.time))) {
     const newer = !!SAVE;
-    SAVE = { save: G.save, date: G.date, time: G.time, have: G.have, counted: G.counted, facts: G.facts || {}, factList: G.factList, pos: G.pos || null, clock: G.clock ?? null, seen: G.seen || {} };
+    SAVE = { save: G.save, date: G.date, time: G.time, have: G.have, copies: G.copies, given: G.given, counted: G.counted, facts: G.facts || {}, factList: G.factList, pos: G.pos || null, clock: G.clock ?? null, seen: G.seen || {} };
     if (newer) { empty(ticks); store('gwentCardTicks', ticks); store('gwentSave', SAVE); }
   }
 }
@@ -824,7 +828,7 @@ function playerFromSave(body) {
 async function readSave(file) {
   const body = GwentSave.decompress(await file.arrayBuffer()), owned = GwentSave.readCollection(body);
   const have = [...new Set(CARDS.filter(c => c.i.some(i => owned[i])).map(c => c.n))];
-  return { save: file.name, date: new Date(file.lastModified).toLocaleString(), time: file.lastModified, have, counted: questCount(body), facts: GwentSave.readFacts(body, RULE_FACTS), factList: RULE_FACTS, pos: playerFromSave(body), clock: GwentSave.readClock(body), seen: GwentSave.readShopkeepers(body, PLAYER_TAGS) };
+  return { save: file.name, date: new Date(file.lastModified).toLocaleString(), time: file.lastModified, have, copies: owned, given: GwentSave.readGiven(body, CARDS.filter(c => c.r).flatMap(c => c.k), PLAYERS.flatMap(p => p.facts)), counted: questCount(body), facts: GwentSave.readFacts(body, RULE_FACTS), factList: RULE_FACTS, pos: playerFromSave(body), clock: GwentSave.readClock(body), seen: GwentSave.readShopkeepers(body, PLAYER_TAGS) };
 }
 // cards the loaded save has and this one doesn't: then it is another playthrough, or an earlier point
 const lostCards = s => SAVE ? SAVE.have.filter(n => !s.have.includes(n)) : [];
@@ -1356,15 +1360,16 @@ function showZoom(c) {
   hideZoom(true);
   const anchor = [...document.querySelectorAll('#list [data-n]')].find(e => e.dataset.n === c.n);
   if (!anchor) return hideZoom();  // its tile was just hidden: drop the selection too
-  const { src, text } = cardSources(c), own = hasCard(c.n), st = cardStatus(c);
+  const { src, text } = cardSources(c), own = hasCard(c.n), st = cardStatus(c), givers = giversOf(c), random = randomText(c);
   const z = document.createElement('div'); z.id = 'zoom'; z.tabIndex = -1; z.setAttribute('role', 'dialog'); z.setAttribute('aria-label', nice(c.n));
   z.innerHTML = `<img src="${esc(c.a)}" alt=""><div class="zi"><div class="zh"><button class="close" aria-label="Close">×</button><div class="t">${wk(nice(c.n), 'card:' + c.n)}</div></div><div class="tags">`
-    + `<span class="own ${own ? 'y' : st === 'missed' ? 'x' : 'n'}">${own ? '✔ Owned' : st === 'missed' ? ICO.missed + ' Missed' : 'Missing'}</span>${own || st === 'missed' ? '' : statusTag(st)}${cardLocked(c) ? NOT_YET : ''}${dlcTag(c)}</div>`
-    + `<div class="src">${src.length ? src.map((s, i) => `<div class="zs">${how(s)}: ${esc(title(s))}</div><div class="pl"><span>${esc(s.place)}</span>${MAPS[s.m] ? `<button class="btn" data-i="${i}" aria-label="Show ${esc(title(s))} on the map">Show on map</button>` : ''}</div>${needsHtml(s, c.n)}${hasCard(c.n) ? '' : missHtml(s)}${spotNote(s) ? `<div class="zn">${linkify(spotNote(s))}</div>` : ''}${lateHtml(s)}${unsureNote(s)}`).join('') : esc(text)}</div>`
+    + `<span class="own ${own ? 'y' : st === 'missed' ? 'x' : 'n'}">${own ? '✔ Owned' + (copiesOf(c) ? ` ${copiesOf(c)} of ${c.x}` : '') : st === 'missed' ? ICO.missed + ' Missed' : 'Missing'}</span>${own || st === 'missed' ? '' : statusTag(st)}${cardLocked(c) ? NOT_YET : ''}${dlcTag(c)}</div>`
+    + `<div class="src">${givers.map((w, i) => `<div class="zn">Won from ${w.at ? `<button class="lnk" data-g="${i}" title="Show on the map">${esc(w.t)}</button>` : esc(w.t)}</div>`).join('')}${random ? `<div class="zn">${random}</div>` : ''}${src.length ? src.map((s, i) => `<div class="zs">${how(s)}: ${esc(title(s))}</div><div class="pl"><span>${esc(s.place)}</span>${MAPS[s.m] ? `<button class="btn" data-i="${i}" aria-label="Show ${esc(title(s))} on the map">Show on map</button>` : ''}</div>${needsHtml(s, c.n)}${hasCard(c.n) ? '' : missHtml(s)}${spotNote(s) ? `<div class="zn">${linkify(spotNote(s))}</div>` : ''}${lateHtml(s)}${unsureNote(s)}`).join('') : c.s || (!random && !givers.length) ? `<div class="zn">${esc(text)}</div>` : ''}</div>`
     + `<label class="zt"><input type="checkbox" ${own ? 'checked' : ''}> I have this card</label></div>`;
   document.body.appendChild(z);
   z.querySelector('.close').onclick = () => hideZoom();
   z.querySelector('input').onchange = e => { ticks[c.n] = e.target.checked; store('gwentCardTicks', ticks); render(); showZoom(c); const box = document.querySelector('#zoom input'); if (box) box.focus({ preventScroll: true }); };
+  z.querySelectorAll('button[data-g]').forEach(a => a.onclick = () => { const g = givers[+a.dataset.g].at; shownSpot = g.id; goTo(g); });
   z.querySelectorAll('button[data-i]').forEach(a => a.onclick = e => {
     e.preventDefault();
     const s = src[+a.dataset.i];
@@ -1544,9 +1549,10 @@ const badge = tag => tag.replace('class="tag', 'class="badge tag');  // a tag pl
 function cardTile(c, spot) {
   const st = cardStatus(c), locked = cardLocked(c, spot), el = document.createElement('div');
   el.className = 'gc ' + st + (!spot && selCard === c.n ? ' sel' : '');
-  el.title = c.n + { have: ' (owned)', missed: ' (missed: can no longer be won)', missable: ' (missing, missable)', need: ' (missing)' }[st] + (locked ? '\nFirst: ' + cardReasons(c, spot).join('\n') : '');
+  el.title = c.n + { have: !spot && copiesOf(c) ? ` (owned: ${copiesOf(c)} of ${c.x})` : ' (owned)', missed: ' (missed: can no longer be won)', missable: ' (missing, missable)', need: ' (missing)' }[st] + (locked ? '\nFirst: ' + cardReasons(c, spot).join('\n') : '');
   el.setAttribute('aria-label', el.title.replace(/\n/g, '. '));
-  el.innerHTML = `<div class="pic"><img src="${esc(c.a)}" loading="lazy" onerror="this.classList.add('broken')" alt=""></div>${locked ? LOCK : ''}${badge((!spot || st === 'missed') && statusTag(st) || (locked || spot ? '' : randomTag(c)))}${st !== 'have' && st !== 'missed' && cardUnsure(c) ? '<span class="warn" title="Unconfirmed source: see where to get it">⚠</span>' : ''}<div class="nm">${esc(nice(c.n))}</div>`;
+  if (!spot) el.title += [...giversOf(c).map(w => '\nWon from: ' + w.t), randomText(c) && '\n' + randomText(c)].filter(Boolean).join('');
+  el.innerHTML = `<div class="pic"><img src="${esc(c.a)}" loading="lazy" onerror="this.classList.add('broken')" alt=""></div>${locked ? LOCK : ''}${badge((!spot || st === 'missed') && statusTag(st) || (locked || spot ? '' : randomTag(c)))}${st !== 'have' && st !== 'missed' && cardUnsure(c) ? '<span class="warn" title="Unconfirmed source: see where to get it">⚠</span>' : ''}<div class="nm">${esc(nice(c.n))}${spot ? '' : copiesTag(c)}</div>`;
   // in a region's list the click goes to the row, which shows the place on the map; only "All cards" opens the card itself
   if (spot) el.setAttribute('role', 'img');
   else { el.dataset.n = c.n; asButton(el); el.onclick = () => selectCard(c); }
@@ -1794,6 +1800,31 @@ function cardSources(c) {
   const src = activeSources(c);
   return { src, text: src.length ? null : c.s || 'Random reward from ordinary gwent players' };
 }
+// "2/3": how many of a card the save has, of how many there are. null for a card there is only one of, or without a save that says
+function copiesOf(c) {
+  if (!c.x || !SAVE || !SAVE.copies) return null;
+  const n = Math.min(c.x, c.i.reduce((sum, i) => sum + (SAVE.copies[i] || 0), 0));  // New Game Plus can give more than there are
+  return !hasCard(c.n) ? 0 : Math.max(1, n);  // a manual tick wins
+}
+const copiesTag = c => { const n = copiesOf(c); return n === null || cardStatus(c) === 'missed' ? '' : ` <span class="cp${n < c.x ? ' some' : ''}">${n}/${c.x}</span>`; };
+// the ordinary players who gave this card: [{ t, at }], `at` only when the save can tell who it was. A few share one fact, so then it was one of them
+function giversOf(c) {
+  if (!SAVE || !SAVE.given || !hasCard(c.n)) return [];
+  return c.k.map(k => SAVE.given[k]).filter(Boolean).map(f => {
+    const who = [...SPOTS.filter(s => s.player && s.player.facts.includes(f)).map(s => ({ t: title(s), at: s })),
+      ...Object.values(GENERIC).flat().flatMap(g => (g.p || []).filter(p => p.facts.includes(f)).map(p => ({ t: p.n, at: g })))];
+    return { t: who.map(w => w.t).join(' or '), at: who.length === 1 && MAPS[who[0].at.m] ? who[0].at : null };
+  }).filter(w => w.t);
+}
+// one per fact: players who share one give one card together
+const randomPlayers = () => [...new Map([...Object.values(GENERIC).flat().flatMap(g => g.p || []), ...SPOTS.filter(s => s.player && s.player.random).map(s => s.player)].map(p => [p.facts[0], p])).values()];
+const poolLeft = c => c.r - c.k.filter(k => k in SAVE.given).length;  // copies the ordinary players still have
+function randomText(c) {
+  if (!c.r || !SAVE || !SAVE.given || cardStatus(c) === 'missed') return '';
+  const n = poolLeft(c), p = randomPlayers().filter(x => needMet(x) !== true && !leftNow(x)).length;
+  if (n < 1 || !p) return '';
+  return `You can ${hasCard(c.n) ? `still win ${n} more` : n > 1 ? `win ${n} of these` : 'win this'} from ${p < 2 ? 'the one ordinary player' : `${n < 2 ? 'one of ' : ''}the ${p} ordinary players`} you haven't beaten. Which card you get is random.`;
+}
 
 function renderCards() {
   const hideDone = !showDone, list = $('list');
@@ -1821,7 +1852,7 @@ function renderCards() {
       if (mode === 'list') {
         const { src, text } = cardSources(c);
         el.className = 'card' + (own ? ' have' : st === 'missed' ? ' missed' : '');
-        el.innerHTML = `<span class="${own ? 'ok' : 'no'}">${own ? '✔' : st === 'missed' ? '✕' : '○'}</span><div><div>${esc(nice(c.n))}${statusTag(st)}${randomTag(c)}${cardLocked(c) ? NOT_YET : ''}${dlcTag(c)}</div><div class="src">${src.length ? src.map(s => `${how(s)}: ${esc(title(s))}, ${esc(s.place)}${s.unsure ? ` <span class="unsure" title="${esc(s.unsure)}">⚠</span>` : ''}`).join(' · ') : esc(text)}</div>${lockedHtml(cardReasons(c))}</div>`;
+        el.innerHTML = `<span class="${own ? 'ok' : 'no'}">${own ? '✔' : st === 'missed' ? '✕' : '○'}</span><div><div>${esc(nice(c.n))}${copiesTag(c)}${statusTag(st)}${randomTag(c)}${cardLocked(c) ? NOT_YET : ''}${dlcTag(c)}</div><div class="src">${src.length ? src.map(s => `${how(s)}: ${esc(title(s))}, ${esc(s.place)}${s.unsure ? ` <span class="unsure" title="${esc(s.unsure)}">⚠</span>` : ''}`).join(' · ') : esc(text)}</div>${lockedHtml(cardReasons(c))}</div>`;
         el.style.cursor = 'pointer'; el.dataset.n = c.n; asButton(el); if (selCard === c.n) el.classList.add('sel');
         el.onclick = () => selectCard(c);
         grid.appendChild(el); continue;

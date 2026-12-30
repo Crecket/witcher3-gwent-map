@@ -160,7 +160,10 @@ dialog{border:0;padding:0;background:none;color:var(--text);max-width:min(94vw,7
 
   // Returns { factName: value } for the wanted quest facts that are set in the save (value = sum of its entries).
   // A fact is stored as [0x80 | name length][name] (64 characters or more: [0xC0 | length & 63][length >> 6][name])[u16 0][u16 entry count] then per entry [i16 value][f32 time][f32 expiry].
-  function readFacts(buf, wanted) {
+  const readFacts = (buf, wanted) => scanFacts(buf, wanted, factValue);
+  // { factName: play time in seconds at which it was first set }, for the wanted facts that are set
+  const readFactTimes = (buf, wanted) => scanFacts(buf, wanted, (body, v, q) => factValue(body, v, q) === null ? null : v.getUint16(q + 2, true) && v.getFloat32(q + 6, true));
+  function scanFacts(buf, wanted, read) {
     const body = bodyOf(buf);
     const v = new DataView(body.buffer, body.byteOffset, body.byteLength);
     const byHead = Array(256).fill(null);  // first byte -> the wanted facts that start with it
@@ -174,11 +177,19 @@ dialog{border:0;padding:0;background:none;color:var(--text);max-width:min(94vw,7
       if (!facts) continue;
       const k = facts.findIndex(f => startsAt(body, f.pat, i));
       if (k < 0) continue;
-      const sum = factValue(body, v, i + facts[k].pat.length);
+      const sum = read(body, v, i + facts[k].pat.length);
       if (sum === null) continue;  // the name on its own, not a fact record
       if (sum) out[facts[k].name] = sum;
       facts.splice(k, 1);
     }
+    return out;
+  }
+  // Who gave which card: { card item: the player's fact, or '' when that isn't clear }. The game sets the card's fact and the player's in the same instant
+  // (GiveMerchantRandomGwintCardToPlayerQuest in quest_function.ws).
+  function readGiven(buf, items, playerFacts) {
+    const fact = k => 'merchant_card_gwint_card_' + k + '_already_given', out = {};
+    const times = readFactTimes(buf, [...items.map(fact), ...playerFacts]), players = [...new Set(playerFacts)].filter(f => times[f]);
+    for (const k of items) if (times[fact(k)]) { const by = players.filter(f => times[f] === times[fact(k)]); out[k] = by.length === 1 ? by[0] : ''; }
     return out;
   }
   // where the record of one fact starts (its length byte), or -1
@@ -311,7 +322,7 @@ dialog{border:0;padding:0;background:none;color:var(--text);max-width:min(94vw,7
   const needFacts = n => [...(n.facts || []), ...(n.off || []), ...(n.unless || [])];
   const talkOff = (n, facts) => (n.off || []).some(x => facts[x]) && !(n.unless || []).some(x => facts[x]);
 
-  const api = { keepsCard, needFacts, talkOff, ruleFacts, dueWarning, readCollection, readFacts, findFact, names, decompress, readPlayerPosition, readShopkeepers, readClock, awayNow, hasLeft, awayFacts };
+  const api = { keepsCard, needFacts, talkOff, ruleFacts, dueWarning, readCollection, readFacts, readGiven, findFact, names, decompress, readPlayerPosition, readShopkeepers, readClock, awayNow, hasLeft, awayFacts };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.GwentSave = api;
 })(typeof window !== 'undefined' ? window : globalThis);

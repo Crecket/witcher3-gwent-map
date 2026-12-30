@@ -14,7 +14,7 @@ import { loadPlayers, loadSpots, readData } from './spot-needs.mjs';
 
 const require = createRequire(import.meta.url);
 const { cardItems } = require('../src/save-fix.js');
-const { keepsCard, dueWarning, ruleFacts: factsOf, decompress, readCollection, readFacts, readPlayerPosition, readShopkeepers, readClock, awayNow, hasLeft, awayFacts, needFacts, talkOff } = require('../src/gwent-save.js');
+const { keepsCard, dueWarning, ruleFacts: factsOf, decompress, readCollection, readGiven, readFacts, readPlayerPosition, readShopkeepers, readClock, awayNow, hasLeft, awayFacts, needFacts, talkOff } = require('../src/gwent-save.js');
 const { toMap } = require('../src/game-coords.js');
 const HERE = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
@@ -26,16 +26,17 @@ const args = argv.filter(a => !a.startsWith('--'));
 const showDlc = argv.includes('--dlc');
 const rules = readData('missables.json');
 const spots = loadSpots(), players = loadPlayers();
-const starter = readData('starter-cards.json');
-const poolFacts = readData('guide.json').poolItems.map(k => `merchant_card_gwint_card_${k}_already_given`);
+const starter = readData('starter-cards.json'), { pool, poolItems } = readData('guide.json');
+const poolFacts = poolItems.map(k => `merchant_card_gwint_card_${k}_already_given`);
 const ruleFacts = [...new Set(['gwint_all_cards_collected', ...poolFacts, ...Object.entries(rules).flatMap(([id, r]) => id === '_about' ? [] : factsOf(r)), ...spots.flatMap(s => (s.needs || []).flatMap(needFacts)), ...players.flatMap(p => p.facts), ...players.flatMap(awayFacts)])];
-let file, owned, items, facts, pos = null, clock = null, seen = {};
+let file, owned, items, facts, given, pos = null, clock = null, seen = {};
 try {
   file = args[0] ?? newestSave();
   const body = decompress(fs.readFileSync(file));
   owned = readCollection(body);
   items = cardItems(body);
   facts = readFacts(body, ruleFacts);
+  given = readGiven(body, readData('cards.json').filter(c => pool[c.name]).map(c => c.item ?? c.key), players.flatMap(p => p.facts));
   const p = readPlayerPosition(body);
   pos = p && toMap(p.world, p.x, p.y);
   clock = readClock(body);
@@ -127,5 +128,5 @@ if (missed.length) {
 const js = path.join(HERE, 'public', 'missing.js');
 // expansion cards too, with or without --dlc: the page has its own filter for them
 const ownedNames = [...new Set(cards.filter(c => c.dlc !== 'bonus' && owned[c.index]).map(c => c.name))].sort();
-fs.writeFileSync(js, 'window.GWENT_SAVE = ' + JSON.stringify({ save, date: when, time: Math.floor(d.getTime()), have: ownedNames, counted, facts, factList: ruleFacts, pos, clock, seen }) + ';\n');
+fs.writeFileSync(js, 'window.GWENT_SAVE = ' + JSON.stringify({ save, date: when, time: Math.floor(d.getTime()), have: ownedNames, copies: owned, given, counted, facts, factList: ruleFacts, pos, clock, seen }) + ';\n');
 console.log(`Map data updated: ${js}`);

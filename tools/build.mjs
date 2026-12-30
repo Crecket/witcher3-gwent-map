@@ -49,13 +49,16 @@ const art = (name) => {
 };
 const starter = rj('data/starter-cards.json'); // cards that come with a deck: name -> where from
 const { pool, poolItems } = rj('data/guide.json');
+const copies = rj('data/copies.json');  // how many of a card there are, when more than one
+const MOD_COPIES = { 'Blue Stripes Commando': [161, 162] };  // Brothers In Arms splits the starter deck's copies: extra indices of the same card, so its saves count right
 const types = new Map();
 for (const c of rj('data/cards.json')) {
   if (c.dlc === 'bonus') continue;
-  if (!types.has(c.name)) types.set(c.name, { n: c.name, f: c.leader ? 'Leader' : c.faction, d: c.dlc, a: art(c.name), s: starter[c.name], i: [] });
+  if (!types.has(c.name)) types.set(c.name, { n: c.name, f: c.leader ? 'Leader' : c.faction, d: c.dlc, a: art(c.name), s: starter[c.name], x: copies[c.name], i: [...(MOD_COPIES[c.name] ?? [])], k: [] });
   types.get(c.name).i.push(c.index);
+  types.get(c.name).k.push(c.item ?? c.key);  // its items (gwint_card_<k>)
   if (c.collect) { types.get(c.name).q = 1; (types.get(c.name).m ??= []).push(c.item ?? c.key); }  // Collect 'Em All counts it, by these items (gwint_card_<m>)
-  if (pool[c.name]) types.get(c.name).r = 1;  // ordinary players can give it
+  if (pool[c.name]) types.get(c.name).r = pool[c.name];  // ordinary players can give this many of it
 }
 
 // only what the page uses: `why` is for maintainers

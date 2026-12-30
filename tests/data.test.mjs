@@ -16,6 +16,12 @@ test('every place has its own id and lists cards that exist', () => {
   for (const s of spots) for (const c of s.cards) assert.ok(names.has(c.replace(/^\(buy\) /, '')), `${s.id}: ${c}`);
 });
 
+test('the number of copies is known for cards that exist, and covers the random ones', () => {
+  const { _about, ...copies } = readData('copies.json'), { pool } = readData('guide.json');
+  for (const [n, x] of Object.entries(copies)) assert.ok(names.has(n) && x > 1, n);
+  for (const [n, x] of Object.entries(pool)) assert.ok(x <= (copies[n] ?? 1), n);
+});
+
 test('the random card items are the cards of the pool', () => {
   const { pool, poolItems } = readData('guide.json'), all = readData('cards.json'), n = {};
   for (const k of poolItems) { const c = all.find(c => (c.item ?? c.key) === k); assert.ok(c, k); n[c.name] = (n[c.name] || 0) + 1; }
