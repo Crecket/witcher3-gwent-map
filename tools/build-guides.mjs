@@ -62,7 +62,7 @@ export function buildGuides(art) {
   const pages = [];  // [path, html]
   const pic = (name, lazy = true) => `<img src="/${art(name)}" width="200" height="377"${lazy ? ' loading="lazy"' : ''} alt="${esc(name)} gwent card">`;
   const MAIN = [['gwent-cards', 'All cards'], ['missable-gwent-cards', 'Missable cards'], ['collect-em-all', "Collect 'Em All"], ['gwent-players', 'Gwent players']];
-  function page(path, t, description, h1, body, { image = '/icons/social-2.jpg', crumbs = [] } = {}) {
+  function page(path, t, description, h1, body, { image = '/icons/social-2.jpg', crumbs = [], found = true } = {}) {
     const url = `${SITE}/${path}`, trail = [['', 'Gwent card map'], ...crumbs, [path, h1]];
     const ld = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map(([p, name], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}/${p}` })) };
     pages.push([path, `<!DOCTYPE html>
@@ -73,7 +73,7 @@ export function buildGuides(art) {
 <meta name="description" content="${esc(description)}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#16130f">
-<link rel="canonical" href="${url}">
+${found ? `<link rel="canonical" href="${url}">` : '<meta name="robots" content="noindex">'}
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="gwentm.app">
 <meta property="og:url" content="${url}">
@@ -127,7 +127,7 @@ ${body}
     const same = special.filter((x) => x !== name && cardOf[x].faction === c.faction);
     b += `\n<h2>More ${esc(c.faction)} heroes and leaders</h2>\n<ul class="grid">${same.map((x) => `<li><a href="/card/${slug(x)}">${pic(x)}${esc(x)}</a></li>`).join('')}</ul>`;
     b += `\n<p><a href="${wikiUrl(wiki['card:' + name] ? 'card:' + name : name)}" rel="noopener">${esc(name)} on the Witcher Wiki</a></p>`;
-    page(`card/${slug(name)}`, `${name}: Witcher 3 Gwent card location`, g.lead, `${name} gwent card location`, b, { image: '/' + art(name), crumbs: [['gwent-cards', 'All cards']] });
+    page(`card/${slug(name)}`, `${name}: Witcher 3 Gwent card location`, g.lead.includes(name) ? g.lead : `How to get ${name}: ${g.lead[0].toLowerCase()}${g.lead.slice(1)}`, `${name} gwent card location`, b, { image: '/' + art(name), crumbs: [['gwent-cards', 'All cards']] });
   }
   function chainList(x, own) {
     return `<ol>${x.spots.map((id) => { const s = spotOf[id], won = s.cards.filter((c) => !c.startsWith('(buy) ') && bare(c) !== x.reward && !(id === 'v-zoltan' && c !== 'Eithné')); return `<li>${mapLink(id, esc(title(s)))}, ${esc(place(s))}: ${won.map(cardLink).join(', ')}</li>`; }).join('')}</ol>` + (x.reward && x.reward !== own ? `\n<p>Finish the quest for ${cardLink(x.reward)}.</p>` : '');
@@ -245,13 +245,18 @@ ${table('v')}
 ${table('s')}
 <p>Is someone missing? Fast travel to another signpost and come back. The game sometimes loads people late.</p>`);
 
+  // what a wrong address shows (`not_found_handling` in wrangler.jsonc): not in the sitemap, and never in a search engine
+  page('404', 'Page not found: Witcher 3 Gwent card map', 'This page does not exist.', 'Page not found',
+    `<p class="lead">There is nothing at this address. Find your card on the map or in the list.</p>
+<p><a class="go" href="/">Open the map</a> <a class="go" href="/gwent-cards">See all cards</a></p>`, { found: false });
+
   // --- write them, without leaving pages of an earlier build behind ---
   rmSync(join(pub, 'card'), { recursive: true, force: true });
   mkdirSync(join(pub, 'card'));
   for (const [path, html] of pages) writeFileSync(join(pub, path + '.html'), html, 'utf8');
-  const main = pages.filter(([p]) => !p.startsWith('card/')), rest = pages.filter(([p]) => p.startsWith('card/'));
+  const main = pages.filter(([p]) => p !== '404' && !p.startsWith('card/')), rest = pages.filter(([p]) => p.startsWith('card/'));
   writeFileSync(join(pub, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', ...[...main, ...rest].map(([p]) => p)].map((p) => `  <url><loc>${SITE}/${p}</loc></url>`).join('\n')}\n</urlset>\n`, 'utf8');
-  return pages.map(([p]) => p);
+  return pages.map(([p]) => p).filter((p) => p !== '404');
 }
 
 const POOL = Object.values(guide.pool).reduce((a, b) => a + b, 0);

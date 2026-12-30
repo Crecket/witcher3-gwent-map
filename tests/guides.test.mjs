@@ -4,7 +4,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { readData, loadSpots } from '../tools/spot-needs.mjs';
 
 const pub = new URL('../public/', import.meta.url), read = (f) => readFileSync(new URL(f, pub), 'utf8');
-const files = [...readdirSync(pub).filter((f) => f.endsWith('.html') && f !== 'index.html'), ...readdirSync(new URL('card/', pub)).map((f) => 'card/' + f)];
+const files = [...readdirSync(pub).filter((f) => f.endsWith('.html') && !['index.html', '404.html'].includes(f)), ...readdirSync(new URL('card/', pub)).map((f) => 'card/' + f)];
 const pages = files.map((f) => ({ path: f.replace(/\.html$/, ''), html: read(f) }));
 const text = (h) => h.replace(/<(style|script)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
 const guide = readData('guide.json'), cards = readData('cards.json'), spots = loadSpots();
@@ -31,6 +31,7 @@ test('the guide pages have their own title, description, heading and address', (
     const all = pages.map((p) => p.html.match(k)?.[1]);
     assert.ok(all.every(Boolean), String(k));
     if (!String(k).includes('description')) assert.equal(new Set(all).size, pages.length, String(k));
+    else assert.equal(new Set(all).size, pages.length, 'two pages share a description');
   }
   for (const p of pages) assert.equal(p.html.match(/<h1>/g).length, 1, p.path);
 });
@@ -51,6 +52,14 @@ test('the guides are about the unmodded base game, and leave nothing unfilled', 
     assert.doesNotMatch(t, /\bmods?\b|nexus|Brothers In Arms|Hearts of Stone|Blood and Wine|Toussaint|circus/i, path);
     assert.doesNotMatch(t, /undefined|\bnull\b|NaN|\[object/, path);
   }
+});
+
+test('a wrong address gets a page that leads back and stays out of search engines', () => {
+  const html = read('404.html');
+  assert.match(html, /<meta name="robots" content="noindex">/);
+  assert.doesNotMatch(html, /rel="canonical"/);
+  for (const [, to] of html.matchAll(/class="go" href="\/([^"]*)"/g)) assert.ok(to === '' || pages.some((p) => p.path === to), to);
+  assert.match(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8'), /"not_found_handling": "404-page"/);
 });
 
 test('the sitemap lists the map and every guide page', () => {

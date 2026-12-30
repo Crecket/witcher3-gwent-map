@@ -32,7 +32,7 @@ createServer(async (req, res) => {
       }
     } catch {}
   }
-  res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-  res.end('404 Not Found');
+  res.writeHead(404, { 'Content-Type': types['.html'] });
+  res.end(await readFile(join(root, '404.html')));  // same as Cloudflare
   console.log(404, req.url);
 }).listen(port, '127.0.0.1', () => console.log(`Serving ${root} at http://localhost:${port}/`));
