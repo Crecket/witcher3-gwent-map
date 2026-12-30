@@ -7,7 +7,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cardFile } from './card-files.mjs';
 import { buildGuides } from './build-guides.mjs';
-import { buildPages, menu } from './build-pages.mjs';
+import { buildPages, deckData, menu } from './build-pages.mjs';
+import { cardText } from './card-abilities.mjs';
 import { loadPlayers, loadSpots } from './spot-needs.mjs';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..');  // project root
@@ -21,6 +22,9 @@ const SAME = 25;  // metres: witcher3map's markers are up to about 21 m from whe
 // --- generic gwent player markers from witcher3map, minus the ones a spot already covers ---
 const spots = loadSpots();
 const mapkey = { hos_velen: 'v', skellige: 's', white_orchard: 'w', toussaint: 't' };
+const { opp } = deckData(() => '');
+const deckOf = (t) => [opp.players[t.join(',')]].filter(Boolean);
+for (const s of spots) { const k = opp.spots[s.id] ?? (s.player ? deckOf(s.player.t) : []); if (k.length) s.dk = k; }  // the decks of whoever plays there
 const generic = Object.fromEntries(Object.values(mapkey).map((k) => [k, []]));
 for (const x of rj('data/witcher3map-markers.json')) {
   if (x.cat !== 'gwent' || !Object.hasOwn(mapkey, x.map)) continue;
@@ -35,7 +39,7 @@ for (const x of rj('data/witcher3map-markers.json')) {
 for (const { m, c, n, t, icon, facts, shared, note, at, away, leaves, unsure } of loadPlayers().filter((p) => !p.spot)) {
   let g = generic[m].find((x) => x.c[0] === c[0] && x.c[1] === c[1]);
   if (!g) generic[m].push(g = { c });
-  (g.p ??= []).push({ n, t, icon, facts, shared, note, at, away, leaves, unsure });
+  (g.p ??= []).push({ n, t, icon, facts, shared, note, at, away, leaves, unsure, dk: deckOf(t)[0] });
 }
 // a witcher3map marker right next to a named player is that same player, a few metres off
 for (const m in generic) generic[m] = generic[m].filter((g) => g.p || !generic[m].some((x) => x.p && metres(m, x.c, g.c) < SAME));
@@ -54,7 +58,7 @@ const MOD_COPIES = { 'Blue Stripes Commando': [161, 162] };  // Brothers In Arms
 const types = new Map();
 for (const c of rj('data/cards.json')) {
   if (c.dlc === 'bonus') continue;
-  if (!types.has(c.name)) types.set(c.name, { n: c.name, f: c.leader ? 'Leader' : c.faction, d: c.dlc, a: art(c.name), s: starter[c.name], x: copies[c.name], i: [...(MOD_COPIES[c.name] ?? [])], k: [] });
+  if (!types.has(c.name)) types.set(c.name, { n: c.name, f: c.leader ? 'Leader' : c.faction, d: c.dlc, a: art(c.name), s: starter[c.name], t: cardText(c), x: copies[c.name], i: [...(MOD_COPIES[c.name] ?? [])], k: [] });
   types.get(c.name).i.push(c.index);
   types.get(c.name).k.push(c.item ?? c.key);  // its items (gwint_card_<k>)
   if (c.collect) { types.get(c.name).q = 1; (types.get(c.name).m ??= []).push(c.item ?? c.key); }  // Collect 'Em All counts it, by these items (gwint_card_<m>)
@@ -76,6 +80,9 @@ t = sub(t, '/*SPOTS*/[]', json(spots));
 t = sub(t, '/*GENERIC*/{}', json(generic));
 t = sub(t, '/*POOL*/[]', json(poolItems));
 t = sub(t, '/*CARDS*/[]', json([...types.values()]));
+const deck = deckData(art);
+t = sub(t, '/*DECKJS*/', js(rd('src/pages/deck.js')));
+t = sub(t, '/*DECKDATA*/{}', json({ cards: deck.cards, decks: deck.decks, css: deck.css }));
 t = sub(t, '/*WIKI*/{}', json(rj('data/wiki.json')));
 t = sub(t, '/*RULES*/{}', json(rules));
 t = sub(t, '/*SAVEJS*/', js(rd('src/gwent-save.js') + rd('src/save-fix.js')));

@@ -7,6 +7,7 @@ import { menu } from './build-pages.mjs';
 import { cardFile } from './card-files.mjs';
 import { mapPicture, nearSignpost } from './guide-places.mjs';
 import { loadPlayers, loadSpots, readData } from './spot-needs.mjs';
+import { cardText } from './card-abilities.mjs';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..'), pub = join(here, 'public');
 export const SITE = 'https://gwentm.app';
@@ -115,7 +116,7 @@ ${body}`}
     const main = src[0], needs = [...new Set(src.flatMap((s) => needsOf(s, name)))], facts = [];
     facts.push(['Deck', c.faction], ['Type', c.leader ? 'Leader' : c.spy ? 'Hero, spy' : 'Hero']);
     if (c.hero) facts.push(['Strength', c.power], ['Row', c.rows.join(' or ')]);
-    if (ABILITY[c.effect]) facts.push(['Ability', ABILITY[c.effect]]);
+    for (const [n, x] of cardText(c).a) if (n !== 'Hero') facts.push(c.leader ? ['Ability', x] : ['Ability', `${n}: ${x}`]);
     if (main) facts.push(['Where', region(main)]);
     if (main?.m) facts.push([/approximate/.test(main.place) ? 'Position, roughly' : 'Exact spot', (main.id === 'v-lambert' ? 'The Nowhere Inn: ' : '') + nearSignpost(main)]);
     facts.push(["Collect 'Em All", 'Counts']);
@@ -279,22 +280,3 @@ function randomPlayers() {
   }
   return out.sort((a, b) => a.name.localeCompare(b.name, 'en'));
 }
-
-const ABILITY = {
-  EFFECT_NURSE: 'Medic: play one card from your discard pile (no heroes or special cards)',
-  EFFECT_DRAW_X2: "Spy: goes on your opponent's side, and you draw 2 cards",
-  EFFECT_IMPROVE_NEIGHBOURS: 'Morale boost: +1 to all other units in the row',
-  CP_PICK_FOG_CARD: 'Play an Impenetrable Fog card from your deck',
-  CP_CLEAR_WEATHER: 'Clear all weather effects',
-  CP_SIEGE_HORN: "Double the strength of your siege units, unless a Commander's Horn is on that row",
-  CP_SIEGE_SCORCH: "Destroy your opponent's strongest siege units, if that row has a strength of 10 or more",
-  CP_VIEW_3_ENEMY_CARDS: "Look at 3 random cards from your opponent's hand",
-  CP_COUNTER_KING_ABLILITY: "Cancel your opponent's leader ability",
-  CP_RESURECT_FROM_ENEMY: "Draw a card from your opponent's discard pile",
-  CP_11TH_CARD: 'Draw one extra card at the start of the battle',
-  CP_RANGE_HORN: "Double the strength of your ranged units, unless a Commander's Horn is on that row",
-  CP_MELEE_SCORCH: "Destroy your opponent's strongest close combat units, if that row has a strength of 10 or more",
-  CP_PICK_WEATHER_CARD: 'Play any weather card from your deck',
-  CP_BIN2_PICK1: 'Discard 2 cards and draw 1 card of your choice from your deck',
-  CP_RESURECT_CARD: 'Return a card from your discard pile to your hand',
-};

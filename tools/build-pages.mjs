@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readData, loadPlayers, loadSpots } from './spot-needs.mjs';
+import { cardText, cardTexts } from './card-abilities.mjs';
 import share from '../src/share.js';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..'), SITE = 'https://gwentm.app';
@@ -24,10 +25,21 @@ export const PAGES = {
   players: ['Witcher 3 Gwent opponents: every deck on easy, normal and hard', "The Gwent deck of every opponent in The Witcher 3 and its expansions, from innkeepers to the Baron, with each card and the deck's strength."],
 };
 
+// what the map needs to open an opponent's deck: the decks, their cards, the styles, and what expansion bonus cards do
+export function deckData(art) {
+  const opp = readData('opponents.json'), used = new Set(Object.values(opp.decks).flatMap((d) => [...d.more, ...Object.values(d.lv).flatMap((x) => [x.l, ...x.c])])), all = share.catalog(readData('cards.json')).cards, card = cardMaker(art);
+  return { opp, decks: opp.decks, cards: Object.fromEntries([...used].sort((a, b) => a - b).map((k) => [k, { ...card(all[k]), ...(all[k].dlc === 'bonus' && { t: cardText(all[k]) }) }])),
+    css: ':host{all:initial;font:15px/1.5 system-ui,sans-serif;color:var(--text)}' + rd('src/pages/ui.css').replace(':root{', ':host{') + rd('src/pages/deck.css') };
+}
+
+// n name, f faction, l leader, b not to be collected, d expansion, p strength, s special, h hero, a picture
+function cardMaker(art) {
+  const values = readData('card-values.json');
+  return (c) => { const [p, s, h] = values[c.index] ?? [0, 0, 0]; return { n: share.cardName(c), f: c.faction, l: c.leader ? 1 : 0, b: c.dlc === 'bonus' ? 1 : 0, d: c.dlc && c.dlc !== 'bonus' ? c.dlc : '', p, s, h, a: art(c.name) }; };
+}
+
 export function buildPages(art) {
-  const list = readData('cards.json'), { cards: first, byIndex } = share.catalog(list), values = readData('card-values.json'), spots = loadSpots(), players = loadPlayers();
-  // n name, f faction, l leader, b not to be collected, d expansion, p strength, s special, h hero, a picture
-  const card = (c) => { const [p, s, h] = values[c.index] ?? [0, 0, 0]; return { n: share.cardName(c), f: c.faction, l: c.leader ? 1 : 0, b: c.dlc === 'bonus' ? 1 : 0, d: c.dlc && c.dlc !== 'bonus' ? c.dlc : '', p, s, h, a: art(c.name) }; };
+  const list = readData('cards.json'), { cards: first, byIndex } = share.catalog(list), card = cardMaker(art), spots = loadSpots(), players = loadPlayers();
   const cards = Object.fromEntries(Object.entries(first).map(([k, c]) => [k, card(c)]));
   const spot = (id) => spots.find((s) => s.id === id), nice = (s) => s.t.replace(/ \((buy|HoS)\)/g, ''), place = (s) => s.place.replace(/ \((approximate|not on the map)\)/, '');
 
@@ -53,7 +65,7 @@ export function buildPages(art) {
   }
 
   const fill = {
-    'UICSS': rd('src/pages/ui.css'), 'UIJS': js(rd('src/pages/ui.js')), 'SHAREUI': js(rd('src/pages/share-ui.js')), 'SHARE': js(rd('src/share.js')),
+    'UICSS': rd('src/pages/ui.css'), 'DECKCSS': rd('src/pages/deck.css'), 'UIJS': js(rd('src/pages/deck.js') + rd('src/pages/ui.js').replace('/*TEXTS*/{}', () => json(cardTexts()))), 'SHAREUI': js(rd('src/pages/share-ui.js')), 'SHARE': js(rd('src/share.js')),
     'SAVEJS': js(['gwent-save', 'save-fix', 'my-save'].map((n) => rd(`src/${n}.js`)).join('\n;')), 'ICONS': rd('src/icons.js').match(/  var dark = [\s\S]*?\n  \}\n/)[0],
     'CARDS': json(cards), 'PEOPLE': json(people), 'DECKS': json(opp.decks), 'DATA': json({ cards: all, items, who, bag }), 'LIST': json(list.map(({ index, name, faction, leader, dlc }) => ({ index, name, faction, leader, dlc }))),
   };

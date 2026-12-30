@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { readData, loadPlayers, loadSpots } from '../tools/spot-needs.mjs';
+import { cardTexts } from '../tools/card-abilities.mjs';
 import share from '../src/share.js';
 import mine from '../src/my-save.js';
 import { body } from './fake-save.mjs';
@@ -42,15 +43,27 @@ test('My collection dates random cards and wins, and gives a save without decks 
   assert.deepEqual([s.beaten, s.wins.length, s.decks.length], [1, 1, 0]);
 });
 
-test('every opponent opens on the opponents page, with every deck and difficulty', () => {
-  const els = {}, el = () => ({ innerHTML: '', value: '', dataset: {}, children: [], style: { setProperty() {} }, setAttribute() {}, addEventListener() {}, remove() {}, append() {}, showModal() { this.open = true; }, querySelector: el });
-  const document = { getElementById: (i) => els[i] ??= el(), createElement: el, querySelector: el, body: el() };
-  const scripts = [...read('players.html').matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join(';\n');
-  const opened = new Function('document', 'window', 'addEventListener', 'localStorage', `const dlcTag=()=>'';${scripts};
-    return P.flatMap((p) => p.d.flatMap((k, i) => [1, 2, 3].map((n) => { cur = p; part = i; level = n; show(); return [k, $('one').innerHTML]; })));`)(document, {}, () => {}, { getItem: () => null });
-  assert.ok(opened.length > 300);
-  for (const [k, html] of opened) {
-    assert.doesNotMatch(html, /undefined|NaN/, k);
-    assert.equal(html.includes('Extra cards'), opp.decks[k].more.length > 0, k);
+test('every opponent opens on the opponents page and on the map, with every deck and difficulty', () => {
+  const el = () => ({ innerHTML: '', dataset: {}, style: { setProperty() {} }, setAttribute() {}, addEventListener() {}, append() {}, showModal() { this.open = true; }, querySelector: () => null });
+  const code = readFileSync(new URL('../src/pages/deck.js', import.meta.url), 'utf8'), part = (html, re) => JSON.parse(html.match(re)[1]);
+  const page = read('players.html'), map = part(read('index.html'), /const DECK = (\{.*\});\n/);
+  const people = part(page, /,P=(\[.*?\]),D=\{/), sets = [{ cards: part(page, /const C=(\{.*?\}),P=\[/), decks: part(page, /,D=(\{.*?\}),\{FAC/) }, map];
+  assert.ok(people.length > 100);
+  for (const { cards: C, decks } of sets) for (const p of people) for (let i = 0; i < p.d.length; i++) for (const level of [1, 2, 3]) {
+    const d = el(), body = el(), stub = { ...d, querySelector: (q) => q === '.close' ? {} : null };
+    const open = new Function('document', `${code};return GwentDeck`)({ createElement: () => stub }).popup({ root: body, cards: C, decks, has: () => null, my: () => 0, level: () => level });
+    open({ ...p, d: [p.d[i]] });
+    assert.doesNotMatch(stub.innerHTML, /undefined|NaN/, p.n);
+    assert.equal(stub.innerHTML.includes('Extra cards'), decks[p.d[i]].more.length > 0, p.n);
   }
+});
+
+test('every card has a text that says what it does', () => {
+  const texts = cardTexts();
+  for (const [name, { k, a }] of Object.entries(texts)) {
+    assert.ok(k && !/undefined|NaN/.test(k + a.flat()), name);
+    for (const [n, x] of a) assert.ok(n && /\.$/.test(x), `${name}: ${x}`);
+  }
+  assert.deepEqual(texts['Biting Frost'], { k: 'Special card', a: [['Weather', 'Sets the strength of all close combat units to 1, for both players.']] });
+  assert.match(texts.Cerys.a[1][1], /Clan Drummond Shield Maiden/);
 });

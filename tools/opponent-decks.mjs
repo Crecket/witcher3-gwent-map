@@ -13,9 +13,16 @@ const text = (b) => new TextDecoder(b[0] === 255 ? 'utf-16le' : 'utf-8').decode(
 const xml = {};
 for (const [n, b] of readBundle(path.join(bundles, 'xml.bundle'), (n) => /items\\def_gwint_(decks|cards_final)\.xml$/.test(n))) xml[/decks/.test(n) ? 'decks' : 'cards'] = text(b);
 
-// --- cards: [strength, 1 for a special card, 1 for a hero] ---
+// --- cards: [strength, 1 for a special card, 1 for a hero, rows, ability, keys of the cards it plays or turns into] ---
 const values = {};
-for (const m of xml.cards.matchAll(/<card\s+index="(\d+)"[\s\S]*?<\/card>/g)) values[m[1]] = [Number(m[0].match(/power="(\d+)"/)?.[1] ?? 0), /TYPE_CREATURE/.test(m[0]) ? 0 : 1, /TYPE_HERO/.test(m[0]) ? 1 : 0];
+function ability(xml) {
+  const flags = [...xml.matchAll(/<flag\s+name="(EFFECT|CP)_(\w+)"/g)].map((m) => [m[1], m[2]]).filter(([, f]) => f !== 'NONE');
+  if (/TYPE_WEATHER/.test(xml)) return 'WEATHER_' + flags.map(([, f]) => f).join('_');
+  if (flags.length > 1) throw new Error('a card with two abilities: ' + xml);
+  return flags.length ? flags[0].join('_') : '';
+}
+for (const m of xml.cards.matchAll(/<card\s+index="(\d+)"[\s\S]*?<\/card>/g)) values[m[1]] = [Number(m[0].match(/power="(\d+)"/)?.[1] ?? 0), /TYPE_CREATURE/.test(m[0]) ? 0 : 1, /TYPE_HERO/.test(m[0]) ? 1 : 0,
+  ['MELEE', 'RANGED', 'SIEGE'].filter((r) => m[0].includes(`"TYPE_${r}"`)).map((r) => r[0]).join(''), ability(m[0]), [...(m[0].match(/<summonFlags>([\s\S]*?)<\/summonFlags>/)?.[1] ?? '').matchAll(/name="(\w+)"/g)].map((x) => x[1])];
 
 // --- decks ---
 const list = readData('cards.json'), { byIndex } = share.catalog(list), byKey = {}, unknown = new Set();
@@ -76,5 +83,5 @@ fs.writeFileSync(out('opponents.json'), `{
  "players": {\n${lines(players)}\n },
  "decks": {\n${lines(Object.fromEntries(used.map((k) => [k, decks[k]])))}\n }
 }\n`);
-fs.writeFileSync(out('card-values.json'), `{\n "_about": "Written by tools/opponent-decks.mjs: card number -> [strength, 1 for a special card, 1 for a hero]. Leaders are not in it.",\n${lines(values)}\n}\n`);
+fs.writeFileSync(out('card-values.json'), `{\n "_about": "Written by tools/opponent-decks.mjs: card number -> [strength, 1 for a special card, 1 for a hero, rows (M close combat, R ranged, S siege), ability, keys of the cards it plays or turns into]. Leaders are not in it.",\n${lines(values)}\n}\n`);
 console.log(`${Object.keys(spots).length} characters, ${Object.keys(players).length} players, ${used.length} decks; without a deck: ${none.join('; ') || 'none'}; unknown cards: ${[...unknown].join(' ') || 'none'}`);

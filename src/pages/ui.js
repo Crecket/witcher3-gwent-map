@@ -1,5 +1,3 @@
-// Shared by the three pages: numbers that count up, and cards that open large when clicked (.zoom, text in data-info).
-{const d=document.createElement('dialog');d.setAttribute('aria-label','Card');document.body.append(d);d.onclick=()=>d.close();
-addEventListener('click',e=>{const z=e.target.closest?.('.zoom');if(!z)return;d.replaceChildren();const b=document.createElement('div'),i=new Image,t=document.createElement('div'),h=document.createElement('h2');b.className='big';i.src=z.querySelector('img').src;i.alt='';h.textContent=z.dataset.name||z.getAttribute('aria-label');t.append(h);const g=z.querySelector('.tag');if(g)t.append(g.cloneNode(true));for(const l of (z.dataset.info||'').split('\n').filter(Boolean)){const p=document.createElement('p');p.textContent=l;t.append(p)}b.append(i,t);d.append(b);d.showModal()});
-window.dlcTag=d=>d?`<span class="tag ${d==='Hearts of Stone'?'hos':'bw'}">${d}</span>`:'';
+// Shared by the three pages: numbers that count up, and cards that open large when clicked (src/pages/deck.js).
+{const TEXTS=/*TEXTS*/{};GwentDeck.zoom(document.body,n=>TEXTS[n]);window.dlcTag=GwentDeck.tag;
 window.countUp=root=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(const el of root.querySelectorAll('[data-n]')){const to=+el.dataset.n,t0=performance.now(),f=t=>{const k=Math.min(1,(t-t0)/900);el.textContent=Math.round(to*(1-(1-k)**3)).toLocaleString('en');if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}};}

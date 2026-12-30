@@ -366,6 +366,9 @@
   #zoom.on { opacity:1; transform:none; }
   #zoom img { width:230px; max-width:48%; height:auto; align-self:flex-start; border-radius:10px; flex:none; box-shadow:0 6px 18px rgba(0,0,0,.7); }
   #zoom .zi { flex:1; min-width:0; display:flex; flex-direction:column; }
+  #zoom .does { margin-top:10px; padding-bottom:10px; border-bottom:1px solid var(--line); font-size:15px; line-height:1.45; }
+  #zoom .does div + div { margin-top:5px; }
+  #zoom .zk { color:var(--gold); font-weight:600; }
   #zoom .tags { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
   #zoom .tags > * { margin:0 !important; }
   #zoom .zh { display:flex; align-items:flex-start; justify-content:space-between; }
@@ -429,6 +432,7 @@
   .leaflet-popup-content h2 { margin:0 0 2px; font-size:17px; font-weight:700; padding-right:14px; }
   .leaflet-popup-content .pp { color:var(--dim); font-size:13px; }
   .leaflet-popup-content .pn { color:var(--soft); font-size:14px; margin-top:6px; }
+  .deckBtn { display:block; margin:8px 0 10px; border-color:var(--gold); }
   .leaflet-popup-content h2 .tag { margin-left:6px; vertical-align:2px; }
   .leaflet-popup-content ul { margin:4px 0; padding-left:18px; }
   .leaflet-popup-content label { display:flex; align-items:center; gap:8px; margin-top:10px; padding-top:10px; border-top:1px solid var(--line); font-size:13px; cursor:pointer; }
@@ -607,6 +611,7 @@
 if (location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) document.write('<script src="missing.js"><\/script>');
 </script>
 <script>/*ICONSJS*/</script>
+<script>/*DECKJS*/</script>
 <script>
 const SPOTS = /*SPOTS*/[];
 const GENERIC = /*GENERIC*/{};
@@ -1113,9 +1118,25 @@ function drawFilters() {
 const marker = (c, kind, s, isDone, name) => { const st = s && !isDone && spotState(s); return L.marker(c, { icon: GwentIcons[kind]({ name: name || (s && s.t), missable: !!s && !isDone && !st && atRisk(s), lost: st === 'lost', locked: !!s && !isDone && !st && spotLocked(s), unsure: !!(s && s.unsure), done: isDone }) }); };
 
 const cardHtml = c => hasCard(c) ? `<s style="opacity:.85">${esc(nice(c))}</s>` : esc(nice(c));
+// "View their deck": the window of the opponents page, in a shadow root so its styles stay apart from the map's
+const DECK = /*DECKDATA*/{};
+let deckWin = null, deckLevel = 2;
+function openDeck(p) {
+  if (!deckWin) {
+    const host = document.body.appendChild(document.createElement('div')), root = host.attachShadow({ mode: 'open' }), css = document.createElement('style');
+    css.textContent = DECK.css; root.append(css);
+    const names = {}; for (const c of CARDS) names[nice(c.n)] = c.t; for (const c of Object.values(DECK.cards)) if (c.t) names[c.n] = c.t;
+    const mine = () => { const m = store('gwentMine'), d = m && m.decks && m.decks[m.main]; return d ? d.c.reduce((a, i) => a + (DECK.cards[i] ? DECK.cards[i].p : 0), 0) : 0; };
+    deckWin = GwentDeck.popup({ root, cards: DECK.cards, decks: DECK.decks, has: k => SAVE && !DECK.cards[k].b ? hasCard(DECK.cards[k].n) : null, my: mine, level: () => deckLevel, setLevel: n => { deckLevel = n; } });
+    GwentDeck.zoom(root, n => names[n]);
+  }
+  deckWin(p);
+}
+// one button per person with a deck; `who` holds what the window shows
+const deckButtons = who => who.map(w => `<button class="btn deckBtn" data-deck="${esc(JSON.stringify(w))}">${who.length > 1 ? 'View deck: ' + esc(w.n) : 'View their deck'}</button>`).join('');
 function popupHtml(s) {
   const imgs = s.cards.map(c => { const k = byName[key(cardName(c))]; return k && k.a ? `<figure class="${hasCard(c) ? 'have' : ''}"><img src="${esc(k.a)}" loading="lazy" onerror="this.classList.add('broken')" alt="">${k && cardLocked({ n: c }, s) ? LOCK : ''}<figcaption>${esc(nice(c))}</figcaption></figure>` : `<figure>${cardHtml(c)}</figure>`; }).join('');
-  return `<h2>${wk(title(s), fullName(s))}${spotTag(s)}${dlcTag(s)}</h2><div class="pp">${placeHtml(s.place)}</div><div class="${s.cards.length === 1 ? 'pside' : ''}"><div class="pcards">${imgs}</div><div class="txt">` + needsHtml(s) + missHtml(s) + seenHtml(s) + (s.player ? whenHtml(s.player, s.seen) + playerUnsure(s.player) : '') + playerHtml(s)
+  return `<h2>${wk(title(s), fullName(s))}${spotTag(s)}${dlcTag(s)}</h2><div class="pp">${placeHtml(s.place)}</div>${s.dk ? deckButtons([{ n: title(s), w: s.place, x: dlcOf(s) || '', d: s.dk, id: s.id }]) : ''}<div class="${s.cards.length === 1 ? 'pside' : ''}"><div class="pcards">${imgs}</div><div class="txt">` + needsHtml(s) + missHtml(s) + seenHtml(s) + (s.player ? whenHtml(s.player, s.seen) + playerUnsure(s.player) : '') + playerHtml(s)
     + (spotNote(s) ? `<div class="pn">${linkify(spotNote(s))}</div>` : '') + lateHtml(s) + unsureNote(s) + '</div></div>'
     + `<label>${doneBox(s)}> ${ownsAll(s) ? 'You own every card here' : 'Done'}</label>`;
 }
@@ -1294,6 +1315,7 @@ function ensureMap(k) {
     openId = e.popup._source ? e.popup._source.spotId : null; drawPulses();
     const box = e.popup.getElement(), cb = box.querySelector('input[data-id]'), content = box.querySelector('.leaflet-popup-content');
     content.tabIndex = -1; if (document.activeElement && document.activeElement.closest('.leaflet-marker-icon')) content.focus({ preventScroll: true });
+    box.querySelectorAll('[data-deck]').forEach(b => b.onclick = () => openDeck(JSON.parse(b.dataset.deck)));
     if (cb) cb.onchange = () => { if (cb.checked) done[cb.dataset.id] = true; else delete done[cb.dataset.id]; store('gwentDone', done); render();
       const pop = openSpot(cb.dataset.id), again = pop && pop.getElement().querySelector('input[data-id]'); (again || $('map')).focus({ preventScroll: true }); };  // not by selector: the old popup is still fading out
   });
@@ -1375,6 +1397,7 @@ function showZoom(c) {
   const z = document.createElement('div'); z.id = 'zoom'; z.tabIndex = -1; z.setAttribute('role', 'dialog'); z.setAttribute('aria-label', nice(c.n));
   z.innerHTML = `<img src="${esc(c.a)}" alt=""><div class="zi"><div class="zh"><button class="close" aria-label="Close">×</button><div class="t">${wk(nice(c.n), 'card:' + c.n)}</div></div><div class="tags">`
     + `<span class="own ${own ? 'y' : st === 'missed' ? 'x' : 'n'}">${own ? '✔ Owned' + (copiesOf(c) ? ` ${copiesOf(c)} of ${c.x}` : '') : st === 'missed' ? ICO.missed + ' Missed' : 'Missing'}</span>${own || st === 'missed' ? '' : statusTag(st)}${cardLocked(c) ? NOT_YET : ''}${dlcTag(c)}</div>`
+    + `<div class="does"><div class="zk">${esc(c.t.k)}</div>${c.t.a.map(([n, x]) => `<div><b>${esc(n)}:</b> ${esc(x)}</div>`).join('')}</div>`
     + `<div class="src">${givers.map((w, i) => `<div class="zn">Won from ${w.at ? `<button class="lnk" data-g="${i}" title="Show on the map">${esc(w.t)}</button>` : esc(w.t)}</div>`).join('')}${random ? `<div class="zn">${random}</div>` : ''}${src.length ? src.map((s, i) => `<div class="zs">${how(s)}: ${esc(title(s))}</div><div class="pl"><span>${esc(s.place)}</span>${MAPS[s.m] ? `<button class="btn" data-i="${i}" aria-label="Show ${esc(title(s))} on the map">Show on map</button>` : ''}</div>${needsHtml(s, c.n)}${hasCard(c.n) ? '' : missHtml(s)}${spotNote(s) ? `<div class="zn">${linkify(spotNote(s))}</div>` : ''}${lateHtml(s)}${unsureNote(s)}`).join('') : c.s || (!random && !givers.length) ? `<div class="zn">${esc(text)}</div>` : ''}</div>`
     + `<label class="zt"><input type="checkbox" ${own ? 'checked' : ''}> I have this card</label></div>`;
   document.body.appendChild(z);
@@ -1528,7 +1551,7 @@ function drawMarkers() {
   if (trackRandom()) for (const g of (GENERIC[curMap] || [])) {
     const p = g.p || [], beaten = allBeaten(g) && !poolEmpty(), name = g.t;
     if (hideDone && playerHidden(g) && g.id !== shownSpot) continue;
-    const mk = marker(g.c, 'player', null, beaten, tradeName(g)).bindPopup(() => `<h2>${esc(name)}</h2>${p.length ? '<div class="pp">Gwent player</div>' : ''}<div class="pn">${poolEmpty() ? 'Has no card left to give.' : 'Gives one random card the first time you win.'}</div>` + seenHtml(g) + p.map(x => (p.length > 1 && x.at ? `<div class="pn">${esc(x.n)}</div>` : '') + whenHtml(x, g.seen)).join('')
+    const mk = marker(g.c, 'player', null, beaten, tradeName(g)).bindPopup(() => `<h2>${esc(name)}</h2>${p.length ? '<div class="pp">Gwent player</div>' : ''}${deckButtons(p.filter(x => x.dk).map(x => ({ n: x.n, w: curMap === 'v' ? 'Velen / Novigrad' : SHORT[curMap], x: curMap === 't' ? 'Blood and Wine' : '', d: [x.dk] })))}<div class="pn">${poolEmpty() ? 'Has no card left to give.' : 'Gives one random card the first time you win.'}</div>` + seenHtml(g) + p.map(x => (p.length > 1 && x.at ? `<div class="pn">${esc(x.n)}</div>` : '') + whenHtml(x, g.seen)).join('')
       + (poolEmpty() ? '' : needsList(p.map(x => beatenRow(x, p.length > 1 ? x.n + ': ' : ''))) + p.map(sharedNote).join('')) + p.filter(x => x.note).map(x => `<div class="pn">${esc(x.note)}</div>`).join('') + p.map(leavesHtml).join('') + p.map(playerUnsure).join('') + (p.length || !SAVE || poolEmpty() ? '' : '<div class="pn">Your save doesn\'t show whether you have beaten this player.</div>'))
       .addTo(layer);
     hoverable(mk, g.id); mk.spotId = g.id; mk.getElement().setAttribute('aria-label', name + (beaten ? ', beaten' : ''));
