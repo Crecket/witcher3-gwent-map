@@ -58,12 +58,17 @@ test('bad requests are refused', async () => {
   assert.equal(rows(e).length, 0);
 });
 
-test('statistics stay hidden until enough people share, and are counted once per period', async () => {
+test('statistics show from the first playthrough, and are counted once per period', async () => {
   const e = env({ STATS_AGE: '3600' }), get = async () => (await api(new Request('https://gwentm.app/api/stats'), e)).json();
-  assert.deepEqual(await get(), { n: 0, need: 20 });
+  assert.deepEqual(await get(), { v: 2, n: 0 });
   await send(e, { id: ID, row: row() });
   assert.equal((await get()).n, 0);  // still the first count
   e.STATS_AGE = '0';
+  const one = await get();
+  assert.equal(one.n, 1);
+  assert.equal(one.own[1001], 1);
+  assert.equal(one.quests.velen.h, 5);
+  assert.deepEqual([one.factions[2].n, one.factions[2].size, one.factions[0].n, one.factions[0].size], [1, 3, 0, 0]);
   for (let i = 0; i < 60; i++) await send(e, { id: i.toString(16).padStart(64, '0'), row: row() });
   const s = await get();
   assert.equal(s.n, 61);
@@ -72,6 +77,15 @@ test('statistics stay hidden until enough people share, and are counted once per
   assert.equal(s.factions[2].size, 3);
   assert.equal(s.factions[0].n, 0);
   assert.equal(s.quests.velen.h, 5);
+});
+
+test('a stored result from an older release is counted again at once', async () => {
+  const e = env({ STATS_AGE: '3600' }), get = async () => (await api(new Request('https://gwentm.app/api/stats'), e)).json();
+  await send(e, { id: ID, row: row() });
+  e.STATS.db.prepare('UPDATE stats SET at = ?, data = ?').run(Math.floor(Date.now() / 1000), '{"n":2,"need":20}');
+  assert.equal((await get()).own[1001], 1);
+  await send(e, { id: 'b'.repeat(64), row: row() });
+  assert.equal((await get()).n, 1);  // the new result is kept for its hour
 });
 
 test('a card counts as left out only by players with a deck that could hold it', () => {

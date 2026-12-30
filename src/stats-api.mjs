@@ -8,7 +8,8 @@ import share from './share.js';
 
 const { FACTIONS, QUESTS, catalog } = share, { cards: CARDS } = catalog(catalogList);
 const COUNTED = Object.keys(CARDS).filter((k) => CARDS[k].dlc !== 'bonus'), QUEST_CARDS = COUNTED.filter((k) => CARDS[k].collect);
-const MAX_BYTES = 12000, MIN_PLAYERS = 20, MIN_DECKS = 50, PAGE = 500;
+const MAX_BYTES = 12000, PAGE = 500;
+const V = 2;  // raise it when the shape of the result changes: a stored result of another version is counted again at once
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...headers } });
 const whole = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
 const hours = (n) => typeof n === 'number' && n >= 0 && n <= 5000;
@@ -59,11 +60,11 @@ export function counter() {
       for (const [q, h] of Object.entries(r.quests)) (questL[q] ??= []).push(h);
     },
     result() {
-      if (n < MIN_PLAYERS) return { n, need: MIN_PLAYERS };
-      return { n, hours: median(hoursL), totalHours: Math.round(hoursL.reduce((a, b) => a + b, 0)), cards: median(cardsL), totalCards: cardsL.reduce((a, b) => a + b, 0), different: median(diffL), of: COUNTED.length, collect: QUEST_CARDS.length,
+      if (!n) return { v: V, n };
+      return { v: V, n, hours: median(hoursL), totalHours: Math.round(hoursL.reduce((a, b) => a + b, 0)), cards: median(cardsL), totalCards: cardsL.reduce((a, b) => a + b, 0), different: median(diffL), of: COUNTED.length, collect: QUEST_CARDS.length,
         beaten: median(beatenL), best, complete, full, bins, own, copies, played, chance,
-        quests: Object.fromEntries(Object.entries(questL).map(([q, l]) => [q, { n: l.length, h: l.length >= MIN_PLAYERS ? median(l) : null }])),
-        factions: factions.map((F) => F.n < MIN_DECKS ? { n: F.n, main: F.main, need: MIN_DECKS } : { ...F, size: Math.round(F.size / F.n) }) };
+        quests: Object.fromEntries(Object.entries(questL).map(([q, l]) => [q, { n: l.length, h: median(l) }])),
+        factions: factions.map((F) => ({ ...F, size: F.n ? Math.round(F.size / F.n) : 0 })) };
     },
   };
 }
@@ -81,13 +82,13 @@ async function count(db) {
 async function stats(env) {
   const age = Number(env.STATS_AGE ?? 3600), now = Math.floor(Date.now() / 1000), db = env.STATS;
   // whoever moves the clock forward does the counting; everyone else gets the last result meanwhile
-  const { meta } = await db.prepare('UPDATE stats SET at = ? WHERE one = 1 AND at <= ?').bind(now, now - age).run();
+  const { meta } = await db.prepare('UPDATE stats SET at = ? WHERE one = 1 AND (at <= ? OR data NOT LIKE ?)').bind(now, now - age, `{"v":${V},%`).run();
   if (meta.changes) {
     const data = JSON.stringify(await count(db));
     await db.prepare('UPDATE stats SET data = ? WHERE one = 1').bind(data).run();
     return data;
   }
-  return (await db.prepare('SELECT data FROM stats WHERE one = 1').first())?.data || JSON.stringify({ n: 0, need: MIN_PLAYERS });
+  return (await db.prepare('SELECT data FROM stats WHERE one = 1').first())?.data || JSON.stringify({ v: V, n: 0 });
 }
 
 async function secretId(id, key) {
