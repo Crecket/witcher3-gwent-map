@@ -83,6 +83,8 @@ t = sub(t, '/*CARDS*/[]', json([...types.values()]));
 const deck = deckData(art);
 t = sub(t, '/*DECKJS*/', js(rd('src/pages/deck.js')));
 t = sub(t, '/*DECKDATA*/{}', json({ cards: deck.cards, decks: deck.decks, css: deck.css }));
+const shown = new Set([...types.values()].map((c) => c.a));  // pictures that only the other pages use, also saved for offline use
+t = sub(t, '/*MOREART*/[]', json(rj('data/cards.json').map((c) => art(c.name)).filter((a) => a && !shown.has(a) && shown.add(a))));
 t = sub(t, '/*WIKI*/{}', json(rj('data/wiki.json')));
 t = sub(t, '/*RULES*/{}', json(rules));
 t = sub(t, '/*SAVEJS*/', js(rd('src/gwent-save.js') + rd('src/save-fix.js')));
@@ -94,10 +96,13 @@ t = sub(t, '/*LEAFLETJS*/', js(rd('vendor/leaflet/leaflet.js')));
 const sw = rd('src/sw-template.js'), hash = createHash('sha1').update(t).update(sw).update(rd('public/manifest.webmanifest'));
 for (const f of readdirSync(join(pub, 'icons')).sort()) hash.update(readFileSync(join(pub, 'icons', f)));
 const ver = hash.digest('hex').slice(0, 10);
-writeFileSync(join(pub, 'sw.js'), sub(sw, '__VERSION__', ver), 'utf8');
 // the page knows its own version and looks at version.json for a newer one
 writeFileSync(join(pub, 'index.html'), sub(t, '__VERSION__', ver), 'utf8');
 writeFileSync(join(pub, 'version.json'), JSON.stringify({ version: ver }) + '\n', 'utf8');
 const others = buildPages(art), guides = buildGuides(art, others);
+// the service worker saves the other pages too, under a hash of their own: a change there doesn't make an open map reload
+const paths = [...others, ...guides], pagesHash = createHash('sha1');
+for (const p of paths) pagesHash.update(readFileSync(join(pub, p + '.html')));
+writeFileSync(join(pub, 'sw.js'), sub(sub(sub(sw, '__VERSION__', ver), '__PAGESHASH__', pagesHash.digest('hex').slice(0, 10)), '/*PATHS*/[]', json(paths)), 'utf8');
 const counts = Object.entries(generic).map(([k, v]) => `${k} ${v.length}`).join(', ');
 console.log(`cards: ${types.size}, random-player markers: ${counts}, guide pages: ${guides.length}`);

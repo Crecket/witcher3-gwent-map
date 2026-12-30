@@ -2478,7 +2478,7 @@ if (canOffline) {
   navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(async () => {
     offlineStatus();
     // card pictures are small (about 5 MB total), so keep them all for offline use
-    const art = CARDS.filter(c => c.a).map(c => c.a);
+    const art = [...CARDS.filter(c => c.a).map(c => c.a), ...["cards/bovine-defense-force.webp?v=4ec681d7","cards/roach.webp?v=def123f5","cards/hemdall.webp?v=cc0e6059","cards/transformed-vildkaarl.webp?v=2635ed59","cards/transformed-young-vildkaarl.webp?v=31ec0169"]];
     if (await cacheUrls(ART_CACHE, art)) return;
     // everything is there: drop older versions of changed pictures
     const cache = await caches.open(ART_CACHE), current = new Set(art.map(absolute));
@@ -3271,7 +3271,7 @@ render();
 if (!new URLSearchParams(location.search).has('m')) showGeralt(false); else setMoved(true);
 
 // ---- new release: notice it and reload, without disturbing anyone ----
-const VERSION = '193a3f9d82', RELOAD = 'gwentReload';
+const VERSION = '25a70afe4b', RELOAD = 'gwentReload';
 const session = (k, v) => { try { return v === undefined ? JSON.parse(sessionStorage.getItem(k) || 'null') : v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
 // after such a reload everything stands where it was
 { const r = session(RELOAD);

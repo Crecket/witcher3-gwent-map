@@ -14,7 +14,7 @@ The easiest way to find and collect every gwent card in The Witcher 3, Hearts of
 - **My collection.** [Your decks as a picture](https://gwentm.app/collection), your cards over time, your wins on the map and who gave you each random card. Opening a save there adds card numbers, decks and a few totals to the [stats of all players](https://gwentm.app/stats), without a name or the save itself; one switch turns that off and removes them.
 - **Opponents' decks.** [Every opponent's deck](https://gwentm.app/players) on easy, normal and hard.
 - **Card pictures or a compact list**, per region or for all cards by faction, with links to the [Witcher wiki](https://witcher.fandom.com/).
-- **Works offline.** Install it as an app and use "Save map for offline use" to store the map.
+- **Works offline.** Install it as an app and use "Save map for offline use" to store the map. Every page opens without internet; only the stats of all players need it.
 
 ## Load your save
 

@@ -17,3 +17,11 @@ test('the page, its service worker and version.json carry the same version', () 
   assert.match(version, /^[0-9a-f]{10}$/);
   for (const f of ['index.html', 'sw.js']) assert.ok(read(f).includes(`const VERSION = '${version}'`), f);
 });
+
+test('the service worker saves every page of the sitemap for offline use', () => {
+  const read = (f) => readFileSync(new URL('../public/' + f, import.meta.url), 'utf8');
+  const paths = JSON.parse(read('sw.js').match(/const PATHS = (\[.*\]);/)[1]);
+  const listed = [...read('sitemap.xml').matchAll(/<loc>https:\/\/gwentm\.app\/(.*?)<\/loc>/g)].map((m) => m[1]).filter(Boolean);
+  assert.deepEqual([...paths].sort(), listed.sort());
+  assert.doesNotMatch(read('sw.js'), /__[A-Z]+__/);
+});

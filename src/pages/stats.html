@@ -20,7 +20,9 @@
 <script>/*SHARE*/</script><script>/*UIJS*/</script><script>
 const C=/*CARDS*/null,F=GwentShare.FACTIONS,COL=['#e8604c','#e6bf4d','#6db1f5','#8ed06f','#bb96f2'],col=f=>COL[F.indexOf(f)]??'#cbbfa9',$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';'),pc=(a,b)=>{const v=b?a/b*100:0;return v>0&&v<1?'<1%':v>99&&v<100?'>99%':Math.round(v)+'%'};
 let mine=null;try{mine=JSON.parse(localStorage.getItem('gwentMine'))}catch{}
-(async()=>{let s;try{const r=await fetch('/api/stats');if(!r.ok)throw 0;s=await r.json()}catch{$('out').innerHTML='<h1>Gwent stats</h1><p>The stats could not be loaded. Try again later.</p>';return}
+(async()=>{let s;try{const r=await fetch('/api/stats');if(!r.ok)throw 0;s=await r.json()}catch{
+ const off=!navigator.onLine;$('out').innerHTML=`<h1>Gwent stats</h1><p role="status">${off?"You're offline. These stats come from all players, so they need the internet. They load by themselves when you're back online.":'The stats could not be loaded. Check your internet connection, or try again later.'}</p>${off?'':'<p><button class="btn" id="again">Try again</button></p>'}`;
+ if(off)addEventListener('online',()=>location.reload(),{once:true});else $('again').onclick=()=>location.reload();return}
  const plays=n=>`${n.toLocaleString('en')} playthrough${n===1?'':'s'}`,join=mine?'Yours counts too, unless you turned that off in <a href="/collection">My collection</a>.':'Open your save in <a href="/collection">My collection</a> to add yours.';
  if(!s.own){$('out').innerHTML=`<h1>Gwent stats</h1><p>${plays(s.n)} so far. The stats are counted every hour. ${join}</p>`;return}
  const all=Object.keys(C).filter(k=>!C[k].b),got=k=>s.own[k]||0,use=k=>s.played[k]||0,units=all.filter(k=>!C[k].l),rate=k=>use(k)/s.chance[k];

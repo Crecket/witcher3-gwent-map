@@ -1211,7 +1211,7 @@ if (canOffline) {
   navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(async () => {
     offlineStatus();
     // card pictures are small (about 5 MB total), so keep them all for offline use
-    const art = CARDS.filter(c => c.a).map(c => c.a);
+    const art = [...CARDS.filter(c => c.a).map(c => c.a), .../*MOREART*/[]];
     if (await cacheUrls(ART_CACHE, art)) return;
     // everything is there: drop older versions of changed pictures
     const cache = await caches.open(ART_CACHE), current = new Set(art.map(absolute));
