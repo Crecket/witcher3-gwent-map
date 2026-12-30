@@ -74,3 +74,9 @@ test('every other address goes to the static files', async (t) => {
     assert.deepEqual(r2, []);
   }
 });
+
+test('the shared stats answer under /api/, and say so when they are not set up', async (t) => {
+  const { res, r2, assets } = await run(t, `${SITE}/api/stats`);
+  assert.equal(res.status, 503);
+  assert.deepEqual([r2, assets], [[], []]);
+});

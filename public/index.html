@@ -1176,7 +1176,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
 <dialog id="saveHelp" class="dlg" aria-labelledby="helpH">
   <form method="dialog"><button class="close" aria-label="Close">×</button></form>
   <h2 id="helpH">Where are my saves?</h2>
-  <p>Loading a save ticks off the cards you own, marks the ones you missed and shows where Geralt is. It stays on your computer.</p>
+  <p>Loading a save ticks off the cards you own, marks the ones you missed and shows where Geralt is. The save stays on your computer.</p>
+  <p>If you open it in <a href="collection">My collection</a>, your card numbers and decks are added to the <a href="stats">stats</a> anonymously. You can turn that off there.</p>
   <h3>Windows (Steam, GOG, Epic)</h3>
   <code>%USERPROFILE%\Documents\The Witcher 3\gamesaves</code>
   <p>If OneDrive backs up your Documents folder:</p>
@@ -1240,7 +1241,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     </header>
     <div id="list"></div>
     <footer>
-      <nav class="guides" aria-label="Guides"><a href="gwent-cards">All cards</a><a href="missable-gwent-cards">Missable cards</a><a href="collect-em-all">Collect 'Em All</a><a href="gwent-players">Gwent players</a></nav>
+      <nav class="guides" aria-label="Guides"><a href="gwent-cards">All cards</a><a href="missable-gwent-cards">Missable cards</a><a href="collect-em-all">Collect 'Em All</a><a href="gwent-players">Gwent players</a><a href="stats">Stats</a><a href="players">Opponents</a></nav>
       <div class="offmap" id="offmap"></div>
       <div class="foot">
         <div id="offline" aria-live="polite"></div>
@@ -1937,6 +1938,8 @@ const getDir = () => FS ? idb('readonly', s => s.get('saveDir')).catch(() => nul
 let dirName = FS && store('gwentDir') || '';  // the folder's name, known before the browser hands over the folder itself: its line and button don't come in late
 function useDir(h) { saveDir = h; dirName = h ? h.name : ''; store('gwentDir', dirName); }
 const setDir = h => idb('readwrite', s => h ? s.put(h, 'saveDir') : s.delete('saveDir'));
+// My collection opens the save that was loaded last (the file itself stays in this browser)
+const keepFile = f => idb('readwrite', s => f ? s.put(f, 'lastSave') : s.delete('lastSave')).catch(() => {});
 let saveDir = null;
 let keepsAccess = false;  // the browser gave access to the folder without a click, so it will again after a reload
 getDir().then(async h => { useDir(h || null); keepsAccess = !!h && await canRead(h).catch(() => false); saveInfo(); drawAuto(); checkFolder(); });
@@ -2008,7 +2011,8 @@ $('clearDlg').onclose = () => {
   SAVE = null; manualPos = null; selCard = null; offer = null; fresh = [];
   setPaused(false);
   markSeen(Date.now());  // or the next check would load the same save again
-  for (const k of ['gwentSave', 'gwentDone', 'gwentCardTicks', 'gwentGeralt']) localStorage.removeItem(k);
+  for (const k of ['gwentSave', 'gwentDone', 'gwentCardTicks', 'gwentGeralt', 'gwentMine', 'gwentBeaten']) localStorage.removeItem(k);
+  keepFile(null);
   if (window.GWENT_SAVE) store('gwentCleared', GWENT_SAVE.save + GWENT_SAVE.date);
   recompute(); render();
 };
@@ -2042,7 +2046,7 @@ async function loadSave(file) {
     reading = '';
     if (lostCards(s).length) { empty(done); store('gwentDone', done); }  // its places aren't done
     SAVE = s; offer = null; fresh = []; saveFile = file;
-    store('gwentSave', SAVE);
+    store('gwentSave', SAVE); keepFile(file);
     empty(ticks);  // a fresh save replaces manual overrides
     store('gwentCardTicks', ticks);
     recompute(); render(); if (!moved) showGeralt(true);
@@ -2094,7 +2098,7 @@ async function checkFolder() {
     if (lost) { offer = { s, lost }; seen = f.lastModified; return keepPlace(saveInfo); }  // not stored: asks again on the next visit
     fresh = SAVE ? s.have.filter(n => !SAVE.have.includes(n)) : [];
     SAVE = s; offer = null; updatedAt = Date.now(); saveFile = f;
-    store('gwentSave', SAVE); markSeen(f.lastModified);
+    store('gwentSave', SAVE); markSeen(f.lastModified); keepFile(f);
     recompute();
     for (const n of Object.keys(ticks)) if (ticks[n] === HAVE.has(key(n))) delete ticks[n];  // ticks the save now agrees with; the others stay
     store('gwentCardTicks', ticks);
@@ -2164,8 +2168,8 @@ function saveInfo() {
   const list = CARDS.filter(c => shown(c)), got = list.filter(c => hasCard(c.n)).length, lost = lossCards('missed').length, risk = lossCards('missable').length;
   const pill = (k, n, tip) => n ? `<button class="pill ${k}" data-act="${k}" aria-haspopup="dialog" title="${tip}">${ICO[k]}${n} ${k}<span class="chev" aria-hidden="true">▾</span></button>` : '';
   // the date without seconds; the file name is in the tooltip
-  const head = reading ? `Reading <b>${esc(reading)}</b>…` : SAVE ? `<span title="${esc(SAVE.save)}">Save from <b>${esc(when(SAVE))}</b></span>`
-    : 'Load your save to see which cards you\'re missing. It stays on your computer.';
+  const head = reading ? `Reading <b>${esc(reading)}</b>…` : SAVE ? `<span title="${esc(SAVE.save)}">Save from <b>${esc(when(SAVE))}</b></span> · <a href="collection" style="white-space:nowrap">My collection</a>`
+    : 'Load your save to see which cards you\'re missing. The save stays on your computer.';
   const folder = !FS ? '' : '<br>' + (dirName
     ? `Folder: <span title="Your newest save is loaded from here">${esc(dirName)}</span> · <a href="#" data-act="folder">change</a> · <a href="#" data-act="forget">forget</a>`
     : '<a href="#" data-act="folder">Choose your saves folder</a> to load the newest save in one click.');
@@ -3144,7 +3148,7 @@ render();
 if (!new URLSearchParams(location.search).has('m')) showGeralt(false); else setMoved(true);
 
 // ---- new release: notice it and reload, without disturbing anyone ----
-const VERSION = 'ca47b2d402', RELOAD = 'gwentReload';
+const VERSION = 'b404dc9f84', RELOAD = 'gwentReload';
 const session = (k, v) => { try { return v === undefined ? JSON.parse(sessionStorage.getItem(k) || 'null') : v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
 // after such a reload everything stands where it was
 { const r = session(RELOAD);

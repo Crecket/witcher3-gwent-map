@@ -6,6 +6,7 @@ import { readData, loadSpots } from '../tools/spot-needs.mjs';
 const pub = new URL('../public/', import.meta.url), read = (f) => readFileSync(new URL(f, pub), 'utf8');
 const files = [...readdirSync(pub).filter((f) => f.endsWith('.html') && !['index.html', '404.html'].includes(f)), ...readdirSync(new URL('card/', pub)).map((f) => 'card/' + f)];
 const pages = files.map((f) => ({ path: f.replace(/\.html$/, ''), html: read(f) }));
+const APPS = ['collection', 'stats', 'players'];  // pages with scripts, from tools/build-pages.mjs
 const text = (h) => h.replace(/<(style|script)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
 const guide = readData('guide.json'), cards = readData('cards.json'), spots = loadSpots();
 
@@ -33,12 +34,13 @@ test('the guide pages have their own title, description, heading and address', (
     if (!String(k).includes('description')) assert.equal(new Set(all).size, pages.length, String(k));
     else assert.equal(new Set(all).size, pages.length, 'two pages share a description');
   }
-  for (const p of pages) assert.equal(p.html.match(/<h1>/g).length, 1, p.path);
+  for (const p of pages) assert.equal(p.html.replace(/<script[\s\S]*?<\/script>/g, '').match(/<h1>/g).length, 1, p.path);
 });
 
 test('every link inside the site leads somewhere', () => {
   const byPath = new Map(pages.map((p) => [p.path, p.html])), ids = new Set(spots.filter((s) => s.m).map((s) => s.id));
   for (const { path, html } of [...pages, { path: 'index', html: read('index.html').split('<script>/*').at(0) }]) for (const [, to] of html.matchAll(/(?:href|src)="\/([^"]*)"/g)) {
+    if (to.includes('${')) continue;  // filled in by a page's script
     if (to.startsWith('tiles/') || to === '' || to === '?fix' || to.startsWith('?player=')) continue;
     if (to.startsWith('?place=')) { assert.ok(ids.has(to.slice(7)), `${path}: ${to}`); continue; }
     const [file, hash] = to.split(/[?#]/);
@@ -47,7 +49,7 @@ test('every link inside the site leads somewhere', () => {
 });
 
 test('the guides are about the unmodded base game, and leave nothing unfilled', () => {
-  for (const { path, html } of pages) {
+  for (const { path, html } of pages.filter((p) => !APPS.includes(p.path))) {
     const t = text(html);
     assert.doesNotMatch(t, /\bmods?\b|nexus|Brothers In Arms|Hearts of Stone|Blood and Wine|Toussaint|circus/i, path);
     assert.doesNotMatch(t, /undefined|\bnull\b|NaN|\[object/, path);

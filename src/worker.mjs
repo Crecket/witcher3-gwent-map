@@ -1,10 +1,12 @@
 // Cloudflare Worker: static assets, plus map tiles at /tiles/<map>/<z>/<x>/<y>.png from the R2 bucket bound as TILES,
-// kept in Cloudflare's cache near the visitor after the first request.
+// kept in Cloudflare's cache near the visitor after the first request. /api/* is the shared stats (stats-api.mjs).
 import { TILE_RE } from './tile-source.mjs';
+import { api } from './stats-api.mjs';
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/api/')) return api(request, env);
     if (!url.pathname.startsWith('/tiles/')) return env.ASSETS.fetch(request);
     const key = url.pathname.slice('/tiles/'.length);
     if (!TILE_RE.test(key)) return new Response('Not found', { status: 404 });

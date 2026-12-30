@@ -19,9 +19,17 @@
     "binding": "ASSETS",
     // a wrong address gets public/404.html, with status 404
     "not_found_handling": "404-page",
-    "run_worker_first": ["/tiles/*"]
+    "run_worker_first": ["/tiles/*", "/api/*"]
   },
   "r2_buckets": [
     { "binding": "TILES", "bucket_name": "witcher3-gwent-tiles" }
+  ],
+  // The shared stats behind /api/* (src/stats-api.mjs), with the tables of src/stats.sql. The secret STATS_KEY is set in Cloudflare, never here.
+  "d1_databases": [
+    { "binding": "STATS", "database_name": "gwent-stats", "database_id": "dd4663b5-0cab-4b8d-8ed5-22eb3c0c1395" }
+  ],
+  // changes one visitor may send per minute
+  "ratelimits": [
+    { "name": "UPLOADS", "namespace_id": "87301", "simple": { "limit": 10, "period": 60 } }
   ]
 }

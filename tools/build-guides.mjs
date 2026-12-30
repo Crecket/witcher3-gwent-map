@@ -58,10 +58,10 @@ function how(s, name) {
   return `${buys ? 'Buy it from' : 'Beat'} ${/^(Merchant|Innkeep|Quartermaster|Boatwright|Old Sage|Scoia'tael merchant|Bloody Baron|Nilfgaardian nobleman)$/.test(title(s)) ? 'the ' + title(s).replace(/^(Merchant|Innkeep|Quartermaster)$/, (x) => x.toLowerCase()) : title(s)}${buys ? '' : ' at gwent'}`;
 }
 
-export function buildGuides(art) {
+export function buildGuides(art, others = []) {
   const pages = [];  // [path, html]
   const pic = (name, lazy = true) => `<img src="/${art(name)}" width="200" height="377"${lazy ? ' loading="lazy"' : ''} alt="${esc(name)} gwent card">`;
-  const MAIN = [['gwent-cards', 'All cards'], ['missable-gwent-cards', 'Missable cards'], ['collect-em-all', "Collect 'Em All"], ['gwent-players', 'Gwent players']];
+  const MAIN = [['gwent-cards', 'All cards'], ['missable-gwent-cards', 'Missable cards'], ['collect-em-all', "Collect 'Em All"], ['gwent-players', 'Gwent players'], ['stats', 'Stats'], ['players', 'Opponents']];
   function page(path, t, description, h1, body, { image = '/icons/social-2.jpg', crumbs = [], found = true } = {}) {
     const url = `${SITE}/${path}`, trail = [['', 'Gwent card map'], ...crumbs, [path, h1]];
     const ld = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map(([p, name], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}/${p}` })) };
@@ -256,7 +256,7 @@ ${table('s')}
   mkdirSync(join(pub, 'card'));
   for (const [path, html] of pages) writeFileSync(join(pub, path + '.html'), html, 'utf8');
   const main = pages.filter(([p]) => p !== '404' && !p.startsWith('card/')), rest = pages.filter(([p]) => p.startsWith('card/'));
-  writeFileSync(join(pub, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', ...[...main, ...rest].map(([p]) => p)].map((p) => `  <url><loc>${SITE}/${p}</loc></url>`).join('\n')}\n</urlset>\n`, 'utf8');
+  writeFileSync(join(pub, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', ...others, ...[...main, ...rest].map(([p]) => p)].map((p) => `  <url><loc>${SITE}/${p}</loc></url>`).join('\n')}\n</urlset>\n`, 'utf8');
   return pages.map(([p]) => p).filter((p) => p !== '404');
 }
 

@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://gwentm.app/</loc></url>
+  <url><loc>https://gwentm.app/collection</loc></url>
+  <url><loc>https://gwentm.app/stats</loc></url>
+  <url><loc>https://gwentm.app/players</loc></url>
   <url><loc>https://gwentm.app/gwent-cards</loc></url>
   <url><loc>https://gwentm.app/missable-gwent-cards</loc></url>
   <url><loc>https://gwentm.app/collect-em-all</loc></url>

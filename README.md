@@ -9,8 +9,10 @@ The easiest way to find and collect every gwent card in The Witcher 3, Hearts of
 ## Features
 
 - **Maps** of White Orchard, Velen and Novigrad, Skellige and Toussaint, with every quest opponent, tournament and shop that gives a specific card.
-- **Your save, read in the browser.** Nothing is uploaded. Owned cards are ticked, and Geralt's position sorts places nearest first.
+- **Your save, read in the browser.** The save file stays on your computer. Owned cards are ticked, and Geralt's position sorts places nearest first.
 - **What you can get now.** Cards you can't get yet are marked Not yet, with the quests or regions still in the way. Missable cards are flagged, and cards that are gone or have moved say so.
+- **My collection.** [Your decks as a picture](https://gwentm.app/collection), your cards over time, your wins on the map and who gave you each random card. Opening a save there adds card numbers, decks and a few totals to the [stats of all players](https://gwentm.app/stats), without a name or the save itself; one switch turns that off and removes them.
+- **Opponents' decks.** [Every opponent's deck](https://gwentm.app/players) on easy, normal and hard.
 - **Card pictures or a compact list**, per region or for all cards by faction, with links to the [Witcher wiki](https://witcher.fandom.com/).
 - **Works offline.** Install it as an app and use "Save map for offline use" to store the map.
 
