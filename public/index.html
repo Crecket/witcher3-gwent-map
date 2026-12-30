@@ -21,6 +21,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>if(location.hostname==='gwentm.app'){window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)};plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init();document.head.append(Object.assign(document.createElement('script'),{async:true,src:'https://stats.gregoryg.dev/js/pa-2VHFMeBxwLp0w-W4X-wzB.js'}))}</script>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -3271,7 +3272,7 @@ render();
 if (!new URLSearchParams(location.search).has('m')) showGeralt(false); else setMoved(true);
 
 // ---- new release: notice it and reload, without disturbing anyone ----
-const VERSION = '25a70afe4b', RELOAD = 'gwentReload';
+const VERSION = '7377f6a19b', RELOAD = 'gwentReload';
 const session = (k, v) => { try { return v === undefined ? JSON.parse(sessionStorage.getItem(k) || 'null') : v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
 // after such a reload everything stands where it was
 { const r = session(RELOAD);

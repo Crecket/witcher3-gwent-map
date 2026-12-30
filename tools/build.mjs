@@ -10,6 +10,7 @@ import { buildGuides } from './build-guides.mjs';
 import { buildPages, deckData, menu } from './build-pages.mjs';
 import { cardText } from './card-abilities.mjs';
 import { loadPlayers, loadSpots } from './spot-needs.mjs';
+import { statistics } from './statistics.mjs';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..');  // project root
 const pub = join(here, 'public');  // everything the site serves
@@ -76,6 +77,7 @@ const js = (s) => s.replaceAll('</script', '<\\/script');
 const sub = (t, a, b) => t.replaceAll(a, () => b);
 let t = rd('src/template.html');
 t = sub(t, '<!--PAGES-->', menu(''));
+t = sub(t, '<!--STATISTICS-->', statistics);
 t = sub(t, '/*SPOTS*/[]', json(spots));
 t = sub(t, '/*GENERIC*/{}', json(generic));
 t = sub(t, '/*POOL*/[]', json(poolItems));
