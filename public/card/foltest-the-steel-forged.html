@@ -16,72 +16,99 @@
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gwent card map","item":"https://gwentm.app/"},{"@type":"ListItem","position":2,"name":"All cards","item":"https://gwentm.app/gwent-cards"},{"@type":"ListItem","position":3,"name":"Foltest: The Steel-Forged gwent card location","item":"https://gwentm.app/card/foltest-the-steel-forged"}]}</script>
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
-<style>:root { color-scheme:dark; --bg:#16130f; --panel:#201b15; --line:#3a3127; --text:#e8dfcf; --dim:#b5a892; --soft:#d0c5b2; --gold:#e0b13a; --blue:#7dbcf0; --missed:#ff5c53; --missable:#ffa63d; }
-* { box-sizing:border-box; }
-html { scroll-behavior:smooth; }
-@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
-body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 system-ui, sans-serif; }
-a { color:var(--blue); }
-:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
-.bar { background:var(--panel); border-bottom:1px solid var(--line); }
-.bar nav { max-width:920px; margin:auto; padding:10px 16px; display:flex; flex-wrap:wrap; align-items:center; gap:4px 18px; }
-.bar a { color:var(--soft); text-decoration:none; padding:6px 0; font-size:15px; }
-.bar a:hover, .bar a[aria-current] { color:var(--gold); }
-.bar .home { display:flex; align-items:center; gap:8px; font-weight:700; color:var(--gold); }
-main { max-width:920px; margin:auto; padding:20px 16px 40px; }
-h1 { font-size:30px; line-height:1.25; margin:8px 0 12px; text-wrap:balance; }
-h2 { font-size:22px; line-height:1.3; margin:36px 0 10px; color:var(--gold); }
-h3 { font-size:18px; margin:24px 0 6px; }
-p, ul, ol { margin:0 0 12px; max-width:72ch; }
-li { margin:4px 0; }
-.crumbs { font-size:14px; color:var(--dim); }
-.lead { font-size:18px; }
-.go { display:inline-block; background:var(--gold); color:#16130f; font-weight:600; text-decoration:none; padding:9px 16px; border-radius:8px; margin:4px 8px 12px 0; }
-.go:hover { background:#ecc257; }
-.toc { display:flex; flex-wrap:wrap; gap:4px 18px; list-style:none; padding:0; max-width:none; }
-.scroll { overflow-x:auto; }
-table { width:100%; border-collapse:collapse; margin:0 0 12px; }
-th, td { text-align:left; vertical-align:top; padding:8px 10px 8px 0; border-bottom:1px solid var(--line); }
-th { color:var(--dim); font-size:14px; font-weight:600; }
-td.pic { width:58px; }
-td img, .item > img { display:block; width:46px; height:auto; border-radius:4px; }
-.near, .note { color:var(--dim); font-size:14px; }
-.tag { display:inline-block; border:1px solid; border-radius:5px; padding:0 6px; font-size:12px; line-height:1.6; white-space:nowrap; }
-.tag.missable { color:var(--missable); }
-.tag.lost { color:var(--missed); }
-.unsure { color:var(--soft); border-left:3px solid #6f6352; padding-left:10px; }
-.card { display:grid; grid-template-columns:200px 1fr; gap:24px; align-items:start; }
-.card > img { width:200px; height:auto; border-radius:10px; }
-dl { display:grid; grid-template-columns:max-content 1fr; gap:4px 16px; margin:0 0 14px; }
-dt { color:var(--dim); } dd { margin:0; }
-.map { position:relative; display:block; height:300px; max-width:720px; overflow:hidden; border:1px solid var(--line); border-radius:10px; background:#2b241c; margin:0 0 10px; }
-.map img { position:absolute; max-width:none; }
-.map::after { content:""; position:absolute; left:50%; top:50%; width:18px; height:18px; margin:-12px; border:3px solid #16130f; border-radius:50%; background:var(--gold); box-shadow:0 0 0 3px var(--gold); }
-.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(110px, 1fr)); gap:14px; list-style:none; padding:0; max-width:none; }
-.grid li { margin:0; }
-.grid a { display:block; font-size:14px; line-height:1.35; text-decoration:none; }
-.grid a:hover { text-decoration:underline; }
-.grid img { display:block; width:100%; height:auto; border-radius:6px; margin-bottom:5px; }
-.item { display:grid; grid-template-columns:46px 1fr; gap:14px; border-top:1px solid var(--line); padding:14px 0; }
-.item h3 { margin:0 0 4px; }
-.item p { margin-bottom:6px; }
-footer { border-top:1px solid var(--line); color:var(--dim); font-size:14px; }
-footer div { max-width:920px; margin:auto; padding:16px; }
-@media (max-width:600px) {
-  h1 { font-size:25px; }
-  .card { grid-template-columns:110px 1fr; gap:14px; }
-  .card > img { width:110px; }
-  .card dl { grid-template-columns:1fr; gap:0; } .card dd { margin-bottom:6px; }
+<style>:root{color-scheme:dark;--bg:#14110d;--panel:#1f1a14;--line:#3a3127;--text:#ece3d3;--dim:#ab9e88;--gold:#e0b13a;--c:#e0b13a;--serif:'Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{overflow-x:clip;margin:0 auto;max-width:1240px;padding:0 20px 80px;color:var(--text);font:15px/1.5 system-ui,sans-serif;background:var(--bg) radial-gradient(1100px 520px at 50% -120px,#3d2f18 0,transparent 70%) no-repeat}
+a{color:var(--gold)}p{margin:0;color:var(--dim)}h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.15;margin:0;text-wrap:balance}h1{font-size:40px}h2{font-size:27px}h3{font-size:19px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+.nav{display:flex;align-items:center;gap:4px;padding:14px 0;margin-bottom:26px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}.nav a{color:var(--dim);text-decoration:none;padding:7px 14px;border-radius:99px;white-space:nowrap}.nav a:hover{color:var(--text);background:#ffffff0d}.nav a[aria-current]{color:#14110d;background:var(--gold);font-weight:700}
+main{overflow-x:clip;margin:0 -20px;padding:0 20px}@media(min-width:1360px){main{margin:0 -60px;padding:0 60px}}section{margin-top:64px}.head{margin-bottom:20px}.head p{margin-top:5px}
+button,select,input{font:inherit;color:inherit}select,input[type=search]{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px}select:hover,input[type=search]:hover{border-color:#6b5a3a}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 16px;cursor:pointer}.btn:hover{border-color:var(--gold)}.btn.main{background:var(--gold);border-color:var(--gold);color:#14110d;font-weight:700}.btn.main:hover{background:#f0c558}
+.seg{display:inline-flex;gap:3px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:13px;max-width:100%;overflow-x:auto;scrollbar-width:none}.seg button{border:0;background:none;border-radius:9px;padding:7px 15px;cursor:pointer;color:var(--dim);white-space:nowrap}.seg button:hover:not(:disabled){color:var(--text)}.seg button[aria-pressed=true]{background:var(--c);color:#14110d;font-weight:700}.seg button:disabled{opacity:.35;cursor:default}
+/* a card picture that lifts and opens large */
+.zoom{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;position:relative;border-radius:7px;transition:transform .18s cubic-bezier(.2,.8,.3,1.2),filter .18s}.zoom img{display:block;width:100%;height:auto;aspect-ratio:auto 200/378;border-radius:7px;background:#2b241c;box-shadow:0 3px 10px #0009}.zoom:hover,.zoom:focus-visible{transform:translateY(-7px) scale(1.045);z-index:3;filter:brightness(1.08)}.zoom:hover img{box-shadow:0 12px 26px #000c,0 0 0 2px var(--c)}
+.zoom .x{position:absolute;top:6px;right:6px;background:var(--c);color:#14110d;border-radius:6px;padding:0 6px;font:800 13px/20px system-ui}
+/* expansions in the colours of their logos, as on the map */
+.tag{display:inline-block;font:600 12px/19px system-ui;padding:0 7px;border-radius:4px;white-space:nowrap;color:#fff}.tag.hos{background:linear-gradient(#20698b,#17516f);box-shadow:inset 0 0 0 1px #7cc6e6}.tag.bw{background:linear-gradient(#a8232b,#6d1118);box-shadow:inset 0 0 0 1px #e08a8a}.zoom{container-type:inline-size}.zoom .tag{position:absolute;right:3cqw;bottom:3cqw;font-size:clamp(8.5px,6.6cqw,12px);line-height:1.55;padding:0 .5em}.big .tag{margin-bottom:8px}
+.strip{display:grid;grid-template-columns:repeat(10,1fr);gap:16px 12px;align-items:end}.strip figure{margin:0;text-align:center}.strip figcaption{margin-top:9px;font:700 20px/1 var(--serif);color:var(--c)}.strip .got figcaption::after{content:'✓';font:700 14px system-ui;color:#8ed06f;margin-left:5px}
+dialog{border:0;padding:0;background:none;color:var(--text);max-width:min(94vw,760px)}dialog::backdrop{background:#0a0806d9;backdrop-filter:blur(4px)}.big{display:flex;gap:26px;align-items:center;padding:10px}.big img{width:min(400px,72vw,42vh);border-radius:12px;box-shadow:0 20px 60px #000,0 0 0 2px var(--gold)}.big h2{font-size:25px;margin-bottom:10px}.big p{font-size:16px;line-height:1.7}dialog[open] img{animation:deal .32s cubic-bezier(.2,.8,.3,1.1)}@keyframes deal{from{transform:rotateY(70deg) scale(.85);opacity:0}}
+@keyframes grow{from{transform:scaleX(0)}}@keyframes rise{from{transform:scaleY(0)}}
+@media(max-width:760px){body{padding:0 14px 60px}main{margin:0 -14px;padding:0 14px}h1{font-size:31px}h2{font-size:23px}section{margin-top:48px}.strip{display:flex;overflow-x:auto;margin:0 -14px;padding:10px 14px;scroll-snap-type:x proximity;scrollbar-width:none}.strip figure{flex:0 0 110px;scroll-snap-align:center}.big{flex-direction:column;text-align:center;gap:16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.foot{margin-top:80px;padding-top:18px;border-top:1px solid var(--line);color:var(--dim);font-size:13px}
+.nav a{display:flex;align-items:center;gap:8px}.nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* phones: the menu is a bar along the bottom, the same as on the map (src/template.html) */
+@media(max-width:800px){body{padding-top:22px;padding-bottom:calc(90px + env(safe-area-inset-bottom))}.nav{position:fixed;z-index:20;inset:auto 0 0;margin:0;padding:0 4px env(safe-area-inset-bottom);gap:0;background:#201b15;border:0;border-top:1px solid var(--line)}.nav a,.nav a:hover{flex:1;flex-direction:column;justify-content:center;gap:3px;height:56px;padding:0;border-radius:0;font-size:12px;background:none}.nav svg{width:22px;height:22px}.nav a[aria-current]{color:var(--gold);background:none}}
+/* The guide pages, on top of the shared look in src/pages/ui.css */
+body { font-size:16px; line-height:1.6; }
+main { --c:var(--gold); }
+main p, main li, main dd { color:#d0c5b2; } main b, main h3 { color:var(--text); }
+main p { max-width:72ch; margin:0 0 12px; } main ul, main ol { margin:0 0 12px; }
+h2 { margin:60px 0 18px; } h2[style] { color:var(--c); } h3 { margin:0 0 6px; }
+/* the other guides, under the menu */
+.guides { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 30px; }
+.guides a { border:1px solid var(--line); border-radius:99px; padding:6px 15px; color:var(--dim); text-decoration:none; font-size:14px; white-space:nowrap; }
+.guides a:hover { color:var(--text); border-color:#6b5a3a; } .guides a[aria-current] { color:var(--gold); border-color:var(--gold); }
+.crumbs { font-size:14px; margin-bottom:10px; }
+.lead { font-size:19px; line-height:1.55; }
+.go { display:inline-block; background:var(--gold); color:#14110d; font-weight:700; text-decoration:none; padding:11px 20px; border-radius:10px; margin:6px 10px 6px 0; } .go:hover { background:#f0c558; }
+.toc { display:flex; flex-wrap:wrap; gap:8px; list-style:none; padding:0; margin:22px 0 0 !important; }
+.toc a { display:block; background:#ffffff0c; border-radius:99px; padding:5px 14px; text-decoration:none; font-size:14px; } .toc a:hover { background:#ffffff1c; }
+/* the top of a page: words, and a hand of cards */
+.hero { display:grid; grid-template-columns:1fr 470px; gap:40px; align-items:center; } .hero h1 { margin-bottom:16px; }
+.fan { position:relative; height:340px; } .fan img { position:absolute; width:158px; height:auto; left:calc(50% - 79px); top:24px; border-radius:7px; box-shadow:0 6px 18px #000b; transform-origin:50% 130%; transform:rotate(calc(var(--i)*9deg)) translateX(calc(var(--i)*20px)); }
+/* boxes */
+.panel { background:linear-gradient(160deg, #2a2218, #1a1510); border:1px solid var(--line); border-radius:16px; padding:24px 26px; } .panel > :last-child { margin-bottom:0; } .panel h2 { margin:0 0 12px; }
+.panel.hot { border-color:#8a6a24; background:linear-gradient(135deg, #3a2c12, #1a1510 70%); margin-top:60px; }
+.boxes { display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:14px; list-style:none; padding:0; } .boxes > * { margin:0; background:linear-gradient(160deg, #2a2218, #1a1510); border:1px solid var(--line); border-radius:14px; padding:18px 20px; } .boxes b { display:block; font:700 19px/1.25 var(--serif); margin-bottom:6px; } .boxes .num { font-size:40px; line-height:1; color:var(--k, var(--gold)); }
+.split { display:flex; gap:3px; height:14px; margin:0 0 16px; } .split i { flex:var(--n); background:var(--k); border-radius:3px; } .split i:first-child { border-radius:9px 3px 3px 9px; } .split i:last-child { border-radius:3px 9px 9px 3px; }
+/* the best order, one step after the other */
+.steps { list-style:none; padding:0; counter-reset:step; position:relative; } .steps::before { content:''; position:absolute; left:21px; top:20px; bottom:40px; width:2px; background:var(--line); }
+.steps > li { counter-increment:step; position:relative; display:grid; grid-template-columns:1fr auto; gap:24px; align-items:center; margin:0 0 14px; padding:16px 20px 16px 66px; min-height:76px; } .steps > li::before { content:counter(step); position:absolute; left:0; top:16px; width:44px; height:44px; border-radius:50%; display:grid; place-items:center; background:var(--gold); color:#14110d; font:700 21px/1 var(--serif); box-shadow:0 0 0 6px var(--bg); }
+.steps b { display:block; font:700 21px/1.25 var(--serif); margin-bottom:3px; } .hand { display:flex; gap:8px; } .hand img { display:block; width:76px; height:auto; border-radius:5px; box-shadow:0 3px 10px #0009; }
+/* card pictures */
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(112px, 1fr)); gap:22px 14px; list-style:none; padding:0; } .grid a { display:block; font-size:14px; line-height:1.35; text-decoration:none; color:var(--text); } .grid img { display:block; width:100%; height:auto; border-radius:7px; margin-bottom:8px; box-shadow:0 3px 10px #0009; transition:transform .18s cubic-bezier(.2,.8,.3,1.2), box-shadow .18s; } .grid a:hover img { transform:translateY(-5px) scale(1.03); box-shadow:0 12px 26px #000c, 0 0 0 2px var(--c); } .grid a:hover { color:var(--gold); }
+/* the players of a gwent quest */
+.chain { margin-bottom:16px; } .chain h3 { font-size:22px; margin-bottom:14px; } .chain ol { list-style:none; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:16px; } .chain li { display:flex; gap:12px; align-items:flex-start; font-size:14px; line-height:1.45; } .chain li img { flex:none; display:block; width:76px; height:auto; border-radius:5px; box-shadow:0 3px 10px #0009; } .chain li a:first-child { font-weight:700; } .chain li .won { display:block; margin-top:4px; }
+/* lists of cards and players */
+.scroll { overflow-x:auto; } table { width:100%; border-collapse:collapse; } th, td { text-align:left; vertical-align:middle; padding:12px 18px 12px 0; border-bottom:1px solid var(--line); color:#d0c5b2; } th { color:var(--dim); font-size:14px; font-weight:600; } tbody tr:hover { background:#ffffff07; } td:nth-child(2) { min-width:190px; } td.pic { width:102px; } td.pic img { display:block; width:84px; height:auto; border-radius:6px; box-shadow:0 3px 10px #0009; } td.pic + td { font:700 18px/1.3 var(--serif); color:var(--text); } td.pic + td a { color:var(--text); } td.pic + td .tag, td.pic + td .note { display:table; margin-top:6px; } tr:target { background:#3a2c12; }
+/* every card: two columns of rows, one on phones */
+.list thead { display:none; } .list table { display:block; } .list tbody { display:grid; grid-template-columns:1fr 1fr; gap:14px; } .list tr { display:grid; grid-template-columns:84px 1fr; grid-template-rows:auto 1fr; gap:6px 18px; padding:14px 16px; background:linear-gradient(160deg, #241d15, #1a1510); border:1px solid var(--line); border-left:3px solid var(--c); border-radius:12px; } .list td { display:block; min-width:0 !important; padding:0; border:0; font-size:15px; } .list td.pic { grid-row:1 / 3; width:84px; } .list td div + div { margin-top:6px; }
+h1 + .lead { margin-top:14px; }
+.note { color:var(--dim) !important; font:400 14px/1.5 system-ui; }
+.players td:first-child { font-weight:700; color:var(--text); } .players td:last-child { min-width:130px; } .players tr > td { vertical-align:top; }
+.tag.missable { background:#5a3508; box-shadow:inset 0 0 0 1px #ffa63d; color:#ffd9a3; } .tag.lost { background:#5c1512; box-shadow:inset 0 0 0 1px #ff5c53; color:#ffc9c5; }
+.unsure { border-left:3px solid #6f6352; padding-left:12px; }
+/* one missable place */
+.item { display:grid; grid-template-columns:auto 1fr; gap:22px; align-items:start; margin-bottom:14px; border-left:4px solid var(--k, #ffa63d); } .item h3 { font-size:21px; margin-bottom:8px; } .item .hand img { width:92px; }
+/* a card of its own */
+.card { display:grid; grid-template-columns:270px 1fr; gap:44px; align-items:center; margin-top:22px; } .card > img { width:270px; height:auto; border-radius:12px; box-shadow:0 20px 60px #000, 0 0 0 2px var(--c), 0 0 70px color-mix(in srgb, var(--c) 28%, transparent); }
+dl { display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:10px; margin:22px 0 0; } dl div { background:#ffffff0a; border:1px solid var(--line); border-radius:12px; padding:10px 14px; } dt { color:var(--dim); font-size:13px; } dd { margin:0; font-weight:600; line-height:1.35; }
+.map { position:relative; display:block; height:300px; overflow:hidden; border:1px solid var(--line); border-radius:16px; background:#2b241c; margin:0 0 14px; } .map:hover { border-color:var(--gold); } .map img { position:absolute; max-width:none; } .map::after { content:""; position:absolute; left:50%; top:50%; width:18px; height:18px; margin:-12px; border:3px solid #16130f; border-radius:50%; background:var(--gold); box-shadow:0 0 0 3px var(--gold); }
+@media (max-width:1000px) { .hero { grid-template-columns:1fr; gap:10px; } .fan { height:270px; max-width:440px; width:100%; margin:0 auto; } .fan img { width:122px; left:calc(50% - 61px); transform:rotate(calc(var(--i)*8deg)) translateX(calc(var(--i)*12px)); } }
+@media (max-width:760px) {
+  h2 { margin:44px 0 14px; } .lead { font-size:17px; } .panel { padding:18px 16px; } .panel.hot { margin-top:44px; }
+  .guides { flex-wrap:nowrap; overflow-x:auto; margin:0 -14px 22px; padding:0 14px; scrollbar-width:none; }
+  .grid { grid-template-columns:repeat(3, minmax(0, 1fr)); overflow-wrap:anywhere; gap:18px 10px; }
+  .steps > li { grid-template-columns:1fr; gap:12px; padding:12px 0 12px 58px; } .steps > li::before { top:10px; } .hand img { width:62px; }
+  .chain ol { grid-template-columns:1fr; }
+  .item { grid-template-columns:minmax(0, 1fr); gap:14px; } .item .hand img { width:84px; min-width:0; flex:0 1 84px; object-fit:contain; align-self:flex-start; }
+  .card { grid-template-columns:1fr; gap:22px; } .card > img { width:200px; margin:0 auto; } dl { grid-template-columns:1fr 1fr; }
+.list tbody { grid-template-columns:minmax(0, 1fr); gap:10px; } .list tr { padding:12px; gap:4px 14px; }
+  .players thead { display:none; } .players table, .players tbody { display:block; } .players tr { display:grid; gap:4px; padding:14px 0; border-bottom:1px solid var(--line); } .players td { display:block; padding:0; border:0; } .players td:last-child { white-space:normal; color:var(--gold); }
 }</style>
 </head>
 <body>
-<header class="bar"><nav aria-label="Guides"><a class="home" href="/"><img src="/icons/favicon.svg" width="22" height="22" alt="">Gwent card map</a><a href="/gwent-cards">All cards</a><a href="/missable-gwent-cards">Missable cards</a><a href="/collect-em-all">Collect 'Em All</a><a href="/gwent-players">Gwent players</a><a href="/stats">Stats</a><a href="/players">Opponents</a></nav></header>
-<main>
+<nav class="nav" aria-label="Pages"><a href="/"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4.5L7.3 2.5l5.4 2L18 2.5v13l-5.3 2-5.4-2L2 17.5zM7.3 2.5v13M12.7 4.5v13"/></svg><span>Map</span></a><a href="/collection"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7.2" y="3" width="8.6" height="13" rx="1.4" transform="rotate(9 11.5 9.5)"/><path d="M6.3 4.9L3.6 5.8a1.3 1.3 0 0 0-.8 1.7l3.1 8.9a1.3 1.3 0 0 0 1.7.8"/></svg><span>My collection</span></a><a href="/stats"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 17.5h15M5 14.5v-4M10 14.5v-11M15 14.5V7.5"/></svg><span>Stats</span></a><a href="/players"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l10.5 10.5M17 3L6.5 13.5M11 16l5-5M9 16l-5-5M14 14l3 3M6 14l-3 3"/></svg><span>Opponents</span></a></nav>
+<nav class="guides" aria-label="Guides"><a href="/gwent-cards">All cards</a><a href="/missable-gwent-cards">Missable cards</a><a href="/collect-em-all">Collect 'Em All</a><a href="/gwent-players">Gwent players</a></nav>
+<main style="--c:#6db1f5">
 <div class="crumbs"><a href="/gwent-cards">All cards</a></div>
 <h1>Foltest: The Steel-Forged gwent card location</h1>
-<div class="card"><img src="/cards/foltest-the-steel-forged.webp?v=25281638" width="200" height="377" alt="Foltest: The Steel-Forged gwent card"><div><p class="lead">Beat Bernard Tulle in <a href="https://witcher.fandom.com/wiki/High_Stakes" rel="noopener">High Stakes</a>, the gwent tournament at the <a href="https://witcher.fandom.com/wiki/Passiflora" rel="noopener">Passiflora</a> in <a href="https://witcher.fandom.com/wiki/Novigrad" rel="noopener">Novigrad</a>. He is your first opponent. <span class="tag lost">Can be lost for good</span></p><dl><dt>Deck</dt><dd>Northern Realms</dd><dt>Type</dt><dd>Leader</dd><dt>Ability</dt><dd>Destroy your opponent's strongest siege units, if that row has a strength of 10 or more</dd><dt>Where</dt><dd>Passiflora, Novigrad</dd><dt>Exact spot</dt><dd>About 50 m northeast of the St. Gregory's Bridge signpost</dd><dt>Collect 'Em All</dt><dd>Counts</dd></dl></div></div>
+<div class="card"><img src="/cards/foltest-the-steel-forged.webp?v=25281638" width="200" height="377" alt="Foltest: The Steel-Forged gwent card"><div><p class="lead">Beat Bernard Tulle in <a href="https://witcher.fandom.com/wiki/High_Stakes" rel="noopener">High Stakes</a>, the gwent tournament at the <a href="https://witcher.fandom.com/wiki/Passiflora" rel="noopener">Passiflora</a> in <a href="https://witcher.fandom.com/wiki/Novigrad" rel="noopener">Novigrad</a>. He is your first opponent. <span class="tag lost">Can be lost for good</span></p><dl><div><dt>Deck</dt><dd>Northern Realms</dd></div><div><dt>Type</dt><dd>Leader</dd></div><div><dt>Ability</dt><dd>Destroy your opponent's strongest siege units, if that row has a strength of 10 or more</dd></div><div><dt>Where</dt><dd>Passiflora, Novigrad</dd></div><div><dt>Exact spot</dt><dd>About 50 m northeast of the St. Gregory's Bridge signpost</dd></div><div><dt>Collect 'Em All</dt><dd>Counts</dd></div></dl></div></div>
 <h2>Location</h2>
-<a class="map" href="/?place=v-highstakes" aria-label="Open Passiflora, Novigrad on the interactive map"><img src="/tiles/hos_velen/4/5/14.png" width="256" height="256" loading="lazy" alt="" style="left:calc(50% + -382px);top:calc(50% + -307px)"><img src="/tiles/hos_velen/4/5/13.png" width="256" height="256" loading="lazy" alt="" style="left:calc(50% + -382px);top:calc(50% + -51px)"><img src="/tiles/hos_velen/4/6/14.png" width="256" height="256" loading="lazy" alt="" style="left:calc(50% + -126px);top:calc(50% + -307px)"><img src="/tiles/hos_velen/4/6/13.png" width="256" height="256" loading="lazy" alt="" style="left:calc(50% + -126px);top:calc(50% + -51px)"><img src="/tiles/hos_velen/4/7/14.png" width="256" height="256" loading="lazy" alt="" style="left:calc(50% + 130px);top:calc(50% + -307px)"><img src="/tiles/hos_velen/4/7/13.png" width="256" height="256" loading="lazy" alt="" style="left:calc(50% + 130px);top:calc(50% + -51px)"></a>
+<a class="map" href="/?place=v-highstakes" aria-label="Open Passiflora, Novigrad on the interactive map"><img src="/tiles/hos_velen/4/4/14.png" width="256" height="256" loading="lazy" alt="" style="left:calc(50% + -638px);top:calc(50% + -307px)"><img src="/tiles/hos_velen/4/4/13.png" width="256" height="256" loading="lazy" alt="" style="left:calc(50% + -638px);top:calc(50% + -51px)"><img src="/tiles/hos_velen/4/5/14.png" width="256" height="256" loading="lazy" alt="" style="left:calc(50% + -382px);top:calc(50% + -307px)"><img src="/tiles/hos_velen/4/5/13.png" width="256" height="256" loading="lazy" alt="" style="left:calc(50% + -382px);top:calc(50% + -51px)"><img src="/tiles/hos_velen/4/6/14.png" width="256" height="256" loading="lazy" alt="" style="left:calc(50% + -126px);top:calc(50% + -307px)"><img src="/tiles/hos_velen/4/6/13.png" width="256" height="256" loading="lazy" alt="" style="left:calc(50% + -126px);top:calc(50% + -51px)"><img src="/tiles/hos_velen/4/7/14.png" width="256" height="256" loading="lazy" alt="" style="left:calc(50% + 130px);top:calc(50% + -307px)"><img src="/tiles/hos_velen/4/7/13.png" width="256" height="256" loading="lazy" alt="" style="left:calc(50% + 130px);top:calc(50% + -51px)"><img src="/tiles/hos_velen/4/8/14.png" width="256" height="256" loading="lazy" alt="" style="left:calc(50% + 386px);top:calc(50% + -307px)"><img src="/tiles/hos_velen/4/8/13.png" width="256" height="256" loading="lazy" alt="" style="left:calc(50% + 386px);top:calc(50% + -51px)"></a>
 <a class="go" href="/?place=v-highstakes">Open on the interactive map</a>
 <h2>Before you can get it</h2>
 <ul><li>See the burning scene in the main quest <a href="https://witcher.fandom.com/wiki/Pyres_of_Novigrad" rel="noopener">Pyres of Novigrad</a></li><li>Collect stronger gwent cards, until the scribe at the <a href="https://witcher.fandom.com/wiki/Passiflora" rel="noopener">Passiflora</a> lets you enter</li></ul>
@@ -92,6 +119,6 @@ footer div { max-width:920px; margin:auto; padding:16px; }
 <ul class="grid"><li><a href="/card/vernon-roche"><img src="/cards/vernon-roche.webp?v=12096cc6" width="200" height="377" loading="lazy" alt="Vernon Roche gwent card">Vernon Roche</a></li><li><a href="/card/john-natalis"><img src="/cards/john-natalis.webp?v=dbc94c0d" width="200" height="377" loading="lazy" alt="John Natalis gwent card">John Natalis</a></li><li><a href="/card/esterad-thyssen"><img src="/cards/esterad-thyssen.webp?v=8dc32053" width="200" height="377" loading="lazy" alt="Esterad Thyssen gwent card">Esterad Thyssen</a></li><li><a href="/card/philippa-eilhart"><img src="/cards/philippa-eilhart.webp?v=1072301f" width="200" height="377" loading="lazy" alt="Philippa Eilhart gwent card">Philippa Eilhart</a></li><li><a href="/card/foltest-lord-commander-of-the-north"><img src="/cards/foltest-lord-commander-of-the-north.webp?v=33cb5f1c" width="200" height="377" loading="lazy" alt="Foltest: Lord Commander of the North gwent card">Foltest: Lord Commander of the North</a></li><li><a href="/card/foltest-the-siegemaster"><img src="/cards/foltest-the-siegemaster.webp?v=57c96986" width="200" height="377" loading="lazy" alt="Foltest: The Siegemaster gwent card">Foltest: The Siegemaster</a></li></ul>
 <p><a href="https://witcher.fandom.com/wiki/Foltest%3A_The_Steel-Forged_(gwent_card)" rel="noopener">Foltest: The Steel-Forged on the Witcher Wiki</a></p>
 </main>
-<footer><div>Map tiles and markers: <a href="https://witcher3map.com" rel="noopener">witcher3map.com</a>, CC BY-NC-SA. Card pictures: <a href="https://witcher.fandom.com" rel="noopener">The Witcher Wiki</a>. An unofficial fan project, not affiliated with CD PROJEKT RED.</div></footer>
+<footer class="foot">Map tiles and markers: <a href="https://witcher3map.com" rel="noopener">witcher3map.com</a>, CC BY-NC-SA. Card pictures: <a href="https://witcher.fandom.com" rel="noopener">The Witcher Wiki</a>. An unofficial fan project, not affiliated with CD PROJEKT RED.</footer>
 </body>
 </html>

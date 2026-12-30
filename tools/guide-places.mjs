@@ -41,7 +41,7 @@ export function nearSignpost({ m, c }) {
   return best.d < 15 ? `At ${at}` : `About ${Math.round(best.d / 10) * 10} m ${WAYS[Math.round(best.a / (Math.PI / 4) + 8) % 8]} of ${at}`;
 }
 
-const W = 720, H = 300;  // the largest the picture is shown; narrower screens cut off the sides
+const W = 1240, H = 300;  // the largest the picture is shown; narrower screens cut off the sides
 // the tiles around a place, with the place in the middle
 export function mapPicture({ m, c }) {
   if (!MAPS[m]) return '';

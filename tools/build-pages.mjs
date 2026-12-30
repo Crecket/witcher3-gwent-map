@@ -10,7 +10,14 @@ const here = join(dirname(fileURLToPath(import.meta.url)), '..'), SITE = 'https:
 const rd = (f) => readFileSync(join(here, f), 'utf8').replace(/\r\n?/g, '\n');
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt()};`);
 const json = (x) => JSON.stringify(x).replaceAll('<', '\\u003c'), js = (s) => s.replaceAll('</script', '<\\/script');
-const MENU = [['', 'Map'], ['collection', 'My collection'], ['stats', 'Stats'], ['players', 'Opponents']];
+const MENU = [
+  ['', 'Map', '<path d="M2 4.5L7.3 2.5l5.4 2L18 2.5v13l-5.3 2-5.4-2L2 17.5zM7.3 2.5v13M12.7 4.5v13"/>'],
+  ['collection', 'My collection', '<rect x="7.2" y="3" width="8.6" height="13" rx="1.4" transform="rotate(9 11.5 9.5)"/><path d="M6.3 4.9L3.6 5.8a1.3 1.3 0 0 0-.8 1.7l3.1 8.9a1.3 1.3 0 0 0 1.7.8"/>'],
+  ['stats', 'Stats', '<path d="M2.5 17.5h15M5 14.5v-4M10 14.5v-11M15 14.5V7.5"/>'],
+  ['players', 'Opponents', '<path d="M3 3l10.5 10.5M17 3L6.5 13.5M11 16l5-5M9 16l-5-5M14 14l3 3M6 14l-3 3"/>'],
+];
+// The menu of the four pages: under the title on the map, on top of the other three, and a bar along the bottom of a phone (class pages).
+export const menu = (at) => MENU.map(([p, n, icon]) => `<a href="/${p}"${p === at ? ' aria-current="page"' : ''}><svg viewBox="0 0 20 20" aria-hidden="true">${icon}</svg><span>${n}</span></a>`).join('');
 export const PAGES = {
   collection: ['My Gwent collection: Witcher 3 decks and cards from your save', 'Open your Witcher 3 save to see your Gwent decks as a picture, your cards over time, your wins on the map and who gave you each random card.'],
   stats: ['Witcher 3 Gwent stats: rarest and most played cards', 'How many Witcher 3 players have each Gwent card, which cards and leaders they put in their decks, and which faction they play most.'],
@@ -68,7 +75,7 @@ export function buildPages(art) {
 <meta property="og:image" content="${SITE}/icons/social-2.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">`;
-    const nav = `<nav class="nav" aria-label="Pages">${MENU.map(([p, n]) => `<a href="/${p}"${p === path ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`;
+    const nav = `<nav class="nav" aria-label="Pages">${menu(path)}</nav>`;
     const foot = `<footer class="foot">${path === 'collection' ? 'Map tiles: <a href="https://witcher3map.com" rel="noopener">witcher3map.com</a>, CC BY-NC-SA. ' : ''}Card pictures: <a href="https://witcher.fandom.com" rel="noopener">The Witcher Wiki</a>. An unofficial fan project, not affiliated with CD PROJEKT RED.</footer>`;
     const html = rd(`src/pages/${path}.html`).replace('<!--HEAD-->', () => head).replace('<!--NAV-->', () => nav).replace('<!--FOOT-->', () => foot)
       .replace(/\/\*([A-Z]+)\*\/(null)?/g, (m, k) => { if (!(k in fill)) throw new Error(`src/pages/${path}.html: nothing for ${m}`); return fill[k]; });

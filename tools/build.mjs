@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cardFile } from './card-files.mjs';
 import { buildGuides } from './build-guides.mjs';
-import { buildPages } from './build-pages.mjs';
+import { buildPages, menu } from './build-pages.mjs';
 import { loadPlayers, loadSpots } from './spot-needs.mjs';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..');  // project root
@@ -71,6 +71,7 @@ const json = (x) => JSON.stringify(x).replaceAll('<', '\\u003c');  // no "</scri
 const js = (s) => s.replaceAll('</script', '<\\/script');
 const sub = (t, a, b) => t.replaceAll(a, () => b);
 let t = rd('src/template.html');
+t = sub(t, '<!--PAGES-->', menu(''));
 t = sub(t, '/*SPOTS*/[]', json(spots));
 t = sub(t, '/*GENERIC*/{}', json(generic));
 t = sub(t, '/*POOL*/[]', json(poolItems));

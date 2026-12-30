@@ -3,6 +3,7 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { menu } from './build-pages.mjs';
 import { cardFile } from './card-files.mjs';
 import { mapPicture, nearSignpost } from './guide-places.mjs';
 import { loadPlayers, loadSpots, readData } from './spot-needs.mjs';
@@ -13,6 +14,7 @@ const guide = readData('guide.json'), wiki = readData('wiki.json'), starter = re
 const spots = loadSpots().filter((s) => !s.dlc), spotOf = Object.fromEntries(spots.map((s) => [s.id, s]));
 const seen = new Map(); for (const c of readData('cards.json')) if (!c.dlc && !seen.has(c.name)) seen.set(c.name, c);
 const all = [...seen.values()], cardOf = Object.fromEntries(all.map((c) => [c.name, c]));
+const COLOR = { Monsters: '#e8604c', Nilfgaard: '#e6bf4d', 'Northern Realms': '#6db1f5', "Scoia'tael": '#8ed06f', Neutral: '#d8cbb5' };
 const FACTIONS = ['Neutral', 'Northern Realms', 'Nilfgaard', "Scoia'tael", 'Monsters'];
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -61,8 +63,8 @@ function how(s, name) {
 export function buildGuides(art, others = []) {
   const pages = [];  // [path, html]
   const pic = (name, lazy = true) => `<img src="/${art(name)}" width="200" height="377"${lazy ? ' loading="lazy"' : ''} alt="${esc(name)} gwent card">`;
-  const MAIN = [['gwent-cards', 'All cards'], ['missable-gwent-cards', 'Missable cards'], ['collect-em-all', "Collect 'Em All"], ['gwent-players', 'Gwent players'], ['stats', 'Stats'], ['players', 'Opponents']];
-  function page(path, t, description, h1, body, { image = '/icons/social-2.jpg', crumbs = [], found = true } = {}) {
+  const MAIN = [['gwent-cards', 'All cards'], ['missable-gwent-cards', 'Missable cards'], ['collect-em-all', "Collect 'Em All"], ['gwent-players', 'Gwent players']];
+  function page(path, t, description, h1, body, { image = '/icons/social-2.jpg', crumbs = [], found = true, color = '', fan = [] } = {}) {
     const url = `${SITE}/${path}`, trail = [['', 'Gwent card map'], ...crumbs, [path, h1]];
     const ld = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map(([p, name], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}/${p}` })) };
     pages.push([path, `<!DOCTYPE html>
@@ -86,17 +88,21 @@ ${found ? `<link rel="canonical" href="${url}">` : '<meta name="robots" content=
 <style>${css}</style>
 </head>
 <body>
-<header class="bar"><nav aria-label="Guides"><a class="home" href="/"><img src="/icons/favicon.svg" width="22" height="22" alt="">Gwent card map</a>${MAIN.map(([p, n]) => `<a href="/${p}"${p === path ? ' aria-current="page"' : ''}>${esc(n)}</a>`).join('')}</nav></header>
-<main>
-${crumbs.length ? `<div class="crumbs">${crumbs.map(([p, n]) => `<a href="/${p}">${esc(n)}</a>`).join(' › ')}</div>\n` : ''}<h1>${esc(h1)}</h1>
-${body}
+<nav class="nav" aria-label="Pages">${menu(null)}</nav>
+<nav class="guides" aria-label="Guides">${MAIN.map(([p, n]) => `<a href="/${p}"${p === path ? ' aria-current="page"' : ''}>${esc(n)}</a>`).join('')}</nav>
+<main${color ? ` style="--c:${color}"` : ''}>
+${crumbs.length ? `<div class="crumbs">${crumbs.map(([p, n]) => `<a href="/${p}">${esc(n)}</a>`).join(' › ')}</div>\n` : ''}${fan.length ? `<div class="hero"><div><h1>${esc(h1)}</h1>
+${body.replace('<!--/hero-->', () => `</div><div class="fan" aria-hidden="true">${fan.map((n, i) => `<img src="/${art(n)}" width="200" height="377" alt="" style="--i:${i - (fan.length - 1) / 2}">`).join('')}</div></div>`)}` : `<h1>${esc(h1)}</h1>
+${body}`}
 </main>
-<footer><div>Map tiles and markers: <a href="https://witcher3map.com" rel="noopener">witcher3map.com</a>, CC BY-NC-SA. Card pictures: <a href="https://witcher.fandom.com" rel="noopener">The Witcher Wiki</a>. An unofficial fan project, not affiliated with CD PROJEKT RED.</div></footer>
+<footer class="foot">Map tiles and markers: <a href="https://witcher3map.com" rel="noopener">witcher3map.com</a>, CC BY-NC-SA. Card pictures: <a href="https://witcher.fandom.com" rel="noopener">The Witcher Wiki</a>. An unofficial fan project, not affiliated with CD PROJEKT RED.</footer>
 </body>
 </html>
 `]);
   }
-  const css = readFileSync(join(here, 'src/guide.css'), 'utf8').replace(/\r\n?/g, '\n').trim();
+  const css = ['pages/ui.css', 'guide.css'].map((f) => readFileSync(join(here, 'src', f), 'utf8').replace(/\r\n?/g, '\n').trim()).join('\n');
+  const hand = (names) => `<div class="hand">${names.map((n) => pic(n)).join('')}</div>`;
+  const won = (id) => spotOf[id].cards.filter((c) => !c.startsWith('(buy) ')).map(bare);
   const collect = all.filter((c) => c.collect), players = randomPlayers();
   const goneCards = all.filter((c) => canLose(c.name));
 
@@ -113,7 +119,7 @@ ${body}
     if (main) facts.push(['Where', region(main)]);
     if (main?.m) facts.push([/approximate/.test(main.place) ? 'Position, roughly' : 'Exact spot', (main.id === 'v-lambert' ? 'The Nowhere Inn: ' : '') + nearSignpost(main)]);
     facts.push(["Collect 'Em All", 'Counts']);
-    let b = `<div class="card">${pic(name, false)}<div><p class="lead">${link(g.lead)}${tag(name)}</p><dl>${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div></div>`;
+    let b = `<div class="card">${pic(name, false)}<div><p class="lead">${link(g.lead)}${tag(name)}</p><dl>${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div></div>`;
     if (main?.m) b += `\n<h2>Location</h2>\n<a class="map" href="/?place=${main.id}" aria-label="Open ${esc(place(main))} on the interactive map">${mapPicture(main)}</a>\n<a class="go" href="/?place=${main.id}">Open on the interactive map</a>`;
     if (pool) b += `\n<h2>How to get a random card</h2>\n<p>Each ordinary player gives one random card the first time you beat them, and nothing but crafting items after that. There are ${POOL} random cards and more players than cards, so keep beating new players until you have it.</p>\n<p><a class="go" href="/gwent-players">See all gwent players</a></p>`;
     if (needs.length) b += `\n<h2>Before you can get it</h2>\n<ul>${needs.map((n) => `<li>${link(n)}</li>`).join('')}</ul>`;
@@ -123,14 +129,14 @@ ${body}
     const r = main && main.missable && missable(name) && rules[main.id];
     if (r && main.id !== 'v-highstakes') b += `\n<h2>How long you have</h2>\n<p>${link(r.until)}.</p>` + (r.note ? `\n<h3>If you missed him</h3>\n<p>${link(base(r.note))}</p>` : '') + (r.gone ? `\n<h3>When the card is lost</h3>\n<p>${link(r.gone)}</p>` : '');
     for (const s of src) if (s.unsure && !(s.id === 'v-highstakes' && src.length > 1)) b += `\n<p class="unsure">⚠ Unconfirmed: ${link(s.unsure)}</p>`;
-    if (chain) b += `\n<h2>All players in ${esc(chain.quest)}</h2>\n${chainList(chain, name)}`;
+    if (chain) b += `\n<h2>All players in ${esc(chain.quest)}</h2>\n<div class="panel chain">${chainList(chain, name)}</div>`;
     const same = special.filter((x) => x !== name && cardOf[x].faction === c.faction);
     b += `\n<h2>More ${esc(c.faction)} heroes and leaders</h2>\n<ul class="grid">${same.map((x) => `<li><a href="/card/${slug(x)}">${pic(x)}${esc(x)}</a></li>`).join('')}</ul>`;
     b += `\n<p><a href="${wikiUrl(wiki['card:' + name] ? 'card:' + name : name)}" rel="noopener">${esc(name)} on the Witcher Wiki</a></p>`;
-    page(`card/${slug(name)}`, `${name}: Witcher 3 Gwent card location`, g.lead.includes(name) ? g.lead : `How to get ${name}: ${g.lead[0].toLowerCase()}${g.lead.slice(1)}`, `${name} gwent card location`, b, { image: '/' + art(name), crumbs: [['gwent-cards', 'All cards']] });
+    page(`card/${slug(name)}`, `${name}: Witcher 3 Gwent card location`, g.lead.includes(name) ? g.lead : `How to get ${name}: ${g.lead[0].toLowerCase()}${g.lead.slice(1)}`, `${name} gwent card location`, b, { image: '/' + art(name), crumbs: [['gwent-cards', 'All cards']], color: COLOR[c.faction] });
   }
   function chainList(x, own) {
-    return `<ol>${x.spots.map((id) => { const s = spotOf[id], won = s.cards.filter((c) => !c.startsWith('(buy) ') && bare(c) !== x.reward && !(id === 'v-zoltan' && c !== 'Eithné')); return `<li>${mapLink(id, esc(title(s)))}, ${esc(place(s))}: ${won.map(cardLink).join(', ')}</li>`; }).join('')}</ol>` + (x.reward && x.reward !== own ? `\n<p>Finish the quest for ${cardLink(x.reward)}.</p>` : '');
+    return `<ol>${x.spots.map((id) => { const s = spotOf[id], won = s.cards.filter((c) => !c.startsWith('(buy) ') && bare(c) !== x.reward && !(id === 'v-zoltan' && c !== 'Eithné')); return `<li>${won.length ? pic(won[0]) : ''}<div>${mapLink(id, esc(title(s)))}, ${esc(place(s))} <span class="won">${won.map(cardLink).join(', ')}</span></div></li>`; }).join('')}</ol>` + (x.reward && x.reward !== own ? `\n<p>Finish the quest for ${cardLink(x.reward)}.</p>` : '');
   }
 
   // --- every card ---
@@ -144,33 +150,33 @@ ${body}
   page('gwent-cards', 'All Witcher 3 Gwent card locations: where to get every card', `Where to get all ${all.length} base game Gwent cards in The Witcher 3, by deck. The ${collect.length} cards you need for Collect 'Em All, with opponents, shops and map links.`, 'All Gwent card locations in The Witcher 3',
     `<p class="lead">The base game has ${all.length} different gwent cards. You start with some of them, and <a href="/collect-em-all">Collect 'Em All</a> asks for the other ${collect.length}.</p>
 <p><a class="go" href="/">Open the interactive map</a></p>
-<ul class="toc"><li><a href="#ways">Ways to get cards</a></li><li><a href="#heroes">Heroes and leaders</a></li><li><a href="#quests">Gwent quests</a></li>${FACTIONS.map((f) => `<li><a href="#${fid(f)}">${esc(f)}</a></li>`).join('')}</ul>
+<ul class="toc"><li><a href="#ways">Ways to get cards</a></li><li><a href="#heroes">Heroes and leaders</a></li><li><a href="#quests">Gwent quests</a></li>${FACTIONS.map((f) => `<li><a href="#${fid(f)}">${esc(f)}</a></li>`).join('')}</ul><!--/hero-->
 <h2 id="ways">Ways to get cards</h2>
-<ul>
-<li><b>Opponents with a card of their own.</b> Most of them belong to a <a href="#quests">gwent quest</a>, and give their card the first time you win.</li>
-<li><b>Shops.</b> Innkeeps and merchants sell fixed cards. Buy everything they have.</li>
-<li><b>Ordinary players.</b> <a href="/gwent-players">Merchants, smiths and innkeeps</a> give one random card each for your first win.</li>
-<li><b>Quest rewards.</b> <a href="/card/iorveth">Iorveth</a> and the three cards from A Dangerous Game come from quests.</li>
+<ul class="boxes">
+<li><b>Opponents with a card of their own</b> Most of them belong to a <a href="#quests">gwent quest</a>, and give their card the first time you win.</li>
+<li><b>Shops</b> Innkeeps and merchants sell fixed cards. Buy everything they have.</li>
+<li><b>Ordinary players</b> <a href="/gwent-players">Merchants, smiths and innkeeps</a> give one random card each for your first win.</li>
+<li><b>Quest rewards</b> <a href="/card/iorveth">Iorveth</a> and the three cards from A Dangerous Game come from quests.</li>
 </ul>
 <p>${goneCards.length} cards can be lost for good. See <a href="/missable-gwent-cards">missable gwent cards</a> before you go far in the story.</p>
 <h2 id="heroes">Heroes and leaders</h2>
 <ul class="grid">${special.map((x) => `<li><a href="/card/${slug(x)}">${pic(x)}${esc(x)}</a></li>`).join('')}</ul>
 <h2 id="quests">Gwent quests, in playing order</h2>
-${guide.chains.map((x) => `<h3>${link(x.quest)}</h3>\n${chainList(x)}`).join('\n')}
-${FACTIONS.map((f) => `<h2 id="${fid(f)}">${esc(f)} cards</h2>\n<div class="scroll"><table><thead><tr><th scope="col"><span hidden>Picture</span></th><th scope="col">Card</th><th scope="col">Where to get it</th></tr></thead><tbody>\n${all.filter((c) => c.faction === f).sort((a, b) => !!b.leader - !!a.leader || !!b.hero - !!a.hero || a.name.localeCompare(b.name, 'en')).map(rowFor).join('\n')}\n</tbody></table></div>`).join('\n')}`);
+${guide.chains.map((x) => `<div class="panel chain"><h3>${link(x.quest)}</h3>\n${chainList(x)}</div>`).join('\n')}
+${FACTIONS.map((f) => `<h2 id="${fid(f)}" style="--c:${COLOR[f]}">${esc(f)} cards</h2>\n<div class="list" style="--c:${COLOR[f]}"><table><thead><tr><th scope="col"><span hidden>Picture</span></th><th scope="col">Card</th><th scope="col">Where to get it</th></tr></thead><tbody>\n${all.filter((c) => c.faction === f).sort((a, b) => !!b.leader - !!a.leader || !!b.hero - !!a.hero || a.name.localeCompare(b.name, 'en')).map(rowFor).join('\n')}\n</tbody></table></div>`).join('\n')}`, { fan: ['Vernon Roche', 'Triss Merigold', 'Geralt of Rivia', 'Yennefer of Vengerberg', 'Iorveth'] });
 
   // --- missable cards ---
   const uniq = (s) => s.cards.map(bare).filter((n) => placesOf(n).every((x) => x.missable) && !guide.pool[n]);
   const item = (id) => {
     const s = spotOf[id], r = rules[id], names = uniq(s).length ? uniq(s) : s.cards.map(bare);
-    return `<div class="item" id="${id}">${pic(names[0])}<div><h3>${esc(title(s))}: ${names.map(cardLink).join(', ')}</h3>${id === 'v-claywich' ? '' : `<p><b>${link(r.until)}.</b></p>`}${r.note ? `<p>If you missed him: ${link(base(r.note))}</p>`.replace('him: Elsa', 'her: Elsa') : ''}${r.gone ? `<p>When the cards are lost: ${link(r.gone)}</p>`.replace('cards are', names.length > 1 ? 'cards are' : 'card is') : ''}${id === 'v-claywich' ? `<p>${link(base(s.note))}</p><p><b>${link(r.until)}.</b></p>` : ''}<p class="note">${esc(place(s))}. ${mapLink(id)}</p></div></div>`;
+    return `<div class="panel item" id="${id}"${lost(id) ? ' style="--k:#ff5c53"' : ''}>${hand(names.slice(0, 4))}<div><h3>${esc(title(s))}: ${names.map(cardLink).join(', ')}</h3>${id === 'v-claywich' ? '' : `<p><b>${link(r.until)}.</b></p>`}${r.note ? `<p>If you missed him: ${link(base(r.note))}</p>`.replace('him: Elsa', 'her: Elsa') : ''}${r.gone ? `<p>When the cards are lost: ${link(r.gone)}</p>`.replace('cards are', names.length > 1 ? 'cards are' : 'card is') : ''}${id === 'v-claywich' ? `<p>${link(base(s.note))}</p><p><b>${link(r.until)}.</b></p>` : ''}<p class="note">${esc(place(s))}. ${mapLink(id)}</p></div></div>`;
   };
   const order = guide.order, gone = order.filter(lost), moved = order.filter((id) => !lost(id) && id !== 'v-claywich');
   const leaving = players.filter((p) => p.leaves);
   page('missable-gwent-cards', 'Witcher 3 missable Gwent cards: every deadline', `${goneCards.length} Gwent cards in The Witcher 3 can be lost for good: ${goneCards.length - 4} from two quests and 4 leaders from High Stakes. See every deadline, and where a card goes if you are late.`, 'Missable Gwent cards in The Witcher 3',
     `<p class="lead">Only ${goneCards.length} base game cards can be lost for good. Other opponents can die or leave too, but the game then puts their card somewhere else.</p>
 <p>The deadline to remember is <b>the main quest ${link('The Isle of Mists')}</b>. Before you sail there, finish ${link('A Deadly Plot')} and win the three card games at the Vegelbud masquerade in ${link('A Matter of Life and Death')}.</p>
-<p>Load your save in the <a href="/">interactive map</a> to see which cards you missed and which you can still get.</p>
+<p>Load your save in the <a href="/">interactive map</a> to see which cards you missed and which you can still get.</p><!--/hero-->
 <h2>Cards you can lose for good</h2>
 <ul class="grid">${goneCards.map((c) => `<li>${guide.cards[c.name] ? `<a href="/card/${slug(c.name)}">${pic(c.name)}${esc(c.name)}</a>` : `<a href="/gwent-cards#${slug(c.name)}">${pic(c.name)}${esc(c.name)}</a>`}</li>`).join('')}</ul>
 ${gone.map(item).join('\n')}
@@ -182,44 +188,47 @@ ${moved.map(item).join('\n')}
 ${item('v-claywich')}
 <h2>Ordinary players who leave</h2>
 <p>You don't lose a card with them, because their cards are random and other players give them too.</p>
-<ul>${leaving.map((p) => `<li><b>${esc(p.name)}</b> (${esc(nearSignpost(p).replace(/^A/, 'a'))}): ${link(p.leaves.until)}</li>`).join('')}</ul>`);
+<ul>${leaving.map((p) => `<li><b>${esc(p.name)}</b> (${esc(nearSignpost(p).replace(/^A/, 'a'))}): ${link(p.leaves.until)}</li>`).join('')}</ul>`, { fan: ['Milva', 'Vampire: Bruxa', 'Geralt of Rivia', 'Foltest: The Steel-Forged', 'Dandelion'] });
 
   // --- Collect 'Em All ---
   const n = (f) => collect.filter(f).length, only = (c) => placesOf(c.name).length === 0;
   const buyable = (c) => placesOf(c.name).some((s) => s.kind === 'shop' || s.cards.includes(`(buy) ${c.name}`));
   page('collect-em-all', "Witcher 3 Collect 'Em All guide: 119 cards and the 5.02 bug", `How to finish Collect 'Em All and get Card Collector in The Witcher 3: which ${collect.length} cards count, the best order, and why the quest is stuck in version 5.02.`, "Collect 'Em All guide",
     `<p class="lead">${link("Collect 'Em All")} asks for one copy of ${collect.length} different base game cards. In game version 5.02 it wants 122 because of a bug, so it can't finish by itself.</p>
-<p><a class="go" href="/">Check your save for missing cards</a></p>
+<p><a class="go" href="/">Check your save for missing cards</a> <a class="go" href="#bug" style="background:none;color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)">Fix the 5.02 bug</a></p><!--/hero-->
 <h2>Which cards count</h2>
-<ul>
-<li><b>${n(only)} random cards</b> only come from <a href="/gwent-players">ordinary gwent players</a>.</li>
-<li><b>${n((c) => !only(c) && buyable(c))} cards</b> are for sale.</li>
-<li><b>${n((c) => !only(c) && !buyable(c))} cards</b> come from opponents, tournaments, quests and chests.</li>
+<div class="split" aria-hidden="true"><i style="--n:${n(only)};--k:#8ed06f"></i><i style="--n:${n((c) => !only(c) && buyable(c))};--k:#6db1f5"></i><i style="--n:${n((c) => !only(c) && !buyable(c))};--k:#e0b13a"></i></div>
+<ul class="boxes">
+<li style="--k:#8ed06f"><b class="num">${n(only)}</b> random cards only come from <a href="/gwent-players">ordinary gwent players</a>.</li>
+<li style="--k:#6db1f5"><b class="num">${n((c) => !only(c) && buyable(c))}</b> cards are for sale.</li>
+<li><b class="num">${n((c) => !only(c) && !buyable(c))}</b> cards come from opponents, tournaments, quests and chests.</li>
 </ul>
 <p>One copy of each is enough. The ${all.length - collect.length} cards of the starter decks don't count, and neither do cards from the expansions. See the <a href="/gwent-cards">list of all cards</a>.</p>
+<div class="panel hot">
 <h2 id="bug">Collect 'Em All doesn't finish in version 5.02</h2>
 <p>The quest counts Eredin's leader cards under the wrong name. It waits for three cards that don't exist, so it stays at 119 of 122. You don't get the Card Collector achievement either.</p>
 <p>On PC you can repair this in a copy of your save. The copy gets three spare leader cards that make up the difference, in place of three stacks of cheap crafting items. Your own save doesn't change. Do it at any time: the quest then finishes when you get your last card.</p>
 <p><a class="go" href="/?fix">Fix my save</a></p>
 <p>In New Game Plus you keep your deck, but the quest only counts cards you get in that playthrough. Get all ${collect.length} again to finish it.</p>
+</div>
 <h2>Best order to collect them</h2>
-<ol>
-<li><b>White Orchard.</b> Beat Aldert Geert at the inn, and buy every card from Elsa.</li>
-<li><b>Vizima.</b> Beat the Nilfgaardian nobleman in the palace garden for ${cardLink('Foltest: The Siegemaster')}.</li>
-<li><b>Velen and Novigrad.</b> Buy the cards at every inn and merchant, and beat them all once. Work through the <a href="/gwent-cards#quests">gwent quests</a> as you go.</li>
-<li><b>Before you sail to the Isle of Mists.</b> Finish ${link('A Deadly Plot')} and beat Thaler, and win the three games at the Vegelbud masquerade.</li>
-<li><b>High Stakes.</b> Enter once your deck is strong, save first, and win all four games. Entry costs 1000 crowns.</li>
-<li><b>Skellige.</b> Play ${link('Gwent: Skellige Style')}, and visit the inns of Arinbjorn, Urialla Harbor, Harviken, Svorlag and Kaer Trolde Harbor.</li>
-<li><b>Random cards last.</b> Beat ordinary players you haven't played yet until you have them all.</li>
+<ol class="steps">
+<li><div><b>White Orchard</b> Beat Aldert Geert at the inn, and buy every card from Elsa.</div>${hand([...spotOf['wo-elsa'].cards.map(bare)].slice(0, 3))}</li>
+<li><div><b>Vizima</b> Beat the Nilfgaardian nobleman in the palace garden for ${cardLink('Foltest: The Siegemaster')}.</div>${hand(['Foltest: The Siegemaster'])}</li>
+<li><div><b>Velen and Novigrad</b> Buy the cards at every inn and merchant, and beat them all once. Work through the <a href="/gwent-cards#quests">gwent quests</a> as you go.</div>${hand(['v-baron', 'v-stjepan', 'v-dijkstra'].flatMap((id) => won(id).slice(0, 1)))}</li>
+<li><div><b>Before you sail to the Isle of Mists</b> Finish ${link('A Deadly Plot')} and beat Thaler, and win the three games at the Vegelbud masquerade.</div>${hand([...won('v-thaler').slice(0, 1), ...won('v-vegelbud').slice(0, 2)])}</li>
+<li><div><b>High Stakes</b> Enter once your deck is strong, save first, and win all four games. Entry costs 1000 crowns.</div>${hand(won('v-highstakes').slice(0, 3))}</li>
+<li><div><b>Skellige</b> Play ${link('Gwent: Skellige Style')}, and visit the inns of Arinbjorn, Urialla Harbor, Harviken, Svorlag and Kaer Trolde Harbor.</div>${hand(['s-ermion', 's-crach', 's-gremist'].flatMap((id) => won(id).slice(0, 1)))}</li>
+<li><div><b>Random cards last</b> Beat ordinary players you haven't played yet until you have them all.</div>${hand(Object.keys(guide.pool).slice(0, 3))}</li>
 </ol>
 <p>Check the <a href="/missable-gwent-cards">deadlines of missable cards</a> before each big main quest.</p>
 <h2>Stuck on the last cards?</h2>
-<ul>
-<li>Is it a random card? Look for players you haven't beaten. Your save remembers who you beat, and the map shows who is left. If they don't show, click Players above the list.</li>
-<li>Is it a shop card? Most shops sell several cards, and it's easy to leave one behind. <a href="/gwent-cards">Look up the card</a> to see who sells it.</li>
-<li>Is it an opponent who won't play? First do the quest you have started until they talk to you again. Then play them.</li>
-<li>Is someone not where they should be? Fast travel to another signpost and come back.</li>
-</ul>`);
+<ul class="boxes">
+<li><b>Is it a random card?</b> Look for players you haven't beaten. Your save remembers who you beat, and the map shows who is left. If they don't show, click Players above the list.</li>
+<li><b>Is it a shop card?</b> Most shops sell several cards, and it's easy to leave one behind. <a href="/gwent-cards">Look up the card</a> to see who sells it.</li>
+<li><b>Is it an opponent who won't play?</b> First do the quest you have started until they talk to you again. Then play them.</li>
+<li><b>Is someone not where they should be?</b> Fast travel to another signpost and come back.</li>
+</ul>`, { fan: ['Philippa Eilhart', 'Letho of Gulet', 'Cirilla Fiona Elen Riannon', 'Draug', 'Saesenthessis'] });
 
   // --- ordinary players ---
   const hours = (p) => {
@@ -228,7 +237,7 @@ ${item('v-claywich')}
     const [d, night] = p.at;
     return !d.h ? 'Day and night' : night ? `${t(d.h)}. At night: ${night.t}` : t(d.h);
   };
-  const table = (m) => `<div class="scroll"><table><thead><tr><th scope="col">Player</th><th scope="col">Where</th><th scope="col">When</th></tr></thead><tbody>\n${players.filter((p) => p.m === m).map((p) => {
+  const table = (m) => `<div class="scroll players"><table><thead><tr><th scope="col">Player</th><th scope="col">Where</th><th scope="col">When</th></tr></thead><tbody>\n${players.filter((p) => p.m === m).map((p) => {
     const more = [p.away?.t, p.note, p.shared, p.leaves?.until].filter(Boolean).map((x) => `<div class="note">${link(x)}</div>`).join('') + (p.unsure ? `<div class="note">⚠ Unconfirmed: ${esc(p.unsure)}</div>` : '');
     return `<tr><td>${esc(p.name)}</td><td>${esc(nearSignpost(p))}. ${p.id ? mapLink(p.id) : `<a href="/?player=${p.pos}">Show on the map</a>`}${more}</td><td>${esc(hours(p))}</td></tr>`;
   }).join('\n')}\n</tbody></table></div>`;
@@ -237,14 +246,14 @@ ${item('v-claywich')}
     `<p class="lead">Merchants, smiths and innkeeps give one random card the first time you beat them. After that they only give crafting items, so always look for someone new.</p>
 <p>Once you have won all ${POOL} random cards, new players give nothing.</p>
 <p>There are ${POOL} random cards, and you never get the same one more often than the list below says. Most players go home at night, so visit them between 05:00 and 19:00.</p>
-<ul class="toc"><li><a href="#cards">Random cards</a></li><li><a href="#velen">Velen and Novigrad</a></li><li><a href="#skellige">Skellige</a></li></ul>
+<ul class="toc"><li><a href="#cards">Random cards</a></li><li><a href="#velen">Velen and Novigrad</a></li><li><a href="#skellige">Skellige</a></li></ul><!--/hero-->
 <h2 id="cards">All random cards</h2>
 <ul class="grid">${poolNames.map((x) => `<li>${guide.cards[x] ? `<a href="/card/${slug(x)}">` : `<a href="/gwent-cards#${slug(x)}">`}${pic(x)}${esc(x)}${guide.pool[x] > 1 ? ` (${guide.pool[x]})` : ''}</a></li>`).join('')}</ul>
 <h2 id="velen">Players in Velen and Novigrad</h2>
 ${table('v')}
 <h2 id="skellige">Players in Skellige</h2>
 ${table('s')}
-<p>Is someone missing? Fast travel to another signpost and come back. The game sometimes loads people late.</p>`);
+<p>Is someone missing? Fast travel to another signpost and come back. The game sometimes loads people late.</p>`, { fan: poolNames.filter((x) => cardOf[x].faction !== 'Neutral').filter((x, i) => i % 6 === 1).slice(0, 5) });
 
   // what a wrong address shows (`not_found_handling` in wrangler.jsonc): not in the sitemap, and never in a search engine
   page('404', 'Page not found: Witcher 3 Gwent card map', 'This page does not exist.', 'Page not found',
