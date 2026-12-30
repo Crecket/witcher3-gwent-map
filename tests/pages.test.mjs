@@ -41,3 +41,16 @@ test('My collection dates random cards and wins, and gives a save without decks 
   assert.deepEqual([s.won.length, s.won[0].i, s.won[0].by], [1, index, player.n[0]]);
   assert.deepEqual([s.beaten, s.wins.length, s.decks.length], [1, 1, 0]);
 });
+
+test('every opponent opens on the opponents page, with every deck and difficulty', () => {
+  const els = {}, el = () => ({ innerHTML: '', value: '', dataset: {}, children: [], style: { setProperty() {} }, setAttribute() {}, addEventListener() {}, remove() {}, append() {}, showModal() { this.open = true; }, querySelector: el });
+  const document = { getElementById: (i) => els[i] ??= el(), createElement: el, querySelector: el, body: el() };
+  const scripts = [...read('players.html').matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join(';\n');
+  const opened = new Function('document', 'window', 'addEventListener', 'localStorage', `const dlcTag=()=>'';${scripts};
+    return P.flatMap((p) => p.d.flatMap((k, i) => [1, 2, 3].map((n) => { cur = p; part = i; level = n; show(); return [k, $('one').innerHTML]; })));`)(document, {}, () => {}, { getItem: () => null });
+  assert.ok(opened.length > 300);
+  for (const [k, html] of opened) {
+    assert.doesNotMatch(html, /undefined|NaN/, k);
+    assert.equal(html.includes('Extra cards'), opp.decks[k].more.length > 0, k);
+  }
+});
