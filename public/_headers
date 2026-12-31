@@ -6,6 +6,10 @@
 /version.json
   Cache-Control: no-store
 
+# a changed icon can take a week to reach everyone
+/icons/*
+  Cache-Control: public, max-age=604800
+
 # picture addresses carry a hash of the picture (tools/build.mjs)
 /cards/*
   Cache-Control: public, max-age=31536000, immutable

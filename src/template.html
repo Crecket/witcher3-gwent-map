@@ -1171,6 +1171,7 @@ function allTiles() {
 // ---- offline (service worker + caches) ----
 const canOffline = 'serviceWorker' in navigator && location.protocol !== 'file:';
 let savingMap = false, saveFailed = false;
+const ART = [...CARDS.filter(c => c.a).map(c => c.a), .../*MOREART*/[]];
 const TILE_CACHE = 'gwent-tiles', ART_CACHE = 'gwent-art-4';  // same names as in sw-template.js
 const absolute = u => new URL(u, location.href).href;
 const cachedUrls = async cache => new Set((await cache.keys()).map(r => r.url));
@@ -1198,27 +1199,29 @@ async function offlineStatus() {
   if (!canOffline || savingMap) return;
   const urls = allTiles(), have = await cachedUrls(await caches.open(TILE_CACHE));
   if (savingMap) return;
-  if (urls.every(u => have.has(absolute(u)))) { el.textContent = '✔ Map saved for offline use'; return; }
-  el.innerHTML = `<button id="dlTiles">Save map for offline use</button> <span>${saveFailed ? "Some parts didn't save. Try again." : 'About 60 MB'}</span>`;
+  if (urls.every(u => have.has(absolute(u)))) { el.textContent = '✔ Map saved for offline use'; cacheUrls(ART_CACHE, ART).catch(() => {}); return; }  // with cards that are new since
+  el.innerHTML = `<button id="dlTiles">Save map for offline use</button> <span>${saveFailed ? "Some parts didn't save. Try again." : 'About 65 MB'}</span>`;
   $('dlTiles').onclick = async () => {
     savingMap = true;
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
     $('dlTiles').disabled = true; $('dlTiles').textContent = 'Saving map…';
     const pct = el.lastElementChild; pct.textContent = '0%';
-    try { saveFailed = !!(await cacheUrls(TILE_CACHE, urls, d => { pct.textContent = Math.floor(100 * d / urls.length) + '%'; })); }
+    const step = n => d => { pct.textContent = Math.floor(100 * (n + d) / (ART.length + urls.length)) + '%'; };
+    try { saveFailed = !!(await cacheUrls(ART_CACHE, ART, step(0)) + await cacheUrls(TILE_CACHE, urls, step(ART.length))); }
     catch { saveFailed = true; }
     savingMap = false;
     offlineStatus();
   };
 }
 if (canOffline) {
-  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(async () => {
+  // only once the page has loaded, so storing the other pages doesn't slow down the map
+  const loaded = new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true }));
+  loaded.then(() => navigator.serviceWorker.register('sw.js')).then(() => navigator.serviceWorker.ready).then(async () => {
     offlineStatus();
-    // card pictures are small (about 5 MB total), so keep them all for offline use
-    const art = [...CARDS.filter(c => c.a).map(c => c.a), .../*MOREART*/[]];
-    if (await cacheUrls(ART_CACHE, art)) return;
-    // everything is there: drop older versions of changed pictures
-    const cache = await caches.open(ART_CACHE), current = new Set(art.map(absolute));
+    // a picture is stored when it is first seen; all of them (about 5 MB) only in the installed app or with the saved map
+    if (matchMedia('(display-mode: standalone)').matches) await cacheUrls(ART_CACHE, ART);
+    // drop older versions of changed pictures
+    const cache = await caches.open(ART_CACHE), current = new Set(ART.map(absolute));
     for (const u of await cachedUrls(cache)) if (!current.has(u)) await cache.delete(u);
   }).catch(() => { $('offline').innerHTML = ''; });  // no offline support here: hide the button
 }

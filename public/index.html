@@ -1868,7 +1868,7 @@ const GwentDeck = (() => {
       d.style.setProperty('--c', COL[f]);
       d.innerHTML = `<div class="in"><div class="top"><div><h2>${esc(cur.n)}</h2><p>${tag(cur.x)} ${esc(cur.w)}${o.link && cur.id ? ` · <a href="/?place=${cur.id}">Show on the map</a>` : ''}</p></div><button class="close" aria-label="Close">×</button></div>
  <div class="ctl">${cur.d.length > 1 ? `<div class="seg" id="part">${cur.d.map((y, i) => `<button aria-pressed="${i === part}" data-i="${i}">${cur.id === 'v-highstakes' ? i + 1 + '. ' : ''}${FAC[fac(y)]}</button>`).join('')}</div>` : ''}<div class="seg" id="lev" role="group" aria-label="Gwent difficulty">${['Easy', 'Normal', 'Hard'].map((n, i) => `<button aria-pressed="${o.level() === i + 1}" data-i="${i + 1}">${n}</button>`).join('')}</div></div>
- <div class="body"><div class="lead"><div><p class="leadname">Deck leader</p><button class="zoom" aria-label="${esc(C[x.l].n)}"><img src="/${C[x.l].a}" alt="">${tag(C[x.l].d)}</button></div><div><div class="num"><div><b>${s}</b><span>strength</span></div><div><b>${x.c.length}</b><span>cards</span></div><div><b>${heroes}</b><span>hero${heroes === 1 ? '' : 'es'}</span></div></div>${my ? `<div class="vs">${bar('Them', s, COL[f])}${bar('You', my, '#ece3d3')}</div>` : ''}</div></div><div><div class="cards">${pics(x.c)}</div>${rest.length ? `<div class="extra"><h3>Extra cards against strong decks</h3><button class="why" aria-expanded="false" aria-controls="why" aria-label="What are extra cards?">i</button></div><p id="why" hidden>${EXTRA}</p><div class="cards">${pics(rest)}</div>` : ''}</div></div></div>`;
+ <div class="body"><div class="lead"><div><p class="leadname">Deck leader</p><button class="zoom" aria-label="${esc(C[x.l].n)}"><img src="/${C[x.l].a}" loading="lazy" alt="">${tag(C[x.l].d)}</button></div><div><div class="num"><div><b>${s}</b><span>strength</span></div><div><b>${x.c.length}</b><span>cards</span></div><div><b>${heroes}</b><span>hero${heroes === 1 ? '' : 'es'}</span></div></div>${my ? `<div class="vs">${bar('Them', s, COL[f])}${bar('You', my, '#ece3d3')}</div>` : ''}</div></div><div><div class="cards">${pics(x.c)}</div>${rest.length ? `<div class="extra"><h3>Extra cards against strong decks</h3><button class="why" aria-expanded="false" aria-controls="why" aria-label="What are extra cards?">i</button></div><p id="why" hidden>${EXTRA}</p><div class="cards">${pics(rest)}</div>` : ''}</div></div></div>`;
       const q = (y) => d.querySelector(y), seg = (y, f2) => { if (q(y)) q(y).onclick = (e) => { if (e.target.dataset.i) { f2(+e.target.dataset.i); show(); q(`${y} [aria-pressed=true]`)?.focus({ preventScroll: true }); } }; };
       q('.close').onclick = () => d.close(); seg('#lev', o.setLevel); seg('#part', (i) => { part = i; });
       if (q('.why')) q('.why').onclick = (e) => { const p = q('#why'); p.hidden = !p.hidden; e.currentTarget.setAttribute('aria-expanded', !p.hidden); };
@@ -2439,6 +2439,7 @@ function allTiles() {
 // ---- offline (service worker + caches) ----
 const canOffline = 'serviceWorker' in navigator && location.protocol !== 'file:';
 let savingMap = false, saveFailed = false;
+const ART = [...CARDS.filter(c => c.a).map(c => c.a), ...["cards/bovine-defense-force.webp?v=4ec681d7","cards/roach.webp?v=def123f5","cards/hemdall.webp?v=cc0e6059","cards/transformed-vildkaarl.webp?v=2635ed59","cards/transformed-young-vildkaarl.webp?v=31ec0169"]];
 const TILE_CACHE = 'gwent-tiles', ART_CACHE = 'gwent-art-4';  // same names as in sw-template.js
 const absolute = u => new URL(u, location.href).href;
 const cachedUrls = async cache => new Set((await cache.keys()).map(r => r.url));
@@ -2466,27 +2467,29 @@ async function offlineStatus() {
   if (!canOffline || savingMap) return;
   const urls = allTiles(), have = await cachedUrls(await caches.open(TILE_CACHE));
   if (savingMap) return;
-  if (urls.every(u => have.has(absolute(u)))) { el.textContent = '✔ Map saved for offline use'; return; }
-  el.innerHTML = `<button id="dlTiles">Save map for offline use</button> <span>${saveFailed ? "Some parts didn't save. Try again." : 'About 60 MB'}</span>`;
+  if (urls.every(u => have.has(absolute(u)))) { el.textContent = '✔ Map saved for offline use'; cacheUrls(ART_CACHE, ART).catch(() => {}); return; }  // with cards that are new since
+  el.innerHTML = `<button id="dlTiles">Save map for offline use</button> <span>${saveFailed ? "Some parts didn't save. Try again." : 'About 65 MB'}</span>`;
   $('dlTiles').onclick = async () => {
     savingMap = true;
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
     $('dlTiles').disabled = true; $('dlTiles').textContent = 'Saving map…';
     const pct = el.lastElementChild; pct.textContent = '0%';
-    try { saveFailed = !!(await cacheUrls(TILE_CACHE, urls, d => { pct.textContent = Math.floor(100 * d / urls.length) + '%'; })); }
+    const step = n => d => { pct.textContent = Math.floor(100 * (n + d) / (ART.length + urls.length)) + '%'; };
+    try { saveFailed = !!(await cacheUrls(ART_CACHE, ART, step(0)) + await cacheUrls(TILE_CACHE, urls, step(ART.length))); }
     catch { saveFailed = true; }
     savingMap = false;
     offlineStatus();
   };
 }
 if (canOffline) {
-  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(async () => {
+  // only once the page has loaded, so storing the other pages doesn't slow down the map
+  const loaded = new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true }));
+  loaded.then(() => navigator.serviceWorker.register('sw.js')).then(() => navigator.serviceWorker.ready).then(async () => {
     offlineStatus();
-    // card pictures are small (about 5 MB total), so keep them all for offline use
-    const art = [...CARDS.filter(c => c.a).map(c => c.a), ...["cards/bovine-defense-force.webp?v=4ec681d7","cards/roach.webp?v=def123f5","cards/hemdall.webp?v=cc0e6059","cards/transformed-vildkaarl.webp?v=2635ed59","cards/transformed-young-vildkaarl.webp?v=31ec0169"]];
-    if (await cacheUrls(ART_CACHE, art)) return;
-    // everything is there: drop older versions of changed pictures
-    const cache = await caches.open(ART_CACHE), current = new Set(art.map(absolute));
+    // a picture is stored when it is first seen; all of them (about 5 MB) only in the installed app or with the saved map
+    if (matchMedia('(display-mode: standalone)').matches) await cacheUrls(ART_CACHE, ART);
+    // drop older versions of changed pictures
+    const cache = await caches.open(ART_CACHE), current = new Set(ART.map(absolute));
     for (const u of await cachedUrls(cache)) if (!current.has(u)) await cache.delete(u);
   }).catch(() => { $('offline').innerHTML = ''; });  // no offline support here: hide the button
 }
@@ -3276,7 +3279,7 @@ render();
 if (!new URLSearchParams(location.search).has('m')) showGeralt(false); else setMoved(true);
 
 // ---- new release: notice it and reload, without disturbing anyone ----
-const VERSION = '9906771f53', RELOAD = 'gwentReload';
+const VERSION = 'e8d8d16af2', RELOAD = 'gwentReload';
 const session = (k, v) => { try { return v === undefined ? JSON.parse(sessionStorage.getItem(k) || 'null') : v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
 // after such a reload everything stands where it was
 { const r = session(RELOAD);

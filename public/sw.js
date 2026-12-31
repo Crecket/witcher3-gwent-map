@@ -1,7 +1,7 @@
 // Service worker: keeps the app usable offline. build.mjs writes sw.js from this file with a fresh VERSION and the list of pages.
-const VERSION = '9906771f53';
+const VERSION = 'e8d8d16af2';
 const APP = 'gwent-app-' + VERSION;       // the page itself, replaced on every build
-const PAGES = 'gwent-pages-991a14563a'; // every other page, replaced when one of them changes
+const PAGES = 'gwent-pages-ecdee5da26'; // every other page, replaced when one of them changes
 const ART = 'gwent-art-4';                // card pictures (kept across versions; the page removes replaced ones)
 const TILES = 'gwent-tiles';              // witcher3map tiles (kept across versions)
 // './' and never 'index.html': Cloudflare redirects /index.html to /, and a cached redirect can't answer a page load.
