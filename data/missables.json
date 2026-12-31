@@ -186,7 +186,7 @@
           "mq3035_fdb_dijkstra_dead"
         ],
         "now": true,
-        "t": "Play Thaler at the Seven Cats Inn before you go on with Reason of State, the quest to kill King Radovid. He can die in it."
+        "t": "Side with Roche and Thaler against Dijkstra at the end of Reason of State. If you don't, Thaler dies. You can play him once the quest is over, not during it."
       },
       {
         "facts": [
@@ -218,7 +218,7 @@
           "mq3035_fdb_dijkstra_dead"
         ],
         "now": true,
-        "t": "Play Roche at the Temerian Partisan Hideout before you go on with Reason of State, the quest to kill King Radovid. He can die in it."
+        "t": "Side with Roche against Dijkstra at the end of Reason of State. If you don't, Roche dies. You can play him once the quest is over, not during it."
       },
       {
         "facts": [
@@ -252,7 +252,7 @@
           "q501_naglfar_arrived"
         ],
         "now": true,
-        "t": "Play Dijkstra before you go on with Reason of State, the quest to kill King Radovid. He can die in it."
+        "t": "Beat Vimme Vivaldi and Marquise Serenity to get Esterad Thyssen. Dijkstra doesn't play during Reason of State, and he dies if you side with Roche at its end."
       },
       {
         "facts": [
@@ -314,8 +314,8 @@
       "sq306_completed",
       "sq306_candlelight_dinner"
     ],
-    "why": "sq306_completed is set at the end of High Stakes on every path: win, lose or give up. The four leaders are only won there; the quest also fails if you leave the Passiflora mid-tournament. Guides say an active Blindingly Obvious can break it; sq306_maverick has no such check. A finished 2017 playthrough has no sq306_completed but does have sq306_candlelight_dinner, the dinner with Sasha after the tournament, so that counts too.",
-    "until": "Save before you enter, then win all four games. If you lose one, you are out. Don't play while Blindingly Obvious is active",
+    "why": "sq306_completed is set at the end of High Stakes on every path: win, lose or give up. The four leaders are only won there; the quest also fails if you leave the Passiflora mid-tournament. Guides say an active Blindingly Obvious can break it, but no graph links the two: Triss waits on a square about 170 m outside sq306_tr_approaching_passiflora, so you only meet her after leaving, and leaving is what ends the games. A finished 2017 playthrough has no sq306_completed but does have sq306_candlelight_dinner, the dinner with Sasha after the tournament, so that counts too.",
+    "until": "Save before you enter, then win all four games. If you lose one or leave the Passiflora, you are out",
     "miss": "You can't win these leaders anywhere else.",
     "gone": "High Stakes is over. You can't win its leaders anywhere else.",
     "warn": [
@@ -345,7 +345,7 @@
           "sq301_ball_started"
         ],
         "now": true,
-        "t": "Win all three card games at the masquerade before you sit down on the bench with Triss. You may not be able to go back to them."
+        "t": "Win all three card games at the masquerade before you sit down on the bench with Triss. You can't go back to them once the fireworks start."
       },
       {
         "facts": [

@@ -279,8 +279,7 @@
    "Francesca Findabair: Queen of Dol Blathanna",
    "Eredin: Bringer of Death"
   ],
-  "note": "Talk to the scribe at the Passiflora. Entry costs 1000 crowns. You win one leader each from Bernard Tulle (The Steel-Forged), Sasha (The Relentless), Finneas (Queen of Dol Blathanna) and Count Tybalt (Bringer of Death). Stay in the Passiflora until the end. Update the game to 5.02 first, or Tybalt's card could be missing.",
-  "unsure": "Some guides say the quest can fail if you meet Triss outside the Passiflora in Blindingly Obvious.",
+  "note": "Talk to the scribe at the Passiflora. Entry costs 1000 crowns. You win one leader each from Bernard Tulle (The Steel-Forged), Sasha (The Relentless), Finneas (Queen of Dol Blathanna) and Count Tybalt (Bringer of Death). Stay in the Passiflora until the end. If you leave, the tournament is over. Update the game to 5.02 first, or Tybalt's card could be missing.",
   "missable": true,
   "needs": [
    {
@@ -540,9 +539,8 @@
    "Vampire: Bruxa",
    "Dandelion"
   ],
-  "note": "Part of A Matter of Life and Death. You play three games in a row, against Nilfgaard (Milva), Scoia'tael (Bruxa) and Monsters (Dandelion). If you lose, you can try again.",
+  "note": "Part of A Matter of Life and Death. You play three games in a row, against Nilfgaard (Milva), Scoia'tael (Bruxa) and Monsters (Dandelion). If you lose, you can try again. Win all three before you sit down on the bench with Triss, because you can't go back to them once the fireworks start.",
   "missable": true,
-  "unsure": "Some guides say you can't go back to the card game after you sit down on the bench with Triss. Win all three games first.",
   "needs": [
    {
     "t": "Finish the main quest Count Reuven's Treasure, then talk to Triss Merigold at her home in Novigrad",
@@ -1567,8 +1565,7 @@
    "Zerrikanian Fire Scorpion"
   ],
   "dlc": "Blood and Wine",
-  "note": "All innkeeps in Toussaint sell the same base-game cards. Look here for shop cards you missed, including Sweers, Puttkammer and Cynthia. They don't sell Foltest: Lord Commander of the North.",
-  "unsure": "The stock seems random, so an innkeep may not have every card listed here."
+  "note": "Each innkeep in Toussaint sells a few random base-game cards. If one lacks the card you need, try another inn. Look here for shop cards you missed, including Sweers, Puttkammer and Cynthia. They don't sell Foltest: Lord Commander of the North."
  },
  {
   "id": "t-ravello",
