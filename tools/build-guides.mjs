@@ -66,7 +66,7 @@ function how(s, name) {
 export function buildGuides(art, others = []) {
   const pages = [];  // [path, html]
   const pic = (name, lazy = true) => `<img src="/${art(name)}" width="200" height="377"${lazy ? ' loading="lazy"' : ''} alt="${esc(name)} gwent card">`;
-  const MAIN = [['gwent-cards', 'All cards'], ['missable-gwent-cards', 'Missable cards'], ['collect-em-all', "Collect 'Em All"], ['gwent-players', 'Gwent players']];
+  const MAIN = [['gwent-cards', 'Card guide'], ['missable-gwent-cards', 'Missable cards'], ['collect-em-all', "Collect 'Em All"], ['gwent-players', 'Gwent players']];
   function page(path, t, description, h1, body, { image = '/icons/social-2.jpg', crumbs = [], found = true, color = '', fan = [] } = {}) {
     const url = `${SITE}/${path}`, trail = [['', 'Gwent card map'], ...crumbs, [path, h1]];
     const ld = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map(([p, name], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}/${p}` })) };
@@ -136,7 +136,7 @@ ${body}`}
     const same = special.filter((x) => x !== name && cardOf[x].faction === c.faction);
     b += `\n<h2>More ${esc(c.faction)} heroes and leaders</h2>\n<ul class="grid">${same.map((x) => `<li><a href="/card/${slug(x)}">${pic(x)}${esc(x)}</a></li>`).join('')}</ul>`;
     b += `\n<p><a href="${wikiUrl(wiki['card:' + name] ? 'card:' + name : name)}" rel="noopener">${esc(name)} on the Witcher Wiki</a></p>`;
-    page(`card/${slug(name)}`, `${name}: Witcher 3 Gwent card location`, g.lead.includes(name) ? g.lead : `How to get ${name}: ${g.lead[0].toLowerCase()}${g.lead.slice(1)}`, `${name} gwent card location`, b, { image: '/' + art(name), crumbs: [['gwent-cards', 'All cards']], color: COLOR[c.faction] });
+    page(`card/${slug(name)}`, `${name}: Witcher 3 Gwent card location`, g.lead.includes(name) ? g.lead : `How to get ${name}: ${g.lead[0].toLowerCase()}${g.lead.slice(1)}`, `${name} gwent card location`, b, { image: '/' + art(name), crumbs: [['gwent-cards', 'Card guide']], color: COLOR[c.faction] });
   }
   function chainList(x, own) {
     return `<ol>${x.spots.map((id) => { const s = spotOf[id], won = s.cards.filter((c) => !c.startsWith('(buy) ') && bare(c) !== x.reward && !(id === 'v-zoltan' && c !== 'Eithné')); return `<li>${won.length ? pic(won[0]) : ''}<div>${mapLink(id, esc(title(s)))}, ${esc(place(s))} <span class="won">${won.map(cardLink).join(', ')}</span></div></li>`; }).join('')}</ol>` + (x.reward && x.reward !== own ? `\n<p>Finish the quest for ${cardLink(x.reward)}.</p>` : '');

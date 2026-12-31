@@ -1,7 +1,10 @@
 <!--HEAD-->
 <style>
 /*UICSS*/
-.hd{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.hd>div{flex:1;min-width:240px}.hd p{margin-top:4px}.empty #tiles,.empty main>section:not(#share){display:none}.err{color:#ff8d7d;margin-top:10px}
+.hd{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.hd>div{flex:1;min-width:240px}.hd p{margin-top:4px}.empty #tiles,.empty main>section:not(#share,#intro){display:none}
+body:not(.empty,.demo) #intro,.demo #dl,.demo #cp{display:none}.demo .hd p,.empty .hd p{display:none}
+#intro{margin-top:18px;padding:34px 36px;border:1px solid #6b5a3a;border-radius:18px;background:linear-gradient(135deg,#3b2f1c,#17130e 75%)}#intro h2{font-size:clamp(26px,3.6vw,40px);line-height:1.15;max-width:22ch}#intro p{max-width:64ch;margin-top:12px}#acts{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 6px}#acts .btn{font-size:17px;padding:13px 24px}#intro small{display:block;color:var(--dim);font-size:14px;margin-top:10px;max-width:70ch}#intro a{color:var(--gold)}#intro code{overflow-wrap:anywhere}
+#eg{display:none}.demo #eg{display:flex;align-items:center;gap:12px;margin-top:38px}#eg b{flex:none;background:var(--gold);color:#16130f;border-radius:99px;padding:3px 13px}@media(max-width:760px){#intro{padding:22px 18px}#acts .btn{flex:1 1 100%}}.err{color:#ff8d7d;margin-top:10px}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:26px 0 16px}.tiles div{background:linear-gradient(160deg,#2a2218,#1a1510);border:1px solid var(--line);border-radius:14px;padding:16px 18px}.tiles b{font:700 36px/1 var(--serif);color:var(--gold)}.tiles b+small{font:700 18px var(--serif);color:var(--dim)}.tiles span{display:block;margin-top:5px;color:var(--dim)}.tiles u{display:block;height:5px;border-radius:9px;background:#0005;margin-top:12px;overflow:hidden}.tiles u i{display:block;height:100%;background:var(--gold);border-radius:9px;transform-origin:0;animation:grow .9s}
 .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:14px}.bar .sp{flex:1}[hidden]{display:none!important}
 #out{display:block;width:100%;border-radius:14px;box-shadow:0 20px 50px #0009}
@@ -19,7 +22,7 @@
 </style></head>
 <body class="empty">
 <!--NAV-->
-<main><div class="hd"><div><h1>My collection</h1><p id="when">Open a save to see your decks, your cards over time and who you won your random cards from. Saves are in Documents\The Witcher 3\gamesaves.</p></div><button class="btn main" id="refresh" hidden>Refresh</button><button class="btn" id="folder" hidden>Choose saves folder</button><button class="btn" id="open">Open save</button><input id="file" type="file" accept=".sav" hidden></div><p class="err" id="err" role="alert" hidden></p><div class="tiles" id="tiles"></div>
+<main><div class="hd"><div><h1>My collection</h1><p id="when">Open a save to see your decks, your cards over time and who you won your random cards from. Saves are in Documents\The Witcher 3\gamesaves.</p></div><button class="btn main" id="refresh" hidden>Refresh</button><button class="btn" id="folder" hidden>Choose saves folder</button><button class="btn" id="open">Open save</button><input id="file" type="file" accept=".sav" hidden></div><p class="err" id="err" role="alert" hidden></p><section id="intro"><h2>See your whole gwent collection from your save</h2><p>Get a picture of your decks and cards to download, a timeline of every card, and your wins on the map.</p><div id="acts"></div><small>On Windows, saves are in <code>Documents\The Witcher 3\gamesaves</code>. The file stays on your computer. Your card numbers and decks count anonymously in the <a href="/stats">stats</a>. <a href="#share">Turn that off</a></small><small>On console? Saves can't be copied to a computer. <a href="/?m=cards">Tick your cards on the map</a> instead.</small></section><p id="eg"><b>Example</b> <span>This is what you get. These cards don't come from a real save.</span></p><div class="tiles" id="tiles"></div>
 <section style="margin-top:34px"><div class="bar"><div class="seg" id="mode"><button data-m="deck">My deck</button><button data-m="all">My collection</button></div><div class="seg" id="tabs"></div><label id="gapsBox"><input type="checkbox" role="switch" id="gaps">Show missing cards</label><span class="sp"></span><button class="btn main" id="dl">Download</button><button class="btn" id="cp">Copy</button></div><img id="out" alt="Your deck"></section><section id="time"></section><section id="replay"></section><section id="unused"></section><section id="won"></section></main>
 <!--FOOT-->
 <script>/*SAVEJS*/</script><script>/*SHARE*/</script><script>/*UIJS*/</script><script>
@@ -89,7 +92,8 @@ function replay(){stop();const wins=save.wins.filter(w=>D.who[w.w].at.length);$(
  $('pos').oninput=e=>{halt();go(+e.target.value)};$('play').onclick=()=>{if(timer){halt();return pins()}if(n>=wins.length)n=0;$('play').textContent='Pause';timer=setInterval(()=>{if(n>=wins.length){halt();return pins()}go(n+1)},600);go(n+1)};
  view(rs[0]);pins();replay.again=()=>{const m=reg;reg='';view(m);pins()}}
 let wide=innerWidth;addEventListener('resize',()=>{if(!save||innerWidth===wide)return;wide=innerWidth;stats();replay.again?.()});
-function start(){when();decks=save;stats();replay();cur=FAC.findIndex((f,i)=>decks.selected==='GwintFaction_'+f[4]&&decks.decks[i]?.cards.length);if(cur<0)cur=decks.decks.findIndex(d=>d.cards.length);mode=cur<0?'all':want;tabs();show()}
+function start(){document.body.classList.remove('demo');place();when();begin()}
+function begin(){decks=save;stats();replay();cur=FAC.findIndex((f,i)=>decks.selected==='GwintFaction_'+f[4]&&decks.decks[i]?.cards.length);if(cur<0)cur=decks.decks.findIndex(d=>d.cards.length);mode=cur<0?'all':want;tabs();show()}
 // ---- loading a save. The folder is the one the map remembers (same names in IndexedDB and localStorage), so choosing it once is enough.
 const FS='showDirectoryPicker' in window,kv=(mode,fn)=>new Promise((ok,no)=>{const r=indexedDB.open('gwent',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onerror=()=>no(r.error);r.onsuccess=()=>{const tx=r.result.transaction('kv',mode),q=fn(tx.objectStore('kv'));tx.oncomplete=()=>{r.result.close();ok(q&&q.result)};tx.onerror=()=>no(tx.error)}});
 let dir=null,byHand=false,busy=false;try{byHand=localStorage.gwentPaused==='true'}catch{}  // the map pauses for a save opened by hand too
@@ -103,7 +107,18 @@ async function refresh(click){if(!dir||busy||(!click&&byHand))return;busy=true;$
 $('refresh').onclick=()=>refresh(true);$('folder').onclick=async()=>{try{const d=await showDirectoryPicker({id:'w3saves',startIn:'documents',mode:'read'});dir=d;try{localStorage.setItem('gwentDir',JSON.stringify(d.name));await kv('readwrite',s=>s.put(d,'saveDir'))}catch{}buttons();refresh(true)}catch(e){fail(e)}};
 $('open').onclick=()=>$('file').click();$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{await openSave(f);byHand=true}catch(x){fail(x)}};
 addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(false)});
-async function boot(){buttons();const get=k=>kv('readonly',s=>s.get(k)).catch(()=>null),f=await get('lastSave');if(f)try{await openSave(f,true)}catch{}if(FS){dir=await get('saveDir')||null;buttons();await refresh(false)}}
+// the buttons stand in the intro until a save is open
+const place=()=>{const real=save&&!save.demo;(real?document.querySelector('.hd'):$('acts')).append($('refresh'),$('folder'),$('open'))};
+// Without a save the page shows itself with an invented one, made here from the card list. `demo` keeps it out of the shared stats (share-ui.js).
+function example(){const base=Object.entries(D.cards).filter(([,c])=>!c.b&&!c.d).map(([i,c])=>({i:+i,...c})),one=[...new Map(base.map(c=>[c.n,c])).values()],own={},H=3600;
+ one.forEach((c,k)=>{if(k%4)own[c.i]=c.l||c.h||c.s?1:Math.min(3,base.filter(b=>b.n===c.n).length)});
+ const have=f=>one.filter(c=>own[c.i]&&!c.l&&c.f===f).sort((a,b)=>b.h-a.h||b.p-a.p),deck=f=>{const l=one.find(c=>c.l&&c.f===f);if(!l)return{leader:0,cards:[]};own[l.i]=1;const cards=[...have(f).slice(0,14),...have('Neutral').slice(0,9)].flatMap(c=>Array(own[c.i]).fill(c.i));return{leader:l.i,cards}};
+ const list=FAC.map((f,k)=>k===4?{leader:0,cards:[]}:deck(f[0])),got=Object.entries(own).flatMap(([i,n])=>Array(n).fill(+i)).map((i,k)=>[i,k*7919%1000]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+ const log=got.map((_,k)=>(2+58*k/got.length+Math.sin(k/6)*.9)*H).sort((a,b)=>a-b),who=Object.keys(D.who).filter(w=>D.who[w].o&&D.who[w].at.length&&D.who[w].n.length===1).filter((_,k)=>k%2).slice(0,24),items=Object.values(D.items).filter(i=>D.cards[i]?.a);
+ const wins=who.map((w,k)=>({w,t:log[Math.floor((k+.5)*log.length/who.length)],i:items[k*5%items.length]}));
+ return{demo:true,own,decks:list,selected:'GwintFaction_NothernKingdom',log,quests:[['Gwent: Velen Players',21],['Gwent: Big City Players',34],['High Stakes',41],['Gwent: Skellige Style',55]].map(([n,h])=>({n,t:h*H})),won:wins.map(w=>({i:w.i,t:w.t,by:D.who[w.w].n[0]})),placed:got.map((i,k)=>[i,log[k],log[k]]),wins,beaten:wins.length}}
+const showExample=()=>{save=example();document.body.classList.remove('empty');document.body.classList.add('demo');begin()};
+async function boot(){place();buttons();const get=k=>kv('readonly',s=>s.get(k)).catch(()=>null),f=await get('lastSave');if(f)try{await openSave(f,true)}catch{}if(FS){dir=await get('saveDir')||null;buttons();await refresh(false)}if(!save)showExample()}
 </script><script>
 const LIST=/*LIST*/null;
 /*SHAREUI*/

@@ -43,6 +43,13 @@ test('My collection dates random cards and wins, and gives a save without decks 
   assert.deepEqual([s.beaten, s.wins.length, s.decks.length], [1, 1, 0]);
 });
 
+test('the example on My collection is never shared', () => {
+  const html = read('collection.html');
+  assert.match(html, /return\{demo:true,/);
+  assert.match(html, /const mine=save\?\.demo\?null:save,/);
+  assert.match(html, /showExample=\(\)=>\{[^}]*begin\(\)\}/);  // not start(), which sends
+});
+
 test('every opponent opens on the opponents page and on the map, with every deck and difficulty', () => {
   const el = () => ({ innerHTML: '', dataset: {}, style: { setProperty() {} }, setAttribute() {}, addEventListener() {}, append() {}, showModal() { this.open = true; }, querySelector: () => null });
   const code = readFileSync(new URL('../src/pages/deck.js', import.meta.url), 'utf8'), part = (html, re) => JSON.parse(html.match(re)[1]);

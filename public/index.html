@@ -768,8 +768,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .tabs .left[hidden] { display:none; }
   .item.offmap, .item.offmap .gc { cursor:default; }
   /* options: "Show" switches, then "Sort" and "View" segmented controls */
-  .opts { display:flex; flex-direction:column; gap:10px; padding:10px 12px; background:#16130f; border:1px solid var(--line); border-radius:8px; }
-  .orow { position:relative; display:flex; align-items:center; gap:8px 18px; flex-wrap:wrap; }
+  .opts { display:flex; flex-direction:column; gap:10px; }
+  .orow { position:relative; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  #viewRow { gap:8px 18px; }
+  .filt.more { flex:none; }
+  .filt.more[aria-expanded=true] { border-color:var(--gold); color:var(--gold); }
+  @media (min-width:801px) { .opts:has(#viewBtn[aria-expanded=false]) :is(#viewRow, #nearTip) { display:none; } }  /* phones have it all in their options panel */
   .olab { font-size:12px; color:var(--dim); flex:none; }
   .ogrp { display:flex; align-items:center; gap:8px; }
   .filt { flex:1; display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:5px 10px; background:none; border:1px solid var(--line); border-radius:6px; color:var(--soft); font-size:13px; line-height:20px; white-space:nowrap; cursor:pointer; }
@@ -1021,6 +1025,20 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .gc .nm { font-size:13px; line-height:1.3; margin-top:5px; color:var(--dim); }
   .gc.have img { filter:grayscale(.85) brightness(.45); }
   .gc.have::after { content:'✔'; position:absolute; top:6px; right:6px; width:22px; height:22px; border-radius:50%; background:var(--green); color:#0c1a0c; font-size:14px; font-weight:800; line-height:22px; box-shadow:0 0 0 2px #16130f; }
+  /* ticking by hand, without a save */
+  .hand { padding:10px 14px 4px; font-size:14px; color:var(--soft); }
+  .hand.phone { display:none; }
+  .hand a { color:var(--gold); }
+  .tick { position:relative; }
+  .tick .gc.have::after { content:none; }
+  .tkp { position:absolute; inset:0 0 auto; aspect-ratio:200/374; pointer-events:none; }
+  .tk { flex:none; width:32px; height:32px; padding:0; border:2px solid #a08a5c; border-radius:50%; background:#16130f; color:#6b5f48; font-size:15px; font-weight:800; line-height:1; cursor:pointer; }
+  .tk:hover { border-color:var(--gold); }
+  .tk[aria-pressed=true] { background:var(--green); border-color:var(--green); color:#0c1a0c; }
+  .tkp .tk { position:absolute; right:5px; bottom:5px; pointer-events:auto; box-shadow:0 0 0 2px #16130f; }
+  .crow { display:flex; align-items:center; padding-left:14px; border-bottom:1px solid #261f18; }
+  .crow .card { flex:1; min-width:0; border-bottom:0; }
+  .crow .card > :is(.ok, .no) { display:none; }
   .gc.need .nm, .gc.missable .nm { color:var(--text); }
   .cp { color:var(--dim); font-weight:400; white-space:nowrap; }
   .cp.some { color:var(--gold); }
@@ -1156,6 +1174,15 @@ svg.leaflet-image-layer.leaflet-interactive path {
     #map { flex:none; height:38vh; }
     #side header { flex:none; padding:12px; }
     #list { flex:none; overflow:visible; }
+    /* open, the options cover the map, so the list stays in view under them */
+    #app { position:relative; }
+    #map { margin-bottom:auto; }
+    #app:not(.folded) #map { height:50vh; height:50dvh; }
+    #app:not(.folded) #side { position:absolute; z-index:1100; inset:0 0 calc(57px + env(safe-area-inset-bottom)); width:auto; overflow:hidden; border-top:0; }
+    #app:not(.folded) #side header { max-height:72%; overflow-y:auto; }
+    #app:not(.folded) #list { flex:1; min-height:0; overflow:auto; }
+    #app:not(.folded) #side footer { display:none; }
+    .hand.phone { display:block; }
     .tabs button { font-size:12px; padding:11px 2px; }
     .tabs:empty { height:47px; }
     .saverow { flex-wrap:wrap; position:relative; }
@@ -1164,6 +1191,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
     #saveLine { flex:1 1 180px; }  /* the buttons go below the text when there is no room beside it */
     .saverow:has(.auto:not([hidden])) #saveLine { flex-basis:min(100%, 420px); }  /* both buttons move down together */
     .orow { gap:10px; justify-content:space-between; }
+    .tk { width:40px; height:40px; font-size:18px; }
+    #viewBtn { display:none; }
     .olab { display:none; }  /* both groups fit on one line without their names */
     .filt { gap:5px; padding:7px 6px; font-size:12.5px; }
     .seg button, .seg label span { padding:7px 11px; }
@@ -1217,7 +1246,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <h3>Steam Deck and Linux (Proton)</h3>
   <code>~/.local/share/Steam/steamapps/compatdata/292030/pfx/drive_c/users/steamuser/Documents/The Witcher 3/gamesaves</code>
   <h3>Consoles</h3>
-  <p>Console saves can't be copied to a computer. Tick your cards by hand instead.</p>
+  <p>Console saves can't be copied to a computer. Open "All cards" and tick the cards you have. Ticking a place as done also ticks the cards you win there.</p>
   <h3>Tips</h3>
   <p>Is someone not standing where the map says? Fast travel to another signpost and come back. The game sometimes loads people late.</p>
   <p>Paste a path into the file dialog's address bar to go straight there.</p>
@@ -1266,8 +1295,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <div class="orow">
           <button type="button" class="filt" id="playersBtn" aria-describedby="playersTip"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5" r="2.8"/><path d="M2.6 14.3c.4-3.1 2.5-4.8 5.4-4.8s5 1.7 5.4 4.8"/></svg><span id="playersText"></span></button><span class="swtip" id="playersTip" role="tooltip"></span>
           <button type="button" class="filt" id="eyeBtn" aria-describedby="eyeTip"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.2 8S3.7 3.6 8 3.6 14.8 8 14.8 8 12.3 12.4 8 12.4 1.2 8 1.2 8z"/><circle cx="8" cy="8" r="1.9"/><path class="slash" d="M2.5 13.5l11-11"/></svg><span>Owned &amp; missed</span></button><span class="swtip" id="eyeTip" role="tooltip">Shows cards you own or missed, finished places and players you have beaten.</span>
+          <button type="button" class="filt more" id="viewBtn" aria-expanded="false" aria-controls="viewRow" title="View and sort" aria-label="View and sort"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h5.5M11.5 5H14M2 11h2.5M8.5 11H14"/><circle cx="9.5" cy="5" r="1.9"/><circle cx="6.5" cy="11" r="1.9"/></svg></button>
         </div>
-        <div class="orow">
+        <div class="orow" id="viewRow">
           <span class="ogrp" id="viewGrp"><span class="olab">View</span><span class="seg" id="mode" role="group" aria-label="View"><button data-m="grid" title="Card pictures">▦ Cards</button><button data-m="list" title="Compact list">☰ List</button></span></span>
           <span class="ogrp" id="sortChips"><span class="olab">Sort</span><span class="seg" role="radiogroup" aria-label="Sort"><label title="Sort places by name"><input type="radio" name="sort" value="az"><span>A–Z</span></label><label id="nearChip" title="Sort places by distance from Geralt"><input type="radio" name="sort" value="near"><span>Nearest</span></label></span><button class="mini-i" id="nearInfo" aria-expanded="false" title="How Nearest works">i</button></span>
         </div>
@@ -1276,12 +1306,11 @@ svg.leaflet-image-layer.leaflet-interactive path {
     </header>
     <div id="list"></div>
     <footer>
-      <nav class="guides" aria-label="Guides"><a href="gwent-cards">All cards</a><a href="missable-gwent-cards">Missable cards</a><a href="collect-em-all">Collect 'Em All</a><a href="gwent-players">Gwent players</a></nav>
+      <nav class="guides" aria-label="Guides"><a href="gwent-cards">Card guide</a><a href="missable-gwent-cards">Missable cards</a><a href="collect-em-all">Collect 'Em All</a><a href="gwent-players">Gwent players</a><a class="gh" href="https://github.com/Crecket/witcher3-gwent-map" target="_blank" rel="noopener" title="Source code on GitHub" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a></nav>
       <div class="offmap" id="offmap"></div>
       <div class="foot">
         <div id="offline" aria-live="polite"></div>
         <button type="button" class="help" id="helpLink" aria-haspopup="dialog" hidden>Help</button>
-        <a class="gh" href="https://github.com/Crecket/witcher3-gwent-map" target="_blank" rel="noopener" title="Source code on GitHub" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
       </div>
     </footer>
   </section>
@@ -1988,7 +2017,7 @@ if (SAVE && !Array.isArray(SAVE.have)) SAVE = null;
   if (G && Array.isArray(G.have) && store('gwentCleared') !== G.save + G.date && (!SAVE || (SAVE.time && G.time > SAVE.time))) {
     const newer = !!SAVE;
     SAVE = { save: G.save, date: G.date, time: G.time, have: G.have, copies: G.copies, given: G.given, counted: G.counted, facts: G.facts || {}, factList: G.factList, pos: G.pos || null, clock: G.clock ?? null, seen: G.seen || {} };
-    if (newer) { empty(ticks); store('gwentCardTicks', ticks); store('gwentSave', SAVE); }
+    if (newer) { dropTicks(); store('gwentSave', SAVE); }
   }
 }
 const SHORT = { w:'White Orchard', v:'Velen', s:'Skellige', t:'Toussaint', cards:'All cards' };
@@ -2010,8 +2039,32 @@ const ownsAll = s => {
   return known.length > 0 && known.every(hasCard);
 };
 const spotDone = s => !!done[s.id] || ownsAll(s);
-// Done box of a place: fixed on once you own every card there
-const doneBox = s => `<input type="checkbox" data-id="${s.id}" ${spotDone(s) ? 'checked' : ''} ${ownsAll(s) ? 'disabled title="You own every card here"' : ''}`;
+const kept = new Set();  // cards and places ticked by hand just now: they stay in the list until another tab opens, so a wrong tick is easy to undo
+function setCard(n, on) {
+  if (on || HAVE.has(key(n))) ticks[n] = on; else delete ticks[n];
+  if (!on) for (const id of Object.keys(done)) if ([].concat(done[id]).includes(n)) delete done[id];
+  kept.add(n); store('gwentCardTicks', ticks); store('gwentDone', done);
+}
+// Done also ticks the cards you win or find there, and remembers which, to undo it. Cards for sale are ticked one by one: beating an innkeep doesn't buy them
+function setDone(id, on) {
+  const s = SPOTS.find(x => x.id === id);
+  if (on) {
+    done[id] = !s || s.kind === 'shop' ? [] : s.stock.filter(n => !n.startsWith('(buy) ') && byName[key(n)] && !hasCard(n));
+    for (const n of done[id]) { ticks[n] = true; kept.add(n); }
+  } else {
+    for (const n of [].concat(done[id] || [])) if (n !== true) delete ticks[n];
+    delete done[id];
+  }
+  kept.add(id); store('gwentCardTicks', ticks); store('gwentDone', done);
+}
+// a save replaces the ticks, and with them the places that were done because of one
+function dropTicks() {
+  empty(ticks); store('gwentCardTicks', ticks);
+  for (const id of Object.keys(done)) if ([].concat(done[id]).some(n => n !== true)) delete done[id];
+  store('gwentDone', done);
+}
+// Done box of a place: fixed on once the save has every card there
+const doneBox = s => `<input type="checkbox" data-id="${s.id}" ${spotDone(s) ? 'checked' : ''} ${ownsAll(s) && ![].concat(done[s.id] || []).some(n => n in ticks) ? 'disabled title="You own every card here"' : ''}`;
 const sources = {};
 for (const s of SPOTS) for (const c of s.cards) (sources[key(cardName(c))] ||= []).push(s);
 recompute();
@@ -2022,6 +2075,7 @@ function setShowAll(on) {
   for (const s of SPOTS) s.cards = s.dlc ? s.stock : s.stock.filter(n => { const c = byName[key(cardName(n))]; return !c || shown(c); });
 }
 setShowAll(showAll);
+if (!SAVE) { for (const id of Object.keys(done)) if (done[id] === true) setDone(id, true); kept.clear(); }  // places ticked before Done counted their cards
 
 // ---- save upload ----
 // Chrome and Edge: remember the gamesaves folder (handle in IndexedDB) and load its newest .sav in one click;
@@ -2146,8 +2200,7 @@ async function loadSave(file) {
     if (lostCards(s).length) { empty(done); store('gwentDone', done); }  // its places aren't done
     SAVE = s; offer = null; fresh = []; saveFile = file;
     store('gwentSave', SAVE); keepFile(file);
-    empty(ticks);  // a fresh save replaces manual overrides
-    store('gwentCardTicks', ticks);
+    dropTicks();  // a fresh save replaces manual overrides
     recompute(); render(); if (!moved) showGeralt(true);
     return true;
   } catch (err) {
@@ -2268,10 +2321,11 @@ function saveInfo() {
   const pill = (k, n, tip) => n ? `<button class="pill ${k}" data-act="${k}" aria-haspopup="dialog" title="${tip}">${ICO[k]}${n} ${k}<span class="chev" aria-hidden="true">▾</span></button>` : '';
   // the date without seconds; the file name is in the tooltip
   const head = reading ? `Reading <b>${esc(reading)}</b>…` : SAVE ? `<span title="${esc(SAVE.save)}">Save from <b>${esc(when(SAVE))}</b></span>`
-    : 'Load your save to see which cards you\'re missing. The save stays on your computer.';
-  const folder = !FS ? '' : '<br>' + (dirName
+    : 'Load your save to see which cards you\'re missing. It stays on your computer.';
+  const first = !SAVE && !reading, hand = first ? (FS && !dirName ? ' · ' : '<br>') + '<a href="#" data-act="hand">No save? Tick cards by hand</a>' : '';
+  const folder = !FS ? hand : '<br>' + (dirName
     ? `Folder: <span title="Your newest save is loaded from here">${esc(dirName)}</span> · <a href="#" data-act="folder">change</a> · <a href="#" data-act="forget">forget</a>`
-    : '<a href="#" data-act="folder">Choose your saves folder</a> to load the newest save in one click.');
+    : '<a href="#" data-act="folder" title="Loads the newest save in one click">Choose your saves folder</a>' + (first ? '' : ' to load the newest save in one click.')) + hand;
   const news = offer ? `<div class="newer">There is a newer save (${esc(when(offer.s))}), but it has ${offer.lost} fewer of your cards. Is it another playthrough? <a href="#" data-act="newer">Load it</a> · <a href="#" data-act="later">Not now</a></div>`
     : fresh.length ? `<div class="fresh" title="${esc(fresh.map(nice).join(", "))}">${fresh.length} new card${fresh.length > 1 ? 's' : ''}: ${esc(fresh.slice(0, 5).map(nice).join(', '))}${fresh.length > 5 ? ` and ${fresh.length - 5} more` : ''}</div>` : '';
   const p = playerPos();
@@ -2370,12 +2424,12 @@ async function pickFix() {
 $('fixFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) drawFix(f); };
 
 // ---- phones: fold away the save panel and the options, for a bigger map above the regions and the list ----
-let folded = store('gwentFolded') !== false;
+let folded = true;  // not remembered: open, the panel covers the map
 function drawFold() {
   $('app').classList.toggle('folded', folded);
   $('foldBtn').setAttribute('aria-expanded', !folded);
 }
-$('foldBtn').onclick = () => { folded = !folded; store('gwentFolded', folded); drawFold(); if (!folded) $('side').scrollTop = 0; };
+$('foldBtn').onclick = () => { folded = !folded; drawFold(); if (!folded) $('side').scrollTop = 0; };
 drawFold();
 
 // ---- views ----
@@ -2384,7 +2438,7 @@ let mode = store('gwentMode') || 'grid';
 document.querySelectorAll('#mode button').forEach(b => b.onclick = () => { mode = b.dataset.m; store('gwentMode', mode); render(); });
 for (const [k, label] of Object.entries(SHORT)) {
   const b = document.createElement('button'); b.innerHTML = `${label}<span class="left" aria-hidden="true"></span>`; b.dataset.k = k;
-  b.onclick = () => { const same = view === k; if (!same && k !== 'cards') setMoved(true); view = k; store('gwentView', k); render(); if (!same) $('list').scrollTop = 0; }; views.appendChild(b);
+  b.onclick = () => { const same = view === k; if (!same && k !== 'cards') setMoved(true); view = k; store('gwentView', k); kept.clear(); render(); if (!same) $('list').scrollTop = 0; }; views.appendChild(b);
 }
 // region list order: 'az' by name, or 'near' by distance from Geralt (falls back to A–Z without a position)
 let sortBy = store('gwentSort') || 'az';
@@ -2394,7 +2448,8 @@ $('playersBtn').onclick = () => {
   if (poolEmpty()) store('optPlayersAfter', showPlayersAfter = on); else store('optPlayers', showPlayers = on);
   render();
 };
-$('eyeBtn').onclick = () => { showDone = !showDone; store('optFinished', showDone); render(); };
+$('viewBtn').onclick = () => $('viewBtn').setAttribute('aria-expanded', $('viewBtn').getAttribute('aria-expanded') === 'false');
+$('eyeBtn').onclick = () => { showDone = !showDone; store('optFinished', showDone); kept.clear(); render(); };
 function drawFilters() {
   const n = randomToWin(), extra = !randomMissing().length;
   $('playersBtn').setAttribute('aria-pressed', trackRandom());
@@ -2614,7 +2669,7 @@ function ensureMap(k) {
     const box = e.popup.getElement(), cb = box.querySelector('input[data-id]'), content = box.querySelector('.leaflet-popup-content');
     content.tabIndex = -1; if (document.activeElement && document.activeElement.closest('.leaflet-marker-icon')) content.focus({ preventScroll: true });
     box.querySelectorAll('[data-deck]').forEach(b => b.onclick = () => openDeck(JSON.parse(b.dataset.deck)));
-    if (cb) cb.onchange = () => { if (cb.checked) done[cb.dataset.id] = true; else delete done[cb.dataset.id]; store('gwentDone', done); render();
+    if (cb) cb.onchange = () => { setDone(cb.dataset.id, cb.checked); render();
       const pop = openSpot(cb.dataset.id), again = pop && pop.getElement().querySelector('input[data-id]'); (again || $('map')).focus({ preventScroll: true }); };  // not by selector: the old popup is still fading out
   });
   map.on('popupclose', e => {  // keyboard: back to the marker it belongs to
@@ -2700,7 +2755,7 @@ function showZoom(c) {
     + `<label class="zt"><input type="checkbox" ${own ? 'checked' : ''}> I have this card</label></div>`;
   document.body.appendChild(z);
   z.querySelector('.close').onclick = () => hideZoom();
-  z.querySelector('input').onchange = e => { ticks[c.n] = e.target.checked; store('gwentCardTicks', ticks); render(); showZoom(c); const box = document.querySelector('#zoom input'); if (box) box.focus({ preventScroll: true }); };
+  z.querySelector('input').onchange = e => { setCard(c.n, e.target.checked); render(); showZoom(c); const box = document.querySelector('#zoom input'); if (box) box.focus({ preventScroll: true }); };
   z.querySelectorAll('button[data-g]').forEach(a => a.onclick = () => { const g = givers[+a.dataset.g].at; shownSpot = g.id; goTo(g); });
   z.querySelectorAll('button[data-i]').forEach(a => a.onclick = e => {
     e.preventDefault();
@@ -2739,6 +2794,7 @@ $('map').addEventListener('wheel', () => hideZoom(), { passive: true });
 const CALM = matchMedia('(prefers-reduced-motion:reduce)');  // then the map jumps instead of flying
 function focusSpots(spots, popup) {
   if (!spots.length) return;
+  if (!folded) { folded = true; drawFold(); }  // on phones the open options cover the map
   setMoved(true);
   const m = spots[0].m;
   const near = map ? map.getZoom() : 0;
@@ -2877,6 +2933,17 @@ $('list').addEventListener('keydown', e => {
 });
 
 const badge = tag => tag.replace('class="tag', 'class="badge tag');  // a tag placed on the picture's corner
+// without a save every card has a tick button of its own, next to the button that opens the card
+const tickBtn = c => `<button type="button" class="tk" data-tick="${esc(c.n)}" aria-pressed="${hasCard(c.n)}" aria-label="I have ${esc(nice(c.n))}" title="I have this card">✔</button>`;
+document.addEventListener('click', e => {
+  if (!e.target.closest('[data-act=hand]')) return;
+  e.preventDefault(); [...views.children].find(b => b.dataset.k === 'cards').click(); $('list').scrollIntoView({ block: 'nearest' });
+});
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('[data-tick]');
+  if (!b) return;
+  e.stopPropagation(); setCard(b.dataset.tick, !hasCard(b.dataset.tick)); render();
+}, true);
 // one card picture tile: grey with a green tick when owned, red frame when missing and missable
 function cardTile(c, spot) {
   const st = cardStatus(c), locked = cardLocked(c, spot), el = document.createElement('div');
@@ -2888,7 +2955,10 @@ function cardTile(c, spot) {
   // in a region's list the click goes to the row, which shows the place on the map; only "All cards" opens the card itself
   if (spot) el.setAttribute('role', 'img');
   else { el.dataset.n = c.n; asButton(el); el.onclick = () => selectCard(c); }
-  return el;
+  if (SAVE) return el;
+  const box = document.createElement('div'); box.className = 'tick'; box.append(el);
+  el.insertAdjacentHTML('afterend', `<div class="tkp">${tickBtn(c)}</div>`);
+  return box;
 }
 
 // Geralt's position from the loaded save, in map coordinates: { m: map key, c: [lat, lng] } or null
@@ -2984,12 +3054,13 @@ function renderSpots() {
     box.innerHTML = `<h2>No cards for Collect 'Em All in ${SHORT[curMap]}</h2><button type="button" data-act="show-all">Show expansion cards</button>`;
     list.appendChild(box);
   }
+  if (!SAVE && !Object.keys(ticks).length) list.insertAdjacentHTML('beforeend', '<div class="hand phone">On console or phone? <a href="#" data-act="hand">Tick your cards by hand</a></div>');
   const first = s => !s.m && !spotOver(s);  // no marker shows it, so it goes on top while it has a card left
   const list2 = [...placesIn(curMap), ...(byDist ? players : [])].sort((a, b) => first(b) - first(a) || order(a, b));
   for (const s of list2) {
     if (isPlayer(s)) { list.appendChild(playerRow(s, randomMissing().length > 0)); continue; }
     const isDone = spotDone(s);
-    if (hideDone && spotOver(s) && !justPlays(s)) continue;
+    if (hideDone && spotOver(s) && !justPlays(s) && !kept.has(s.id) && !s.cards.some(n => kept.has(cardName(n)))) continue;
     const row = document.createElement('div');
     row.className = 'item' + (isDone ? ' done' : '') + (s.m ? '' : ' offmap'); if (s.m) row.tabIndex = 0; row.dataset.id = s.id;
     row.setAttribute('role', 'group'); row.setAttribute('aria-label', `${title(s)}, ${s.place}${s.m ? '. Press Enter to show it on the map' : ''}`);
@@ -3004,7 +3075,7 @@ function renderSpots() {
         else { const x = document.createElement('div'); x.className = 'gc txt'; x.textContent = name; g.appendChild(x); }
       }
     } else row.innerHTML = `${doneBox(s)} aria-label="Done: ${esc(title(s))}"><div>${head}<div class="c">${s.cards.map(cardHtml).join(' · ')}</div>${spotDone(s) ? '' : lockedHtml(blockers(s))}</div>`;
-    row.querySelector('input').onclick = e => { e.stopPropagation(); if (e.target.checked) done[s.id] = true; else delete done[s.id]; store('gwentDone', done); render(); };
+    row.querySelector('input').onclick = e => { e.stopPropagation(); setDone(s.id, e.target.checked); render(); };
     if (s.m) row.onclick = () => goTo(s);
     list.appendChild(row);
   }
@@ -3168,6 +3239,7 @@ function renderCards() {
     box.querySelector('button').onclick = () => $('eyeBtn').click();
     list.appendChild(box);
   }
+  if (!SAVE) list.insertAdjacentHTML('beforeend', '<div class="hand">No save file? Tick the cards you have.</div>');
   for (const f of FACTION_ORDER) {
     const group = CARDS.filter(c => c.f === f && shown(c)).sort((a, b) => a.n.localeCompare(b.n));
     if (!group.length) continue;
@@ -3179,7 +3251,7 @@ function renderCards() {
     for (const c of group) {
       const own = hasCard(c.n);
       const st = cardStatus(c);
-      if (hideDone && (own || st === 'missed')) continue;
+      if (hideDone && (own || st === 'missed') && !kept.has(c.n)) continue;
       const el = document.createElement('div');
       if (mode === 'list') {
         const { src, text } = cardSources(c);
@@ -3187,7 +3259,9 @@ function renderCards() {
         el.innerHTML = `<span class="${own ? 'ok' : 'no'}">${own ? '✔' : st === 'missed' ? '✕' : '○'}</span><div><div>${esc(nice(c.n))}${copiesTag(c)}${statusTag(st)}${randomTag(c)}${cardLocked(c) ? NOT_YET : ''}${dlcTag(c)}</div><div class="src">${src.length ? src.map(s => `${how(s)}: ${esc(title(s))}, ${esc(s.place)}${s.unsure ? ` <span class="unsure" title="${esc(s.unsure)}">⚠</span>` : ''}`).join(' · ') : esc(text)}</div>${lockedHtml(cardReasons(c))}</div>`;
         el.style.cursor = 'pointer'; el.dataset.n = c.n; asButton(el); if (selCard === c.n) el.classList.add('sel');
         el.onclick = () => selectCard(c);
-        grid.appendChild(el); continue;
+        if (SAVE) grid.appendChild(el);
+        else { const row = document.createElement('div'); row.className = 'crow'; row.innerHTML = tickBtn(c); row.append(el); grid.appendChild(row); }
+        continue;
       }
       grid.appendChild(cardTile(c));
     }
@@ -3262,7 +3336,7 @@ lossDlg.addEventListener('keydown', e => {
 });
 // a ticked card stays in the panel until it closes, so a wrong tick is easy to undo
 $('lossBody').addEventListener('change', e => {
-  ticks[e.target.dataset.card] = e.target.checked; store('gwentCardTicks', ticks);
+  setCard(e.target.dataset.card, e.target.checked);
   render(); lossTabs();
 });
 addEventListener('resize', () => { if (lossDlg.open) placeLoss(); });
@@ -3272,7 +3346,7 @@ function listFocus() {
   const a = document.activeElement;
   if (!$('list').contains(a)) return null;
   const at = (el, ks) => ks.map(k => el.dataset[k] ? `[data-${k}="${CSS.escape(el.dataset[k])}"]` : '').join('');
-  const row = a.closest('.item'), own = a.matches('input') ? ' input' : a !== row ? ' ' + at(a, ['n', 'f']) : '';
+  const row = a.closest('.item'), own = a.matches('input') ? ' input' : a !== row ? ' ' + at(a, ['n', 'f', 'tick']) : '';
   return (row ? '.item' + at(row, ['id']) : '') + own;
 }
 function render() {
@@ -3302,7 +3376,7 @@ render();
 if (!new URLSearchParams(location.search).has('m')) showGeralt(false); else setMoved(true);
 
 // ---- new release: notice it and reload, without disturbing anyone ----
-const VERSION = '9ce82272ed', RELOAD = 'gwentReload';
+const VERSION = 'beec3c1c64', RELOAD = 'gwentReload';
 const session = (k, v) => { try { return v === undefined ? JSON.parse(sessionStorage.getItem(k) || 'null') : v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
 // after such a reload everything stands where it was
 { const r = session(RELOAD);
