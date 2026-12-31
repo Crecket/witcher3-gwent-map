@@ -614,16 +614,16 @@ if (location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].include
 <script>/*DECKJS*/</script>
 <script>
 const SPOTS = /*SPOTS*/[];
-const GENERIC = /*GENERIC*/{};
-for (const [m, all] of Object.entries(GENERIC)) all.forEach((g, i) => Object.assign(g, { m, id: `rp-${m}-${i}`, t: (g.p || []).map(p => p.n).join(' / ') || 'Gwent player' }));
+const EVERYONE = /*GENERIC*/{};
+for (const [m, all] of Object.entries(EVERYONE)) all.forEach((g, i) => Object.assign(g, { m, id: `rp-${m}-${i}`, t: (g.p || []).map(p => p.n).join(' / ') || 'Gwent player' }));
 const POOL_FACTS = /*POOL*/[].map(k => `merchant_card_gwint_card_${k}_already_given`);  // set for each random card that was handed out
 const CARDS = /*CARDS*/[];
 const WIKI = /*WIKI*/{};    // wiki.json: term -> witcher.fandom.com page title
 const RULES = /*RULES*/{};  // missables.json: save facts that end (lost) or relocate (moved) a missable opponent
 // save facts to read: missable rules plus spot requirements (needs)
 const RULE_FACTS = [...new Set([...Object.values(RULES).flatMap(GwentSave.ruleFacts), ...SPOTS.flatMap(s => (s.needs || []).flatMap(GwentSave.needFacts)),
-  'gwint_all_cards_collected', ...POOL_FACTS, ...[...SPOTS.filter(s => s.player).map(s => s.player), ...Object.values(GENERIC).flat().flatMap(g => g.p || [])].flatMap(p => p.facts),
-  ...Object.values(GENERIC).flat().flatMap(g => g.p || []).flatMap(GwentSave.awayFacts)])];  // and ordinary players already beaten, or held somewhere else
+  'gwint_all_cards_collected', ...POOL_FACTS, ...[...SPOTS.filter(s => s.player).map(s => s.player), ...Object.values(EVERYONE).flat().flatMap(g => g.p || [])].flatMap(p => p.facts),
+  ...Object.values(EVERYONE).flat().flatMap(g => g.p || []).flatMap(GwentSave.awayFacts)])];  // and ordinary players already beaten, or held somewhere else
 // map tiles (zoom 0-4) from witcher3map's tile repo (CC BY-NC-SA, untamed0 and contributors): R2 via src/worker.mjs, or tiles/ locally
 const TILE = 'tiles/';
 const NATIVE = 5, MAX_ZOOM = 6;  // highest zoom stored in R2; deeper zooms upscale these tiles
@@ -686,7 +686,11 @@ const TAG = {
   missable: `<span class="tag miss" title="You can still get this, but not forever">${ICO.missable} Missable</span>`,
 };
 
-const PLAYERS = [...SPOTS.filter(s => s.player).map(s => s.player), ...Object.values(GENERIC).flat().flatMap(g => g.p || [])];
+// the game alone never places a player marked absent, so they only show when the save has met or beaten them (a mod can add them)
+const exists = p => !p.absent || !!SAVE && (p.facts.some(f => (SAVE.facts || {})[f]) || p.t.some(t => (SAVE.seen || {})[t]));
+const GENERIC = {};
+for (const m of Object.keys(EVERYONE)) Object.defineProperty(GENERIC, m, { enumerable: true, get: () => EVERYONE[m].filter(g => !g.p || g.p.some(exists)) });
+const PLAYERS = [...SPOTS.filter(s => s.player).map(s => s.player), ...Object.values(EVERYONE).flat().flatMap(g => g.p || [])];
 const PLAYER_TAGS = PLAYERS.flatMap(p => p.t);
 
 // ---- state ----

@@ -87,7 +87,7 @@ const byName = (a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
 console.log(`Save: ${save} (${when})`);
 console.log(`Have ${have.length} of ${types.size} ${showDlc ? 'card types' : 'base-game card types'}; missing ${miss.length}${missed.length ? `, missed for good ${missed.length}` : ''}.`);
 // one per fact: a few players share one in the game
-const ordinary = [...new Map(players.filter(p => !p.spot || p.random).map(p => [p.facts[0], p])).values()];
+const ordinary = [...new Map(players.filter(p => (!p.spot || p.random) && (!p.absent || p.facts.some(f => facts[f]) || p.t.some(t => seen[t]))).map(p => [p.facts[0], p])).values()];
 console.log(`Ordinary players beaten: ${ordinary.filter(p => p.facts.some(f => facts[f])).length} of the ${ordinary.length} the save can tell apart (${poolFacts.every(f => facts[f]) ? 'all 51 random cards are won, so the others give nothing' : 'each gives one random card'}).\n`);
 const left = ordinary.filter(p => hasLeft(p, facts) && !p.facts.some(f => facts[f]));
 if (left.length) console.log(`Gone for good, never beaten: ${left.map(p => p.n).join(', ')}.\n`);

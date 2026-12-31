@@ -276,6 +276,7 @@ const POOL = Object.values(guide.pool).reduce((a, b) => a + b, 0);
 function randomPlayers() {
   const out = [];
   for (const p of loadPlayers()) {
+    if (p.absent) continue;
     if (p.spot) { const s = spotOf[p.spot]; if (s && p.random) out.push({ ...p, id: s.id, m: s.m, c: s.c, name: `${title(s)}, ${place(s)}` }); }
     else if (p.m !== 't') out.push({ ...p, pos: `${p.m},${p.c.join(',')}`, name: p.n });
   }

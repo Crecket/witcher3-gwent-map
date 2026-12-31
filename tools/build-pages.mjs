@@ -50,7 +50,7 @@ export function buildPages(art) {
   for (const s of spots) if (opp.spots[s.id]) add({ n: nice(s), w: place(s), d: opp.spots[s.id], main: 1, m: s.m ?? '', own: s.cards.map((c) => byIndex[list.find((x) => x.name === c.replace(/^\(buy\) /, ''))?.index]).filter((x) => x != null), id: s.m ? s.id : '' });
   for (const p of players) {
     const d = opp.players[p.t.join(',')], s = p.spot && spot(p.spot), n = p.n ?? nice(s);
-    if (d) add({ n, w: s ? place(s) : { v: 'Velen / Novigrad', s: 'Skellige', t: 'Toussaint', w: 'White Orchard' }[p.m] ?? '', d: [d], main: 0, m: p.m ?? s?.m ?? '', f: p.facts, id: s?.m ? s.id : '', r: p.icon ?? n });
+    if (d && !p.absent) add({ n, w: s ? place(s) : { v: 'Velen / Novigrad', s: 'Skellige', t: 'Toussaint', w: 'White Orchard' }[p.m] ?? '', d: [d], main: 0, m: p.m ?? s?.m ?? '', f: p.facts, id: s?.m ? s.id : '', r: p.icon ?? n });
   }
 
   // --- what My collection needs to read a save (src/my-save.js) ---

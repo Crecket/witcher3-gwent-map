@@ -107,7 +107,7 @@ test('ordinary players have the hours the unmodded game gives them', () => {
     const hours = new Set(actors.flatMap((a) => found[a] || []).map((e) => e.hours));
     const text = ([a, b]) => `${String(a).padStart(2, '0')}:00-${String(b).padStart(2, '0')}:00`;
     for (const x of p.at || []) if (x.h) assert.ok(hours.has(text(x.h)), `${p.n || p.spot}: ${text(x.h)} is not in player-schedules.json`);
-    if (p.unsure) assert.ok(!p.t.some((t) => (found[t] || []).some((e) => e.points.some((q) => points[q].length))), `${p.n}: the game does place this player`);
+    if (p.absent) assert.ok(!p.t.some((t) => (found[t] || []).some((e) => e.points.some((q) => points[q].length))), `${p.n}: the game does place this player`);
   }
 });
 
@@ -124,7 +124,7 @@ test('evidence names only known players and spots, and open checks say what woul
     for (const a of c.tags) assert.ok(known.has(a), `${c.who}: ${a}`);
   }
   const checked = new Set(readData('checks.json').checks.flatMap((c) => c.about));
-  for (const p of readData('players.json')) if (p.unsure || p.away || p.shared) assert.ok(p.t.some((t) => checked.has(t)), `${p.n || p.spot}: no entry in checks.json`);
+  for (const p of readData('players.json')) if (p.unsure || p.absent || p.away || p.shared) assert.ok(p.t.some((t) => checked.has(t)), `${p.n || p.spot}: no entry in checks.json`);
 });
 
 test('texts for players are short, only say what is needed, and link the quests they name', () => {
