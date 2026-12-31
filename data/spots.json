@@ -836,8 +836,8 @@
    "Cow"
   ],
   "dlc": "Hearts of Stone",
-  "note": "On a box on the upper floor of the big barn, by the western ladder. The main gate of the yard is closed at first. It opens for the wedding in Dead Man's Party, and when you race the Ofieri merchant in Races: Swift as the Western Winds.",
-  "unsure": "We don't know if the main gate stays open after the race. The small gate on the east side is not locked, so try that one first."
+  "note": "On a box on the upper floor of the big barn. If the barn doors are shut, climb the ladder on the outside, on the west side of the barn.",
+  "unsure": "We don't know if the outside ladder works before the wedding in Dead Man's Party. If you can't get in, take the card during the wedding."
  },
  {
   "id": "v-circus",
