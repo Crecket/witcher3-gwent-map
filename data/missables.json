@@ -47,25 +47,20 @@
       "q107_complete",
       "q107_failed",
       "q402_escort_completed",
-      "q107_baron_hanged"
+      "q107_baron_hanged",
+      "q107_burrows_massacre",
+      "q107_burrows_hanged"
     ],
-    "why": "cg100_no_mans_land waits for Return to Crookback Bog to end (q107_complete or q107_failed) or for the story to move past it (q402_escort_completed, set when you sail to the Isle of Mists). If you promised to help the children (q105_will_help_children) it waits further for the hanging (q107_baron_hanged). Family Matters alone does not end it.",
-    "note": "The Baron is gone. His card is in a locker with his notes, in his rooms at Crow's Perch. If you helped the children, it only appears after you learn that he hanged himself.",
+    "why": "cg100_no_mans_land waits for Return to Crookback Bog to end (q107_complete or q107_failed) or for the story to move past it (q402_escort_completed, set when you sail to the Isle of Mists). If you promised to help the children (q105_will_help_children) it waits further for the hanging (q107_baron_hanged). Family Matters alone does not end it. He never plays in Downwarren: q107_swamps sets baron_dd_stop before it places him there, and baron_dd_start only comes with q107_complete. q107_burrows_massacre or q107_burrows_hanged is set right after that.",
+    "note": "The Baron no longer plays. Once Return to Crookback Bog is over, his card is in a locker with his notes, in his rooms at Crow's Perch. If you helped the children, it only appears after you learn that he hanged himself.",
     "until": "Play him before you finish Family Matters. He leaves Crow's Perch after it",
     "miss": "His card is in his office once Return to Crookback Bog is over.",
     "warn": [
       {
         "facts": [
-          "q107_met_graden"
-        ],
-        "now": true,
-        "t": "Try to play the Baron in Downwarren now. He is gone once Return to Crookback Bog ends. If he won't play, get his card from his office at Crow's Perch after the quest."
-      },
-      {
-        "facts": [
           "q105_completed"
         ],
-        "t": "Play the Baron at Crow's Perch before you finish Family Matters. If he has already left, try him in Downwarren, where Return to Crookback Bog starts."
+        "t": "Play the Baron at Crow's Perch before you finish Family Matters. After it he leaves for Downwarren, and he doesn't play there."
       }
     ]
   },

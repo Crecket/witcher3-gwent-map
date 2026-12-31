@@ -40,7 +40,7 @@ test('an opponent who can be switched off, or has to be switched on first, says 
     const needs = spots.find((s) => s.id === id).needs ?? [];
     for (const { open, start, stop } of talks) {
       if (start && !open) assert.ok(needs.some((n) => n.facts?.includes(start)), `${id}: needs ${start}`);
-      else if (stop) assert.ok(needs.some((n) => n.off?.includes(stop)), `${id}: off ${stop}`);
+      else if (stop && !needs.some((n) => n.facts?.includes(start))) assert.ok(needs.some((n) => n.off?.includes(stop)), `${id}: off ${stop}`);
     }
   }
 });

@@ -49,7 +49,6 @@
    "Sigismund Dijkstra"
   ],
   "note": "Starts Gwent: Velen Players. Starting The Isle of Mists ends that quest.",
-  "unsure": "After Family Matters he waits in Downwarren. We don't know if he plays there.",
   "missable": true,
   "needs": [
    {
@@ -70,8 +69,8 @@
   "id": "v-haddy",
   "m": "v",
   "c": [
-   82.688,
-   42.859
+   79.948,
+   40.529
   ],
   "kind": "quest",
   "t": "Haddy",
@@ -117,8 +116,8 @@
   "id": "v-oldsage",
   "m": "v",
   "c": [
-   86.313,
-   175.969
+   84.438,
+   175.827
   ],
   "kind": "quest",
   "t": "Old Sage",
@@ -446,8 +445,8 @@
   "id": "v-lambert",
   "m": "v",
   "c": [
-   214,
-   110.672
+   214.15,
+   110.826
   ],
   "kind": "quest",
   "t": "Lambert",
@@ -455,7 +454,7 @@
   "cards": [
    "Triss Merigold"
   ],
-  "note": "Part of Gwent: Old Pals. In Following the Thread he is at the Seven Cats Inn until the Vienne scene, then at The Nowhere Inn until you fetch Uma in Ugly Baby. After that he is at Kaer Morhen.",
+  "note": "Part of Gwent: Old Pals. In Following the Thread he is at the Seven Cats Inn until the Vienne scene, then at The Nowhere Inn until you fetch Uma in Ugly Baby. After that he is at Kaer Morhen. If Keira Metz saves him in The Battle of Kaer Morhen, you can still play him at the funeral.",
   "missable": true,
   "needs": [
    {
@@ -483,6 +482,15 @@
     "t": "First do the quest you have started (Following the Thread, Ugly Baby or The Battle of Kaer Morhen) until Lambert talks to you again. Then play him.",
     "off": [
      "lambert_dd_stop"
+    ]
+   },
+   {
+    "t": "Go on with Ugly Baby until you reach Kaer Morhen with Uma. Then play Lambert there.",
+    "off": [
+     "q401_gotten_uma"
+    ],
+    "unless": [
+     "q401_reached_kaer_morhen"
     ]
    }
   ]
@@ -521,8 +529,8 @@
   "id": "v-vegelbud",
   "m": "v",
   "c": [
-   189.813,
-   161.063
+   188.489,
+   168.704
   ],
   "kind": "quest",
   "t": "Vegelbud masquerade tournament",
@@ -718,12 +726,12 @@
   "id": "v-hilbert",
   "m": "v",
   "c": [
-   158,
-   167.6
+   160.163,
+   166.736
   ],
   "kind": "quest",
   "t": "Robert Hilbert (HoS)",
-  "place": "Borsodi Auction House, Oxenfurt (approximate)",
+  "place": "Borsodi Auction House, Oxenfurt",
   "cards": [
    "Gaunter O'Dimm"
   ],
@@ -762,6 +770,12 @@
      "q602_shani_romance_completed",
      "q603_done"
     ]
+   },
+   {
+    "t": "First do the quest you have started (Dead Man's Party or Whatsoever a Man Soweth...) until Shani talks to you again. Then play her.",
+    "off": [
+     "shani_dd_stop"
+    ]
    }
   ]
  },
@@ -784,7 +798,8 @@
    {
     "t": "Finish Evil's Soft First Touches",
     "facts": [
-     "q601_done"
+     "q601_done",
+     "olgierd_dd_start"
     ]
    }
   ]
@@ -822,7 +837,7 @@
   ],
   "dlc": "Hearts of Stone",
   "note": "On a box on the upper floor of the big barn, by the western ladder. The main gate of the yard is closed at first. It opens for the wedding in Dead Man's Party, and when you race the Ofieri merchant in Races: Swift as the Western Winds.",
-  "unsure": "We don't know if the gate stays open after the race. A small gate on the east side may also open."
+  "unsure": "We don't know if the main gate stays open after the race. The small gate on the east side is not locked, so try that one first."
  },
  {
   "id": "v-circus",
@@ -1142,10 +1157,9 @@
   "cards": [
    "Draig Bon-Dhu"
   ],
-  "note": "Play before the gwent tournament. During it, the usual guests are gone and the doors are locked.",
+  "note": "You can play him before or after the gwent tournament. During it, the usual guests are gone.",
   "missable": false,
-  "dlc": "Blood and Wine",
-  "unsure": "We don't know if the innkeep plays again after the tournament."
+  "dlc": "Blood and Wine"
  },
  {
   "id": "t-tournament",
@@ -1185,12 +1199,12 @@
   "id": "t-monnier",
   "m": "t",
   "c": [
-   51.7,
-   61
+   51.415,
+   60.873
   ],
   "kind": "quest",
   "t": "Count Martin Monnier (Skellige deck)",
-  "place": "The Pheasantry, Beauclair (approximate)",
+  "place": "The Pheasantry, Beauclair",
   "cards": [
    "Crach_an_Craite",
    "Mardroeme",
@@ -1328,12 +1342,12 @@
   "id": "t-tailor",
   "m": "t",
   "c": [
-   55.328,
-   61.891
+   55.226,
+   62.118
   ],
   "kind": "quest",
   "t": "Pierre the Tailor",
-  "place": "Tailor's Workshop, near the Gran'place, Beauclair (approximate)",
+  "place": "Tailor's Workshop, near the Gran'place, Beauclair",
   "cards": [
    "Young Berserker"
   ],

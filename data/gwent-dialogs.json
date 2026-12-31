@@ -1,5 +1,5 @@
 {
- "_about": "Evidence, not used by the page: the dialogues that opponents' gwent choices hang on, written by tools/gwent-dialogs.mjs. open: runs from the start of the game; false with a start fact means it waits for that fact. stop, start: the facts that switch it off and on, and the quests that set them. While stop is set in a save, that opponent can't be talked to. Base game only.",
+ "_about": "Evidence, not used by the page: the dialogues that opponents' gwent choices hang on, written by tools/gwent-dialogs.mjs. open: runs from the start of the game; false with a start fact means it waits for that fact. stop, start: the facts that switch it off and on, and the quests that set them. While stop is set in a save, that opponent can't be talked to. Robert Hilbert is left out: he only exists in his quest scene.",
  "spots": {
   "s-crach": [
    {"scene":"crach_default","graph":"sq106_hammond","open":false},
@@ -18,11 +18,71 @@
   "s-sjusta": [
    {"scene":"shop_kaer_trolde_sjusta","graph":"skellige_shops_and_craftsmen","open":true}
   ],
+  "t-adder": [
+   {"scene":"shop_43_city_east_wine_merchant","graph":"cg700_gwent_players","open":true}
+  ],
+  "t-barrel-bung": [
+   {"scene":"shop_19_rafstmen_village_innkeeper","graph":"cg700_gwent_players","open":true}
+  ],
+  "t-belles": [
+   {"scene":"shop_47_brothel_mom","graph":"cg700_gwent_players","open":true}
+  ],
+  "t-butcher": [
+   {"scene":"shop_22_port_butcher","graph":"cg700_gwent_players","open":true}
+  ],
+  "t-camerlengo": [
+   {"scene":"shop_cammerlengo","graph":"cg700_gwent_players","open":true}
+  ],
+  "t-cockatrice": [
+   {"scene":"shop_18_cocatrice_inn_innkeeper","graph":"cg700_gwent_players","open":true}
+  ],
+  "t-dupont": [
+   {"scene":"shop_45_city_east_merchant","graph":"cg700_gwent_players","open":true}
+  ],
+  "t-francollarts-armorer": [
+   {"scene":"shop_32_trappers_village_armourer","graph":"cg700_gwent_players","open":true}
+  ],
+  "t-hauteville-armorer": [
+   {"scene":"shop_38_city_west_armourer","graph":"cg700_gwent_players","open":true}
+  ],
+  "t-herbstore": [
+   {"scene":"shop_46_city_south_herbalist","graph":"cg700_gwent_players","open":true}
+  ],
+  "t-perfumery": [
+   {"scene":"shop_41_city_west_alchemist","graph":"cg700_gwent_players","open":true}
+  ],
+  "t-pheasantry": [
+   {"scene":"shop_37_city_west_innkeeper","graph":"cg700_gwent_players","open":true}
+  ],
+  "t-ravello": [
+   {"scene":"shop_09_ravello_herbalist","graph":"cg700_gwent_players","open":true}
+  ],
+  "t-scarlet-cardinal": [
+   {"scene":"shop_31_trappers_village_innkeeper","graph":"cg700_gwent_players","open":true}
+  ],
+  "t-tailor": [
+   {"scene":"shop_tailor","graph":"bob_shops_and_craftsmen","open":true}
+  ],
+  "t-tourney-armorer": [
+   {"scene":"shop_12_tournament_meadows_armourer","graph":"cg700_gwent_players","open":true}
+  ],
+  "t-tourney-barber": [
+   {"scene":"shop_14_tournament_meadows_barber","graph":"cg700_gwent_players","open":true}
+  ],
+  "t-tourney-blacksmith": [
+   {"scene":"shop_13_tournament_meadows_blacksmith","graph":"cg700_gwent_players","open":true}
+  ],
+  "t-tourney-inn": [
+   {"scene":"shop_25_tournament_meadows_innkeper","graph":"cg700_gwent_players","open":true}
+  ],
   "v-baron": [
    {"scene":"baron_default","graph":"quest_npcs_default_dialogues","open":true,"start":"baron_dd_start","startedBy":["q103_daughter (Bury Botch)","q103_daughter (Fight Botch)","q103_daughter (Replacer - Ciri fights basilisk)","q103_daughter (Report to Baron)","q103_daughter (Visit Guslar)","q103_race","q107_swamps"],"stop":"baron_dd_stop","stoppedBy":["q103_daughter (At burial place)","q103_daughter (In Baron's Manor)","q103_daughter (Replacer - Ciri fights basilisk)","q103_daughter (Report to Baron)","q103_daughter (Setup)","q103_daughter (Teleport to botch spot)","q103_race","q107_swamps (baron in burrows)"]}
   ],
   "v-boatwright": [
    {"scene":"shop_nml_boat_maker","graph":"cg100_no_mans_land","open":false}
+  ],
+  "v-circus": [
+   {"scene":"shop_circus_camp_merchant_01","graph":"ep1_additional_game_elements","open":true}
   ],
   "v-crossroads": [
    {"scene":"crossroads_barkeep_default","graph":"nml_shops_and_craftsmen","open":false},
@@ -43,6 +103,9 @@
   "v-oldsage": [
    {"scene":"mq1050_scene","graph":"mq1050_written_in_the_stars","open":false}
   ],
+  "v-olgierd": [
+   {"scene":"olgierd_default","graph":"quest_npcs_default_dialogues_ep1","open":true,"start":"olgierd_dd_start","startedBy":["q601_escape"],"stop":"olgierd_dd_stop","stoppedBy":["q601_introduction"]}
+  ],
   "v-olivier": [
    {"scene":"shop_novigrad_kingfisher_inn_olivier","graph":"novigrad_shops_and_craftsmen","open":true,"start":"olivier_dd_start","startedBy":["bugfixing_phase (Olivier after q309 spawning fix)","q309_casablanca","q309_casablanca (In Hideout & Plan)","traveling_merchants (Olivier after q309 spawning fix)"],"stop":"olivier_dd_stop","stoppedBy":["q309_casablanca","q309_casablanca (Talking to Olivier and basement)","q309_casablanca (Triss runs to Kingfisher)","q309_casablanca (Triss waiting with Olivier in basement)"]}
   ],
@@ -51,6 +114,9 @@
   ],
   "v-serenity": [
    {"scene":"shop_novigrad_rich_district_passiflora_serenity","graph":"novigrad_shops_and_craftsmen","open":false}
+  ],
+  "v-shani": [
+   {"scene":"shani_default","graph":"quest_npcs_default_dialogues_ep1","open":true,"start":"shani_dd_start","startedBy":["q602_romance (Fail)","q602_romance (Sex)","q605_finale (shani quest)"],"stop":"shani_dd_stop","stoppedBy":["q601_monster_hunt","q602_wedding (Shani Apartment)","q605_finale (shani quest)"]}
   ],
   "v-stjepan": [
    {"scene":"shop_novigrad_whitebridge_inn_stjepan","graph":"novigrad_shops_and_craftsmen","open":false}
