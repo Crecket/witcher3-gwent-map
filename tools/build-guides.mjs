@@ -8,6 +8,7 @@ import { cardFile } from './card-files.mjs';
 import { mapPicture, nearSignpost } from './guide-places.mjs';
 import { loadPlayers, loadSpots, readData } from './spot-needs.mjs';
 import { statistics } from './statistics.mjs';
+import { speculation } from './speculation.mjs';
 import { cardText } from './card-abilities.mjs';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..'), pub = join(here, 'public');
@@ -87,7 +88,7 @@ ${found ? `<link rel="canonical" href="${url}">` : '<meta name="robots" content=
 <meta name="twitter:card" content="${image.includes('/icons/') ? 'summary_large_image' : 'summary'}">
 <script type="application/ld+json">${JSON.stringify(ld).replaceAll('<', '\\u003c')}</script>
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
-${statistics}<style>${css}</style>
+${speculation}${statistics}<style>${css}</style>
 </head>
 <body>
 <nav class="nav" aria-label="Pages">${menu(null)}</nav>

@@ -22,7 +22,7 @@ Then open http://localhost:8000. Use the server instead of opening `index.html` 
 
 ### Map tiles
 
-The tiles are not in git. `npm run fetch-tiles` downloads them, but only with a `wrangler` login that can read the project's R2 bucket. Without them everything except the map background works.
+The tiles are not in git. `npm run fetch-tiles` downloads them from gwentm.app. Without them everything except the map background works.
 
 ## Make a change
 

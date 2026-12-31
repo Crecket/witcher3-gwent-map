@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../src/worker.mjs';
+import { TILE_KEYS, TILE_RE } from '../src/tile-source.mjs';
 
-const SITE = 'https://gwentm.app', KEY = 'skellige/4/10/7.png', TILE = `${SITE}/tiles/${KEY}`;
+const SITE = 'https://gwentm.app', KEY = 'skellige/4/10/7.webp', TILE = `${SITE}/tiles/${KEY}`;
 
 // Runs one request against stand-ins for R2, the static files and Cloudflare's cache, and records what was asked of each.
 async function run(t, url, { method = 'GET', tiles = { [KEY]: 'tile' }, cached = {} } = {}) {
@@ -19,13 +20,18 @@ async function run(t, url, { method = 'GET', tiles = { [KEY]: 'tile' }, cached =
 test('a tile comes from R2, may be kept for a year and goes into the cache', async (t) => {
   const { res, r2, stored } = await run(t, `${TILE}?v=1`);
   assert.equal(res.status, 200);
-  assert.equal(res.headers.get('Content-Type'), 'image/png');
+  assert.equal(res.headers.get('Content-Type'), 'image/webp');
   assert.equal(res.headers.get('Cache-Control'), 'public, max-age=31536000, immutable');
   assert.equal(res.headers.get('ETag'), '"tag"');
   assert.equal(await res.text(), 'tile');
   assert.deepEqual(r2, [`get ${KEY}`]);
   assert.deepEqual([...stored.keys()], [TILE]);  // without the query
   assert.equal(await stored.get(TILE).text(), 'tile');
+});
+
+test('every tile of the grid has a name the worker accepts', () => {
+  assert.ok(TILE_KEYS.length > 10000);
+  for (const key of TILE_KEYS) assert.match(key, TILE_RE);
 });
 
 test('a cached tile does not touch R2, also with a query added', async (t) => {
@@ -35,7 +41,7 @@ test('a cached tile does not touch R2, also with a query added', async (t) => {
 });
 
 test('an invalid tile name is a 404 without asking R2', async (t) => {
-  for (const key of ['', 'novigrad/1/0/0.png', 'skellige/6/0/0.png', 'skellige/1/1000/0.png', 'skellige/1/0/0.jpg', 'skellige/1/0/0.png/x']) {
+  for (const key of ['', 'novigrad/1/0/0.webp', 'skellige/7/0/0.webp', 'skellige/6/0/0.png', 'skellige/1/1000/0.webp', 'skellige/1/0/0.jpg', 'skellige/1/0/0.webp/x']) {
     const { res, r2, assets } = await run(t, `${SITE}/tiles/${key}`);
     assert.equal(res.status, 404, key);
     assert.deepEqual([r2, assets], [[], []], key);

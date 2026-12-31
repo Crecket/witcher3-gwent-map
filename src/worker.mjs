@@ -1,4 +1,4 @@
-// Cloudflare Worker: static assets, plus map tiles at /tiles/<map>/<z>/<x>/<y>.png from the R2 bucket bound as TILES,
+// Cloudflare Worker: static assets, plus map tiles at /tiles/<map>/<z>/<x>/<y>.webp from the R2 bucket bound as TILES,
 // kept in Cloudflare's cache near the visitor after the first request. /api/* is the shared stats (stats-api.mjs).
 import { TILE_RE } from './tile-source.mjs';
 import { api } from './stats-api.mjs';
@@ -18,7 +18,7 @@ export default {
     }
     const obj = request.method === 'HEAD' ? await env.TILES.head(key) : await env.TILES.get(key);
     if (!obj) return new Response('Not found', { status: 404 });
-    const headers = { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=31536000, immutable', ETag: obj.httpEtag, 'X-Content-Type-Options': 'nosniff' };
+    const headers = { 'Content-Type': 'image/webp', 'Cache-Control': 'public, max-age=31536000, immutable', ETag: obj.httpEtag, 'X-Content-Type-Options': 'nosniff' };
     const res = new Response(request.method === 'HEAD' ? null : obj.body, { headers });
     if (request.method === 'GET') ctx.waitUntil(cache.put(address, res.clone()));
     return res;

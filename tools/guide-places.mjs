@@ -49,7 +49,7 @@ export function mapPicture({ m, c }) {
   for (let tx = Math.floor((x - W / 2) / 256); tx * 256 < x + W / 2; tx++) for (let ty = Math.floor((y - H / 2) / 256); ty * 256 < y + H / 2; ty++) {
     const file = M.merc ? 2 ** z - 1 - ty : -ty - 1;  // the tiles count from the bottom
     if (tx < 0 || file < 0 || (M.merc && (tx >= 2 ** z || file >= 2 ** z))) continue;
-    out.push(`<img src="/tiles/${M.path}/${z}/${tx}/${file}.png" width="256" height="256" loading="lazy" alt="" style="left:calc(50% + ${Math.round(tx * 256 - x)}px);top:calc(50% + ${Math.round(ty * 256 - y)}px)">`);
+    out.push(`<img src="/tiles/${M.path}/${z}/${tx}/${file}.webp" width="256" height="256" loading="lazy" alt="" style="left:calc(50% + ${Math.round(tx * 256 - x)}px);top:calc(50% + ${Math.round(ty * 256 - y)}px)">`);
   }
   return out.join('');
 }

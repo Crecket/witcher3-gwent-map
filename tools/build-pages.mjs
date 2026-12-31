@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { readData, loadPlayers, loadSpots } from './spot-needs.mjs';
 import { cardText, cardTexts } from './card-abilities.mjs';
 import { statistics } from './statistics.mjs';
+import { speculation } from './speculation.mjs';
 import share from '../src/share.js';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..'), SITE = 'https://gwentm.app';
@@ -90,7 +91,7 @@ export function buildPages(art) {
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">`;
     const nav = `<nav class="nav" aria-label="Pages">${menu(path)}</nav>`;
     const foot = `<footer class="foot">${path === 'collection' ? 'Map tiles: <a href="https://witcher3map.com" rel="noopener">witcher3map.com</a>, CC BY-NC-SA. ' : ''}Card pictures: <a href="https://witcher.fandom.com" rel="noopener">The Witcher Wiki</a>. An unofficial fan project, not affiliated with CD PROJEKT RED.</footer>`;
-    const html = rd(`src/pages/${path}.html`).replace('<!--HEAD-->', () => `${head}\n${statistics}`.trimEnd()).replace('<!--NAV-->', () => nav).replace('<!--FOOT-->', () => foot)
+    const html = rd(`src/pages/${path}.html`).replace('<!--HEAD-->', () => `${head}\n${speculation}${statistics}`.trimEnd()).replace('<!--NAV-->', () => nav).replace('<!--FOOT-->', () => foot)
       .replace(/\/\*([A-Z]+)\*\/(null)?/g, (m, k) => { if (!(k in fill)) throw new Error(`src/pages/${path}.html: nothing for ${m}`); return fill[k]; });
     writeFileSync(join(here, 'public', path + '.html'), html.trimEnd() + '\n', 'utf8');
   }

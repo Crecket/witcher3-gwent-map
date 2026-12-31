@@ -1,7 +1,7 @@
 // Service worker: keeps the app usable offline. build.mjs writes sw.js from this file with a fresh VERSION and the list of pages.
-const VERSION = 'e8d8d16af2';
+const VERSION = '0eb6ac85ad';
 const APP = 'gwent-app-' + VERSION;       // the page itself, replaced on every build
-const PAGES = 'gwent-pages-ecdee5da26'; // every other page, replaced when one of them changes
+const PAGES = 'gwent-pages-5a9e4866f1'; // every other page, replaced when one of them changes
 const ART = 'gwent-art-4';                // card pictures (kept across versions; the page removes replaced ones)
 const TILES = 'gwent-tiles';              // witcher3map tiles (kept across versions)
 // './' and never 'index.html': Cloudflare redirects /index.html to /, and a cached redirect can't answer a page load.
@@ -34,8 +34,8 @@ async function cacheFirst(cacheName, req) {
 
 // Offline, a tile of the deepest zoom is drawn from its quarter of the tile one level up, which "Save map for offline use" stores.
 async function tileFromParent(url) {
-  const [, path, z, x, y] = url.pathname.match(/^(.*\/)(\d+)\/(\d+)\/(\d+)\.png$/) || [];
-  const hit = z && await (await caches.open(TILES)).match(url.origin + `${path}${z - 1}/${x >> 1}/${y >> 1}.png`, { ignoreVary: true });
+  const [, path, z, x, y] = url.pathname.match(/^(.*\/)(\d+)\/(\d+)\/(\d+)\.webp$/) || [];
+  const hit = z && await (await caches.open(TILES)).match(url.origin + `${path}${z - 1}/${x >> 1}/${y >> 1}.webp`, { ignoreVary: true });
   if (!hit) throw Error('not saved');
   const img = await createImageBitmap(await hit.blob()), w = img.width / 2, h = img.height / 2, canvas = new OffscreenCanvas(img.width, img.height);
   canvas.getContext('2d').drawImage(img, x % 2 * w, (y % 2 ? 0 : 1) * h, w, h, 0, 0, img.width, img.height);  // y counts upwards

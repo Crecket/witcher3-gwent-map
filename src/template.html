@@ -624,10 +624,10 @@ const RULES = /*RULES*/{};  // missables.json: save facts that end (lost) or rel
 const RULE_FACTS = [...new Set([...Object.values(RULES).flatMap(GwentSave.ruleFacts), ...SPOTS.flatMap(s => (s.needs || []).flatMap(GwentSave.needFacts)),
   'gwint_all_cards_collected', ...POOL_FACTS, ...[...SPOTS.filter(s => s.player).map(s => s.player), ...Object.values(EVERYONE).flat().flatMap(g => g.p || [])].flatMap(p => p.facts),
   ...Object.values(EVERYONE).flat().flatMap(g => g.p || []).flatMap(GwentSave.awayFacts)])];  // and ordinary players already beaten, or held somewhere else
-// map tiles (zoom 0-4) from witcher3map's tile repo (CC BY-NC-SA, untamed0 and contributors): R2 via src/worker.mjs, or tiles/ locally
+// map tiles (zoom 1-6) from witcher3map's tile repo (CC BY-NC-SA, untamed0 and contributors): R2 via src/worker.mjs, or tiles/ locally
 const TILE = 'tiles/';
-const NATIVE = 5, MAX_ZOOM = 6;  // highest zoom stored in R2; deeper zooms upscale these tiles
-const OFFLINE = 4;  // highest zoom in "Save map for offline use": level 5 alone is almost three times as large as the rest
+const NATIVE = 6, MAX_ZOOM = 7;  // highest zoom stored in R2; deeper zooms upscale these tiles
+const OFFLINE = 5;  // highest zoom in "Save map for offline use": level 6 alone is larger than the rest together
 const MAPS = {
   w: { name:'White Orchard', path:'white_orchard', simple:false, sw:[-85,-180], ne:[0,45] },
   v: { name:'Velen / Novigrad', path:'hos_velen', simple:true, sw:[0,0], ne:[256,224] },
@@ -1148,7 +1148,7 @@ function popupHtml(s) {
 // witcher3map tiles are TMS; CRS.Simple tiles need y flipped by hand
 function tileUrl(M, x, y, z) {
   const ty = M.simple ? (-y - 1) : ((1 << z) - 1 - y);
-  return `${TILE}${M.path}/${z}/${x}/${ty}.png`;
+  return `${TILE}${M.path}/${z}/${x}/${ty}.webp`;
 }
 function allTiles() {
   const urls = [];
@@ -1197,11 +1197,15 @@ async function cacheUrls(cacheName, urls, onStep) {
 async function offlineStatus() {
   const el = $('offline');
   if (!canOffline || savingMap) return;
-  const urls = allTiles(), have = await cachedUrls(await caches.open(TILE_CACHE));
+  const urls = allTiles(), tiles = await caches.open(TILE_CACHE), have = await cachedUrls(tiles);
   if (savingMap) return;
+  // tiles were PNG files before: drop those, and save the map again for whoever had saved it (zoom 2 to 4)
+  const old = [...have].filter(u => u.endsWith('.png')), hadMap = old.length && urls.every(u => +u.split('/')[2] > 4 || have.has(absolute(u.replace('.webp', '.png'))));
+  const dropOld = () => Promise.all(old.map(u => tiles.delete(u)));
+  if (old.length && !hadMap) await dropOld();
   if (urls.every(u => have.has(absolute(u)))) { el.textContent = '✔ Map saved for offline use'; cacheUrls(ART_CACHE, ART).catch(() => {}); return; }  // with cards that are new since
-  el.innerHTML = `<button id="dlTiles">Save map for offline use</button> <span>${saveFailed ? "Some parts didn't save. Try again." : 'About 65 MB'}</span>`;
-  $('dlTiles').onclick = async () => {
+  el.innerHTML = `<button id="dlTiles">Save map for offline use</button> <span>${saveFailed ? "Some parts didn't save. Try again." : 'About 30 MB'}</span>`;
+  const save = $('dlTiles').onclick = async () => {
     savingMap = true;
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
     $('dlTiles').disabled = true; $('dlTiles').textContent = 'Saving map…';
@@ -1210,8 +1214,11 @@ async function offlineStatus() {
     try { saveFailed = !!(await cacheUrls(ART_CACHE, ART, step(0)) + await cacheUrls(TILE_CACHE, urls, step(ART.length))); }
     catch { saveFailed = true; }
     savingMap = false;
-    offlineStatus();
+    if (hadMap && !saveFailed) await dropOld();
+    if (!hadMap || !saveFailed) offlineStatus();
+    else { $('dlTiles').disabled = false; $('dlTiles').textContent = 'Save map for offline use'; pct.textContent = "Some parts didn't save. Try again."; }  // not by itself again: that would repeat forever
   };
+  if (hadMap) save();
 }
 if (canOffline) {
   // only once the page has loaded, so storing the other pages doesn't slow down the map
