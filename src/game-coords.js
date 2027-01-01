@@ -21,7 +21,7 @@
   // (Kaer Morhen, Vizima, Isle of Mists, the Spiral, winter White Orchard) or places off the map's edge
   // (Land of a Thousand Fables sits far outside Toussaint in the same world).
   function toMap(world, x, y) {
-    const M = MAPS[world];
+    const M = Object.hasOwn(MAPS, world) && MAPS[world];  // the name comes from the save
     if (!M || !isFinite(x) || !isFinite(y)) return null;
     const [m, k, a, b, merc, [[s, w], [n, e]]] = M;
     const c = merc ? mercator(a + k * x, b - k * y) : [b + k * y, a + k * x];

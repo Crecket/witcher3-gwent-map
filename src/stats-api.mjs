@@ -9,6 +9,7 @@ import share from './share.js';
 const { FACTIONS, QUESTS, catalog } = share, { cards: CARDS } = catalog(catalogList);
 const COUNTED = Object.keys(CARDS).filter((k) => CARDS[k].dlc !== 'bonus'), QUEST_CARDS = COUNTED.filter((k) => CARDS[k].collect);
 const MAX_BYTES = 12000, PAGE = 500;
+const MAX_NEW = 1000, MAX_ROWS = 50000;  // new playthroughs per day from everyone together, and in the whole table: one count reads every row
 const V = 2;  // raise it when the shape of the result changes: a stored result of another version is counted again at once
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...headers } });
 const whole = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
@@ -22,7 +23,7 @@ export function clean(r) {
   const decks = [];
   for (const [f, d] of r.decks.entries()) {
     if (d === null) { decks.push(null); continue; }
-    if (!d || !Array.isArray(d.c) || !d.c.length || d.c.length > 150 || !CARDS[d.l]?.leader || CARDS[d.l].faction !== FACTIONS[f] || !own[d.l]) return null;
+    if (!d || !Number.isInteger(d.l) || !Array.isArray(d.c) || !d.c.length || d.c.length > 150 || !CARDS[d.l]?.leader || CARDS[d.l].faction !== FACTIONS[f] || !own[d.l]) return null;
     const used = {};
     for (const k of d.c) {
       if (!Number.isInteger(k) || !Object.hasOwn(CARDS, k) || CARDS[k].leader || !['Neutral', FACTIONS[f]].includes(CARDS[k].faction)) return null;
@@ -34,7 +35,7 @@ export function clean(r) {
   if (!total || !whole(r.beaten, 200) || !whole(r.random, 200) || !whole(r.best, total * 2 + 50)) return null;
   for (const [q, h] of Object.entries(r.quests ?? {})) { if (!Object.hasOwn(QUESTS, q) || !hours(h)) return null; quests[q] = h; }
   return { hours: Math.round(r.hours * 10) / 10, cards: total, different: COUNTED.filter((k) => own[k]).length, collected: QUEST_CARDS.filter((k) => own[k]).length,
-    main: decks[r.main] ? r.main : -1, beaten: r.beaten, random: r.random, best: r.best, quests, decks, own };
+    main: whole(r.main, 4) && decks[r.main] ? r.main : -1, beaten: r.beaten, random: r.random, best: r.best, quests, decks, own };
 }
 
 const median = (l) => l.length ? [...l].sort((a, b) => a - b)[l.length >> 1] : null;
@@ -73,7 +74,7 @@ async function count(db) {
   const c = counter();
   for (let last = '';;) {
     const { results } = await db.prepare('SELECT id, data FROM shares WHERE id > ? ORDER BY id LIMIT ?').bind(last, PAGE).all();
-    for (const r of results) c.add(JSON.parse(r.data));
+    for (const r of results) try { c.add(JSON.parse(r.data)); } catch (e) { console.error('row skipped', e); }  // one bad row never stops the statistics
     if (results.length < PAGE) return c.result();
     last = results.at(-1).id;
   }
@@ -81,14 +82,46 @@ async function count(db) {
 
 async function stats(env) {
   const age = Number(env.STATS_AGE ?? 3600), now = Math.floor(Date.now() / 1000), db = env.STATS;
-  // whoever moves the clock forward does the counting; everyone else gets the last result meanwhile
-  const { meta } = await db.prepare('UPDATE stats SET at = ? WHERE one = 1 AND (at <= ? OR data NOT LIKE ?)').bind(now, now - age, `{"v":${V},%`).run();
-  if (meta.changes) {
+  const none = JSON.stringify({ v: V, n: 0 });
+  // whoever moves the clock forward does the counting; everyone else gets the last result meanwhile. A result of another version is emptied in
+  // the same step, so that it too is counted by one request only
+  const { meta } = await db.prepare('UPDATE stats SET at = ?1, data = CASE WHEN data LIKE ?3 THEN data ELSE ?4 END WHERE one = 1 AND (at <= ?2 OR data NOT LIKE ?3)').bind(now, now - age, `{"v":${V},%`, none).run();
+  if (meta.changes) try {
     const data = JSON.stringify(await count(db));
     await db.prepare('UPDATE stats SET data = ? WHERE one = 1').bind(data).run();
     return data;
+  } catch (e) {  // the last result stays, and the next try is in five minutes
+    console.error('count failed', e);
+    await db.prepare('UPDATE stats SET at = ? WHERE one = 1').bind(now - age + 300).run();
   }
-  return (await db.prepare('SELECT data FROM stats WHERE one = 1').first())?.data || JSON.stringify({ v: V, n: 0 });
+  return (await db.prepare('SELECT data FROM stats WHERE one = 1').first())?.data || none;
+}
+
+// Takes one of today's places for a new playthrough; false when the day or the table is full.
+async function room(db, day) {
+  const { meta } = await db.prepare(`INSERT INTO added (day, n) SELECT ?1, 1 FROM stats WHERE one = 1 AND (NOT json_valid(data) OR coalesce(json_extract(data, '$.n'), 0) < ?2)
+    ON CONFLICT (day) DO UPDATE SET n = n + 1 WHERE n < ?3`).bind(day, MAX_ROWS, MAX_NEW).run();
+  return meta.changes > 0;
+}
+
+// Who the upload limit counts as one visitor: an IPv4 address, or the /64 network of an IPv6 address, since one connection has all of its addresses.
+export function network(ip) {
+  if (!ip.includes(':')) return ip;
+  const [head, tail] = ip.split('::').map((x) => x ? x.split(':') : []), zeros = tail ? Array(Math.max(0, 8 - head.length - tail.length)).fill('0') : [];
+  return [...head, ...zeros, ...(tail ?? [])].slice(0, 4).map((x) => parseInt(x, 16).toString(16)).join(':') + '::/64';
+}
+
+// The body as text, or null as soon as it is larger than MAX_BYTES: Content-Length can be missing.
+async function bodyText(request) {
+  if (!request.body) return '';
+  const reader = request.body.getReader(), decoder = new TextDecoder();
+  let text = '', size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return text + decoder.decode();
+    if ((size += value.length) > MAX_BYTES) { reader.cancel().catch(() => {}); return null; }
+    text += decoder.decode(value, { stream: true });
+  }
 }
 
 async function secretId(id, key) {
@@ -104,9 +137,9 @@ export async function api(request, env) {
   if (method !== 'PUT' && method !== 'DELETE') return json({ error: 'method' }, 405, { Allow: 'PUT, DELETE' });
   if (!/^application\/json\b/.test(request.headers.get('Content-Type') ?? '')) return json({ error: 'type' }, 415);  // another site can't send this without asking first
   if (Number(request.headers.get('Content-Length') ?? 0) > MAX_BYTES) return json({ error: 'too large' }, 413);
-  if (env.UPLOADS && !(await env.UPLOADS.limit({ key: request.headers.get('CF-Connecting-IP') ?? 'local' })).success) return json({ error: 'too many' }, 429);
-  const body = await request.text();
-  if (body.length > MAX_BYTES) return json({ error: 'too large' }, 413);
+  if (env.UPLOADS && !(await env.UPLOADS.limit({ key: network(request.headers.get('CF-Connecting-IP') ?? 'local') })).success) return json({ error: 'too many' }, 429);
+  const body = await bodyText(request);
+  if (body === null) return json({ error: 'too large' }, 413);
   let sent;
   try { sent = JSON.parse(body); } catch { return json({ error: 'json' }, 400); }
   if (typeof sent?.id !== 'string' || !/^[0-9a-f]{64}$/.test(sent.id)) return json({ error: 'id' }, 400);
@@ -114,9 +147,11 @@ export async function api(request, env) {
   if (method === 'DELETE') { await env.STATS.prepare('DELETE FROM shares WHERE id = ?').bind(id).run(); return json({ ok: true }); }
   const row = clean(sent.row);
   if (!row) return json({ error: 'row' }, 400);
+  const day = new Date().toISOString().slice(0, 10);
+  if (!await env.STATS.prepare('SELECT 1 FROM shares WHERE id = ?').bind(id).first() && !await room(env.STATS, day)) return json({ error: 'full' }, 429);
   // an older save never replaces a newer one, and the same data is not written again
   const { meta } = await env.STATS.prepare(`INSERT INTO shares (id, day, hours, cards, data) VALUES (?1, ?2, ?3, ?4, ?5)
     ON CONFLICT (id) DO UPDATE SET day = ?2, hours = ?3, cards = ?4, data = ?5 WHERE excluded.hours >= shares.hours AND excluded.data <> shares.data`)
-    .bind(id, new Date().toISOString().slice(0, 10), row.hours, row.cards, JSON.stringify(row)).run();
+    .bind(id, day, row.hours, row.cards, JSON.stringify(row)).run();
   return json({ ok: true, changed: meta.changes > 0 });
 }

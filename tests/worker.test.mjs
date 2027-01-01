@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../src/worker.mjs';
-import { TILE_KEYS, TILE_RE } from '../src/tile-source.mjs';
+import { TILE_KEYS, TILE_RE, isTile } from '../src/tile-source.mjs';
 
 const SITE = 'https://gwentm.app', KEY = 'skellige/4/10/7.webp', TILE = `${SITE}/tiles/${KEY}`;
 
@@ -31,7 +31,7 @@ test('a tile comes from R2, may be kept for a year and goes into the cache', asy
 
 test('every tile of the grid has a name the worker accepts', () => {
   assert.ok(TILE_KEYS.length > 10000);
-  for (const key of TILE_KEYS) assert.match(key, TILE_RE);
+  for (const key of TILE_KEYS) assert.ok(TILE_RE.test(key) && isTile(key), key);
 });
 
 test('a cached tile does not touch R2, also with a query added', async (t) => {
@@ -41,7 +41,7 @@ test('a cached tile does not touch R2, also with a query added', async (t) => {
 });
 
 test('an invalid tile name is a 404 without asking R2', async (t) => {
-  for (const key of ['', 'novigrad/1/0/0.webp', 'skellige/7/0/0.webp', 'skellige/6/0/0.png', 'skellige/1/1000/0.webp', 'skellige/1/0/0.jpg', 'skellige/1/0/0.webp/x']) {
+  for (const key of ['', 'novigrad/1/0/0.webp', 'skellige/7/0/0.webp', 'skellige/6/0/0.png', 'skellige/1/1000/0.webp', 'skellige/1/0/0.jpg', 'skellige/1/0/0.webp/x', 'skellige/1/0/0.webp', 'skellige/4/15/0.webp', 'skellige/4/0/15.webp', 'skellige/4/010/7.webp']) {
     const { res, r2, assets } = await run(t, `${SITE}/tiles/${key}`);
     assert.equal(res.status, 404, key);
     assert.deepEqual([r2, assets], [[], []], key);
@@ -63,13 +63,20 @@ test('tiles can only be read', async (t) => {
   assert.deepEqual(r2, []);
 });
 
-test('HEAD gives the headers without a body', async (t) => {
+test('HEAD of a cached tile does not touch R2', async (t) => {
+  const { res, r2 } = await run(t, TILE, { method: 'HEAD', cached: { [TILE]: new Response('cached', { headers: { ETag: '"tag"' } }) } });
+  assert.equal(res.headers.get('ETag'), '"tag"');
+  assert.equal(res.body, null);
+  assert.deepEqual(r2, []);
+});
+
+test('HEAD gives the headers without a body, and keeps the tile', async (t) => {
   const { res, r2, stored } = await run(t, TILE, { method: 'HEAD' });
   assert.equal(res.status, 200);
   assert.equal(res.headers.get('ETag'), '"tag"');
   assert.equal(res.body, null);
-  assert.deepEqual(r2, [`head ${KEY}`]);
-  assert.equal(stored.size, 0);
+  assert.deepEqual(r2, [`get ${KEY}`]);
+  assert.equal(await stored.get(TILE).text(), 'tile');
 });
 
 test('every other address goes to the static files', async (t) => {

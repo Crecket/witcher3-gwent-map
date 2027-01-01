@@ -7,6 +7,8 @@
   ],
   // Keep the old workers.dev address working (setting routes turns it off otherwise): saves and offline maps stored there don't carry over.
   "workers_dev": true,
+  // No addresses for older or unmerged versions: they would use the same database and bucket as the site.
+  "preview_urls": false,
   // Rebuild index.html and sw.js from the template on every deploy (Node only, no dependencies).
   "build": {
     "command": "npm run build"

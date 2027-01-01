@@ -10,6 +10,12 @@ const GRID = {
   toussaint: { 2: [3, 3], 3: [5, 5], 4: [9, 9], 5: [18, 18], 6: [36, 36] },
   white_orchard: { 2: [3, 2], 3: [5, 4], 4: [10, 8], 5: [20, 16], 6: [40, 32] },
 };
+// Whether a key is a tile of the grid: no other key is ever asked from R2.
+export function isTile(key) {
+  if (!TILE_RE.test(key)) return false;
+  const [m, z, x, y] = key.slice(0, -5).split('/'), size = GRID[m][z];
+  return !!size && x < size[0] && y < size[1] && `${+x}/${+y}` === `${x}/${y}`;
+}
 export const TILE_KEYS = [];
 for (const [m, zooms] of Object.entries(GRID))
   for (const [z, [cols, rows]] of Object.entries(zooms))

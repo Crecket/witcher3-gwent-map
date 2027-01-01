@@ -100,7 +100,8 @@ let dir=null,byHand=false,busy=false;try{byHand=localStorage.gwentPaused==='true
 const when=()=>{document.body.classList.remove('empty');$('when').textContent=save.at?`Save from ${new Date(save.at).toLocaleString('en',{day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit',hour12:false})}`:''},fail=e=>{if(e?.name==='AbortError')return;$('err').textContent=e.message;$('err').hidden=false};
 const buttons=()=>{$('refresh').hidden=!dir;$('folder').hidden=!FS||!!dir;$('open').classList.toggle('main',!FS||!dir)};
 // the save opened last, here or on the map, is kept in this browser and opens again on the next visit
-async function openSave(f,again){const s=readAll(GwentSave.decompress(await f.arrayBuffer()));s.at=f.lastModified;save=s;$('err').hidden=true;start();if(!again)kv('readwrite',s=>s.put(f,'lastSave')).catch(()=>{})}
+// A save that can't be read or drawn is never kept: what was open before stays.
+async function openSave(f,again){const old=save,bytes=await f.arrayBuffer();try{const s=readAll(GwentSave.decompress(bytes));s.at=f.lastModified;save=s;start()}catch(e){if(save!==old){save=old;if(old?.demo)showExample();else if(old)start()}throw e.constructor===Error?e:Error('Save file looks damaged.')}$('err').hidden=true;if(!again)kv('readwrite',s=>s.put(f,'lastSave')).catch(()=>{})}
 async function newest(d){let best=null;for await(const h of d.values())if(h.kind==='file'&&h.name.toLowerCase().endsWith('.sav')){const f=await h.getFile();if(!best||f.lastModified>best.lastModified)best=f}if(!best)throw Error('No saves in the folder '+d.name+'.');return best}
 // click: the visitor asked for it, so the browser may ask for access, and a save opened by hand is replaced
 async function refresh(click){if(!dir||busy||(!click&&byHand))return;busy=true;$('refresh').disabled=true;try{if(await dir.queryPermission({mode:'read'})!=='granted'&&(!click||await dir.requestPermission({mode:'read'})!=='granted')){if(click)fail(Error('Your browser has no access to the saves folder. Click Refresh again and allow it.'));return}if(click)byHand=false;const f=await newest(dir);if(!click&&f.lastModified<=(save?.at||0))return;if(!click&&Date.now()-f.lastModified<3000)return;if(f.lastModified!==save?.at)await openSave(f);if(click){$('refresh').textContent='Up to date';setTimeout(()=>$('refresh').textContent='Refresh',1500)}}catch(e){if(click)fail(e)}finally{busy=false;$('refresh').disabled=false}}
@@ -118,7 +119,7 @@ function example(){const base=Object.entries(D.cards).filter(([,c])=>!c.b&&!c.d)
  const wins=who.map((w,k)=>({w,t:log[Math.floor((k+.5)*log.length/who.length)],i:items[k*5%items.length]}));
  return{demo:true,own,decks:list,selected:'GwintFaction_NothernKingdom',log,quests:[['Gwent: Velen Players',21],['Gwent: Big City Players',34],['High Stakes',41],['Gwent: Skellige Style',55]].map(([n,h])=>({n,t:h*H})),won:wins.map(w=>({i:w.i,t:w.t,by:D.who[w.w].n[0]})),placed:got.map((i,k)=>[i,log[k],log[k]]),wins,beaten:wins.length}}
 const showExample=()=>{save=example();document.body.classList.remove('empty');document.body.classList.add('demo');begin()};
-async function boot(){place();buttons();const get=k=>kv('readonly',s=>s.get(k)).catch(()=>null),f=await get('lastSave');if(f)try{await openSave(f,true)}catch{}if(FS){dir=await get('saveDir')||null;buttons();await refresh(false)}if(!save)showExample()}
+async function boot(){place();buttons();const get=k=>kv('readonly',s=>s.get(k)).catch(()=>null),f=await get('lastSave');if(f)try{await openSave(f,true)}catch(e){fail(e)}if(FS){dir=await get('saveDir')||null;buttons();await refresh(false)}if(!save)showExample()}
 </script><script>
 const LIST=/*LIST*/null;
 /*SHAREUI*/

@@ -8,12 +8,14 @@
       const tok = src[i++];
       let lit = tok >> 4;
       if (lit === 15) { let b; do { b = src[i++]; lit += b; } while (b === 255); }
+      if (o + lit > dst.length) throw new RangeError('more data than the save says');
       dst.set(src.subarray(i, i + lit), o); i += lit; o += lit;
       if (i >= e) break;
       const off = src[i] | (src[i + 1] << 8); i += 2;
       let m = tok & 15;
       if (m === 15) { let b; do { b = src[i++]; m += b; } while (b === 255); }
       m += 4;
+      if (o + m > dst.length) throw new RangeError('more data than the save says');
       let st = o - off;
       if (off >= m) { dst.copyWithin(o, st, st + m); o += m; }
       else { for (let k = 0; k < m; k++) dst[o++] = dst[st + k]; }
@@ -25,16 +27,19 @@
   function decompress(buf) {
     try { return unpack(buf); } catch (e) { throw e instanceof RangeError ? new Error('Save file looks damaged.') : e; }
   }
+  const MAX_UNPACKED = 256e6;  // real saves are about 15 MB unpacked
   function unpack(buf) {
     const d = new Uint8Array(buf), v = new DataView(d.buffer, d.byteOffset, d.byteLength);
     if (String.fromCharCode(...d.subarray(0, 8)) !== 'SNFHFZLC') throw new Error('This is not a Witcher 3 save file (.sav).');
     const count = v.getUint32(8, true), header = v.getUint32(12, true);
     let total = 0;
     for (let c = 0; c < count; c++) total += v.getUint32(16 + 12 * c + 4, true);
+    if (total > MAX_UNPACKED) throw new RangeError('too large');
     const out = new Uint8Array(total);
     let pos = header, o = 0;
     for (let c = 0; c < count; c++) {
       const cs = v.getUint32(16 + 12 * c, true), ds = v.getUint32(16 + 12 * c + 4, true);
+      if (pos + cs > d.length) throw new RangeError('cut off');
       const end = lz4Block(d, pos, pos + cs, out, o);
       if (end !== o + ds) throw new Error('Save file looks damaged (chunk ' + c + ').');
       o = end; pos += cs;
@@ -87,7 +92,7 @@
       if (!blocks.includes(v.getUint16(i + 2, true))) continue;
       if (v.getUint16(i + 4, true) !== VL || v.getUint16(i + 6, true) !== iCard) continue;
       if (v.getUint16(i + 14, true) !== VL || v.getUint16(i + 16, true) !== iNum) continue;
-      const card = v.getInt32(i + 10, true), num = v.getInt32(i + 20, true);
+      const card = v.getInt32(i + 10, true), num = Math.max(0, Math.min(999, v.getInt32(i + 20, true)));  // no save has more, and a damaged one must not stop the page
       owned[card] = (owned[card] || 0) + num;
       i += 23;
     }

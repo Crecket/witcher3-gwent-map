@@ -74,3 +74,10 @@ test('every card has a text that says what it does', () => {
   assert.deepEqual(texts['Biting Frost'], { k: 'Special card', a: [['Weather', 'Sets the strength of all close combat units to 1, for both players.']] });
   assert.match(texts.Cerys.a[1][1], /Clan Drummond Shield Maiden/);
 });
+
+test('My collection leaves out times that no game can have', () => {
+  const D = JSON.parse(read('collection.html').match(/const D=(\{.*\}),\$=/)[1]), b = body({ cards: [{ index: 7 }], facts: { Gwint_Card_Looted: [1, 1, 1, 1] } });
+  const at = b.indexOf('Gwint_Card_Looted') + 'Gwint_Card_Looted'.length + 4;
+  [1e38, Infinity, NaN].forEach((t, i) => b.writeFloatLE(t, at + i * 10 + 2));
+  assert.deepEqual(mine.reader(D)(b).log, [100]);
+});

@@ -25,7 +25,7 @@ svg{display:block;width:100%;height:auto}svg text{fill:var(--dim);font:12px syst
 <div class="bar"><div><button id="vR">Recap</button><button id="vT">Timeline</button><select id="run" aria-label="Playthrough"></select><input id="find" type="search" placeholder="Find a quest, choice, card or fact" aria-label="Find a quest, choice, card or fact"></div></div>
 <main id="out"></main><div id="cmp" hidden></div>
 <script>
-const D=/*DATA*/null, $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const D=/*DATA*/null, $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])), shot=f=>esc(`shots/${encodeURIComponent(f)}.png`);
 // What a fact says about the player's choices, read from its name and from the game's own journal conditions (character_journal_entries.w2phase); options of one group exclude each other.
 const CHOICES=[
  ['Family Matters',{q103_baron_carries_botch:'You had the Baron name and bury the botchling',q103_killed_botch:'You killed the botchling'}],
@@ -68,7 +68,7 @@ function timeline(){let h='<h1>Timeline</h1><p class="dim">Each save shows what 
  for(const s of R){const n=day(s.at);if(n!==d){const l=R.filter(x=>day(x.at)===n);h+=`<div class="day">${n}<span>${l.length} save${l.length>1?'s':''}</span></div>`;d=n}
   if(prev&&s.from!==prev.id&&s.from!=null){const back=prev.played-R[s.from].played;if(back>30)h+=`<p class="reload">Went back ${hm(back)} to the save of ${day(R[s.from].at)}, ${clock(R[s.from].at)}</p>`}
   const c=changes(s),p=s.from==null?null:R[s.from];
-  h+=`<article class="save${s.main?'':' lost'}" id="s${s.id}">${s.shot?`<img loading="lazy" src="shots/${s.file}.png" alt="">`:'<div class="noshot"></div>'}<div><div class="head"><b>${clock(s.at)}</b><span>${hm(s.played)} played</span><span class="dim">Level ${s.level??'?'}</span><span class="dim">${num(s.crowns)} crowns</span><span class="dim">${esc(WORLD[s.world]||s.world||'')}</span><button data-cmp="${s.id}">${mark===s.id?'Chosen':'Compare'}</button></div>
+  h+=`<article class="save${s.main?'':' lost'}" id="s${s.id}">${s.shot?`<img loading="lazy" src="${shot(s.file)}" alt="">`:'<div class="noshot"></div>'}<div><div class="head"><b>${clock(s.at)}</b><span>${hm(s.played)} played</span><span class="dim">Level ${s.level??'?'}</span><span class="dim">${num(s.crowns)} crowns</span><span class="dim">${esc(WORLD[s.world]||s.world||'')}</span><button data-cmp="${s.id}">${mark===s.id?'Chosen':'Compare'}</button></div>
   <ul>${c.join('')||(p?'<li class="dim">Nothing notable</li>':'<li class="dim">First save of this playthrough that is still there</li>')}</ul>${s.facts.length&&p?`<details data-f="${s.id}"><summary>${s.facts.length} game fact${s.facts.length>1?'s':''} set, in order</summary></details>`:''}</div></article>`;prev=s}
  $('out').innerHTML=h}
 function line(pts,key,label,color){const W=960,H=170,m={l:52,r:12,t:26,b:26},X=pts.at(-1).played||1,Y=Math.max(...pts.map(p=>p[key]||0))||1,x=v=>m.l+v/X*(W-m.l-m.r),y=v=>H-m.b-v/Y*(H-m.t-m.b);
@@ -81,7 +81,7 @@ function recap(){const s=R.at(-1),c=chain(s),st={};for(const x of c)Object.assig
  const all=c.flatMap(x=>x.facts),cnt=f=>all.filter(x=>x[1]===f).reduce((m,x)=>m+x[2],0),days=new Set(R.map(x=>day(x.at)));
  const cards=new Set(c.flatMap(x=>x.cards.map(y=>y[0])));
  const stat=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`,shots=c.filter(x=>x.shot),pick=Array.from({length:Math.min(24,shots.length)},(_,i)=>shots[Math.floor(i*shots.length/Math.min(24,shots.length))]);
- let h=`<section class="hero"><div class="strip">${pick.map(x=>`<img src="shots/${x.file}.png" alt="">`).join('')}</div><div><p class="gold">${day(R[0].at)} to ${day(s.at)}</p><h1>Your path of ${runName(R)}</h1><p>${hm(s.played)} played, saved on ${days.size} days. Geralt is level ${s.level}, last seen in ${esc(WORLD[s.world]||s.world)}.</p></div></section>
+ let h=`<section class="hero"><div class="strip">${pick.map(x=>`<img src="${shot(x.file)}" alt="">`).join('')}</div><div><p class="gold">${day(R[0].at)} to ${day(s.at)}</p><h1>Your path of ${runName(R)}</h1><p>${hm(s.played)} played, saved on ${days.size} days. Geralt is level ${s.level}, last seen in ${esc(WORLD[s.world]||s.world)}.</p></div></section>
  <div class="stats">${stat(done.length,'quests finished')}${stat(fail.length,'quests failed')}${stat(cards.size,'different gwent cards')}${stat(num(s.crowns),'crowns in your pocket')}${stat(num(cnt('statistic_read_books')),'books and letters read')}${stat(num(cnt('consumed_food_cnt')),'times you ate or drank')}${stat(R.length,'saves')}${lost>60?stat(hm(lost),'reloaded away, at least'):''}</div>`;
  const mine=choicesOf(R),others=runs.filter(x=>x.r!==R).map(x=>[runName(x.r),new Set(choicesOf(x.r).map(y=>FACT[y[1]][0]+'|'+y[1])),x]);
  const m=new Set(mine.map(x=>x[1]));if(m.has('q309_triss_lover')&&m.has('sq202_yen_girlfriend')&&!m.has('q310_triss_yennefer_payback'))h+=`<h2>Watch out</h2><p>You told both Triss and Yennefer that you love them. They will find out, and you end up with neither.</p>`;

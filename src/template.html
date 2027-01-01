@@ -825,8 +825,9 @@ const setDir = h => idb('readwrite', s => h ? s.put(h, 'saveDir') : s.delete('sa
 // My collection opens the save that was loaded last (the file itself stays in this browser)
 const keepFile = f => idb('readwrite', s => f ? s.put(f, 'lastSave') : s.delete('lastSave')).catch(() => {});
 let saveDir = null;
+let unread = null;        // the remembered save could not be drawn
 let keepsAccess = false;  // the browser gave access to the folder without a click, so it will again after a reload
-getDir().then(async h => { useDir(h || null); keepsAccess = !!h && await canRead(h).catch(() => false); saveInfo(); drawAuto(); checkFolder(); });
+getDir().then(async h => { useDir(h || null); keepsAccess = !!h && await canRead(h).catch(() => false); saveInfo(); drawAuto(); if (unread) showError(unread); checkFolder(); });
 const canRead = async dir => (await dir.queryPermission({ mode: 'read' })) === 'granted';
 const askRead = async dir => await canRead(dir) || (await dir.requestPermission({ mode: 'read' })) === 'granted';  // needs a click
 async function newestIn(dir) {
@@ -921,8 +922,20 @@ async function readSave(file) {
 }
 // cards the loaded save has and this one doesn't: then it is another playthrough, or an earlier point
 const lostCards = s => SAVE ? SAVE.have.filter(n => !s.have.includes(n)) : [];
+// returns a function that puts the loaded save and the ticks back, for when a new save turns out to be one the page can't draw
+function keepState() {
+  const old = [SAVE, saveFile], d = { ...done }, t = { ...ticks };
+  return () => {
+    if (SAVE === old[0]) return;
+    [SAVE, saveFile] = old; fresh = [];
+    empty(done); Object.assign(done, d); store('gwentDone', done);
+    empty(ticks); Object.assign(ticks, t); store('gwentCardTicks', ticks);
+    recompute(); render();
+  };
+}
 async function loadSave(file) {
   reading = file.name; $('saveLine').style.minHeight = $('saveLine').offsetHeight + 'px'; saveInfo();
+  const was = keepState();
   markSeen(Date.now());  // chosen by hand, maybe an older one on purpose: only a save made after this replaces it
   try {
     await new Promise(ok => setTimeout(ok, 30));  // lets the placeholders show before the save is unpacked
@@ -930,12 +943,12 @@ async function loadSave(file) {
     reading = '';
     if (lostCards(s).length) { empty(done); store('gwentDone', done); }  // its places aren't done
     SAVE = s; offer = null; fresh = []; saveFile = file;
-    store('gwentSave', SAVE); keepFile(file);
     dropTicks();  // a fresh save replaces manual overrides
     recompute(); render(); if (!moved) showGeralt(true);
+    store('gwentSave', SAVE); keepFile(file);  // only now: a save that can't be drawn must not come back on the next visit
     return true;
   } catch (err) {
-    reading = ''; showError(err);
+    reading = ''; was(); showError(err.constructor === Error ? err : new Error('Save file looks damaged.'));
   } finally {
     $('saveLine').style.minHeight = '';
   }
@@ -961,6 +974,7 @@ async function checkFolder() {
   const dir = saveDir;
   if (!dir || !autoOn || paused || reading || checking) return;
   checking = true; restartTimer();
+  let was;
   try {
     if (!(await canRead(dir))) { autoState = 'wait'; return; }
     const f = await newestIn(dir), old = () => dir !== saveDir || !autoOn || paused || reading || f.lastModified <= Math.max(seen, (SAVE && SAVE.time) || 0);
@@ -980,8 +994,9 @@ async function checkFolder() {
     const lost = lostCards(s).length;
     if (lost) { offer = { s, lost }; seen = f.lastModified; return keepPlace(saveInfo); }  // not stored: asks again on the next visit
     fresh = SAVE ? s.have.filter(n => !SAVE.have.includes(n)) : [];
+    was = keepState();
     SAVE = s; offer = null; updatedAt = Date.now(); saveFile = f;
-    store('gwentSave', SAVE); markSeen(f.lastModified); keepFile(f);
+    markSeen(f.lastModified);
     recompute();
     for (const n of Object.keys(ticks)) if (ticks[n] === HAVE.has(key(n))) delete ticks[n];  // ticks the save now agrees with; the others stay
     store('gwentCardTicks', ticks);
@@ -989,7 +1004,8 @@ async function checkFolder() {
     const busy = moved || Date.now() - usedAt < 15000 || $('zoom') || document.querySelector('dialog[open], .leaflet-popup');
     keepPlace(render);
     if (!busy && s.pos) showGeralt(true);
-  } catch { if (dir === saveDir) autoState = 'error'; }
+    store('gwentSave', SAVE); keepFile(f);
+  } catch { if (was) was(); if (dir === saveDir) autoState = 'error'; }
   finally { checking = false; drawAuto(); }
 }
 // redraws without closing or moving what the visitor is looking at
@@ -2103,7 +2119,13 @@ function render() {
   if (focused && focused.trim()) { const el = $('list').querySelector(focused); if (el) el.focus({ preventScroll: true }); }
 }
 drawAuto();
-render();
+try { render(); }
+catch (e) {  // the remembered save can't be drawn: show the page without it, so another one can be opened
+  if (!SAVE) throw e;
+  console.error(e);
+  SAVE = null; recompute(); render();
+  showError(unread = new Error("Your last save can't be shown. Load it again, or open another save."));
+}
 if (!new URLSearchParams(location.search).has('m')) showGeralt(false); else setMoved(true);
 
 // ---- new release: notice it and reload, without disturbing anyone ----

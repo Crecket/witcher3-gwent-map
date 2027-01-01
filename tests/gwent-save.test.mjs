@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { file, save } from './fake-save.mjs';
 
+const { toMap } = createRequire(import.meta.url)('../src/game-coords.js');
 const { keepsCard, awayNow, hasLeft, decompress, dueWarning, readCollection, readFacts, readGiven, readClock, readPlayerPosition, readShopkeepers } = createRequire(import.meta.url)('../src/gwent-save.js');
 
 test('reads cards and leaders, and adds up copies', () => {
@@ -82,4 +83,22 @@ test('a deadline warning is the first stage reached, unless it no longer applies
   assert.equal(dueWarning(rule, { a: 1, b: 1 }).t, 'now');
   assert.equal(dueWarning(rule, { b: 1, safe: 1 }), null);
   assert.equal(dueWarning({}, { a: 1 }), null);
+});
+
+test('a file that claims or holds far too much is refused before it fills the memory', () => {
+  const match = Buffer.from([0x1f, 65, 1, 0, ...Array(2000).fill(255), 0]);  // one byte, repeated half a million times
+  assert.throws(() => decompress(file([[match, 4e9]])), /damaged/);
+  assert.throws(() => decompress(file([[match, 100]])), /damaged/);
+  const cut = file([[Buffer.from([0x10, 65]), 1]]);
+  cut.writeUInt32LE(4e9, 16);  // a block that goes on far past the end of the file
+  assert.throws(() => decompress(cut), /damaged/);
+});
+
+test('impossible numbers of copies are limited', () => {
+  assert.deepEqual(readCollection(save({ cards: [{ index: 7, copies: 2e9 }, { index: 8, copies: -5 }] })), { 7: 999, 8: 0 });
+});
+
+test('a world named like something every object has is no place on a map', () => {
+  for (const world of ['constructor', '__proto__', 'toString', 'kaer_morhen']) assert.equal(toMap(world, 1, 1), null);
+  assert.equal(toMap('novigrad', 1, 1).m, 'v');
 });
